@@ -90,7 +90,19 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (savedAuth === 'true') {
         setIsLoggedIn(true);
         const savedUser = localStorage.getItem('filmove_user_profile');
-        if (savedUser) setUserProfile(JSON.parse(savedUser));
+        if (savedUser) {
+          try {
+            const parsed = JSON.parse(savedUser);
+            // Dọn dẹp triệt để bất kỳ ảnh mock stock cũ nào
+            if (parsed.avatar && (parsed.avatar.includes('unsplash.com') || parsed.avatar.includes('images.unsplash.com'))) {
+              parsed.avatar = '';
+              localStorage.setItem('filmove_user_profile', JSON.stringify(parsed));
+            }
+            setUserProfile(parsed);
+          } catch (e) {
+            console.error(e);
+          }
+        }
 
         const savedWatchlist = localStorage.getItem('filmove_watchlist');
         if (savedWatchlist) setWatchlist(JSON.parse(savedWatchlist));
@@ -123,6 +135,10 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           setCurrentUserId(session.user.id);
           fetchUserProfileFromDb(session.user.id).then((profile) => {
             if (profile) {
+              if (profile.avatar && (profile.avatar.includes('unsplash.com') || profile.avatar.includes('images.unsplash.com'))) {
+                profile.avatar = '';
+                updateUserProfileInDb(session.user.id, { avatar: '' });
+              }
               setUserProfile(profile);
               localStorage.setItem('filmove_user_profile', JSON.stringify(profile));
             }
@@ -142,6 +158,10 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           setCurrentUserId(session.user.id);
           const profile = await fetchUserProfileFromDb(session.user.id);
           if (profile) {
+            if (profile.avatar && (profile.avatar.includes('unsplash.com') || profile.avatar.includes('images.unsplash.com'))) {
+              profile.avatar = '';
+              updateUserProfileInDb(session.user.id, { avatar: '' });
+            }
             setUserProfile(profile);
             localStorage.setItem('filmove_user_profile', JSON.stringify(profile));
           }
