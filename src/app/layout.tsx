@@ -10,13 +10,42 @@ import { AuthModal } from '@/components/AuthModal';
 import { ToastNotifier } from '@/components/ToastNotifier';
 
 export const metadata: Metadata = {
-  title: 'Filmove - Nền Tảng Xem Phim Anime & Hoạt Hình 3D Đỉnh Cao',
-  description: 'Trải nghiệm xem phim hoạt hình 3D Trung Quốc (HH3D) và Anime Nhật Bản chất lượng cao 4K với hệ thống thăng cấp tu vi, bảng phong thần và lịch chiếu chuẩn xác.',
-  keywords: ['anime', 'hoat hinh 3d', 'hh3d', 'tu tien', 'tien nghich', 'dau pha thuong khung', 'solo leveling', 'phim anime vietsub'],
+  metadataBase: new URL('https://filmove.vercel.app'),
+  title: {
+    default: 'Filmove - Nền Tảng Xem Phim Anime & Hoạt Hình 3D Đỉnh Cao',
+    template: '%s | Filmove',
+  },
+  description: 'Trải nghiệm xem phim Hoạt Hình 3D Trung Quốc (HH3D) và Anime Nhật Bản chất lượng cao 4K Ultra HD, Vietsub & Thuyết Minh cực nét, bảng phong thần tu vi và lịch chiếu cập nhật liên tục.',
+  keywords: [
+    'anime', 
+    'hoat hinh 3d', 
+    'hh3d', 
+    'tu tien', 
+    'tien nghich', 
+    'dau pha thuong khung', 
+    'the gioi hoan my',
+    'thon phe tinh khong',
+    'solo leveling', 
+    'phim anime vietsub', 
+    'filmove'
+  ],
   icons: {
     icon: '/logof.png',
     shortcut: '/logof.png',
     apple: '/logof.png',
+  },
+  openGraph: {
+    title: 'Filmove - Nền Tảng Xem Phim Anime & Hoạt Hình 3D Đỉnh Cao',
+    description: 'Xem phim Hoạt Hình 3D Trung Quốc (HH3D) và Anime Nhật Bản chuẩn 4K, Vietsub & Thuyết Minh cực nét, bảng xếp hạng cảnh giới tu vi.',
+    url: 'https://filmove.vercel.app',
+    siteName: 'Filmove',
+    locale: 'vi_VN',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Filmove - Nền Tảng Xem Phim Anime & Hoạt Hình 3D Đỉnh Cao',
+    description: 'Xem phim Hoạt Hình 3D Trung Quốc (HH3D) và Anime Nhật Bản chuẩn 4K, Vietsub & Thuyết Minh cực nét.',
   },
 };
 
