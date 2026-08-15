@@ -139,18 +139,24 @@ export const Header: React.FC = () => {
           {/* Logo */}
           <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '9px' }}>
             {isMounted && !logoError ? (
-              <img
-                src="/logo.png"
-                alt="FILMOVE"
-                style={{
-                  height: '38px',
-                  width: 'auto',
-                  maxHeight: '38px',
-                  objectFit: 'contain',
-                  display: 'block',
-                }}
-                onError={() => setLogoError(true)}
-              />
+              <>
+                {/* Desktop: logo đầy đủ */}
+                <img
+                  src="/logo.png"
+                  alt="FILMOVE"
+                  className="logo-desktop"
+                  style={{ height: '38px', width: 'auto', maxHeight: '38px', objectFit: 'contain' }}
+                  onError={() => setLogoError(true)}
+                />
+                {/* Mobile: logo icon logof */}
+                <img
+                  src="/logof.png"
+                  alt="FILMOVE"
+                  className="logo-mobile"
+                  style={{ height: '36px', width: 'auto', maxHeight: '36px', objectFit: 'contain' }}
+                  onError={() => setLogoError(true)}
+                />
+              </>
             ) : (
               <div style={{ display: 'flex', alignItems: 'center', gap: '9px' }}>
                 <div style={{
@@ -165,7 +171,7 @@ export const Header: React.FC = () => {
                 }}>
                   <span style={{ fontSize: '20px', fontWeight: 900, color: '#000', fontFamily: 'var(--font-display)' }}>F</span>
                 </div>
-                <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <div className="logo-desktop" style={{ display: 'flex', flexDirection: 'column' }}>
                   <span style={{ fontSize: '21px', fontWeight: 800, letterSpacing: '-0.5px', color: '#fff' }}>
                     FILM<span style={{ color: '#f59e0b' }}>OVE</span>
                   </span>
@@ -524,38 +530,31 @@ export const Header: React.FC = () => {
 
         {/* ================= RIGHT SECTION ================= */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          {/* Search Bar (Đồng bộ Dark Glass) */}
-          <div
+          {/* Search Icon Button */}
+          <button
             onClick={() => setIsSearchModalOpen(true)}
+            className="header-icon-btn"
+            title="Tìm kiếm"
             style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '9px',
+              width: '38px',
+              height: '38px',
+              borderRadius: '50%',
               background: 'rgba(255, 255, 255, 0.08)',
               backdropFilter: 'blur(10px)',
               border: 'none',
-              borderRadius: '999px',
-              padding: '8px 16px',
-              cursor: 'pointer',
-              width: '180px',
               boxShadow: '0 2px 10px rgba(0, 0, 0, 0.4)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              flexShrink: 0,
               transition: 'all 0.2s',
             }}
-            className="header-search-bar"
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)';
-              const textSpan = e.currentTarget.querySelector('span');
-              if (textSpan) textSpan.style.color = '#f59e0b';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
-              const textSpan = e.currentTarget.querySelector('span');
-              if (textSpan) textSpan.style.color = 'var(--text-muted)';
-            }}
+            onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'; }}
           >
-            <Search size={14} color="var(--text-muted)" />
-            <span style={{ fontSize: '13px', color: 'var(--text-muted)', transition: 'color 0.2s' }}>Search...</span>
-          </div>
+            <Search size={16} color="#cbd5e1" />
+          </button>
 
           {/* Icon Thư Viện Bookmark (Đồng bộ Dark Glass) */}
           <button

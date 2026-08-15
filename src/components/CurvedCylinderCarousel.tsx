@@ -188,7 +188,7 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
             </span>
           </div>
 
-          {/* Large Movie Title (Tối đa đúng 2 dòng) */}
+          {/* Large Movie Title (1 dòng) */}
           <h1 style={{
             fontSize: 'clamp(26px, 4vw, 44px)',
             fontWeight: 900,
@@ -198,9 +198,7 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
             lineHeight: 1.18,
             marginBottom: '10px',
             textShadow: '0 4px 20px rgba(0,0,0,0.95)',
-            display: '-webkit-box',
-            WebkitLineClamp: 2,
-            WebkitBoxOrient: 'vertical',
+            whiteSpace: 'nowrap',
             overflow: 'hidden',
             textOverflow: 'ellipsis',
           }}>
@@ -289,7 +287,7 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
               }}
             >
               <Play size={16} fill="#000" />
-              <span>Xem Ngay Tập {activeMovie.currentEpisode}</span>
+              <span>Xem Ngay</span>
             </Link>
 
             <Link
@@ -561,10 +559,9 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
                         fontWeight: 800,
                         color: '#fff',
                         lineHeight: 1.3,
-                        display: '-webkit-box',
-                        WebkitLineClamp: 2,
-                        WebkitBoxOrient: 'vertical',
+                        whiteSpace: 'nowrap',
                         overflow: 'hidden',
+                        textOverflow: 'ellipsis',
                         textShadow: '0 2px 8px rgba(0,0,0,0.95)',
                         marginBottom: '4px',
                       }}>

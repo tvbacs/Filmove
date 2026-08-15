@@ -105,19 +105,15 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const toggleFitMode = () => {
-    setFitMode((prev) => {
-      const next = prev === 'contain' ? 'cover' : 'contain';
-      showToast(next === 'cover' ? 'Chế độ Tràn Viền (Lấp đầy viền đen trên dưới)' : 'Chế độ Chuẩn Gốc (Tỉ lệ nguyên bản)');
-      return next;
-    });
+    const next = fitMode === 'contain' ? 'cover' : 'contain';
+    setFitMode(next);
+    showToast(next === 'cover' ? 'Chế độ Tràn Viền (Lấp đầy viền đen trên dưới)' : 'Chế độ Chuẩn Gốc (Tỉ lệ nguyên bản)');
   };
 
   const toggleLights = () => {
-    setIsLightsOff((prev) => {
-      const next = !prev;
-      showToast(next ? 'Đã tắt đèn (Nhấn phím L hoặc nhấp vào vùng tối để bật lại)' : 'Đã bật đèn');
-      return next;
-    });
+    const next = !isLightsOff;
+    setIsLightsOff(next);
+    showToast(next ? 'Đã tắt đèn (Nhấn phím L hoặc nhấp vào vùng tối để bật lại)' : 'Đã bật đèn');
   };
 
   const toggleTheater = () => {
@@ -669,36 +665,15 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             cursor: 'pointer',
           }}
         >
-          {/* Top Bar: Movie Title & Quality */}
+          {/* Top Bar: Movie Title only */}
           <div 
             onClick={(e) => e.stopPropagation()}
             style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
           >
             <div>
               <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#ffffff', textShadow: '0 2px 8px rgba(0,0,0,0.9)' }}>
-                {movieTitle} {episode ? `• Tập ${episode.episodeNumber}` : ''}
+                {movieTitle} {episode ? `- Tập ${episode.episodeNumber}` : ''}
               </h3>
-              <span style={{ fontSize: '12px', color: '#94a3b8' }}>
-                {episodeTitle || episode?.title || ''}
-              </span>
-            </div>
-
-            {/* Quality Badge */}
-            <div style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '5px',
-              background: 'rgba(0,0,0,0.75)',
-              border: '1px solid rgba(255,255,255,0.2)',
-              padding: '4px 10px',
-              borderRadius: '999px',
-              fontSize: '11px',
-              fontWeight: 800,
-              color: '#ffffff',
-              backdropFilter: 'blur(6px)',
-            }}>
-              <Zap size={12} fill="#ffffff" color="#ffffff" />
-              <span>Chất Lượng: {selectedSource.quality}</span>
             </div>
           </div>
 
