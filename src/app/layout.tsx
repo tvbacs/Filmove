@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     default: 'Filmove - Nền Tảng Xem Phim Anime & Hoạt Hình 3D Đỉnh Cao',
     template: '%s | Filmove',
   },
-  description: 'Trải nghiệm xem phim Hoạt Hình 3D Trung Quốc (HH3D) và Anime Nhật Bản chất lượng cao 4K Ultra HD, Vietsub & Thuyết Minh cực nét, bảng phong thần tu vi và lịch chiếu cập nhật liên tục.',
+  description: 'Trải nghiệm xem phim Hoạt Hình 3D Trung Quốc (HH3D) và Anime Nhật Bản chất lượng cao Full HD, Vietsub & Thuyết Minh cực nét, bảng phong thần tu vi và lịch chiếu cập nhật liên tục.',
   keywords: [
     'anime', 
     'hoat hinh 3d', 
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'Filmove - Nền Tảng Xem Phim Anime & Hoạt Hình 3D Đỉnh Cao',
-    description: 'Xem phim Hoạt Hình 3D Trung Quốc (HH3D) và Anime Nhật Bản chuẩn 4K, Vietsub & Thuyết Minh cực nét, bảng xếp hạng cảnh giới tu vi.',
+    description: 'Xem phim Hoạt Hình 3D Trung Quốc (HH3D) và Anime Nhật Bản Full HD chất lượng cao, Vietsub & Thuyết Minh cực nét, bảng xếp hạng cảnh giới tu vi.',
     url: 'https://filmove.vercel.app',
     siteName: 'Filmove',
     locale: 'vi_VN',
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Filmove - Nền Tảng Xem Phim Anime & Hoạt Hình 3D Đỉnh Cao',
-    description: 'Xem phim Hoạt Hình 3D Trung Quốc (HH3D) và Anime Nhật Bản chuẩn 4K, Vietsub & Thuyết Minh cực nét.',
+    description: 'Xem phim Hoạt Hình 3D Trung Quốc (HH3D) và Anime Nhật Bản Full HD chất lượng cao, Vietsub & Thuyết Minh cực nét.',
   },
 };
 

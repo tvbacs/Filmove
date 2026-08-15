@@ -359,7 +359,7 @@ export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> 
         totalEpisodes: parsedTotal > 0 ? parsedTotal : formattedEpisodes.length || 24,
         currentEpisode: parsedCurrent > 0 ? parsedCurrent : formattedEpisodes.length || 1,
         views: movieData.view || 0,
-        overview: cleanHtml(movieData.content) || `${movieData.name} - Phim chất lượng 4K đỉnh cao trên Filmove.`,
+        overview: cleanHtml(movieData.content) || `${movieData.name} - Xem phim hoạt hình và anime chất lượng cao trên Filmove.`,
         director: movieData.director?.join(', ') || 'Đang cập nhật',
         studio: detectedCat === 'hh3d' ? 'Tencent Video / Bilibili / Xuanji' : 'ufotable / MAPPA / Toei Animation',
         trailerUrl: formattedEpisodes[0]?.videoUrl || 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',

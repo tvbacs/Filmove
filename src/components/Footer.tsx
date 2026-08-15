@@ -64,7 +64,7 @@ export const Footer: React.FC = () => {
               )}
             </div>
             <p style={{ fontSize: '13px', lineHeight: 1.6, color: 'var(--text-muted)', marginBottom: '14px' }}>
-              Nền tảng xem Anime Nhật Bản và Hoạt hình 3D Trung Quốc (Donghua) chất lượng 4K đỉnh cao, hệ thống Tu Tiên tăng tu vi độc nhất vô nhị.
+              Nền tảng xem Anime Nhật Bản và Hoạt hình 3D Trung Quốc (Donghua) chất lượng cao, hệ thống Tu Tiên tăng tu vi độc nhất vô nhị.
             </p>
             <div style={{ display: 'flex', gap: '10px' }}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11px', color: '#f59e0b', fontWeight: 700 }}>
