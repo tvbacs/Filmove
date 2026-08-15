@@ -21,7 +21,10 @@ import {
   Swords,
   LogIn,
   User,
-  Camera
+  Camera,
+  Pencil,
+  Check,
+  Edit3
 } from 'lucide-react';
 
 export const Header: React.FC = () => {
@@ -38,6 +41,8 @@ export const Header: React.FC = () => {
     setIsSearchModalOpen,
     setIsAuthModalOpen,
     watchlist,
+    watchHistory,
+    updateUsername,
     logoutUser,
     requireAuth
   } = useUser();
@@ -47,6 +52,8 @@ export const Header: React.FC = () => {
   const [isGenreOpen, setIsGenreOpen] = useState(false);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isEditingName, setIsEditingName] = useState(false);
+  const [tempName, setTempName] = useState('');
   const genreRef = useRef<HTMLDivElement>(null);
   const accountRef = useRef<HTMLDivElement>(null);
 
@@ -783,23 +790,121 @@ export const Header: React.FC = () => {
                     </div>
 
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      {/* Tên và Cảnh Giới Tu Vi CÙNG 1 HÀNG */}
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                        <h4 style={{ fontSize: '15px', fontWeight: 800, color: '#fff', lineHeight: 1.2 }}>
-                          {userProfile.username}
-                        </h4>
-                        <span style={{
-                          fontSize: '11px',
-                          fontWeight: 700,
-                          color: '#ffffff',
-                          background: 'rgba(255, 255, 255, 0.08)',
-                          padding: '1px 7px',
-                          borderRadius: '4px',
-                          lineHeight: 1.3,
-                        }}>
-                          {rankInfo.currentTier.name}
-                        </span>
-                      </div>
+                      {/* Form Chỉnh sửa tên inline hoặc hiển thị tên */}
+                      {isEditingName ? (
+                        <form
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            updateUsername(tempName);
+                            setIsEditingName(false);
+                          }}
+                          style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}
+                        >
+                          <input
+                            type="text"
+                            value={tempName}
+                            onChange={(e) => setTempName(e.target.value)}
+                            autoFocus
+                            maxLength={25}
+                            placeholder="Nhập Đạo Hiệu mới..."
+                            style={{
+                              flex: 1,
+                              minWidth: 0,
+                              background: '#1e1e1e',
+                              border: '1px solid #f59e0b',
+                              borderRadius: '4px',
+                              padding: '3px 8px',
+                              color: '#ffffff',
+                              fontSize: '13px',
+                              fontWeight: 700,
+                              outline: 'none',
+                            }}
+                          />
+                          <button
+                            type="submit"
+                            style={{
+                              background: '#f59e0b',
+                              border: 'none',
+                              borderRadius: '4px',
+                              width: '24px',
+                              height: '24px',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              cursor: 'pointer',
+                              color: '#000',
+                            }}
+                            title="Lưu Đạo Hiệu"
+                          >
+                            <Check size={14} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setIsEditingName(false)}
+                            style={{
+                              background: 'rgba(255,255,255,0.1)',
+                              border: 'none',
+                              borderRadius: '4px',
+                              width: '24px',
+                              height: '24px',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              cursor: 'pointer',
+                              color: '#cbd5e1',
+                            }}
+                            title="Hủy"
+                          >
+                            <X size={14} />
+                          </button>
+                        </form>
+                      ) : (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                          <h4 style={{ fontSize: '15px', fontWeight: 800, color: '#fff', lineHeight: 1.2 }}>
+                            {userProfile.username}
+                          </h4>
+                          <button
+                            onClick={() => {
+                              setTempName(userProfile.username);
+                              setIsEditingName(true);
+                            }}
+                            style={{
+                              background: 'rgba(255,255,255,0.06)',
+                              border: 'none',
+                              borderRadius: '4px',
+                              padding: '2px 5px',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              cursor: 'pointer',
+                              color: '#94a3b8',
+                              transition: 'all 0.15s',
+                            }}
+                            title="Đổi tên Đạo Hiệu"
+                            onMouseEnter={(e) => {
+                              e.currentTarget.style.color = '#f59e0b';
+                              e.currentTarget.style.background = 'rgba(245,158,11,0.15)';
+                            }}
+                            onMouseLeave={(e) => {
+                              e.currentTarget.style.color = '#94a3b8';
+                              e.currentTarget.style.background = 'rgba(255,255,255,0.06)';
+                            }}
+                          >
+                            <Pencil size={11} />
+                          </button>
+                          <span style={{
+                            fontSize: '11px',
+                            fontWeight: 700,
+                            color: '#ffffff',
+                            background: 'rgba(255, 255, 255, 0.08)',
+                            padding: '1px 7px',
+                            borderRadius: '4px',
+                            lineHeight: 1.3,
+                          }}>
+                            {rankInfo.currentTier.name}
+                          </span>
+                        </div>
+                      )}
 
                       <div style={{ fontSize: '11px', color: '#94a3b8', fontWeight: 600, marginTop: '4px' }}>
                         <span style={{ color: '#f59e0b', fontWeight: 700 }}>{userProfile.cultivationExp.toLocaleString()}</span> Tu Vi EXP
@@ -822,13 +927,13 @@ export const Header: React.FC = () => {
                     <strong style={{ color: '#f59e0b' }}>{userProfile.consecutiveCheckinDays} Ngày</strong>
                   </div>
 
-                  {/* Action Items List (Tối Giản, Không Viền Nút Dày) */}
+                  {/* Action Items List */}
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                    {/* Nút 1: Đổi Hệ Thống Tu Luyện */}
+                    {/* Nút 1: Đổi Đạo Hiệu */}
                     <button
                       onClick={() => {
-                        setIsAccountOpen(false);
-                        setIsCultivationModalOpen(true);
+                        setTempName(userProfile.username);
+                        setIsEditingName(true);
                       }}
                       style={{
                         display: 'flex',
@@ -855,8 +960,8 @@ export const Header: React.FC = () => {
                         e.currentTarget.style.background = 'transparent';
                       }}
                     >
-                      <Swords size={16} />
-                      <span>Đổi Hệ Thống Tu Luyện</span>
+                      <Edit3 size={16} />
+                      <span>Đổi Đạo Hiệu / Tên Người Dùng</span>
                     </button>
 
                     {/* Nút 2: Đổi Avatar & Khung Viền */}
@@ -894,14 +999,49 @@ export const Header: React.FC = () => {
                       <span>Đổi Avatar & Khung Viền</span>
                     </button>
 
-                    {/* Nút 3: Lịch Sử & Tiến Độ Xem */}
+                    {/* Nút 3: Đổi Hệ Thống Tu Luyện */}
+                    <button
+                      onClick={() => {
+                        setIsAccountOpen(false);
+                        setIsCultivationModalOpen(true);
+                      }}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '10px',
+                        width: '100%',
+                        padding: '10px 12px',
+                        borderRadius: '8px',
+                        background: 'transparent',
+                        border: 'none',
+                        color: '#ffffff',
+                        fontSize: '13px',
+                        fontWeight: 700,
+                        textAlign: 'left',
+                        transition: 'all 0.15s ease',
+                        cursor: 'pointer',
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.color = '#f59e0b';
+                        e.currentTarget.style.background = 'rgba(255, 255, 255, 0.06)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.color = '#ffffff';
+                        e.currentTarget.style.background = 'transparent';
+                      }}
+                    >
+                      <Swords size={16} />
+                      <span>Đổi Hệ Thống Tu Luyện</span>
+                    </button>
+
+                    {/* Nút 4: Lịch Sử & Tiến Độ Xem */}
                     <Link
                       href="/history"
                       onClick={() => setIsAccountOpen(false)}
                       style={{
                         display: 'flex',
                         alignItems: 'center',
-                        gap: '10px',
+                        justifyContent: 'space-between',
                         padding: '10px 12px',
                         borderRadius: '8px',
                         background: 'transparent',
@@ -921,8 +1061,67 @@ export const Header: React.FC = () => {
                         e.currentTarget.style.background = 'transparent';
                       }}
                     >
-                      <History size={16} />
-                      <span>Lịch Sử & Tiến Độ Xem</span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <History size={16} />
+                        <span>Lịch Sử & Tiến Độ Xem</span>
+                      </div>
+                      {watchHistory.length > 0 && (
+                        <span style={{
+                          background: 'rgba(6, 182, 212, 0.2)',
+                          color: '#06b6d4',
+                          fontSize: '10px',
+                          fontWeight: 800,
+                          padding: '2px 6px',
+                          borderRadius: '999px',
+                        }}>
+                          {watchHistory.length} tập
+                        </span>
+                      )}
+                    </Link>
+
+                    {/* Nút 5: Thư Viện Phim Đã Lưu */}
+                    <Link
+                      href="/watchlist"
+                      onClick={() => setIsAccountOpen(false)}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        padding: '10px 12px',
+                        borderRadius: '8px',
+                        background: 'transparent',
+                        border: 'none',
+                        color: '#ffffff',
+                        fontSize: '13px',
+                        fontWeight: 700,
+                        textDecoration: 'none',
+                        transition: 'all 0.15s ease',
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.color = '#f59e0b';
+                        e.currentTarget.style.background = 'rgba(255, 255, 255, 0.06)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.color = '#ffffff';
+                        e.currentTarget.style.background = 'transparent';
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <Bookmark size={16} />
+                        <span>Thư Viện Phim Đã Lưu</span>
+                      </div>
+                      {watchlist.length > 0 && (
+                        <span style={{
+                          background: 'rgba(245, 158, 11, 0.2)',
+                          color: '#f59e0b',
+                          fontSize: '10px',
+                          fontWeight: 800,
+                          padding: '2px 6px',
+                          borderRadius: '999px',
+                        }}>
+                          {watchlist.length} phim
+                        </span>
+                      )}
                     </Link>
 
                     {/* Nút Đăng Xuất */}

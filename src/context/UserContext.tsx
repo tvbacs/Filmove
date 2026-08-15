@@ -45,6 +45,7 @@ interface UserContextType {
   loginWithEmail: (email: string, pass: string) => Promise<{ success: boolean; error?: string }>;
   registerWithEmail: (email: string, pass: string, username: string) => Promise<{ success: boolean; error?: string }>;
   loginWithGoogle: () => Promise<void>;
+  updateUsername: (newUsername: string) => void;
   logoutUser: () => void;
   removeHistoryItem: (movieSlug: string, episodeNumber?: number) => void;
   removeMultipleHistoryItems: (itemsToDelete: { movieSlug: string; episodeNumber: number }[]) => void;
@@ -337,6 +338,32 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     showToast('Đã đăng xuất tài khoản thành công.');
   };
 
+  const updateUsername = (newUsername: string) => {
+    const trimmed = newUsername.trim();
+    if (!trimmed) {
+      showToast('Đạo Hiệu không được để trống!');
+      return;
+    }
+    if (trimmed.length > 25) {
+      showToast('Đạo Hiệu tối đa 25 ký tự!');
+      return;
+    }
+
+    setUserProfile((prev) => {
+      const updated = {
+        ...prev,
+        username: trimmed,
+        nickname: trimmed,
+      };
+      localStorage.setItem('filmove_user_profile', JSON.stringify(updated));
+      if (currentUserId) {
+        updateUserProfileInDb(currentUserId, { username: trimmed, nickname: trimmed });
+      }
+      return updated;
+    });
+    showToast(`Đã đổi tên Đạo Hiệu thành "${trimmed}" thành công!`);
+  };
+
   const handleSetCategory = (cat: 'all' | 'hh3d' | 'anime') => {
     setActiveCategory(cat);
     try {
@@ -598,6 +625,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         loginWithEmail,
         registerWithEmail,
         loginWithGoogle,
+        updateUsername,
         logoutUser,
         toastMessage,
         showToast,

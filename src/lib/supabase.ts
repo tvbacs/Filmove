@@ -64,6 +64,7 @@ export async function updateUserProfileInDb(userId: string, updates: Partial<Use
     const payload: Record<string, any> = {
       updated_at: new Date().toISOString(),
     };
+    if (updates.username !== undefined) payload.username = updates.username;
     if (updates.nickname !== undefined) payload.nickname = updates.nickname;
     if (updates.avatar !== undefined) payload.avatar = updates.avatar;
     if (updates.avatarFrameId !== undefined) payload.avatar_frame_id = updates.avatarFrameId;
