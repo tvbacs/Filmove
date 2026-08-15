@@ -124,7 +124,7 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
           {/* Bottom Row: Comments & Episode Selector */}
           <div className="theater-bottom-grid">
             <div className="watch-episodes-area">
-              <div className="episode-sticky" style={{ position: 'sticky', top: '90px' }}>
+              <div className="episode-sticky" style={{ position: 'sticky', top: '80px' }}>
                 <EpisodeSelector
                   movieSlug={movie.slug}
                   episodes={movie.episodes}
@@ -166,7 +166,7 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
 
           {/* 2. Khu Vực Chọn Tập (Mobile: Ngay dưới Video; Desktop: Cột phải Sticky) */}
           <div className="watch-episodes-area">
-            <div className="episode-sticky" style={{ position: 'sticky', top: '90px' }}>
+            <div className="episode-sticky" style={{ position: 'sticky', top: '80px' }}>
               <EpisodeSelector
                 movieSlug={movie.slug}
                 episodes={movie.episodes}

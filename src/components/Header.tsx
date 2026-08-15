@@ -137,7 +137,7 @@ export const Header: React.FC = () => {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        height: '74px',
+        height: '64px',
         gap: '16px',
       }}>
         
@@ -148,7 +148,7 @@ export const Header: React.FC = () => {
             <img
               src="/logo.png"
               alt="FILMOVE"
-              style={{ height: '38px', width: 'auto', maxHeight: '38px', objectFit: 'contain', display: 'block' }}
+              style={{ height: '34px', width: 'auto', maxHeight: '34px', objectFit: 'contain', display: 'block' }}
             />
           </Link>
 
@@ -1498,7 +1498,7 @@ export const Header: React.FC = () => {
       )}
     </header>
     {pathname !== '/' && (
-      <div style={{ height: '74px', width: '100%', flexShrink: 0 }} aria-hidden="true" />
+      <div style={{ height: '64px', width: '100%', flexShrink: 0 }} aria-hidden="true" />
     )}
   </>
 );
