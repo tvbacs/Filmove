@@ -136,25 +136,21 @@ export async function GET(request: NextRequest) {
   const isFeatured = searchParams.get('featured') === 'true';
 
   try {
-    // ── FEATURED MODE: Danh sách curated phim hot nhất ──
+    // ── FEATURED MODE: Tự động xếp các phim có LƯỢT XEM NHIỀU + ĐÁNH GIÁ CAO NHẤT lên banner 3D ──
     if (isFeatured) {
-      let slugsToFetch: string[];
+      let candidateSlugs: string[] = [];
+
       if (category === 'hh3d') {
-        slugsToFetch = FEATURED_HH3D_SLUGS;
+        candidateSlugs = FEATURED_HH3D_SLUGS;
       } else if (category === 'anime') {
-        slugsToFetch = FEATURED_ANIME_SLUGS;
+        candidateSlugs = FEATURED_ANIME_SLUGS;
       } else {
-        // Xen kẽ HH3D và Anime
-        const maxEach = Math.ceil(limit / 2);
-        slugsToFetch = [
-          ...FEATURED_HH3D_SLUGS.slice(0, maxEach + 2),
-          ...FEATURED_ANIME_SLUGS.slice(0, maxEach + 2),
-        ];
+        candidateSlugs = Array.from(new Set([...FEATURED_HH3D_SLUGS, ...FEATURED_ANIME_SLUGS]));
       }
 
       // Fetch song song tất cả chi tiết phim
       const results = await Promise.allSettled(
-        slugsToFetch.map((slug) => fetchMovieDetail(slug))
+        candidateSlugs.map((slug) => fetchMovieDetail(slug))
       );
 
       const movies = results
@@ -167,9 +163,16 @@ export async function GET(request: NextRequest) {
       // Lọc theo category nếu cần
       const filtered = category === 'all' ? movies : movies.filter((m) => m.category === category);
 
-      // Xếp theo lượt xem thật (views) từ phimapi — view nhiều nhất lên #1
+      // Sắp xếp động: Ưu tiên phim có (Lượt xem thực tế * Điểm đánh giá) cao nhất
       const sorted = [...filtered]
-        .sort((a, b) => (b.views || 0) - (a.views || 0))
+        .sort((a, b) => {
+          const scoreB = (b.views || 0) * (b.rating || 8.0);
+          const scoreA = (a.views || 0) * (a.rating || 8.0);
+          if (scoreB !== scoreA) {
+            return scoreB - scoreA;
+          }
+          return (b.views || 0) - (a.views || 0);
+        })
         .slice(0, limit);
 
       return NextResponse.json({
