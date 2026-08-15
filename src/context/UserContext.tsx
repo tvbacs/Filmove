@@ -55,11 +55,11 @@ interface UserContextType {
 }
 
 const DEFAULT_USER: UserProfile = {
-  username: 'filmove_user',
-  nickname: 'filmove_user',
+  username: '',
+  nickname: '',
   avatar: '',
   avatarFrameId: 'default',
-  cultivationExp: 100,
+  cultivationExp: 0,
   selectedSystemId: 'dau-pha',
   dailyCheckinDate: null,
   consecutiveCheckinDays: 0,
@@ -87,12 +87,14 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     try {
       const savedAuth = localStorage.getItem('filmove_is_logged_in');
-      if (savedAuth === 'true') {
-        setIsLoggedIn(true);
-        const savedUser = localStorage.getItem('filmove_user_profile');
-        if (savedUser) {
-          try {
-            const parsed = JSON.parse(savedUser);
+      const savedUser = localStorage.getItem('filmove_user_profile');
+
+      if (savedAuth === 'true' && savedUser) {
+        try {
+          const parsed = JSON.parse(savedUser);
+          // Chỉ đăng nhập nếu là tài khoản thật (không phải tài khoản mẫu filmove_user)
+          if (parsed.username && parsed.username !== 'filmove_user') {
+            setIsLoggedIn(true);
             // Dọn dẹp triệt để bất kỳ ảnh mock stock cũ nào
             if (parsed.avatar && (parsed.avatar.includes('unsplash.com') || parsed.avatar.includes('images.unsplash.com'))) {
               parsed.avatar = '';
@@ -104,21 +106,34 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
             }
             localStorage.setItem('filmove_user_profile', JSON.stringify(parsed));
             setUserProfile(parsed);
-          } catch (e) {
-            console.error(e);
+
+            const savedWatchlist = localStorage.getItem('filmove_watchlist');
+            if (savedWatchlist) setWatchlist(JSON.parse(savedWatchlist));
+
+            const savedHistory = localStorage.getItem('filmove_watch_history');
+            if (savedHistory) setWatchHistory(JSON.parse(savedHistory));
+          } else {
+            // Xóa sạch dữ liệu mẫu, đưa về trạng thái chưa đăng nhập
+            setIsLoggedIn(false);
+            setUserProfile(DEFAULT_USER);
+            setWatchlist([]);
+            setWatchHistory([]);
+            localStorage.removeItem('filmove_is_logged_in');
+            localStorage.removeItem('filmove_user_profile');
           }
+        } catch (e) {
+          console.error(e);
+          setIsLoggedIn(false);
+          setUserProfile(DEFAULT_USER);
         }
-
-        const savedWatchlist = localStorage.getItem('filmove_watchlist');
-        if (savedWatchlist) setWatchlist(JSON.parse(savedWatchlist));
-
-        const savedHistory = localStorage.getItem('filmove_watch_history');
-        if (savedHistory) setWatchHistory(JSON.parse(savedHistory));
       } else {
         // Chưa đăng nhập thì dọn sạch dữ liệu cũ
+        setIsLoggedIn(false);
         setUserProfile(DEFAULT_USER);
         setWatchlist([]);
         setWatchHistory([]);
+        localStorage.removeItem('filmove_is_logged_in');
+        localStorage.removeItem('filmove_user_profile');
       }
 
       const savedComments = localStorage.getItem('filmove_comments');
@@ -303,10 +318,10 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const loginUser = (username: string) => {
     const cleanUser: UserProfile = {
-      username: username || 'filmove_user',
-      nickname: username || 'filmove_user',
+      username: username || 'Tân_Đạo_Hữu',
+      nickname: username || 'Tân_Đạo_Hữu',
       avatar: '',
-      avatarFrameId: 'luyen-khi',
+      avatarFrameId: 'default',
       cultivationExp: 100,
       selectedSystemId: 'dau-pha',
       dailyCheckinDate: null,
@@ -329,10 +344,10 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const registerUser = (username: string) => {
     const newUser: UserProfile = {
-      username: username || 'filmove_user',
-      nickname: username || 'filmove_user',
+      username: username || 'Tân_Đạo_Hữu',
+      nickname: username || 'Tân_Đạo_Hữu',
       avatar: '',
-      avatarFrameId: 'luyen-khi',
+      avatarFrameId: 'default',
       cultivationExp: 100, // Quà nhập môn +100 EXP
       selectedSystemId: 'dau-pha',
       dailyCheckinDate: null,
