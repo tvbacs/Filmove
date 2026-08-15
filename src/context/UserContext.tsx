@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { UserProfile, CommentItem } from '@/types/cultivation';
 import { WatchHistoryItem } from '@/types/movie';
-import { getUserRankInfo } from '@/data/cultivation';
+import { getUserRankInfo, getAvatarFrame } from '@/data/cultivation';
 import { 
   supabase, 
   fetchUserProfileFromDb, 
@@ -58,7 +58,7 @@ const DEFAULT_USER: UserProfile = {
   username: 'filmove_user',
   nickname: 'filmove_user',
   avatar: '',
-  avatarFrameId: 'luyen-khi',
+  avatarFrameId: 'default',
   cultivationExp: 100,
   selectedSystemId: 'dau-pha',
   dailyCheckinDate: null,
@@ -96,8 +96,13 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
             // Dọn dẹp triệt để bất kỳ ảnh mock stock cũ nào
             if (parsed.avatar && (parsed.avatar.includes('unsplash.com') || parsed.avatar.includes('images.unsplash.com'))) {
               parsed.avatar = '';
-              localStorage.setItem('filmove_user_profile', JSON.stringify(parsed));
             }
+            // Kiểm tra điều kiện EXP của khung viền đã lưu
+            const frame = getAvatarFrame(parsed.avatarFrameId || 'default');
+            if ((parsed.cultivationExp || 0) < frame.requiredExp) {
+              parsed.avatarFrameId = 'default';
+            }
+            localStorage.setItem('filmove_user_profile', JSON.stringify(parsed));
             setUserProfile(parsed);
           } catch (e) {
             console.error(e);
@@ -139,6 +144,11 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 profile.avatar = '';
                 updateUserProfileInDb(session.user.id, { avatar: '' });
               }
+              const frame = getAvatarFrame(profile.avatarFrameId || 'default');
+              if ((profile.cultivationExp || 0) < frame.requiredExp) {
+                profile.avatarFrameId = 'default';
+                updateUserProfileInDb(session.user.id, { avatarFrameId: 'default' });
+              }
               setUserProfile(profile);
               localStorage.setItem('filmove_user_profile', JSON.stringify(profile));
             }
@@ -161,6 +171,11 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
             if (profile.avatar && (profile.avatar.includes('unsplash.com') || profile.avatar.includes('images.unsplash.com'))) {
               profile.avatar = '';
               updateUserProfileInDb(session.user.id, { avatar: '' });
+            }
+            const frame = getAvatarFrame(profile.avatarFrameId || 'default');
+            if ((profile.cultivationExp || 0) < frame.requiredExp) {
+              profile.avatarFrameId = 'default';
+              updateUserProfileInDb(session.user.id, { avatarFrameId: 'default' });
             }
             setUserProfile(profile);
             localStorage.setItem('filmove_user_profile', JSON.stringify(profile));
@@ -437,6 +452,11 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const setAvatarFrame = (frameId: string) => {
     requireAuth(() => {
+      const frame = getAvatarFrame(frameId);
+      if (userProfile.cultivationExp < frame.requiredExp) {
+        showToast(`Cần đạt tối thiểu ${frame.requiredExp.toLocaleString()} EXP để mở khóa "${frame.name}"!`);
+        return;
+      }
       setUserProfile((prev) => {
         const updated = { ...prev, avatarFrameId: frameId };
         localStorage.setItem('filmove_user_profile', JSON.stringify(updated));
@@ -445,7 +465,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
         return updated;
       });
-      showToast('Đã cập nhật khung avatar thành công!');
+      showToast(`Đã trang bị "${frame.name}" thành công!`);
     }, 'Vui lòng đăng nhập để đổi khung avatar!');
   };
 

@@ -43,7 +43,7 @@ export async function fetchUserProfileFromDb(userId: string): Promise<UserProfil
       username: data.username || 'filmove_user',
       nickname: data.nickname || data.username || 'filmove_user',
       avatar: data.avatar || '',
-      avatarFrameId: data.avatar_frame_id || 'luyen-khi',
+      avatarFrameId: data.avatar_frame_id || 'default',
       cultivationExp: data.cultivation_exp || 100,
       selectedSystemId: data.selected_system_id || 'dau-pha',
       dailyCheckinDate: data.daily_checkin_date || null,
