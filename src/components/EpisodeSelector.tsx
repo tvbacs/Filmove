@@ -90,75 +90,79 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
       boxShadow: '0 8px 24px rgba(0,0,0,0.6)',
     }}>
       {/* 1. CHỌN GIỮA [ THUYẾT MINH ] VÀ [ VIETSUB ] */}
-      {isHH3D && (
-        <div style={{
-          display: 'flex',
-          gap: '8px',
-          marginBottom: '18px',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-          paddingBottom: '2px',
-        }}>
-          {/* Tab Thuyết Minh: Tự động Disable nếu phim không có Thuyết Minh */}
-          <button
-            onClick={() => movieHasTM && handleModeChange('thuyet-minh')}
-            disabled={!movieHasTM}
-            title={movieHasTM ? 'Xem bản Thuyết Minh Tiếng Việt' : 'Phim này hiện chưa có bản Thuyết Minh'}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '8px 18px',
-              fontSize: '14px',
-              fontWeight: 800,
-              color: !movieHasTM ? 'rgba(255, 255, 255, 0.25)' : currentMode === 'thuyet-minh' ? '#fff' : 'var(--text-muted)',
-              background: currentMode === 'thuyet-minh' && movieHasTM ? '#222838' : 'transparent',
-              borderBottom: currentMode === 'thuyet-minh' && movieHasTM ? '2.5px solid #f59e0b' : '2.5px solid transparent',
-              borderTop: 'none',
-              borderLeft: 'none',
-              borderRight: 'none',
-              borderRadius: '6px 6px 0 0',
-              cursor: movieHasTM ? 'pointer' : 'not-allowed',
-              opacity: movieHasTM ? 1 : 0.4,
-              transition: 'all 0.2s',
-            }}
-          >
-            <span>Thuyết Minh</span>
-            {!movieHasTM && (
-              <span style={{
-                fontSize: '10px',
-                fontWeight: 700,
-                background: 'rgba(255, 255, 255, 0.08)',
-                color: 'rgba(255, 255, 255, 0.4)',
-                padding: '1px 5px',
-                borderRadius: '3px',
-              }}>
-                Chưa có
-              </span>
-            )}
-          </button>
+      <div style={{
+        display: 'flex',
+        gap: '8px',
+        marginBottom: '18px',
+        borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+        paddingBottom: '2px',
+      }}>
+        {/* Tab Thuyết Minh: Tự động Disable và hiển thị huy hiệu nếu phim không có Thuyết Minh */}
+        <button
+          onClick={() => {
+            if (movieHasTM) {
+              handleModeChange('thuyet-minh');
+            } else {
+              showToast('Phim này hiện chỉ có bản Vietsub, chưa có bản Thuyết Minh');
+            }
+          }}
+          disabled={!movieHasTM}
+          title={movieHasTM ? 'Xem bản Thuyết Minh Tiếng Việt' : 'Phim này hiện chỉ có bản Vietsub'}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            padding: '8px 18px',
+            fontSize: '14px',
+            fontWeight: 800,
+            color: !movieHasTM ? 'rgba(255, 255, 255, 0.25)' : currentMode === 'thuyet-minh' ? '#fff' : 'var(--text-muted)',
+            background: currentMode === 'thuyet-minh' && movieHasTM ? '#222838' : 'transparent',
+            borderBottom: currentMode === 'thuyet-minh' && movieHasTM ? '2.5px solid #f59e0b' : '2.5px solid transparent',
+            borderTop: 'none',
+            borderLeft: 'none',
+            borderRight: 'none',
+            borderRadius: '6px 6px 0 0',
+            cursor: movieHasTM ? 'pointer' : 'not-allowed',
+            opacity: movieHasTM ? 1 : 0.45,
+            transition: 'all 0.2s',
+          }}
+        >
+          <span>Thuyết Minh</span>
+          {!movieHasTM && (
+            <span style={{
+              fontSize: '10px',
+              fontWeight: 700,
+              background: 'rgba(255, 255, 255, 0.08)',
+              color: 'rgba(255, 255, 255, 0.4)',
+              padding: '1px 5px',
+              borderRadius: '3px',
+            }}>
+              Chưa có
+            </span>
+          )}
+        </button>
 
-          {/* Tab Vietsub */}
-          <button
-            onClick={() => handleModeChange('vietsub')}
-            style={{
-              padding: '8px 18px',
-              fontSize: '14px',
-              fontWeight: 800,
-              color: currentMode === 'vietsub' ? '#fff' : 'var(--text-muted)',
-              background: currentMode === 'vietsub' ? '#222838' : 'transparent',
-              borderBottom: currentMode === 'vietsub' ? '2.5px solid #f59e0b' : '2.5px solid transparent',
-              borderTop: 'none',
-              borderLeft: 'none',
-              borderRight: 'none',
-              borderRadius: '6px 6px 0 0',
-              cursor: 'pointer',
-              transition: 'all 0.2s',
-            }}
-          >
-            Vietsub
-          </button>
-        </div>
-      )}
+        {/* Tab Vietsub */}
+        <button
+          onClick={() => handleModeChange('vietsub')}
+          style={{
+            padding: '8px 18px',
+            fontSize: '14px',
+            fontWeight: 800,
+            color: currentMode === 'vietsub' ? '#fff' : 'var(--text-muted)',
+            background: currentMode === 'vietsub' ? '#222838' : 'transparent',
+            borderBottom: currentMode === 'vietsub' ? '2.5px solid #f59e0b' : '2.5px solid transparent',
+            borderTop: 'none',
+            borderLeft: 'none',
+            borderRight: 'none',
+            borderRadius: '6px 6px 0 0',
+            cursor: 'pointer',
+            transition: 'all 0.2s',
+          }}
+        >
+          Vietsub
+        </button>
+      </div>
 
       {/* Header Danh Sách Tập & Chunks */}
       <div style={{

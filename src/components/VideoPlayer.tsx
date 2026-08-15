@@ -22,7 +22,9 @@ import {
   Check,
   Tv,
   Scan,
-  PictureInPicture2
+  PictureInPicture2,
+  History,
+  X
 } from 'lucide-react';
 
 interface VideoPlayerProps {
@@ -62,7 +64,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const playerContainerRef = useRef<HTMLDivElement>(null);
   const hlsRef = useRef<Hls | null>(null);
 
-  const { saveWatchProgress, addCultivationExp, showToast } = useUser();
+  const { saveWatchProgress, addCultivationExp, showToast, watchHistory } = useUser();
 
   // Nguồn phát thực tế của tập phim (Không hardcode 4K nếu phim không có)
   const availableSources: EpisodeSource[] = (sources && sources.length > 0)
@@ -146,6 +148,44 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     }
   };
 
+  const [resumePrompt, setResumePrompt] = useState<{
+    savedTime: number;
+    formattedTime: string;
+  } | null>(null);
+
+  const prevSourceUrlRef = useRef<string>('');
+
+  // Kiểm tra lịch sử xem để hiện popup "Tiếp tục xem / Xem từ đầu"
+  useEffect(() => {
+    if (!movieSlug || !episode?.episodeNumber) {
+      setResumePrompt(null);
+      return;
+    }
+
+    const existing = watchHistory.find(
+      (h) => h.movieSlug === movieSlug && h.episodeNumber === episode.episodeNumber
+    );
+
+    if (existing && existing.currentTimeSeconds > 15 && (!existing.durationSeconds || existing.currentTimeSeconds < existing.durationSeconds - 25)) {
+      const mins = Math.floor(existing.currentTimeSeconds / 60);
+      const secs = existing.currentTimeSeconds % 60;
+      const formatted = `${mins} phút ${secs < 10 ? '0' : ''}${secs}s`;
+
+      setResumePrompt({
+        savedTime: existing.currentTimeSeconds,
+        formattedTime: formatted,
+      });
+
+      const timer = setTimeout(() => {
+        setResumePrompt(null);
+      }, 15000);
+
+      return () => clearTimeout(timer);
+    } else {
+      setResumePrompt(null);
+    }
+  }, [movieSlug, episode?.episodeNumber, watchHistory]);
+
   useEffect(() => {
     if (availableSources && availableSources[0]) {
       setSelectedSource(availableSources[0]);
@@ -153,7 +193,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   }, [episode?.id, episode?.episodeNumber, episode?.videoUrl, sources]);
 
   // Initialize HLS stream on video element with buffering detection and recovery
-  const loadStream = useCallback((url: string) => {
+  const loadStream = useCallback((url: string, seekTime: number = 0, shouldAutoPlay: boolean = false) => {
     const video = videoRef.current;
     if (!video || !url) return;
 
@@ -179,6 +219,22 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       setIsBuffering(false);
     }, 3500);
 
+    const onMediaReady = () => {
+      clearTimeout(bufferSafetyTimer);
+      setIsBuffering(false);
+      if (seekTime > 0) {
+        try {
+          video.currentTime = seekTime;
+        } catch (e) {
+          console.warn('Seek error on source change:', e);
+        }
+      }
+      if (shouldAutoPlay) {
+        video.play().catch(() => {});
+        setIsPlaying(true);
+      }
+    };
+
     if (Hls.isSupported() && (streamUrl.includes('.m3u8') || !video.canPlayType('application/vnd.apple.mpegurl'))) {
       const hls = new Hls({
         enableWorker: true,
@@ -199,8 +255,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       });
 
       hls.on(Hls.Events.MANIFEST_PARSED, (_event, data) => {
-        clearTimeout(bufferSafetyTimer);
-        setIsBuffering(false);
+        onMediaReady();
         if (data.levels && data.levels.length > 0) {
           const list = data.levels.map((lvl, idx) => ({
             label: `${lvl.height}p ${lvl.height >= 1080 ? 'Full HD' : lvl.height >= 720 ? 'HD' : ''}`.trim(),
@@ -247,12 +302,21 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       clearTimeout(bufferSafetyTimer);
       setIsBuffering(false);
       video.src = streamUrl;
+      onMediaReady();
     }
   }, []);
 
   useEffect(() => {
     if (selectedSource?.streamUrl) {
-      loadStream(selectedSource.streamUrl);
+      if (prevSourceUrlRef.current && prevSourceUrlRef.current !== selectedSource.streamUrl) {
+        // Đổi server / đổi Thuyết Minh / Vietsub: giữ nguyên tiến độ đang xem dở
+        const currentTimePos = videoRef.current ? videoRef.current.currentTime : 0;
+        const wasPlaying = isPlaying;
+        loadStream(selectedSource.streamUrl, currentTimePos, wasPlaying);
+      } else {
+        loadStream(selectedSource.streamUrl);
+      }
+      prevSourceUrlRef.current = selectedSource.streamUrl;
     }
     return () => {
       if (hlsRef.current) {
@@ -720,6 +784,122 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
               }}
             >
               Đang tải dữ liệu...
+            </div>
+          </div>
+        )}
+
+        {/* Floating Resume Playback Banner Overlay */}
+        {resumePrompt && (
+          <div
+            style={{
+              position: 'absolute',
+              bottom: isIntroSkappable ? '135px' : '85px',
+              left: '20px',
+              background: 'rgba(15, 15, 15, 0.95)',
+              border: '1px solid rgba(245, 158, 11, 0.5)',
+              boxShadow: '0 8px 30px rgba(0,0,0,0.85), 0 0 15px rgba(245,158,11,0.2)',
+              borderRadius: '10px',
+              padding: '12px 18px',
+              zIndex: 35,
+              display: 'flex',
+              alignItems: 'center',
+              gap: '14px',
+              backdropFilter: 'blur(12px)',
+              animation: 'fadeIn 0.3s ease-out',
+              flexWrap: 'wrap',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div style={{
+                width: '30px',
+                height: '30px',
+                borderRadius: '8px',
+                background: 'rgba(245, 158, 11, 0.15)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}>
+                <History size={16} color="#f59e0b" />
+              </div>
+              <div style={{ fontSize: '13px', color: '#ffffff', fontWeight: 600 }}>
+                Bạn đã xem đến <span style={{ color: '#f59e0b', fontWeight: 800 }}>{resumePrompt.formattedTime}</span>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <button
+                onClick={() => {
+                  if (videoRef.current) {
+                    videoRef.current.currentTime = resumePrompt.savedTime;
+                    videoRef.current.play().catch(() => {});
+                    setIsPlaying(true);
+                    showToast(`Tiếp tục xem từ ${resumePrompt.formattedTime}`);
+                  }
+                  setResumePrompt(null);
+                }}
+                style={{
+                  background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+                  color: '#000',
+                  border: 'none',
+                  padding: '7px 14px',
+                  borderRadius: '6px',
+                  fontSize: '12px',
+                  fontWeight: 800,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  boxShadow: '0 2px 10px rgba(245, 158, 11, 0.4)',
+                }}
+              >
+                <Play size={13} fill="#000" color="#000" />
+                <span>Xem Tiếp</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  if (videoRef.current) {
+                    videoRef.current.currentTime = 0;
+                    videoRef.current.play().catch(() => {});
+                    setIsPlaying(true);
+                  }
+                  setResumePrompt(null);
+                  showToast('Xem lại từ đầu (00:00)');
+                }}
+                style={{
+                  background: 'rgba(255, 255, 255, 0.12)',
+                  color: '#ffffff',
+                  border: 'none',
+                  padding: '7px 12px',
+                  borderRadius: '6px',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                }}
+              >
+                <RotateCcw size={13} />
+                <span>Xem Từ Đầu</span>
+              </button>
+
+              <button
+                onClick={() => setResumePrompt(null)}
+                style={{
+                  background: 'transparent',
+                  color: '#94a3b8',
+                  border: 'none',
+                  padding: '4px',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+                title="Đóng"
+              >
+                <X size={16} />
+              </button>
             </div>
           </div>
         )}
