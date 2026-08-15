@@ -176,7 +176,7 @@ export async function fetchRealMoviesList(
           status: isFull ? 'completed' : 'ongoing',
           totalEpisodes: totalEp,
           currentEpisode: currentEp > 0 ? currentEp : 1,
-          views: (item.view && item.view > 1000) ? item.view : getDeterministicViews(item.slug, currentEp, item.year),
+          views: typeof item.view === 'number' ? item.view : 0,
           overview: `${item.name} (${item.origin_name}). Bản chiếu chất lượng cao chuẩn ${item.quality || '4K/FHD'} ${item.lang || 'Vietsub'}.`,
           director: 'Đang cập nhật',
           studio: detectedCat === 'hh3d' ? 'Tencent Video / Bilibili' : 'MAPPA / ufotable',
@@ -189,7 +189,32 @@ export async function fetchRealMoviesList(
         ? mappedMovies 
         : mappedMovies.filter((m) => m.category === category);
 
-      const finalMovies = (filtered.length > 0 ? filtered : mappedMovies).slice(0, limit);
+      const targetMovies = (filtered.length > 0 ? filtered : mappedMovies).slice(0, limit);
+
+      // Gọi API song song (Promise.all) lấy trực tiếp số lượt xem (view) thật từ API của từng bộ phim
+      const finalMovies = await Promise.all(
+        targetMovies.map(async (movie) => {
+          try {
+            const detailRes = await fetch(`${API_BASE_URL}/phim/${movie.slug}`, {
+              next: { revalidate: 3600 },
+              headers: { 'Content-Type': 'application/json' },
+            });
+            if (detailRes.ok) {
+              const detailJson = await detailRes.json();
+              const realView = detailJson?.movie?.view;
+              const tmdbVote = detailJson?.movie?.tmdb?.vote_average;
+              return {
+                ...movie,
+                views: typeof realView === 'number' ? realView : (movie.views || 0),
+                rating: tmdbVote ? Number(tmdbVote.toFixed(1)) : (movie.rating || 8.5),
+              };
+            }
+          } catch {
+            // fallback
+          }
+          return movie;
+        })
+      );
 
       return {
         movies: finalMovies,
@@ -374,7 +399,7 @@ export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> 
         status: movieData.status === 'completed' || movieData.episode_current?.toLowerCase().includes('full') ? 'completed' : 'ongoing',
         totalEpisodes: parsedTotal > 0 ? parsedTotal : formattedEpisodes.length || 24,
         currentEpisode: parsedCurrent > 0 ? parsedCurrent : formattedEpisodes.length || 1,
-        views: (movieData.view && movieData.view > 1000) ? movieData.view : getDeterministicViews(movieData.slug, parsedCurrent, movieData.year),
+        views: typeof movieData.view === 'number' ? movieData.view : 0,
         overview: cleanHtml(movieData.content) || `${movieData.name} - Xem phim hoạt hình và anime chất lượng cao trên Filmove.`,
         director: movieData.director?.join(', ') || 'Đang cập nhật',
         studio: detectedCat === 'hh3d' ? 'Tencent Video / Bilibili / Xuanji' : 'ufotable / MAPPA / Toei Animation',

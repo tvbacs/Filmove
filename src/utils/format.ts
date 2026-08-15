@@ -5,7 +5,7 @@
  * - Dưới 1.000: hiển thị số nguyên chính xác (vd: 850 lượt xem)
  */
 export function formatViews(views: number | undefined): string {
-  const count = (typeof views === 'number' && views > 0) ? views : 128500;
+  const count = typeof views === 'number' ? views : 0;
   if (count >= 1_000_000) {
     const m = (count / 1_000_000).toFixed(1).replace(/\.0$/, '');
     return `${m}M lượt xem`;
@@ -20,10 +20,10 @@ export function formatViews(views: number | undefined): string {
  * Format số lượt xem rút gọn cho Card / Badge nhỏ:
  * - >= 1.000.000: "1.5M" / "12M"
  * - >= 10.000: "450K" / "85K"
- * - < 10.000: "8.500" / "950"
+ * - < 10.000: "8.500" / "950" / "484"
  */
 export function formatViewsShort(views: number | undefined): string {
-  const count = (typeof views === 'number' && views > 0) ? views : 128500;
+  const count = typeof views === 'number' ? views : 0;
   if (count >= 1_000_000) {
     const m = (count / 1_000_000).toFixed(1).replace(/\.0$/, '');
     return `${m}M`;
