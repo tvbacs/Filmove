@@ -83,12 +83,10 @@ export const SeasonPartSelector: React.FC<SeasonPartSelectorProps> = ({
                 fontSize: '13.5px',
                 fontWeight: isCurrent ? 800 : 600,
                 textDecoration: 'none',
-                background: isCurrent 
-                  ? 'rgba(245, 158, 11, 0.12)' 
-                  : '#1c1c1e',
-                color: isCurrent ? '#f59e0b' : '#e2e8f0',
-                border: isCurrent ? '1.5px solid #f59e0b' : 'none',
-                boxShadow: isCurrent ? '0 0 16px rgba(245, 158, 11, 0.25)' : 'none',
+                background: '#1c1c1e',
+                color: isCurrent ? '#f59e0b' : '#cbd5e1',
+                border: 'none',
+                boxShadow: 'none',
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -97,15 +95,15 @@ export const SeasonPartSelector: React.FC<SeasonPartSelectorProps> = ({
                 cursor: 'pointer',
               }}
               onMouseEnter={(e) => {
+                e.currentTarget.style.background = '#27272a';
                 if (!isCurrent) {
-                  e.currentTarget.style.background = '#2a2a2d';
                   e.currentTarget.style.color = '#ffffff';
                 }
               }}
               onMouseLeave={(e) => {
+                e.currentTarget.style.background = '#1c1c1e';
                 if (!isCurrent) {
-                  e.currentTarget.style.background = '#1c1c1e';
-                  e.currentTarget.style.color = '#e2e8f0';
+                  e.currentTarget.style.color = '#cbd5e1';
                 }
               }}
             >
