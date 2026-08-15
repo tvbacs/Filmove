@@ -620,10 +620,17 @@ export const Header: React.FC = () => {
             /* Khi CHƯA ĐĂNG NHẬP: Nút Icon Đăng Nhập Tròn Vàng Cam */
             <button
               onClick={() => setIsAuthModalOpen(true)}
+              className="header-login-btn"
               style={{
                 width: '38px',
                 height: '38px',
+                minWidth: '38px',
+                minHeight: '38px',
+                maxWidth: '38px',
+                maxHeight: '38px',
                 borderRadius: '50%',
+                padding: 0,
+                boxSizing: 'border-box',
                 background: 'linear-gradient(135deg, #f59e0b, #d97706)',
                 color: '#000',
                 display: 'flex',
@@ -645,7 +652,7 @@ export const Header: React.FC = () => {
                 e.currentTarget.style.transform = 'translateY(0)';
               }}
             >
-              <LogIn size={17} color="#000" />
+              <LogIn size={18} color="#000" style={{ flexShrink: 0 }} />
             </button>
           ) : isMounted && isLoggedIn ? (
             /* Khi ĐÃ ĐĂNG NHẬP: Profile Avatar + Rank + EXP */
