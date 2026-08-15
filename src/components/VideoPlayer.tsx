@@ -467,12 +467,6 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     video.currentTime = Math.max(0, Math.min(video.duration, video.currentTime + seconds));
   };
 
-  const handleSkipIntro = () => {
-    const video = videoRef.current;
-    if (!video || !episode?.skipIntroSeconds) return;
-    video.currentTime = episode.skipIntroSeconds;
-  };
-
   const toggleMute = () => {
     const video = videoRef.current;
     if (!video) return;
@@ -665,8 +659,6 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     return `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
   };
 
-  const isIntroSkappable = episode?.skipIntroSeconds && currentTime < episode.skipIntroSeconds;
-
   return (
     <div style={{ width: '100%', position: 'relative' }}>
       {/* Lights Off Full Backdrop Overlay */}
@@ -814,7 +806,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           <div
             style={{
               position: 'absolute',
-              bottom: isIntroSkappable ? '135px' : '85px',
+              bottom: '85px',
               left: '20px',
               background: 'rgba(15, 15, 15, 0.95)',
               border: '1px solid rgba(245, 158, 11, 0.5)',
@@ -925,35 +917,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           </div>
         )}
 
-        {/* Skip Intro Button (Thuần Trắng / Kính Mờ Tối Giản) */}
-        {isIntroSkappable && (
-          <button
-            onClick={handleSkipIntro}
-            style={{
-              position: 'absolute',
-              bottom: '75px',
-              left: '20px',
-              background: 'rgba(255, 255, 255, 0.18)',
-              color: '#ffffff',
-              border: '1px solid rgba(255, 255, 255, 0.35)',
-              padding: '8px 16px',
-              borderRadius: '999px',
-              fontSize: '13px',
-              fontWeight: 800,
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              cursor: 'pointer',
-              boxShadow: '0 4px 20px rgba(0, 0, 0, 0.7)',
-              backdropFilter: 'blur(8px)',
-              zIndex: 20,
-              transition: 'transform 0.2s',
-            }}
-          >
-            <FastForward size={16} fill="#ffffff" color="#ffffff" />
-            <span>Bỏ Qua Đoạn Mở Đầu (+{episode.skipIntroSeconds}s)</span>
-          </button>
-        )}
+
 
         {/* Controls Overlay (Click nền trống để ẩn/hiện điều khiển) */}
         <div 
