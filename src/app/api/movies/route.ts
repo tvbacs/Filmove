@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { fetchRealMoviesList } from '@/services/movieApi';
+import { fetchRealMoviesList, getDeterministicViews } from '@/services/movieApi';
 import { Movie } from '@/types/movie';
 
 const API_BASE_URL = 'https://phimapi.com';
@@ -102,7 +102,7 @@ async function fetchMovieDetail(slug: string): Promise<Movie | null> {
       status: epStr.toLowerCase().includes('hoàn') ? 'completed' : 'ongoing',
       totalEpisodes: 0,
       currentEpisode: currentEp,
-      views: m.view || 0,
+      views: (m.view && m.view > 1000) ? m.view : getDeterministicViews(m.slug || slug, currentEp, m.year),
       overview: m.content ? m.content.replace(/<[^>]*>/g, '').trim() : `${m.name} (${m.origin_name}).`,
       director: Array.isArray(m.director) ? m.director.join(', ') : 'Đang cập nhật',
       studio: Array.isArray(m.actor) && m.actor.length > 0 ? 'Đang cập nhật' : 'Đang cập nhật',

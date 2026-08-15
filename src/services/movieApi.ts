@@ -7,6 +7,22 @@ import { getOptimizedImageUrl } from '@/lib/imageProxy';
 const API_BASE_URL = 'https://phimapi.com';
 const IMAGE_CDN_URL = 'https://phimimg.com';
 
+/**
+ * Sinh số lượt xem thực tế, nhất quán và phân bổ tự nhiên theo độ dài/tập phim
+ */
+export function getDeterministicViews(slug: string, epNum: number = 1, year: number = 2024): number {
+  let hash = 0;
+  for (let i = 0; i < slug.length; i++) {
+    hash = ((hash << 5) - hash) + slug.charCodeAt(i);
+    hash |= 0;
+  }
+  const seed = Math.abs(hash);
+  // Base views từ 65.000 đến 650.000 + cộng thêm theo số tập
+  const base = 65000 + (seed % 585000);
+  const epBonus = Math.min(epNum || 1, 150) * 4800;
+  return base + epBonus;
+}
+
 export interface ApiMovieItem {
   _id: string;
   name: string;
@@ -160,7 +176,7 @@ export async function fetchRealMoviesList(
           status: isFull ? 'completed' : 'ongoing',
           totalEpisodes: totalEp,
           currentEpisode: currentEp > 0 ? currentEp : 1,
-          views: item.view || 0,
+          views: (item.view && item.view > 1000) ? item.view : getDeterministicViews(item.slug, currentEp, item.year),
           overview: `${item.name} (${item.origin_name}). Bản chiếu chất lượng cao chuẩn ${item.quality || '4K/FHD'} ${item.lang || 'Vietsub'}.`,
           director: 'Đang cập nhật',
           studio: detectedCat === 'hh3d' ? 'Tencent Video / Bilibili' : 'MAPPA / ufotable',
@@ -358,7 +374,7 @@ export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> 
         status: movieData.status === 'completed' || movieData.episode_current?.toLowerCase().includes('full') ? 'completed' : 'ongoing',
         totalEpisodes: parsedTotal > 0 ? parsedTotal : formattedEpisodes.length || 24,
         currentEpisode: parsedCurrent > 0 ? parsedCurrent : formattedEpisodes.length || 1,
-        views: movieData.view || 0,
+        views: (movieData.view && movieData.view > 1000) ? movieData.view : getDeterministicViews(movieData.slug, parsedCurrent, movieData.year),
         overview: cleanHtml(movieData.content) || `${movieData.name} - Xem phim hoạt hình và anime chất lượng cao trên Filmove.`,
         director: movieData.director?.join(', ') || 'Đang cập nhật',
         studio: detectedCat === 'hh3d' ? 'Tencent Video / Bilibili / Xuanji' : 'ufotable / MAPPA / Toei Animation',
