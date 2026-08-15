@@ -22,19 +22,25 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
   nextEpisode,
 }) => {
   const [isTheaterMode, setIsTheaterMode] = useState(false);
-  const movieHasTM = Boolean(movie.hasThuyetMinh ?? movie.episodes.some((e) => e.hasThuyetMinh));
-  const epHasTM = Boolean(currentEp.hasThuyetMinh);
+  const movieHasTM = Boolean(movie.hasThuyetMinh ?? movie.episodes?.some((e) => e.hasThuyetMinh));
+  const epHasTM = Boolean(currentEp?.hasThuyetMinh);
 
   const [audioMode, setAudioMode] = useState<'thuyet-minh' | 'vietsub'>(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('filmove_audio_mode');
-      if (saved === 'thuyet-minh' && movieHasTM) return 'thuyet-minh';
+      if (saved === 'thuyet-minh' && movieHasTM && epHasTM) return 'thuyet-minh';
     }
-    return movieHasTM ? 'thuyet-minh' : 'vietsub';
+    return (movieHasTM && epHasTM) ? 'thuyet-minh' : 'vietsub';
   });
 
-  // Tự động fallback về Vietsub nếu tập hiện tại không có Thuyết Minh
-  const effectiveAudioMode = (audioMode === 'thuyet-minh' && !epHasTM) ? 'vietsub' : audioMode;
+  // Tự động chuyển về Vietsub nếu tập hiện tại không có bản Thuyết Minh
+  React.useEffect(() => {
+    if (audioMode === 'thuyet-minh' && !epHasTM) {
+      setAudioMode('vietsub');
+    }
+  }, [epHasTM, audioMode]);
+
+  const effectiveAudioMode = (audioMode === 'thuyet-minh' && epHasTM) ? 'thuyet-minh' : 'vietsub';
 
   // Lấy danh sách nguồn phát khớp chính xác với chế độ Thuyết Minh / Vietsub đang chọn
   const activeSources = React.useMemo(() => {

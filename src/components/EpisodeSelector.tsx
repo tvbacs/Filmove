@@ -38,11 +38,12 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
     return movieHasTM ? 'thuyet-minh' : 'vietsub';
   });
 
-  const currentMode = activeMode !== undefined ? activeMode : internalMode;
+  // Nếu phim không có Thuyết Minh, luôn hiển thị tab Vietsub là active
+  const currentMode = movieHasTM ? (activeMode !== undefined ? activeMode : internalMode) : 'vietsub';
 
   const handleModeChange = (mode: 'thuyet-minh' | 'vietsub') => {
     if (mode === 'thuyet-minh' && !movieHasTM) {
-      showToast('Bộ phim này hiện chưa có bản Thuyết Minh');
+      showToast('Phim này trên máy chủ API hiện chỉ có bản Vietsub, chưa có bản Thuyết Minh');
       return;
     }
     if (onModeChange) {
@@ -55,7 +56,7 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
     } catch (e) {
       console.error(e);
     }
-    showToast(`Đã chọn bản: ${mode === 'thuyet-minh' ? 'Thuyết Minh Tiếng Việt' : 'Phụ Đề Vietsub'}`);
+    showToast(`Đã chuyển sang: ${mode === 'thuyet-minh' ? 'Bản Thuyết Minh Tiếng Việt' : 'Bản Phụ Đề Vietsub'}`);
   };
 
   const CHUNK_SIZE = 50;
