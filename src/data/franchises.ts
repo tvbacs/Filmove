@@ -146,6 +146,56 @@ export const FRANCHISE_GROUPS: FranchiseGroup[] = [
       { id: 'opm-s3', name: 'Mùa 3: Saitama vs Garou', slug: 'one-punch-man-season-3', releaseYear: 2025 },
     ],
   },
+
+  // 11. Thất Nghiệp Chuyển Sinh (Mushoku Tensei: Jobless Reincarnation)
+  {
+    id: 'franchise-mushoku-tensei',
+    name: 'Thất Nghiệp Chuyển Sinh',
+    keywords: ['that-nghiep-chuyen-sinh', 'that nghiep chuyen sinh', 'mushoku tensei', 'mushoku-tensei', 'rudeus'],
+    parts: [
+      { id: 'mushoku-s1', name: 'Phần 1', slug: 'that-nghiep-chuyen-sinh-phan-1', releaseYear: 2021 },
+      { id: 'mushoku-s2', name: 'Phần 2', slug: 'that-nghiep-chuyen-sinh-phan-2', releaseYear: 2023 },
+      { id: 'mushoku-s3', name: 'Phần 3', slug: 'that-nghiep-chuyen-sinh-phan-3', releaseYear: 2026 },
+    ],
+  },
+
+  // 12. Đại Chiến Titan (Attack on Titan / Shingeki no Kyojin)
+  {
+    id: 'franchise-aot',
+    name: 'Đại Chiến Titan',
+    keywords: ['attack-on-titan', 'attack on titan', 'shingeki-no-kyojin', 'shingeki no kyojin', 'dai-chien-titan', 'dai chien titan', 'eren'],
+    parts: [
+      { id: 'aot-s1', name: 'Mùa 1', slug: 'dai-chien-titan-phan-1', releaseYear: 2013 },
+      { id: 'aot-s2', name: 'Mùa 2', slug: 'dai-chien-titan-phan-2', releaseYear: 2017 },
+      { id: 'aot-s3', name: 'Mùa 3', slug: 'dai-chien-titan-phan-3', releaseYear: 2018 },
+      { id: 'aot-final', name: 'Mùa Cuối (The Final Season)', slug: 'dai-chien-titan-mua-cuoi', releaseYear: 2020 },
+    ],
+  },
+
+  // 13. Re:Zero - Bắt Đầu Lại Ở Thế Giới Khác
+  {
+    id: 'franchise-rezero',
+    name: 'Re:Zero',
+    keywords: ['rezero', 're-zero', 're:zero', 'subaru', 'rem', 'emilia'],
+    parts: [
+      { id: 'rezero-s1', name: 'Mùa 1', slug: 're-zero-kara-hajimeru-isekai-seikatsu', releaseYear: 2016 },
+      { id: 'rezero-s2', name: 'Mùa 2', slug: 're-zero-kara-hajimeru-isekai-seikatsu-phan-2', releaseYear: 2020 },
+      { id: 'rezero-s3', name: 'Mùa 3', slug: 're-zero-kara-hajimeru-isekai-seikatsu-phan-3', releaseYear: 2024 },
+    ],
+  },
+
+  // 14. Overlord
+  {
+    id: 'franchise-overlord',
+    name: 'Overlord',
+    keywords: ['overlord', 'ainz ooal gown', 'momonga'],
+    parts: [
+      { id: 'overlord-s1', name: 'Mùa 1', slug: 'overlord-phan-1', releaseYear: 2015 },
+      { id: 'overlord-s2', name: 'Mùa 2', slug: 'overlord-phan-2', releaseYear: 2018 },
+      { id: 'overlord-s3', name: 'Mùa 3', slug: 'overlord-phan-3', releaseYear: 2018 },
+      { id: 'overlord-s4', name: 'Mùa 4', slug: 'overlord-phan-4', releaseYear: 2022 },
+    ],
+  },
 ];
 
 /**

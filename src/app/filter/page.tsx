@@ -439,10 +439,10 @@ function FilterContent() {
                       borderRadius: '8px',
                       fontSize: '13px',
                       fontWeight: 800,
-                      background: isActive ? 'linear-gradient(135deg, #06b6d4, #3b82f6)' : '#121212',
+                      background: isActive ? 'linear-gradient(135deg, #f59e0b, #d97706)' : '#121212',
                       border: 'none',
-                      color: isActive ? '#000' : 'var(--text-secondary)',
-                      boxShadow: isActive ? '0 0 14px rgba(6, 182, 212, 0.4)' : 'none',
+                      color: isActive ? '#000000' : 'var(--text-secondary)',
+                      boxShadow: isActive ? '0 0 14px rgba(245, 158, 11, 0.45)' : 'none',
                       cursor: 'pointer',
                     }}
                   >
