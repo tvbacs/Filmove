@@ -160,6 +160,12 @@ export const UpcomingMoviesSection: React.FC = () => {
                   src={movie.backdropUrl || movie.posterUrl}
                   alt={movie.title}
                   loading="lazy"
+                  onError={(e) => {
+                    const target = e.currentTarget;
+                    if (target.src !== movie.posterUrl) {
+                      target.src = movie.posterUrl;
+                    }
+                  }}
                   style={{
                     width: '100%',
                     height: '100%',
