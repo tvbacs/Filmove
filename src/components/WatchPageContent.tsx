@@ -7,6 +7,7 @@ import { VideoPlayer } from '@/components/VideoPlayer';
 import { EpisodeSelector } from '@/components/EpisodeSelector';
 import { CommentSection } from '@/components/CommentSection';
 import { SeasonPartSelector } from '@/components/SeasonPartSelector';
+import { getSeasonsForMovie } from '@/data/franchises';
 
 interface WatchPageContentProps {
   movie: Movie;
@@ -97,11 +98,15 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
       </nav>
 
       {/* Seasons / Multi-part Selector (Chuyển Mùa / Phần Nhanh) */}
-      {movie.seasons && movie.seasons.length > 1 && (
-        <div style={{ marginBottom: '20px' }}>
-          <SeasonPartSelector currentSlug={movie.slug} seasons={movie.seasons} mode="watch" />
-        </div>
-      )}
+      {(() => {
+        const effectiveSeasons = getSeasonsForMovie(movie.slug, movie.title) || movie.seasons;
+        if (!effectiveSeasons || effectiveSeasons.length <= 1) return null;
+        return (
+          <div style={{ marginBottom: '20px' }}>
+            <SeasonPartSelector currentSlug={movie.slug} seasons={effectiveSeasons} mode="watch" />
+          </div>
+        );
+      })()}
 
       {/* 1. KHI BẬT CHẾ ĐỘ MỞ RỘNG RẠP CHIẾU (THEATER MODE) */}
       {isTheaterMode ? (
