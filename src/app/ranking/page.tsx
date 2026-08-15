@@ -182,13 +182,22 @@ export default function RankingPage() {
                       width: '44px',
                       height: '44px',
                       borderRadius: '50%',
-                      backgroundImage: `url(${user.avatar})`,
+                      backgroundImage: user.avatar ? `url(${user.avatar})` : 'none',
+                      backgroundColor: user.avatar ? 'transparent' : '#27272a',
                       backgroundSize: 'cover',
                       backgroundPosition: 'center',
                       border: `2px solid ${rankInfo.currentTier.badgeColor}`,
                       boxShadow: `0 0 10px ${rankInfo.currentTier.glowColor}`,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      color: '#ffffff',
+                      fontWeight: 800,
+                      fontSize: '17px',
                       flexShrink: 0,
-                    }} />
+                    }}>
+                      {!user.avatar && (user.name?.[0] || 'U').toUpperCase()}
+                    </div>
 
                     {/* Name & Title */}
                     <div>

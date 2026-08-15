@@ -40,10 +40,10 @@ export async function fetchUserProfileFromDb(userId: string): Promise<UserProfil
     if (error || !data) return null;
 
     return {
-      username: data.username,
-      nickname: data.nickname || 'Đạo Hữu Vô Danh',
-      avatar: data.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-      avatarFrameId: data.avatar_frame_id || 'di-hoa',
+      username: data.username || 'filmove_user',
+      nickname: data.nickname || data.username || 'filmove_user',
+      avatar: data.avatar || '',
+      avatarFrameId: data.avatar_frame_id || 'luyen-khi',
       cultivationExp: data.cultivation_exp || 100,
       selectedSystemId: data.selected_system_id || 'dau-pha',
       dailyCheckinDate: data.daily_checkin_date || null,
