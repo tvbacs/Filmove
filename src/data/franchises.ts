@@ -8,146 +8,21 @@ export interface FranchiseGroup {
 }
 
 export const FRANCHISE_GROUPS: FranchiseGroup[] = [
-  // 1. Lúc Đó Tôi Đã Chuyển Sinh Thành Slime (That Time I Got Reincarnated As A Slime)
+  // 1. Lúc Đó Tôi Đã Chuyển Sinh Thành Slime
   {
     id: 'franchise-slime',
     name: 'Chuyển Sinh Thành Slime',
-    keywords: ['slime', 'tensei shitara slime', 'chuyen-sinh-thanh-slime'],
+    keywords: ['slime', 'tensei shitara slime', 'chuyen-sinh-thanh-slime', 'luc-do-toi-da-chuyen-sinh-thanh-slime'],
     parts: [
-      { id: 'slime-s1', name: 'Phần 1', slug: 'luc-do-toi-da-chuyen-sinh-thanh-slime', releaseYear: 2018 },
-      { id: 'slime-ova', name: 'Phần OVA', slug: 'luc-do-toi-da-chuyen-sinh-thanh-slime-ova', releaseYear: 2019 },
-      { id: 'slime-s2-p1', name: 'Phần 2 – Part 1', slug: 'luc-do-toi-da-chuyen-sinh-thanh-slime-phan-2', releaseYear: 2021 },
-      { id: 'slime-s2-p2', name: 'Phần 2 – Part 2', slug: 'luc-do-toi-da-chuyen-sinh-thanh-slime-phan-2-part-2', releaseYear: 2021 },
-      { id: 'slime-spinoff', name: 'Phần Ngoại Truyện', slug: 'tensura-nikki-nhat-ky-slime', releaseYear: 2021 },
-      { id: 'slime-movie', name: 'Phần Movie: Scarlet Bond', slug: 'chuyen-sinh-thanh-slime-movie-scarlet-bond', releaseYear: 2022 },
+      { id: 'slime-s1', name: 'Phần 1', slug: 'luc-do-toi-da-chuyen-sinh-thanh-slime-phan-1', releaseYear: 2018 },
+      { id: 'slime-s2', name: 'Phần 2', slug: 'luc-do-toi-da-chuyen-sinh-thanh-slime-phan-2', releaseYear: 2021 },
       { id: 'slime-s3', name: 'Phần 3', slug: 'luc-do-toi-da-chuyen-sinh-thanh-slime-phan-3', releaseYear: 2024 },
       { id: 'slime-s4', name: 'Phần 4', slug: 'luc-do-toi-da-chuyen-sinh-thanh-slime-phan-4', releaseYear: 2026 },
+      { id: 'slime-movie', name: 'Movie: Nước Mắt Đại Dương', slug: 'luc-do-toi-chuyen-sinh-thanh-slime-nuoc-mat-dai-duong', releaseYear: 2024 },
     ],
   },
 
-  // 2. Đấu Phá Thương Khung (Fights Break Sphere)
-  {
-    id: 'franchise-dptk',
-    name: 'Đấu Phá Thương Khung',
-    keywords: ['dau-pha-thuong-khung', 'dau pha thuong khung', 'fights break sphere'],
-    parts: [
-      { id: 'dptk-s1', name: 'Phần 1', slug: 'dau-pha-thuong-khung', releaseYear: 2017 },
-      { id: 'dptk-sp1', name: 'Đặc Biệt 1', slug: 'dau-pha-thuong-khung-dac-biet-1', releaseYear: 2017 },
-      { id: 'dptk-s2', name: 'Phần 2', slug: 'dau-pha-thuong-khung-phan-2', releaseYear: 2018 },
-      { id: 'dptk-sp2', name: 'Đặc Biệt: Sa Mạc', slug: 'dau-pha-thuong-khung-dac-biet-sa-mac', releaseYear: 2019 },
-      { id: 'dptk-s3', name: 'Phần 3', slug: 'dau-pha-thuong-khung-phan-3', releaseYear: 2019 },
-      { id: 'dptk-s4', name: 'Phần 4', slug: 'dau-pha-thuong-khung-phan-4', releaseYear: 2021 },
-      { id: 'dptk-hen-uoc', name: 'Hẹn Ước 3 Năm', slug: 'dau-pha-thuong-khung-hen-uoc-3-nam', releaseYear: 2021 },
-      { id: 'dptk-nien-phien', name: 'Niên Phiên (Gia Nam Viện)', slug: 'dau-pha-thuong-khung-nien-phien', releaseYear: 2022 },
-      { id: 'dptk-hon-dien', name: 'Quyết Chiến Hồn Điện', slug: 'dau-pha-thuong-khung-quyet-chien-hon-dien', releaseYear: 2024 },
-    ],
-  },
-
-  // 3. Thế Giới Hoàn Mỹ (Perfect World)
-  {
-    id: 'franchise-tghm',
-    name: 'Thế Giới Hoàn Mỹ',
-    keywords: ['the-gioi-hoan-my', 'the gioi hoan my', 'perfect world'],
-    parts: [
-      { id: 'tghm-series', name: 'Bản Truyền Hình (Niên Phiên)', slug: 'the-gioi-hoan-my', releaseYear: 2021 },
-      { id: 'tghm-movie-1', name: 'Movie: Hỏa Chi Hồi Tàn', slug: 'the-gioi-hoan-my-hoa-chi-hoi-tan', releaseYear: 2024 },
-      { id: 'tghm-movie-2', name: 'Movie: Cửu Kiếp Phán Thiên', slug: 'the-gioi-hoan-my-movie-cuu-kiep-phan-thien', releaseYear: 2024 },
-      { id: 'tghm-movie-3', name: 'Movie: Song Trọng Đồng', slug: 'the-gioi-hoan-my-song-trong-dong-movie', releaseYear: 2025 },
-    ],
-  },
-
-  // 4. Tiên Nghịch (Renegade Immortal)
-  {
-    id: 'franchise-tn',
-    name: 'Tiên Nghịch',
-    keywords: ['tien-nghich', 'tien nghich', 'renegade immortal'],
-    parts: [
-      { id: 'tn-s1', name: 'Phần 1 (Tập 1 - 24)', slug: 'tien-nghich', releaseYear: 2023 },
-      { id: 'tn-nien-phien', name: 'Niên Phiên (Vực Ngoại Chiến Trường)', slug: 'tien-nghich-nien-phien', releaseYear: 2024 },
-      { id: 'tn-movie', name: 'Movie: Hóa Thần Xuất Thế', slug: 'tien-nghich-movie-hoa-than', releaseYear: 2025 },
-    ],
-  },
-
-  // 5. Kimetsu no Yaiba (Demon Slayer)
-  {
-    id: 'franchise-kny',
-    name: 'Thanh Gươm Diệt Quỷ',
-    keywords: ['kimetsu', 'thanh-guom-diet-quy', 'demon slayer', 'tanjiro'],
-    parts: [
-      { id: 'kny-s1', name: 'Mùa 1: Đồng Bào Cùng Em Gái', slug: 'kimetsu-no-yaiba', releaseYear: 2019 },
-      { id: 'kny-movie-mugen', name: 'Movie: Chuyến Tàu Vô Tận', slug: 'kimetsu-no-yaiba-movie-mugen-train', releaseYear: 2020 },
-      { id: 'kny-s2', name: 'Mùa 2: Phố Đèn Đỏ (Kỹ Viện)', slug: 'kimetsu-no-yaiba-yuukaku-hen', releaseYear: 2021 },
-      { id: 'kny-s3', name: 'Mùa 3: Làng Thợ Rèn', slug: 'kimetsu-no-yaiba-katanakaji-no-sato-hen', releaseYear: 2023 },
-      { id: 'kny-s4', name: 'Mùa 4: Đại Trụ Huấn Luyện', slug: 'kimetsu-no-yaiba-hashira-geiko-hen', releaseYear: 2024 },
-      { id: 'kny-trilogy', name: 'Trilogy Movie: Pháo Đài Vô Cực', slug: 'kimetsu-no-yaiba-infinity-castle-movie', releaseYear: 2025 },
-    ],
-  },
-
-  // 6. Jujutsu Kaisen (Chú Thuật Hồi Chiến)
-  {
-    id: 'franchise-jjk',
-    name: 'Chú Thuật Hồi Chiến',
-    keywords: ['jujutsu', 'chu-thuat-hoi-chien', 'jujutsu kaisen', 'gojo'],
-    parts: [
-      { id: 'jjk-s1', name: 'Mùa 1', slug: 'jujutsu-kaisen', releaseYear: 2020 },
-      { id: 'jjk-m0', name: 'Movie 0: Nguyền Hồn Rika', slug: 'jujutsu-kaisen-0', releaseYear: 2021 },
-      { id: 'jjk-s2', name: 'Mùa 2: Biến Cố Shibuya', slug: 'jujutsu-kaisen-season-2', releaseYear: 2023 },
-      { id: 'jjk-s3', name: 'Mùa 3: Tử Diệt Hồi Du (Culling Game)', slug: 'jujutsu-kaisen-culling-game', releaseYear: 2025 },
-    ],
-  },
-
-  // 7. Solo Leveling (Tôi Thăng Cấp Một Mình)
-  {
-    id: 'franchise-solo',
-    name: 'Tôi Thăng Cấp Một Mình',
-    keywords: ['solo-leveling', 'solo leveling', 'thang-cap-mot-minh', 'sung jin woo'],
-    parts: [
-      { id: 'solo-s1', name: 'Mùa 1: Thợ Săn Yếu Nhất', slug: 'solo-leveling', releaseYear: 2024 },
-      { id: 'solo-movie', name: 'Movie: ReAwakening', slug: 'solo-leveling-reawakening', releaseYear: 2024 },
-      { id: 'solo-s2', name: 'Mùa 2: Arise from the Shadow', slug: 'solo-leveling-season-2', releaseYear: 2025 },
-    ],
-  },
-
-  // 8. Đấu La Đại Lục (Soul Land)
-  {
-    id: 'franchise-dldl',
-    name: 'Đấu La Đại Lục',
-    keywords: ['dau-la-dai-luc', 'dau la dai luc', 'soul land', 'duong tam'],
-    parts: [
-      { id: 'dldl-1', name: 'Phần 1: Đường Tam & Sử Lai Khắc', slug: 'dau-la-dai-luc', releaseYear: 2018 },
-      { id: 'dldl-movie', name: 'Movie: Song Thần Chiến', slug: 'dau-la-dai-luc-movie-song-than-chien', releaseYear: 2023 },
-      { id: 'dldl-2', name: 'Phần 2: Tuyệt Thế Đường Môn', slug: 'dau-la-dai-luc-2', releaseYear: 2023 },
-    ],
-  },
-
-  // 9. Phàm Nhân Tu Tiên (A Will Eternal / Record of a Mortal's Journey)
-  {
-    id: 'franchise-pntt',
-    name: 'Phàm Nhân Tu Tiên',
-    keywords: ['pham-nhan-tu-tien', 'pham nhan tu tien', 'han lap'],
-    parts: [
-      { id: 'pntt-1', name: 'Phần 1: Phong Khởi Thái Huyền', slug: 'pham-nhan-tu-tien', releaseYear: 2020 },
-      { id: 'pntt-sp', name: 'Đặc Biệt: Yến Bảo Bảo', slug: 'pham-nhan-tu-tien-dac-biet', releaseYear: 2021 },
-      { id: 'pntt-2', name: 'Phần 2: Ma Đạo Tranh Vanh', slug: 'pham-nhan-tu-tien-phan-2', releaseYear: 2021 },
-      { id: 'pntt-nien', name: 'Niên Phiên: Tái Xuất Giang Hồ', slug: 'pham-nhan-tu-tien-nien-phien', releaseYear: 2023 },
-      { id: 'pntt-tien-gioi', name: 'Tiên Giới Thiên', slug: 'pham-nhan-tu-tien-tien-gioi', releaseYear: 2025 },
-    ],
-  },
-
-  // 10. One Punch Man
-  {
-    id: 'franchise-opm',
-    name: 'Thánh Phồng Tôm',
-    keywords: ['one-punch-man', 'one punch man', 'saitama'],
-    parts: [
-      { id: 'opm-s1', name: 'Mùa 1', slug: 'one-punch-man-s1', releaseYear: 2015 },
-      { id: 'opm-ova', name: 'Bộ OVA', slug: 'one-punch-man-ova', releaseYear: 2016 },
-      { id: 'opm-s2', name: 'Mùa 2', slug: 'one-punch-man-s2', releaseYear: 2019 },
-      { id: 'opm-s3', name: 'Mùa 3: Saitama vs Garou', slug: 'one-punch-man-season-3', releaseYear: 2025 },
-    ],
-  },
-
-  // 11. Thất Nghiệp Chuyển Sinh (Mushoku Tensei: Jobless Reincarnation)
+  // 2. Thất Nghiệp Chuyển Sinh (Mushoku Tensei)
   {
     id: 'franchise-mushoku-tensei',
     name: 'Thất Nghiệp Chuyển Sinh',
@@ -159,89 +34,153 @@ export const FRANCHISE_GROUPS: FranchiseGroup[] = [
     ],
   },
 
-  // 12. Đại Chiến Titan (Attack on Titan / Shingeki no Kyojin)
+  // 3. Nàng Búp Bê Thử Đồ Của Tôi Biết Yêu (My Dress-Up Darling)
   {
-    id: 'franchise-aot',
-    name: 'Đại Chiến Titan',
-    keywords: ['attack-on-titan', 'attack on titan', 'shingeki-no-kyojin', 'shingeki no kyojin', 'dai-chien-titan', 'dai chien titan', 'eren'],
+    id: 'franchise-bup-be',
+    name: 'Nàng Búp Bê Thử Đồ Của Tôi Biết Yêu',
+    keywords: ['nang-bup-be-thu-do-cua-toi-biet-yeu', 'bup be thu do', 'my dress-up darling', 'marin kitagawa', 'sono bisque doll'],
     parts: [
-      { id: 'aot-s1', name: 'Mùa 1', slug: 'dai-chien-titan-phan-1', releaseYear: 2013 },
-      { id: 'aot-s2', name: 'Mùa 2', slug: 'dai-chien-titan-phan-2', releaseYear: 2017 },
-      { id: 'aot-s3', name: 'Mùa 3', slug: 'dai-chien-titan-phan-3', releaseYear: 2018 },
-      { id: 'aot-final', name: 'Mùa Cuối (The Final Season)', slug: 'dai-chien-titan-mua-cuoi', releaseYear: 2020 },
+      { id: 'bup-be-s1', name: 'Phần 1', slug: 'nang-bup-be-thu-do-cua-toi-biet-yeu-phan-1', releaseYear: 2022 },
+      { id: 'bup-be-s2', name: 'Phần 2', slug: 'nang-bup-be-thu-do-cua-toi-biet-yeu-phan-2', releaseYear: 2024 },
     ],
   },
 
-  // 13. Re:Zero - Bắt Đầu Lại Ở Thế Giới Khác
+  // 4. Ma Búp Bê Chucky (Chucky Series)
   {
-    id: 'franchise-rezero',
-    name: 'Re:Zero',
-    keywords: ['rezero', 're-zero', 're:zero', 'subaru', 'rem', 'emilia'],
+    id: 'franchise-chucky',
+    name: 'Ma Búp Bê Chucky',
+    keywords: ['ma-bup-be-chucky', 'chucky', 'bup be chucky'],
     parts: [
-      { id: 'rezero-s1', name: 'Mùa 1', slug: 're-zero-kara-hajimeru-isekai-seikatsu', releaseYear: 2016 },
-      { id: 'rezero-s2', name: 'Mùa 2', slug: 're-zero-kara-hajimeru-isekai-seikatsu-phan-2', releaseYear: 2020 },
-      { id: 'rezero-s3', name: 'Mùa 3', slug: 're-zero-kara-hajimeru-isekai-seikatsu-phan-3', releaseYear: 2024 },
+      { id: 'chucky-s1', name: 'Phần 1', slug: 'ma-bup-be-chucky-phan-1', releaseYear: 2021 },
+      { id: 'chucky-s2', name: 'Phần 2', slug: 'ma-bup-be-chucky-phan-2', releaseYear: 2022 },
+      { id: 'chucky-s3', name: 'Phần 3', slug: 'ma-bup-be-chucky-phan-3', releaseYear: 2023 },
     ],
   },
 
-  // 14. Overlord
+  // 5. Thanh Gươm Diệt Quỷ (Kimetsu no Yaiba / Demon Slayer)
   {
-    id: 'franchise-overlord',
-    name: 'Overlord',
-    keywords: ['overlord', 'ainz ooal gown', 'momonga'],
+    id: 'franchise-kny',
+    name: 'Thanh Gươm Diệt Quỷ',
+    keywords: ['kimetsu', 'thanh-guom-diet-quy', 'demon slayer', 'tanjiro'],
     parts: [
-      { id: 'overlord-s1', name: 'Mùa 1', slug: 'overlord-phan-1', releaseYear: 2015 },
-      { id: 'overlord-s2', name: 'Mùa 2', slug: 'overlord-phan-2', releaseYear: 2018 },
-      { id: 'overlord-s3', name: 'Mùa 3', slug: 'overlord-phan-3', releaseYear: 2018 },
-      { id: 'overlord-s4', name: 'Mùa 4', slug: 'overlord-phan-4', releaseYear: 2022 },
+      { id: 'kny-s1', name: 'Mùa 1: Lập Chí', slug: 'thanh-guom-diet-quy-phan-1-kamado-tanjiro-lap-chi', releaseYear: 2019 },
+      { id: 'kny-s2', name: 'Mùa 2: Chuyến Tàu Vô Tận', slug: 'thanh-guom-diet-quy-phan-2-chuyen-tau-vo-tan', releaseYear: 2020 },
+      { id: 'kny-s3', name: 'Mùa 3: Kỹ Viện Trấn', slug: 'thanh-guom-diet-quy-phan-3-ky-vien-tran', releaseYear: 2021 },
+      { id: 'kny-s4', name: 'Mùa 4: Làng Thợ Rèn', slug: 'thanh-guom-diet-quy-phan-4-lang-tho-ren', releaseYear: 2023 },
+      { id: 'kny-s5', name: 'Mùa 5: Đại Trụ Huấn Luyện', slug: 'thanh-guom-diet-quy-phan-5-dai-tru-dac-huan', releaseYear: 2024 },
+      { id: 'kny-movie', name: 'Movie: Vô Hạn Thành', slug: 'thanh-guom-diet-quy-vo-han-thanh', releaseYear: 2025 },
     ],
   },
 
-  // 15. Mục Thần Ký (Tales of Herding Gods)
+  // 6. Chú Thuật Hồi Chiến (Jujutsu Kaisen)
   {
-    id: 'franchise-mtk',
-    name: 'Mục Thần Ký',
-    keywords: ['muc-than-ky', 'muc than ky', 'tan muc', 'mu shen ji'],
+    id: 'franchise-jjk',
+    name: 'Chú Thuật Hồi Chiến',
+    keywords: ['jujutsu', 'chu-thuat-hoi-chien', 'jujutsu kaisen', 'gojo'],
     parts: [
-      { id: 'mtk-s1', name: 'Phần 1: Đại Khư Tàn Lão Thôn', slug: 'muc-than-ky', releaseYear: 2024 },
-      { id: 'mtk-s2', name: 'Phần 2: Duyên Khang Biến Pháp', slug: 'muc-than-ky-phan-2', releaseYear: 2026 },
+      { id: 'jjk-s1', name: 'Mùa 1', slug: 'chu-thuat-hoi-chien-phan-1', releaseYear: 2020 },
+      { id: 'jjk-m0', name: 'Movie 0: Chú Thuật Tokyo', slug: 'chu-thuat-hoi-chien-0-truong-chuyen-chu-thuat-tokyo', releaseYear: 2021 },
+      { id: 'jjk-s2', name: 'Mùa 2: Biến Cố Shibuya', slug: 'chu-thuat-hoi-chien-phan-2', releaseYear: 2023 },
+      { id: 'jjk-s3', name: 'Mùa 3', slug: 'chu-thuat-hoi-chien-phan-3', releaseYear: 2025 },
     ],
   },
 
-  // 16. Thần Ấn Vương Tọa (Throne of Seal)
+  // 7. Tôi Thăng Cấp Một Mình (Solo Leveling)
   {
-    id: 'franchise-tavt',
-    name: 'Thần Ấn Vương Tọa',
-    keywords: ['than-an-vuong-toa', 'than an vuong toa', 'long hao than', 'throne of seal'],
+    id: 'franchise-solo',
+    name: 'Tôi Thăng Cấp Một Mình',
+    keywords: ['solo-leveling', 'solo leveling', 'thang-cap-mot-minh', 'sung jin woo'],
     parts: [
-      { id: 'tavt-s1', name: 'Bản Truyền Hình (Niên Phiên)', slug: 'than-an-vuong-toa', releaseYear: 2022 },
-      { id: 'tavt-movie', name: 'Movie: Y Lai Khắc Tư Chi Chiến', slug: 'than-an-vuong-toa-movie', releaseYear: 2025 },
+      { id: 'solo-s1', name: 'Mùa 1', slug: 'thang-cap-mot-minh', releaseYear: 2024 },
+      { id: 'solo-s2', name: 'Mùa 2: Arise from Shadow', slug: 'thang-cap-mot-minh-phan-2', releaseYear: 2025 },
     ],
   },
 
-  // 17. Kiếm Lai (The Great Ruler / Sword of Coming)
+  // 8. Đấu La Đại Lục (Soul Land)
   {
-    id: 'franchise-kiem-lai',
-    name: 'Kiếm Lai',
-    keywords: ['kiem-lai', 'kiem lai', 'tran binh an'],
+    id: 'franchise-dldl',
+    name: 'Đấu La Đại Lục',
+    keywords: ['dau-la-dai-luc', 'dau la dai luc', 'soul land', 'duong tam'],
     parts: [
-      { id: 'kiem-lai-1', name: 'Phần 1: Ly Châu Động Thiên', slug: 'kiem-lai-phan-1', releaseYear: 2024 },
-      { id: 'kiem-lai-2', name: 'Phần 2: Kiếm Khí Trường Thành', slug: 'kiem-lai-phan-2', releaseYear: 2025 },
+      { id: 'dldl-1', name: 'Phần 1 (Tập 1 - 263)', slug: 'dau-la-dai-luc', releaseYear: 2018 },
+      { id: 'dldl-movie', name: 'Movie: Nhiên Hồn Chiến', slug: 'dau-la-dai-luc-nhien-hon-chien', releaseYear: 2023 },
+      { id: 'dldl-2', name: 'Phần 2: Tuyệt Thế Đường Môn', slug: 'dau-la-dai-luc-2-tuyet-the-duong-mon', releaseYear: 2023 },
     ],
   },
 
-  // 18. Frieren: Pháp Sư Tiễn Táng (Beyond Journey's End)
+  // 9. Phàm Nhân Tu Tiên
+  {
+    id: 'franchise-pntt',
+    name: 'Phàm Nhân Tu Tiên',
+    keywords: ['pham-nhan-tu-tien', 'pham nhan tu tien', 'han lap'],
+    parts: [
+      { id: 'pntt-1', name: 'Phần 1', slug: 'pham-nhan-tu-tien-phan-1', releaseYear: 2020 },
+      { id: 'pntt-2', name: 'Phần 2', slug: 'pham-nhan-tu-tien-phan-2', releaseYear: 2021 },
+      { id: 'pntt-full', name: 'Niên Phiên', slug: 'pham-nhan-tu-tien', releaseYear: 2023 },
+    ],
+  },
+
+  // 10. Thế Giới Hoàn Mỹ (Perfect World)
+  {
+    id: 'franchise-tghm',
+    name: 'Thế Giới Hoàn Mỹ',
+    keywords: ['the-gioi-hoan-my', 'the gioi hoan my', 'perfect world', 'thach hao'],
+    parts: [
+      { id: 'tghm-series', name: 'Bản Truyền Hình', slug: 'the-gioi-hoan-my', releaseYear: 2021 },
+      { id: 'tghm-movie-1', name: 'Movie: Hoả Chi Hôi Tẫn', slug: 'the-gioi-hoan-my-hoa-chi-hoi-tan', releaseYear: 2024 },
+      { id: 'tghm-movie-2', name: 'Movie: Cửu Kiếp Phần Thiên', slug: 'the-gioi-hoan-my-movie-cuu-kiep-phan-thien', releaseYear: 2024 },
+    ],
+  },
+
+  // 11. Gia Đình Điệp Viên (Spy x Family)
+  {
+    id: 'franchise-spy-family',
+    name: 'Gia Đình Điệp Viên',
+    keywords: ['spy-x-family', 'spy x family', 'gia-dinh-diep-vien', 'anya forger'],
+    parts: [
+      { id: 'spy-s1', name: 'Mùa 1', slug: 'gia-dinh-diep-vien-phan-1', releaseYear: 2022 },
+      { id: 'spy-movie', name: 'Movie: Mã Trắng', slug: 'gia-dinh-x-diep-vien-ma-trang', releaseYear: 2023 },
+      { id: 'spy-s2', name: 'Mùa 2', slug: 'gia-dinh-diep-vien-phan-2', releaseYear: 2023 },
+      { id: 'spy-s3', name: 'Mùa 3', slug: 'gia-dinh-diep-vien-phan-3', releaseYear: 2025 },
+    ],
+  },
+
+  // 12. Tiền Đạo Số 1 (Blue Lock)
+  {
+    id: 'franchise-blue-lock',
+    name: 'Tiền Đạo Số 1',
+    keywords: ['blue-lock', 'blue lock', 'tien-dao-so-1', 'isagi'],
+    parts: [
+      { id: 'bl-s1', name: 'Phần 1', slug: 'tien-dao-so-1-phan-1', releaseYear: 2022 },
+      { id: 'bl-s2', name: 'Phần 2: Đại Chiến U20', slug: 'tien-dao-so-1-phan-2', releaseYear: 2024 },
+    ],
+  },
+
+  // 13. Tiến Sĩ Đá (Dr. Stone)
+  {
+    id: 'franchise-dr-stone',
+    name: 'Tiến Sĩ Đá',
+    keywords: ['dr-stone', 'dr stone', 'tien-si-da', 'senku'],
+    parts: [
+      { id: 'drs-s1', name: 'Phần 1', slug: 'tien-si-da-hoi-sinh-the-gioi-phan-1', releaseYear: 2019 },
+      { id: 'drs-s2', name: 'Phần 2: Stone Wars', slug: 'tien-si-da-hoi-sinh-the-gioi-phan-2', releaseYear: 2021 },
+      { id: 'drs-s3', name: 'Phần 3: New World', slug: 'tien-si-da-hoi-sinh-the-gioi-phan-3', releaseYear: 2023 },
+      { id: 'drs-s4', name: 'Phần 4: Science Future', slug: 'tien-si-da-hoi-sinh-the-gioi-phan-4', releaseYear: 2025 },
+    ],
+  },
+
+  // 14. Frieren: Pháp Sư Tiễn Táng
   {
     id: 'franchise-frieren',
     name: 'Frieren: Pháp Sư Tiễn Táng',
     keywords: ['frieren', 'phap su tien tang', 'sousou no frieren'],
     parts: [
-      { id: 'frieren-s1', name: 'Mùa 1 (Season 1)', slug: 'frieren-phap-su-tien-tang-phan-1', releaseYear: 2023 },
-      { id: 'frieren-s2', name: 'Mùa 2 (Season 2)', slug: 'frieren-phap-su-tien-tang-phan-2', releaseYear: 2026 },
+      { id: 'frieren-s1', name: 'Mùa 1', slug: 'frieren-phap-su-tien-tang-phan-1', releaseYear: 2023 },
+      { id: 'frieren-s2', name: 'Mùa 2', slug: 'frieren-phap-su-tien-tang-phan-2', releaseYear: 2026 },
     ],
   },
 
-  // 19. Dan Da Dan
+  // 15. Dan Da Dan
   {
     id: 'franchise-dandadan',
     name: 'Dan Da Dan',
@@ -251,7 +190,70 @@ export const FRANCHISE_GROUPS: FranchiseGroup[] = [
       { id: 'dandadan-s2', name: 'Mùa 2', slug: 'dan-da-dan-phan-2', releaseYear: 2025 },
     ],
   },
+
+  // 16. Overlord
+  {
+    id: 'franchise-overlord',
+    name: 'Overlord',
+    keywords: ['overlord', 'ainz ooal gown', 'momonga'],
+    parts: [
+      { id: 'overlord-m1', name: 'Vị Vua Bất Tử', slug: 'overlord-vi-vua-bat-tu', releaseYear: 2017 },
+      { id: 'overlord-m2', name: 'Chiến Binh Bóng Tối', slug: 'overlord-chien-binh-bong-toi', releaseYear: 2017 },
+      { id: 'overlord-m3', name: 'Thánh Quốc', slug: 'overlord-thanh-quoc', releaseYear: 2024 },
+    ],
+  },
+
+  // 17. Đại Chiến Titan (Attack on Titan)
+  {
+    id: 'franchise-aot',
+    name: 'Đại Chiến Titan',
+    keywords: ['attack-on-titan', 'attack on titan', 'dai-chien-titan', 'dai-chien-nguoi-khong-lo', 'eren'],
+    parts: [
+      { id: 'aot-s1', name: 'Phần 1', slug: 'dai-chien-titan-phan-1', releaseYear: 2013 },
+      { id: 'aot-s2', name: 'Phần 2', slug: 'dai-chien-titan-phan-2', releaseYear: 2017 },
+      { id: 'aot-s6', name: 'Phần 6', slug: 'dai-chien-nguoi-khong-lo-phan-6', releaseYear: 2022 },
+      { id: 'aot-final', name: 'Hồi Kết', slug: 'dai-chien-nguoi-khong-lo-lan-tan-cong-cuoi-cung-dai-chien-titan', releaseYear: 2024 },
+    ],
+  },
+
+  // 18. Tiên Nghịch
+  {
+    id: 'franchise-tn',
+    name: 'Tiên Nghịch',
+    keywords: ['tien-nghich', 'tien nghich', 'vuong lam'],
+    parts: [
+      { id: 'tn-s1', name: 'Niên Phiên', slug: 'tien-nghich', releaseYear: 2023 },
+    ],
+  },
 ];
+
+/**
+ * Tự động phân tích và tạo danh sách phần phim thông minh nếu chưa có trong danh sách curated
+ */
+function autoDetectFranchiseParts(slug: string, title?: string): MovieSeasonPart[] | undefined {
+  // Regex nhận diện các mẫu slug như: "ten-phim-phan-1", "ten-phim-season-2", "ten-phim-phan-3"
+  const match = slug.match(/^(.*?)-(?:phan|season|part|ss)-(\d+)(.*)$/i);
+  if (!match) return undefined;
+
+  const baseSlug = match[1];
+  const currentPartNum = parseInt(match[2], 10);
+  const suffix = match[3] || '';
+
+  // Tạo liên kết các phần từ 1 đến ít nhất max(currentPartNum + 1, 2)
+  const totalParts = Math.max(currentPartNum + 1, 2);
+  const parts: MovieSeasonPart[] = [];
+
+  for (let i = 1; i <= totalParts; i++) {
+    parts.push({
+      id: `${baseSlug}-p${i}`,
+      name: `Phần ${i}`,
+      slug: `${baseSlug}-phan-${i}${suffix}`,
+      isCurrent: i === currentPartNum,
+    });
+  }
+
+  return parts;
+}
 
 /**
  * Tìm kiếm danh sách các phần/mùa phim tương ứng dựa theo slug hoặc tên phim
@@ -259,6 +261,7 @@ export const FRANCHISE_GROUPS: FranchiseGroup[] = [
 export function getSeasonsForMovie(slug: string, title?: string): MovieSeasonPart[] | undefined {
   const searchStr = `${slug} ${title || ''}`.toLowerCase();
 
+  // 1. Kiểm tra danh sách Curated Franchises trước
   for (const franchise of FRANCHISE_GROUPS) {
     const isMatch = franchise.keywords.some((kw) => searchStr.includes(kw)) ||
       franchise.parts.some((p) => p.slug === slug);
@@ -271,5 +274,6 @@ export function getSeasonsForMovie(slug: string, title?: string): MovieSeasonPar
     }
   }
 
-  return undefined;
+  // 2. Nếu chưa có trong danh sách tĩnh, kích hoạt thuật toán nhận diện tự động thông minh
+  return autoDetectFranchiseParts(slug, title);
 }

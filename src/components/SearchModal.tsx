@@ -173,7 +173,16 @@ export const SearchModal: React.FC = () => {
 
         {/* Results List */}
         {query && (
-          <div style={{ padding: '12px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <div style={{
+            padding: '12px',
+            overflowY: 'auto',
+            flex: 1,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '10px',
+            maxHeight: 'calc(80vh - 75px)',
+            WebkitOverflowScrolling: 'touch',
+          }}>
             {isLoading ? (
               <div style={{ padding: '30px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '14px' }}>
                 Đang tìm kiếm...
@@ -192,52 +201,95 @@ export const SearchModal: React.FC = () => {
                     display: 'flex',
                     alignItems: 'center',
                     gap: '12px',
-                    padding: '10px 14px',
-                    borderRadius: 'var(--radius-md)',
-                    background: '#121212',
-                    border: 'none',
+                    padding: '12px 14px',
+                    borderRadius: '12px',
+                    background: '#161616',
+                    border: '1px solid rgba(255, 255, 255, 0.05)',
                     transition: 'all 0.2s',
+                    flexShrink: 0,
+                    width: '100%',
+                    boxSizing: 'border-box',
+                    textDecoration: 'none',
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.backgroundColor = '#1a1a1a';
+                    e.currentTarget.style.backgroundColor = '#222222';
+                    e.currentTarget.style.borderColor = 'rgba(245, 158, 11, 0.3)';
                   }}
                   onMouseLeave={(e) => {
-                    e.currentTarget.style.backgroundColor = '#121212';
+                    e.currentTarget.style.backgroundColor = '#161616';
+                    e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.05)';
                   }}
                 >
                   {/* Poster thumbnail */}
                   <div style={{
                     width: '48px',
                     height: '64px',
+                    minWidth: '48px',
+                    minHeight: '64px',
+                    maxWidth: '48px',
+                    maxHeight: '64px',
                     borderRadius: '6px',
                     backgroundImage: `url(${movie.posterUrl})`,
+                    backgroundColor: '#27272a',
                     backgroundSize: 'cover',
                     backgroundPosition: 'center',
                     flexShrink: 0,
                   }} />
 
                   {/* Title and metadata */}
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '2px' }}>
-                      <span className={movie.category === 'hh3d' ? 'badge-hh3d' : 'badge-anime'} style={{ fontSize: '9px', padding: '1px 5px' }}>
+                  <div style={{
+                    flex: 1,
+                    minWidth: 0,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '4px',
+                  }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                      <span className={movie.category === 'hh3d' ? 'badge-hh3d' : 'badge-anime'} style={{ fontSize: '10px', padding: '2px 6px', fontWeight: 800 }}>
                         {movie.category === 'hh3d' ? 'HH3D' : 'ANIME'}
                       </span>
-                      <span style={{ fontSize: '11px', color: '#34d399', fontWeight: 600 }}>
-                        Tập {movie.currentEpisode}/{movie.totalEpisodes}
+                      <span style={{ fontSize: '11px', color: '#34d399', fontWeight: 700 }}>
+                        {movie.currentEpisode > 0 ? `Tập ${movie.currentEpisode}/${movie.totalEpisodes || '?'}` : 'Trọn bộ'}
                       </span>
                     </div>
-                    <div style={{ fontSize: '14px', fontWeight: 700, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+
+                    <div style={{
+                      fontSize: '14.5px',
+                      fontWeight: 700,
+                      color: '#ffffff',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      lineHeight: 1.3,
+                    }}>
                       {movie.title}
                     </div>
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                      {movie.originalTitle} • {movie.genres.slice(0, 2).join(', ')}
+
+                    <div style={{
+                      fontSize: '11.5px',
+                      color: '#94a3b8',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      lineHeight: 1.3,
+                    }}>
+                      {movie.originalTitle || movie.genres.slice(0, 2).join(', ')}
                     </div>
                   </div>
 
                   {/* Rating */}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '3px', color: '#f59e0b', fontSize: '13px', fontWeight: 700, flexShrink: 0 }}>
-                    <Star size={14} fill="#f59e0b" />
-                    <span>{movie.rating}</span>
+                  <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                    color: '#f59e0b',
+                    fontSize: '13px',
+                    fontWeight: 800,
+                    flexShrink: 0,
+                    paddingLeft: '6px',
+                  }}>
+                    <Star size={14} fill="#f59e0b" color="#f59e0b" />
+                    <span>{movie.rating ? Number(movie.rating).toFixed(1) : '9.0'}</span>
                   </div>
                 </Link>
               ))

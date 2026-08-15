@@ -458,15 +458,22 @@ export const UpcomingMoviesSection: React.FC = () => {
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              padding: '16px 20px',
+              gap: '12px',
+              padding: '14px 18px',
               borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
               background: '#161616',
             }}>
-              <div>
-                <h3 style={{ fontSize: '17px', fontWeight: 800, color: '#fff' }}>
+              <div style={{ flex: 1, minWidth: 0, paddingRight: '6px' }}>
+                <h3 style={{
+                  fontSize: '15.5px',
+                  fontWeight: 800,
+                  color: '#fff',
+                  lineHeight: 1.35,
+                  marginBottom: '3px',
+                }}>
                   Trailer: {activeTrailerMovie.title}
                 </h3>
-                <span style={{ fontSize: '12px', color: '#f59e0b' }}>
+                <span style={{ fontSize: '12px', color: '#f59e0b', fontWeight: 600 }}>
                   Dự kiến phát sóng: {activeTrailerMovie.expectedRelease}
                 </span>
               </div>
@@ -474,10 +481,17 @@ export const UpcomingMoviesSection: React.FC = () => {
               <button
                 onClick={() => setActiveTrailerMovie(null)}
                 style={{
-                  width: '32px',
-                  height: '32px',
+                  width: '36px',
+                  height: '36px',
+                  minWidth: '36px',
+                  minHeight: '36px',
+                  maxWidth: '36px',
+                  maxHeight: '36px',
+                  flexShrink: 0,
+                  padding: 0,
+                  boxSizing: 'border-box',
                   borderRadius: '50%',
-                  background: 'rgba(255,255,255,0.08)',
+                  background: 'rgba(255, 255, 255, 0.1)',
                   border: 'none',
                   color: '#fff',
                   display: 'flex',
@@ -486,6 +500,13 @@ export const UpcomingMoviesSection: React.FC = () => {
                   cursor: 'pointer',
                   transition: 'background 0.2s',
                 }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = 'rgba(255, 255, 255, 0.2)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)';
+                }}
+                title="Đóng"
               >
                 <X size={18} />
               </button>
