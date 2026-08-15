@@ -61,9 +61,17 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
   const CHUNK_SIZE = 50;
   const totalChunks = Math.ceil(episodes.length / CHUNK_SIZE);
   
-  // Calculate default chunk index based on current episode
-  const initialChunk = Math.floor((currentEpisodeNumber - 1) / CHUNK_SIZE);
-  const [selectedChunk, setSelectedChunk] = useState<number>(initialChunk >= 0 ? initialChunk : 0);
+  // Calculate default chunk index based on current episode index in array
+  const currentIdx = episodes.findIndex((e) => e.episodeNumber === currentEpisodeNumber);
+  const initialChunk = currentIdx >= 0 ? Math.floor(currentIdx / CHUNK_SIZE) : 0;
+  const [selectedChunk, setSelectedChunk] = useState<number>(initialChunk);
+
+  useEffect(() => {
+    const idx = episodes.findIndex((e) => e.episodeNumber === currentEpisodeNumber);
+    if (idx >= 0) {
+      setSelectedChunk(Math.floor(idx / CHUNK_SIZE));
+    }
+  }, [currentEpisodeNumber, episodes]);
 
   const displayedEpisodes = episodes.slice(
     selectedChunk * CHUNK_SIZE,
@@ -172,8 +180,8 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
         {totalChunks > 1 && (
           <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap' }}>
             {Array.from({ length: totalChunks }, (_, i) => {
-              const start = i * CHUNK_SIZE + 1;
-              const end = Math.min((i + 1) * CHUNK_SIZE, episodes.length);
+              const startEp = episodes[i * CHUNK_SIZE]?.episodeNumber ?? (i * CHUNK_SIZE + 1);
+              const endEp = episodes[Math.min((i + 1) * CHUNK_SIZE - 1, episodes.length - 1)]?.episodeNumber ?? episodes.length;
               const isSelected = selectedChunk === i;
 
               return (
@@ -192,7 +200,7 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
                     transition: 'all 0.2s',
                   }}
                 >
-                  {start} - {end}
+                  {startEp} - {endEp}
                 </button>
               );
             })}

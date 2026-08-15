@@ -237,7 +237,15 @@ export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> 
           : 'vietsub';
 
         server.server_data?.forEach((ep, epIdx) => {
-          const epNum = parseInt(ep.name.replace(/\D/g, '') || `${epIdx + 1}`, 10) || (epIdx + 1);
+          // Parse chuẩn xác số tập, hỗ trợ cả số thập phân như 1004.5, 1030.1
+          let epNum = epIdx + 1;
+          const match = String(ep.name || '').match(/(\d+(?:\.\d+)?)/);
+          if (match) {
+            const parsed = parseFloat(match[1]);
+            if (!isNaN(parsed) && parsed > 0) {
+              epNum = parsed;
+            }
+          }
           
           let existing = formattedEpisodes.find((e) => e.episodeNumber === epNum);
           
@@ -306,7 +314,9 @@ export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> 
       formattedEpisodes.sort((a, b) => a.episodeNumber - b.episodeNumber);
 
       const parsedTotal = parseInt(String(movieData.episode_total || '').replace(/\D/g, '') || '0', 10);
-      const parsedCurrent = parseInt(String(movieData.episode_current || '').replace(/\D/g, '') || '0', 10);
+      const parsedCurrent = formattedEpisodes.length > 0
+        ? formattedEpisodes[formattedEpisodes.length - 1].episodeNumber
+        : (parseFloat(String(movieData.episode_current || '').match(/(\d+(?:\.\d+)?)/)?.[1] || '0') || 1);
 
       const hasAnyThuyetMinh = formattedEpisodes.some((e) => e.hasThuyetMinh);
       const hasAnyVietsub = formattedEpisodes.some((e) => e.hasVietsub);

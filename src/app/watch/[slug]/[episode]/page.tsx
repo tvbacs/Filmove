@@ -17,10 +17,11 @@ export default async function WatchPage({
     notFound();
   }
 
-  // Parse episode number from "tap-199" or "199"
-  const episodeNumber = parseInt(epParam.replace('tap-', ''), 10) || 1;
+  // Parse episode number from "tap-1004.5" or "1004.5"
+  const episodeNumber = parseFloat(epParam.replace('tap-', '')) || 1;
   const currentEp = movie.episodes.find((e) => e.episodeNumber === episodeNumber) || movie.episodes[0];
-  const nextEpisode = movie.episodes.find((e) => e.episodeNumber === episodeNumber + 1);
+  const currentIndex = movie.episodes.findIndex((e) => e.episodeNumber === (currentEp?.episodeNumber ?? episodeNumber));
+  const nextEpisode = currentIndex >= 0 && currentIndex < movie.episodes.length - 1 ? movie.episodes[currentIndex + 1] : undefined;
 
   return (
     <WatchPageContent
