@@ -623,8 +623,8 @@ export const Header: React.FC = () => {
           </button>
 
           {/* User Account / Login Button Gated */}
-          {isMounted && !isLoggedIn ? (
-            /* Khi CHƯA ĐĂNG NHẬP: Nút Icon Đăng Nhập Tròn Vàng Cam */
+          {isMounted && (!isLoggedIn || !userProfile.username) ? (
+            /* Khi CHƯA ĐĂNG NHẬP HOẶC CHƯA CÓ PROFILE: Nút Icon Đăng Nhập Tròn Vàng Cam */
             <button
               onClick={() => setIsAuthModalOpen(true)}
               className="header-login-btn"
@@ -661,7 +661,7 @@ export const Header: React.FC = () => {
             >
               <LogIn size={18} color="#000" style={{ flexShrink: 0 }} />
             </button>
-          ) : isMounted && isLoggedIn ? (
+          ) : isMounted && isLoggedIn && userProfile.username ? (
             /* Khi ĐÃ ĐĂNG NHẬP: Profile Avatar + Rank + EXP */
             <div 
               ref={accountRef}

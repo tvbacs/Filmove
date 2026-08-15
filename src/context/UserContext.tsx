@@ -153,60 +153,63 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     // Nếu Supabase đã được cấu hình, lắng nghe session thật
     if (supabase) {
+      const syncSessionUser = async (user: any) => {
+        if (!user) {
+          setIsLoggedIn(false);
+          setCurrentUserId(null);
+          setUserProfile(DEFAULT_USER);
+          localStorage.removeItem('filmove_is_logged_in');
+          localStorage.removeItem('filmove_user_profile');
+          return;
+        }
+
+        setIsLoggedIn(true);
+        setCurrentUserId(user.id);
+        localStorage.setItem('filmove_is_logged_in', 'true');
+
+        const defaultName = user.user_metadata?.username || 
+                            user.user_metadata?.full_name || 
+                            user.email?.split('@')[0] || 
+                            'Tân_Đạo_Hữu';
+
+        let profile = await fetchUserProfileFromDb(user.id);
+        if (!profile || !profile.username || profile.username === 'filmove_user') {
+          profile = {
+            username: defaultName,
+            nickname: defaultName,
+            avatar: user.user_metadata?.avatar_url || '',
+            avatarFrameId: 'default',
+            cultivationExp: profile?.cultivationExp || 100,
+            selectedSystemId: profile?.selectedSystemId || 'dau-pha',
+            dailyCheckinDate: profile?.dailyCheckinDate || null,
+            consecutiveCheckinDays: profile?.consecutiveCheckinDays || 0,
+          };
+          updateUserProfileInDb(user.id, profile).catch(console.error);
+        }
+
+        const frame = getAvatarFrame(profile.avatarFrameId || 'default');
+        if ((profile.cultivationExp || 0) < frame.requiredExp) {
+          profile.avatarFrameId = 'default';
+        }
+
+        setUserProfile(profile);
+        localStorage.setItem('filmove_user_profile', JSON.stringify(profile));
+
+        const hist = await fetchWatchHistoryFromDb(user.id);
+        if (hist) {
+          setWatchHistory(hist);
+          localStorage.setItem('filmove_watch_history', JSON.stringify(hist));
+        }
+      };
+
       supabase.auth.getSession().then(({ data: { session } }) => {
         if (session?.user) {
-          setIsLoggedIn(true);
-          setCurrentUserId(session.user.id);
-          fetchUserProfileFromDb(session.user.id).then((profile) => {
-            if (profile) {
-              if (profile.avatar && (profile.avatar.includes('unsplash.com') || profile.avatar.includes('images.unsplash.com'))) {
-                profile.avatar = '';
-                updateUserProfileInDb(session.user.id, { avatar: '' });
-              }
-              const frame = getAvatarFrame(profile.avatarFrameId || 'default');
-              if ((profile.cultivationExp || 0) < frame.requiredExp) {
-                profile.avatarFrameId = 'default';
-                updateUserProfileInDb(session.user.id, { avatarFrameId: 'default' });
-              }
-              setUserProfile(profile);
-              localStorage.setItem('filmove_user_profile', JSON.stringify(profile));
-            }
-          });
-          fetchWatchHistoryFromDb(session.user.id).then((hist) => {
-            if (hist) {
-              setWatchHistory(hist);
-              localStorage.setItem('filmove_watch_history', JSON.stringify(hist));
-            }
-          });
+          syncSessionUser(session.user);
         }
       });
 
-      const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
-        if (session?.user) {
-          setIsLoggedIn(true);
-          setCurrentUserId(session.user.id);
-          const profile = await fetchUserProfileFromDb(session.user.id);
-          if (profile) {
-            if (profile.avatar && (profile.avatar.includes('unsplash.com') || profile.avatar.includes('images.unsplash.com'))) {
-              profile.avatar = '';
-              updateUserProfileInDb(session.user.id, { avatar: '' });
-            }
-            const frame = getAvatarFrame(profile.avatarFrameId || 'default');
-            if ((profile.cultivationExp || 0) < frame.requiredExp) {
-              profile.avatarFrameId = 'default';
-              updateUserProfileInDb(session.user.id, { avatarFrameId: 'default' });
-            }
-            setUserProfile(profile);
-            localStorage.setItem('filmove_user_profile', JSON.stringify(profile));
-          }
-          const hist = await fetchWatchHistoryFromDb(session.user.id);
-          if (hist) {
-            setWatchHistory(hist);
-            localStorage.setItem('filmove_watch_history', JSON.stringify(hist));
-          }
-        } else {
-          setCurrentUserId(null);
-        }
+      const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+        syncSessionUser(session?.user || null);
       });
 
       return () => {

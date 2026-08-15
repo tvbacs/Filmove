@@ -40,8 +40,8 @@ export async function fetchUserProfileFromDb(userId: string): Promise<UserProfil
     if (error || !data) return null;
 
     return {
-      username: data.username || 'filmove_user',
-      nickname: data.nickname || data.username || 'filmove_user',
+      username: data.username || 'Tân_Đạo_Hữu',
+      nickname: data.nickname || data.username || 'Tân_Đạo_Hữu',
       avatar: data.avatar || '',
       avatarFrameId: data.avatar_frame_id || 'default',
       cultivationExp: data.cultivation_exp || 100,
