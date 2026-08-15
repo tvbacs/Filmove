@@ -146,12 +146,15 @@ input, textarea, select {
   width: 180px;
 }
 
-/* Header Logo Responsive */
+/* Header Logo & Desktop Icons Responsive */
 .logo-desktop {
   display: block !important;
 }
 .logo-mobile {
   display: none !important;
+}
+.desktop-only-icon {
+  display: flex !important;
 }
 
 @media (max-width: 960px) {
@@ -172,6 +175,9 @@ input, textarea, select {
   }
   .logo-mobile {
     display: block !important;
+  }
+  .desktop-only-icon {
+    display: none !important;
   }
 }
 

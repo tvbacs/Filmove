@@ -556,14 +556,14 @@ export const Header: React.FC = () => {
             <Search size={16} color="#cbd5e1" />
           </button>
 
-          {/* Icon Thư Viện Bookmark (Đồng bộ Dark Glass) */}
+          {/* Icon Thư Viện Bookmark (Ẩn trên mobile vì đã có trong menu) */}
           <button
             onClick={() => {
               requireAuth(() => {
                 router.push('/watchlist');
               }, 'Vui lòng đăng nhập để xem thư viện phim đã lưu!');
             }}
-            className="header-icon-btn"
+            className="header-icon-btn desktop-only-icon"
             style={{
               width: '38px',
               height: '38px',
@@ -572,7 +572,6 @@ export const Header: React.FC = () => {
               backdropFilter: 'blur(10px)',
               border: 'none',
               boxShadow: '0 2px 10px rgba(0, 0, 0, 0.4)',
-              display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               position: 'relative',
@@ -611,11 +610,11 @@ export const Header: React.FC = () => {
             )}
           </button>
 
-          {/* Nút Điểm Danh (Đồng bộ Dark Glass) */}
+          {/* Nút Điểm Danh (Ẩn trên mobile vì đã có trong menu) */}
           <button
             onClick={checkInToday}
             disabled={isCheckedIn}
-            className="header-icon-btn"
+            className="header-icon-btn desktop-only-icon"
             style={{
               width: '38px',
               height: '38px',
@@ -625,7 +624,6 @@ export const Header: React.FC = () => {
               border: 'none',
               boxShadow: '0 2px 10px rgba(0, 0, 0, 0.4)',
               color: isCheckedIn ? '#34d399' : '#cbd5e1',
-              display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               position: 'relative',
