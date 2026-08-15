@@ -154,15 +154,31 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   } | null>(null);
 
   const prevSourceUrlRef = useRef<string>('');
+  const hasPromptedResumeRef = useRef<string>('');
 
-  // Kiểm tra lịch sử xem để hiện popup "Tiếp tục xem / Xem từ đầu"
+  // Kiểm tra lịch sử xem để hiện popup "Tiếp tục xem / Xem từ đầu" DUY NHẤT 1 LẦN khi vào tập phim
   useEffect(() => {
     if (!movieSlug || !episode?.episodeNumber) {
       setResumePrompt(null);
       return;
     }
 
-    const existing = watchHistory.find(
+    const currentKey = `${movieSlug}-ep-${episode.episodeNumber}`;
+    if (hasPromptedResumeRef.current === currentKey) {
+      return; // Đã kiểm tra trong phiên xem này rồi, không hiện lại khi tua!
+    }
+    hasPromptedResumeRef.current = currentKey;
+
+    let historyList = watchHistory;
+    try {
+      const savedStorage = localStorage.getItem('filmove_watch_history');
+      if (savedStorage) {
+        const parsed = JSON.parse(savedStorage);
+        if (Array.isArray(parsed)) historyList = parsed;
+      }
+    } catch {}
+
+    const existing = historyList.find(
       (h) => h.movieSlug === movieSlug && h.episodeNumber === episode.episodeNumber
     );
 
@@ -178,13 +194,13 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
       const timer = setTimeout(() => {
         setResumePrompt(null);
-      }, 15000);
+      }, 12000);
 
       return () => clearTimeout(timer);
     } else {
       setResumePrompt(null);
     }
-  }, [movieSlug, episode?.episodeNumber, watchHistory]);
+  }, [movieSlug, episode?.episodeNumber]);
 
   useEffect(() => {
     if (availableSources && availableSources[0]) {
