@@ -225,7 +225,7 @@ export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> 
 
       const formattedEpisodes: Episode[] = [];
 
-      episodesGroup.forEach((server) => {
+      episodesGroup.forEach((server, sIdx) => {
         const serverName = server.server_name || 'Vietsub';
         const sNameLower = serverName.toLowerCase();
         const isThuyetMinh = sNameLower.includes('thuyết minh') || sNameLower.includes('thuyet minh');
@@ -249,42 +249,61 @@ export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> 
           
           let existing = formattedEpisodes.find((e) => e.episodeNumber === epNum);
           
-          const primaryUrl = ep.link_m3u8 || ep.link_embed;
-          const backupUrl = ep.link_embed || ep.link_m3u8;
-
-          const qualityStr = `${movieData.quality || ''} ${movieData.name || ''} ${ep.filename || ''}`.toUpperCase();
-          const has4K = qualityStr.includes('4K') || qualityStr.includes('UHD') || qualityStr.includes('2160');
+          // Phát hiện độ phân giải thực tế của tập phim từ dữ liệu gốc API
+          const qualityStr = `${movieData.quality || ''} ${movieData.name || ''} ${ep.filename || ''} ${server.server_name || ''}`.toUpperCase();
+          let realQuality: '4K' | '1080p' | '720p' | 'Auto' = '1080p';
+          if (qualityStr.includes('4K') || qualityStr.includes('UHD') || qualityStr.includes('2160')) {
+            realQuality = '4K';
+          } else if (qualityStr.includes('720') || (qualityStr.includes('HD') && !qualityStr.includes('FHD') && !qualityStr.includes('FULL HD'))) {
+            realQuality = '720p';
+          } else if (qualityStr.includes('1080') || qualityStr.includes('FHD') || qualityStr.includes('FULL HD')) {
+            realQuality = '1080p';
+          }
 
           const prefix = audioMode === 'thuyet-minh' ? 'tm' : audioMode === 'long-tieng' ? 'lt' : 'vs';
           const labelPrefix = audioMode === 'thuyet-minh' ? 'Thuyết Minh' : audioMode === 'long-tieng' ? 'Lồng Tiếng' : 'Vietsub';
 
-          const sourcesList: EpisodeSource[] = [
-            {
-              serverId: `${prefix}-hls-vip1`,
-              serverName: `${labelPrefix} (Server VIP 1 - Full HD)`,
+          const sourcesList: EpisodeSource[] = [];
+
+          // 1. Luồng chính HLS (nếu API có link_m3u8)
+          if (ep.link_m3u8) {
+            sourcesList.push({
+              serverId: `${prefix}-${sIdx}-hls`,
+              serverName: `${labelPrefix} (${server.server_name || 'Server VIP'} - ${realQuality.toUpperCase()})`,
               type: 'hls',
-              quality: '1080p',
-              streamUrl: primaryUrl,
+              quality: realQuality,
+              streamUrl: ep.link_m3u8,
               isVip: true,
               audioMode: audioMode,
-            },
-            {
-              serverId: `${prefix}-hls-cdn2`,
-              serverName: `${labelPrefix} (Server CDN 2 - Dự Phòng)`,
+            });
+          }
+
+          // 2. Luồng dự phòng Embed (nếu API có link_embed khác link_m3u8)
+          if (ep.link_embed && ep.link_embed !== ep.link_m3u8) {
+            sourcesList.push({
+              serverId: `${prefix}-${sIdx}-embed`,
+              serverName: `${labelPrefix} (Dự Phòng - ${realQuality.toUpperCase()})`,
               type: 'hls',
-              quality: '1080p',
-              streamUrl: backupUrl,
+              quality: realQuality,
+              streamUrl: ep.link_embed,
               audioMode: audioMode,
-            },
-            {
-              serverId: `${prefix}-hls-fast3`,
-              serverName: `${labelPrefix} (Server Tốc Độ Cao)`,
+            });
+          }
+
+          // Fallback an toàn nếu cả 2 link rỗng
+          if (sourcesList.length === 0) {
+            const fallbackUrl = ep.link_m3u8 || ep.link_embed || '';
+            sourcesList.push({
+              serverId: `${prefix}-${sIdx}-default`,
+              serverName: `${labelPrefix} (${realQuality.toUpperCase()})`,
               type: 'hls',
-              quality: '720p',
-              streamUrl: primaryUrl,
+              quality: realQuality,
+              streamUrl: fallbackUrl,
               audioMode: audioMode,
-            },
-          ];
+            });
+          }
+
+          const primaryUrl = sourcesList[0]?.streamUrl || ep.link_m3u8 || ep.link_embed;
 
           if (!existing) {
             formattedEpisodes.push({
