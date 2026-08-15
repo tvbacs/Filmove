@@ -1364,7 +1364,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         </div>
       </div>
 
-      {/* 2. KHỐI CHỌN CHẤT LƯỢNG (1080P V1, 1080P V2, 4K V1, 4K V2) CHUẨN MẪU */}
+      {/* 2. KHỐI CHỌN CHẤT LƯỢNG & SERVER TRỰC TIẾP (1080P, 720P, 480P, TỰ ĐỘNG, DỰ PHÒNG) */}
       <div style={{
         marginTop: '14px',
         padding: '12px 0',
@@ -1373,26 +1373,112 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         gap: '10px',
         flexWrap: 'wrap',
       }}>
-        {availableSources.map((src) => {
-          const isSelected = selectedSource.serverId === src.serverId;
+        {/* Render danh sách các chất lượng thực tế của luồng video (1080p, 720p, 480p, Auto) */}
+        {qualities && qualities.length > 1 ? (
+          qualities.map((q) => {
+            const isSelected = selectedQualityIndex === q.levelIndex;
+            return (
+              <button
+                key={`quality-${q.levelIndex}`}
+                onClick={() => handleQualityChange(q.levelIndex, q.label)}
+                style={{
+                  height: '38px',
+                  padding: '0 20px',
+                  borderRadius: '4px',
+                  fontSize: '14px',
+                  fontWeight: 700,
+                  letterSpacing: '0.3px',
+                  background: isSelected ? 'linear-gradient(135deg, #f59e0b, #d97706)' : '#1d3b58',
+                  color: '#ffffff',
+                  border: 'none',
+                  boxShadow: isSelected ? '0 2px 12px rgba(245, 158, 11, 0.55)' : '0 2px 6px rgba(0, 0, 0, 0.4)',
+                  cursor: 'pointer',
+                  transition: 'all 0.15s ease',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  textTransform: 'uppercase',
+                }}
+                onMouseEnter={(e) => {
+                  if (!isSelected) {
+                    e.currentTarget.style.background = '#254a6e';
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (!isSelected) {
+                    e.currentTarget.style.background = '#1d3b58';
+                  }
+                }}
+              >
+                {q.label}
+              </button>
+            );
+          })
+        ) : (
+          availableSources.map((src) => {
+            const isSelected = selectedSource.serverId === src.serverId;
+            return (
+              <button
+                key={src.serverId}
+                onClick={() => {
+                  setSelectedSource(src);
+                  showToast(`Đã chuyển sang: ${src.serverName || src.quality}`);
+                }}
+                style={{
+                  height: '38px',
+                  padding: '0 20px',
+                  borderRadius: '4px',
+                  fontSize: '14px',
+                  fontWeight: 700,
+                  letterSpacing: '0.3px',
+                  background: isSelected ? 'linear-gradient(135deg, #f59e0b, #d97706)' : '#1d3b58',
+                  color: '#ffffff',
+                  border: 'none',
+                  boxShadow: isSelected ? '0 2px 12px rgba(245, 158, 11, 0.55)' : '0 2px 6px rgba(0, 0, 0, 0.4)',
+                  cursor: 'pointer',
+                  transition: 'all 0.15s ease',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  textTransform: 'uppercase',
+                }}
+                onMouseEnter={(e) => {
+                  if (!isSelected) {
+                    e.currentTarget.style.background = '#254a6e';
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (!isSelected) {
+                    e.currentTarget.style.background = '#1d3b58';
+                  }
+                }}
+              >
+                {src.serverName || src.quality || '1080P'}
+              </button>
+            );
+          })
+        )}
+
+        {/* Nút Server Dự Phòng (nếu có server dự phòng khác từ API) */}
+        {availableSources.length > 1 && availableSources.map((src) => {
+          if (src.serverId === selectedSource.serverId) return null;
           return (
             <button
-              key={src.serverId}
+              key={`extra-src-${src.serverId}`}
               onClick={() => {
                 setSelectedSource(src);
-                showToast(`Đã chuyển sang: ${src.serverName || src.quality}`);
+                showToast(`Đã chuyển sang server: ${src.serverName}`);
               }}
               style={{
                 height: '38px',
-                padding: '0 20px',
+                padding: '0 18px',
                 borderRadius: '4px',
-                fontSize: '14px',
+                fontSize: '13px',
                 fontWeight: 700,
                 letterSpacing: '0.3px',
-                background: isSelected ? 'linear-gradient(135deg, #f59e0b, #d97706)' : '#1d3b58',
-                color: '#ffffff',
-                border: 'none',
-                boxShadow: isSelected ? '0 2px 12px rgba(245, 158, 11, 0.55)' : '0 2px 6px rgba(0, 0, 0, 0.4)',
+                background: '#1d3b58',
+                color: '#94a3b8',
+                border: '1px solid rgba(255, 255, 255, 0.15)',
                 cursor: 'pointer',
                 transition: 'all 0.15s ease',
                 display: 'inline-flex',
@@ -1400,18 +1486,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 justifyContent: 'center',
                 textTransform: 'uppercase',
               }}
-              onMouseEnter={(e) => {
-                if (!isSelected) {
-                  e.currentTarget.style.background = '#254a6e';
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (!isSelected) {
-                  e.currentTarget.style.background = '#1d3b58';
-                }
-              }}
             >
-              {src.serverName || src.quality || '1080P V1'}
+              {src.serverName}
             </button>
           );
         })}
