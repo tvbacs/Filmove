@@ -1,29 +1,52 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useUser } from '@/context/UserContext';
-import { getScheduleByDay } from '@/data/movies';
-import { Clock, Play, Flame, Zap } from 'lucide-react';
+import { Movie } from '@/types/movie';
+import { Clock, Play, Eye } from 'lucide-react';
+import { formatViewsShort } from '@/utils/format';
+
+const DAYS = [
+  { day: 1, label: 'Thứ 2', short: 'T2' },
+  { day: 2, label: 'Thứ 3', short: 'T3' },
+  { day: 3, label: 'Thứ 4', short: 'T4' },
+  { day: 4, label: 'Thứ 5', short: 'T5' },
+  { day: 5, label: 'Thứ 6', short: 'T6' },
+  { day: 6, label: 'Thứ 7', short: 'T7' },
+  { day: 0, label: 'Chủ Nhật', short: 'CN' },
+];
 
 export const WeeklySchedule: React.FC = () => {
   const { activeCategory } = useUser();
-  
-  // Current day of week (0: Sun, 1: Mon, ..., 6: Sat)
   const currentDayOfWeek = new Date().getDay();
   const [selectedDay, setSelectedDay] = useState<number>(currentDayOfWeek);
+  const [weekSchedule, setWeekSchedule] = useState<Record<number, Movie[]>>({});
+  const [isLoading, setIsLoading] = useState(true);
 
-  const days = [
-    { day: 1, label: 'Thứ 2', short: 'T2' },
-    { day: 2, label: 'Thứ 3', short: 'T3' },
-    { day: 3, label: 'Thứ 4', short: 'T4' },
-    { day: 4, label: 'Thứ 5', short: 'T5' },
-    { day: 5, label: 'Thứ 6', short: 'T6' },
-    { day: 6, label: 'Thứ 7', short: 'T7' },
-    { day: 0, label: 'Chủ Nhật', short: 'CN' },
-  ];
+  // Fetch lịch chiếu thực tế các phim đang phát sóng từ API
+  useEffect(() => {
+    let isSubscribed = true;
+    setIsLoading(true);
 
-  const scheduledMovies = getScheduleByDay(selectedDay, activeCategory);
+    fetch(`/api/schedule?category=${activeCategory}`)
+      .then((res) => res.json())
+      .then((json) => {
+        if (isSubscribed && json.success && json.data) {
+          setWeekSchedule(json.data);
+        }
+      })
+      .catch((err) => console.error('Failed to load home weekly schedule:', err))
+      .finally(() => {
+        if (isSubscribed) setIsLoading(false);
+      });
+
+    return () => {
+      isSubscribed = false;
+    };
+  }, [activeCategory]);
+
+  const scheduledMovies = weekSchedule[selectedDay] || [];
 
   return (
     <div style={{ marginTop: '10px' }}>
@@ -36,9 +59,10 @@ export const WeeklySchedule: React.FC = () => {
         marginBottom: '20px',
         scrollbarWidth: 'none',
       }}>
-        {days.map(({ day, label }) => {
+        {DAYS.map(({ day, label }) => {
           const isSelected = selectedDay === day;
           const isToday = currentDayOfWeek === day;
+          const count = weekSchedule[day]?.length || 0;
 
           return (
             <button
@@ -49,12 +73,12 @@ export const WeeklySchedule: React.FC = () => {
                 padding: '12px 14px',
                 borderRadius: 'var(--radius-md)',
                 background: isSelected 
-                  ? 'linear-gradient(135deg, #1e293b, #0f172a)' 
+                  ? 'linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(217, 119, 6, 0.35))' 
                   : 'var(--bg-card)',
                 border: isSelected 
-                  ? '1.5px solid #06b6d4' 
+                  ? '1px solid rgba(245, 158, 11, 0.5)' 
                   : '1px solid var(--border-subtle)',
-                boxShadow: isSelected ? '0 0 16px rgba(6, 182, 212, 0.35)' : 'none',
+                boxShadow: isSelected ? '0 0 16px rgba(245, 158, 11, 0.3)' : 'none',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
@@ -67,7 +91,7 @@ export const WeeklySchedule: React.FC = () => {
                 <span style={{
                   fontSize: '13px',
                   fontWeight: 800,
-                  color: isSelected ? '#38bdf8' : 'var(--text-secondary)',
+                  color: isSelected ? '#f59e0b' : 'var(--text-secondary)',
                 }}>
                   {label}
                 </span>
@@ -86,7 +110,7 @@ export const WeeklySchedule: React.FC = () => {
                 color: isToday ? '#34d399' : 'var(--text-muted)',
                 fontWeight: isToday ? 700 : 500,
               }}>
-                {isToday ? 'Hôm Nay' : 'Lịch Chiếu'}
+                {isToday ? 'Hôm Nay' : count > 0 && !isLoading ? `${count} Phim` : 'Lịch Chiếu'}
               </span>
             </button>
           );
@@ -94,7 +118,16 @@ export const WeeklySchedule: React.FC = () => {
       </div>
 
       {/* Movies in selected day */}
-      {scheduledMovies.length === 0 ? (
+      {isLoading ? (
+        <div style={{
+          textAlign: 'center',
+          padding: '40px',
+          color: 'var(--text-muted)',
+          fontSize: '14px',
+        }}>
+          Đang tải lịch phát sóng thời gian thực...
+        </div>
+      ) : scheduledMovies.length === 0 ? (
         <div style={{
           textAlign: 'center',
           padding: '40px',
@@ -114,7 +147,7 @@ export const WeeklySchedule: React.FC = () => {
         }}>
           {scheduledMovies.map((movie) => (
             <div
-              key={movie.id}
+              key={movie.id || movie.slug}
               style={{
                 display: 'flex',
                 gap: '12px',
@@ -128,16 +161,30 @@ export const WeeklySchedule: React.FC = () => {
             >
               {/* Poster Thumbnail */}
               <div style={{
-                width: '70px',
-                height: '95px',
+                width: '72px',
+                height: '100px',
+                minWidth: '72px',
                 borderRadius: '8px',
-                backgroundImage: `url(${movie.posterUrl})`,
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
+                backgroundColor: '#202020',
+                overflow: 'hidden',
                 flexShrink: 0,
                 position: 'relative',
-                overflow: 'hidden',
               }}>
+                <img
+                  src={movie.posterUrl}
+                  alt={movie.title}
+                  loading="lazy"
+                  onError={(e) => {
+                    e.currentTarget.src = 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=400&auto=format&fit=crop&q=80';
+                  }}
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                    objectPosition: 'center top',
+                    display: 'block',
+                  }}
+                />
                 <Link
                   href={`/movie/${movie.slug}`}
                   style={{
@@ -159,15 +206,14 @@ export const WeeklySchedule: React.FC = () => {
               {/* Movie Info */}
               <div style={{ flex: 1, minWidth: 0 }}>
                 {/* Airing Time Badge */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px', flexWrap: 'wrap' }}>
                   <div style={{
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '4px',
-                    background: 'rgba(6, 182, 212, 0.15)',
-                    color: '#38bdf8',
-                    border: '1px solid rgba(6, 182, 212, 0.3)',
-                    padding: '2px 8px',
+                    background: 'rgba(245, 158, 11, 0.15)',
+                    color: '#f59e0b',
+                    padding: '2px 7px',
                     borderRadius: '4px',
                     fontSize: '11px',
                     fontWeight: 700,
@@ -178,7 +224,7 @@ export const WeeklySchedule: React.FC = () => {
 
                   <span style={{
                     fontSize: '10px',
-                    fontWeight: 700,
+                    fontWeight: 800,
                     padding: '2px 6px',
                     borderRadius: '4px',
                     background: movie.category === 'hh3d' ? 'rgba(245, 158, 11, 0.15)' : 'rgba(99, 102, 241, 0.15)',
@@ -204,23 +250,37 @@ export const WeeklySchedule: React.FC = () => {
                 </Link>
 
                 <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '8px' }}>
-                  Tập tiếp theo: <strong style={{ color: '#34d399' }}>Tập {movie.currentEpisode + 1}</strong>
+                  {movie.currentEpisode > 0 ? (
+                    <>Tập tiếp theo: <strong style={{ color: '#34d399' }}>Tập {movie.currentEpisode + 1}</strong></>
+                  ) : (
+                    <span style={{ color: '#34d399' }}>Đang phát sóng</span>
+                  )}
                 </div>
 
-                <Link
-                  href={`/watch/${movie.slug}/tap-${movie.currentEpisode}`}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                    fontSize: '11px',
-                    fontWeight: 700,
-                    color: '#06b6d4',
-                  }}
-                >
-                  <Play size={11} fill="#06b6d4" />
-                  <span>Xem tập {movie.currentEpisode} hiện tại</span>
-                </Link>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                  <Link
+                    href={`/watch/${movie.slug}/tap-${movie.currentEpisode || 1}`}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                      fontSize: '11.5px',
+                      fontWeight: 800,
+                      color: '#f59e0b',
+                      textDecoration: 'none',
+                    }}
+                  >
+                    <Play size={11} fill="#f59e0b" />
+                    <span>Xem tập {movie.currentEpisode || 1}</span>
+                  </Link>
+
+                  {movie.views > 0 && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '3px', fontSize: '11px', color: '#94a3b8' }}>
+                      <Eye size={12} />
+                      <span>{formatViewsShort(movie.views)}</span>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           ))}

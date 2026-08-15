@@ -4,57 +4,41 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useUser } from '@/context/UserContext';
 import { Movie } from '@/types/movie';
-import { REAL_SCHEDULE_DATABASE, ScheduleItem, getScheduleInfo } from '@/data/scheduleData';
-import { Calendar, Clock, Play, Sparkles, Tv, Flame } from 'lucide-react';
+import { Calendar, Clock, Play, Sparkles, Tv, Flame, Star, Eye } from 'lucide-react';
+import { formatViewsShort } from '@/utils/format';
 
 export const dynamic = 'force-dynamic';
 
-interface MergedScheduleMovie {
-  slug: string;
-  title: string;
-  category: 'hh3d' | 'anime';
-  dayOfWeek: 0 | 1 | 2 | 3 | 4 | 5 | 6;
-  time: string;
-  dayName: string;
-  studio: string;
-  platform: string;
-  posterUrl: string;
-  currentEpisode: number;
-  totalEpisodes: number;
-  rating: number;
-  views: number;
-}
+const DAYS = [
+  { day: 1, label: 'Thứ Hai', eng: 'MON' },
+  { day: 2, label: 'Thứ Ba', eng: 'TUE' },
+  { day: 3, label: 'Thứ Tư', eng: 'WED' },
+  { day: 4, label: 'Thứ Năm', eng: 'THU' },
+  { day: 5, label: 'Thứ Sáu', eng: 'FRI' },
+  { day: 6, label: 'Thứ Bảy', eng: 'SAT' },
+  { day: 0, label: 'Chủ Nhật', eng: 'SUN' },
+];
 
 export default function SchedulePage() {
   const { activeCategory, setActiveCategory } = useUser();
-  const currentDayOfWeek = (new Date().getDay()) as 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  const currentDayOfWeek = new Date().getDay();
   const [selectedDay, setSelectedDay] = useState<number>(currentDayOfWeek);
-  const [apiMovies, setApiMovies] = useState<Movie[]>([]);
+  const [weekSchedule, setWeekSchedule] = useState<Record<number, Movie[]>>({});
   const [isLoading, setIsLoading] = useState(true);
 
-  const days = [
-    { day: 1, label: 'Thứ Hai', eng: 'MON' },
-    { day: 2, label: 'Thứ Ba', eng: 'TUE' },
-    { day: 3, label: 'Thứ Tư', eng: 'WED' },
-    { day: 4, label: 'Thứ Năm', eng: 'THU' },
-    { day: 5, label: 'Thứ Sáu', eng: 'FRI' },
-    { day: 6, label: 'Thứ Bảy', eng: 'SAT' },
-    { day: 0, label: 'Chủ Nhật', eng: 'SUN' },
-  ];
-
-  // Fetch danh sách phim thật từ API để lấy poster và tập mới nhất
+  // Fetch danh sách phim đang chiếu thật 100% từ API
   useEffect(() => {
     let isSubscribed = true;
     setIsLoading(true);
 
-    fetch(`/api/movies?category=all&page=1&limit=60`)
+    fetch(`/api/schedule?category=${activeCategory}`)
       .then((res) => res.json())
       .then((json) => {
-        if (isSubscribed && json.success && Array.isArray(json.movies)) {
-          setApiMovies(json.movies);
+        if (isSubscribed && json.success && json.data) {
+          setWeekSchedule(json.data);
         }
       })
-      .catch((err) => console.error('Failed to load schedule API movies:', err))
+      .catch((err) => console.error('Failed to load schedule:', err))
       .finally(() => {
         if (isSubscribed) setIsLoading(false);
       });
@@ -62,44 +46,9 @@ export default function SchedulePage() {
     return () => {
       isSubscribed = false;
     };
-  }, []);
+  }, [activeCategory]);
 
-  // Ghép nối dữ liệu phát sóng chuẩn xác 100%
-  const allScheduledMovies: MergedScheduleMovie[] = React.useMemo(() => {
-    return REAL_SCHEDULE_DATABASE.map((item) => {
-      // Tìm dữ liệu động từ API (poster, tập hiện tại, rating, views)
-      const matchedApi = apiMovies.find((m) => 
-        m.slug === item.slug || 
-        m.slug.includes(item.slug) || 
-        item.slug.includes(m.slug) ||
-        m.title.toLowerCase().includes(item.title.toLowerCase()) ||
-        item.title.toLowerCase().includes(m.title.toLowerCase())
-      );
-
-      return {
-        slug: item.slug,
-        title: matchedApi?.title || item.title,
-        category: item.category,
-        dayOfWeek: item.dayOfWeek,
-        time: item.time,
-        dayName: item.dayName,
-        studio: matchedApi?.studio || item.studio,
-        platform: item.platform,
-        posterUrl: matchedApi?.posterUrl || `https://phimimg.com/uploads/movies/${item.slug}-poster.webp`,
-        currentEpisode: matchedApi?.currentEpisode || 1,
-        totalEpisodes: matchedApi?.totalEpisodes || 100,
-        rating: matchedApi?.rating || 9.5,
-        views: matchedApi?.views || 0,
-      };
-    });
-  }, [apiMovies]);
-
-  // Lọc theo ngày đang chọn và theo Danh mục (Tất cả / HH3D / Anime)
-  const scheduledMovies = allScheduledMovies.filter((m) => {
-    const matchDay = m.dayOfWeek === selectedDay;
-    const matchCat = activeCategory === 'all' || m.category === activeCategory;
-    return matchDay && matchCat;
-  });
+  const scheduledMovies = weekSchedule[selectedDay] || [];
 
   return (
     <div className="container" style={{ paddingTop: '40px', paddingBottom: '60px' }}>
@@ -109,7 +58,7 @@ export default function SchedulePage() {
           Lịch Chiếu Phim Hàng Tuần
         </h1>
         <p style={{ fontSize: '14px', color: 'var(--text-muted)', maxWidth: '580px', margin: '0 auto', lineHeight: 1.6 }}>
-          Cập nhật khung giờ phát sóng chuẩn xác cùng ngày với các nền tảng gốc Tencent Video, Bilibili, iQIYI, Fuji TV và Tokyo MX.
+          Cập nhật khung giờ phát sóng chuẩn xác các bộ phim đang chiếu cùng ngày với các nền tảng gốc Tencent Video, Bilibili, iQIYI, Fuji TV và Tokyo MX.
         </p>
       </div>
 
@@ -134,24 +83,6 @@ export default function SchedulePage() {
         </button>
 
         <button
-          onClick={() => setActiveCategory('hh3d')}
-          style={{
-            padding: '8px 20px',
-            borderRadius: '999px',
-            fontSize: '13px',
-            fontWeight: 700,
-            background: activeCategory === 'hh3d' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'rgba(255, 255, 255, 0.08)',
-            color: activeCategory === 'hh3d' ? '#000' : '#cbd5e1',
-            border: 'none',
-            boxShadow: activeCategory === 'hh3d' ? '0 0 14px rgba(245, 158, 11, 0.45)' : 'none',
-            cursor: 'pointer',
-            transition: 'all 0.2s',
-          }}
-        >
-          Hoạt Hình 3D Trung (HH3D)
-        </button>
-
-        <button
           onClick={() => setActiveCategory('anime')}
           style={{
             padding: '8px 20px',
@@ -168,9 +99,27 @@ export default function SchedulePage() {
         >
           Anime Nhật Bản
         </button>
+
+        <button
+          onClick={() => setActiveCategory('hh3d')}
+          style={{
+            padding: '8px 20px',
+            borderRadius: '999px',
+            fontSize: '13px',
+            fontWeight: 700,
+            background: activeCategory === 'hh3d' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'rgba(255, 255, 255, 0.08)',
+            color: activeCategory === 'hh3d' ? '#000' : '#cbd5e1',
+            border: 'none',
+            boxShadow: activeCategory === 'hh3d' ? '0 0 14px rgba(245, 158, 11, 0.45)' : 'none',
+            cursor: 'pointer',
+            transition: 'all 0.2s',
+          }}
+        >
+          Hoạt Hình 3D Trung (HH3D)
+        </button>
       </div>
 
-      {/* 7 Days Tabs (Không Border, Đồng Bộ Dark Glass) */}
+      {/* 7 Days Tabs */}
       <div style={{
         display: 'grid',
         gridTemplateColumns: 'repeat(7, 1fr)',
@@ -178,16 +127,17 @@ export default function SchedulePage() {
         marginBottom: '36px',
         overflowX: 'auto',
       }}>
-        {days.map(({ day, label, eng }) => {
+        {DAYS.map(({ day, label, eng }) => {
           const isSelected = selectedDay === day;
           const isToday = currentDayOfWeek === day;
+          const count = weekSchedule[day]?.length || 0;
 
           return (
             <button
               key={day}
               onClick={() => setSelectedDay(day)}
               style={{
-                padding: '16px 10px',
+                padding: '14px 8px',
                 borderRadius: 'var(--radius-md)',
                 background: isSelected 
                   ? 'linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(217, 119, 6, 0.35))' 
@@ -212,14 +162,14 @@ export default function SchedulePage() {
                 {label}
               </span>
 
-              {/* Dòng Dưới: Viết tắt Tiếng Anh chuẩn (MON, TUE, WED, THU, FRI, SAT, SUN) */}
+              {/* Dòng Dưới: Viết tắt Tiếng Anh & Số lượng phim */}
               <span style={{
                 fontSize: '11px',
                 fontWeight: 800,
                 letterSpacing: '0.5px',
                 color: isToday ? '#34d399' : isSelected ? '#cbd5e1' : 'var(--text-muted)',
               }}>
-                {eng} {isToday ? '• HÔM NAY' : ''}
+                {eng} {!isLoading && count > 0 ? `(${count})` : ''}
               </span>
             </button>
           );
@@ -227,7 +177,16 @@ export default function SchedulePage() {
       </div>
 
       {/* Scheduled Movies Grid */}
-      {scheduledMovies.length === 0 ? (
+      {isLoading ? (
+        <div style={{
+          textAlign: 'center',
+          padding: '60px',
+          color: 'var(--text-muted)',
+          fontSize: '14px',
+        }}>
+          Đang tải lịch phát sóng thời gian thực...
+        </div>
+      ) : scheduledMovies.length === 0 ? (
         <div style={{
           textAlign: 'center',
           padding: '60px',
@@ -237,7 +196,7 @@ export default function SchedulePage() {
           color: 'var(--text-muted)',
           fontSize: '14px',
         }}>
-          Không có lịch phát sóng nào trong ngày này cho danh mục đã chọn.
+          Không có lịch phát sóng tập mới nào trong ngày này cho danh mục đã chọn.
         </div>
       ) : (
         <div style={{
@@ -250,10 +209,10 @@ export default function SchedulePage() {
               key={movie.slug}
               style={{
                 display: 'flex',
-                gap: '16px',
-                padding: '16px',
+                gap: '14px',
+                padding: '14px',
                 borderRadius: 'var(--radius-lg)',
-                background: 'rgba(255, 255, 255, 0.05)',
+                background: '#161616',
                 border: '1px solid rgba(255, 255, 255, 0.08)',
                 alignItems: 'center',
                 boxShadow: '0 8px 24px rgba(0,0,0,0.6)',
@@ -263,10 +222,11 @@ export default function SchedulePage() {
             >
               {/* Poster */}
               <div style={{
-                width: '80px',
-                height: '112px',
+                width: '82px',
+                height: '115px',
+                minWidth: '82px',
                 borderRadius: '8px',
-                backgroundColor: '#000',
+                backgroundColor: '#202020',
                 overflow: 'hidden',
                 flexShrink: 0,
                 position: 'relative',
@@ -275,6 +235,9 @@ export default function SchedulePage() {
                   src={movie.posterUrl}
                   alt={movie.title}
                   loading="lazy"
+                  onError={(e) => {
+                    e.currentTarget.src = 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=400&auto=format&fit=crop&q=80';
+                  }}
                   style={{
                     width: '100%',
                     height: '100%',
@@ -293,92 +256,98 @@ export default function SchedulePage() {
                   borderRadius: '3px',
                   background: movie.category === 'hh3d' 
                     ? 'linear-gradient(135deg, #f59e0b, #d97706)' 
-                    : 'linear-gradient(135deg, #3b82f6, #1d4ed8)',
+                    : 'linear-gradient(135deg, #6366f1, #4f46e5)',
                   color: '#fff',
                 }}>
                   {movie.category === 'hh3d' ? 'HH3D' : 'ANIME'}
                 </span>
               </div>
 
-              {/* Details */}
+              {/* Thông tin phim */}
               <div style={{ flex: 1, minWidth: 0 }}>
-                {/* Giờ phát sóng & Đài truyền hình */}
-                <div style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  marginBottom: '4px',
-                  flexWrap: 'wrap',
-                }}>
+                {/* Giờ phát sóng & Studio */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '5px', flexWrap: 'wrap' }}>
                   <div style={{
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '4px',
+                    background: 'rgba(245, 158, 11, 0.15)',
                     color: '#f59e0b',
-                    fontSize: '12px',
+                    padding: '2px 7px',
+                    borderRadius: '4px',
+                    fontSize: '11px',
                     fontWeight: 800,
                   }}>
-                    <Clock size={13} color="#f59e0b" />
-                    <span>{movie.time}</span>
+                    <Clock size={11} />
+                    <span>{movie.releaseSchedule?.time || '10:00'}</span>
                   </div>
 
-                  <span style={{ color: 'rgba(255,255,255,0.2)' }}>•</span>
-
                   <span style={{
-                    fontSize: '10px',
+                    fontSize: '11px',
+                    color: '#34d399',
                     fontWeight: 700,
-                    color: '#94a3b8',
-                    background: 'rgba(255,255,255,0.08)',
-                    padding: '1px 6px',
-                    borderRadius: '4px',
                   }}>
-                    {movie.platform}
+                    {movie.currentEpisode > 0 ? `Đang chiếu: Tập ${movie.currentEpisode}` : 'Tập Mới'}
                   </span>
                 </div>
 
+                {/* Tiêu đề phim */}
                 <Link href={`/movie/${movie.slug}`}>
                   <h3 style={{
-                    fontSize: '15px',
+                    fontSize: '14.5px',
                     fontWeight: 800,
                     color: '#fff',
-                    lineHeight: 1.3,
+                    lineHeight: 1.35,
                     marginBottom: '4px',
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
-                    transition: 'color 0.2s',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.color = '#f59e0b')}
-                  onMouseLeave={(e) => (e.currentTarget.style.color = '#fff')}
-                  >
+                  }}>
                     {movie.title}
                   </h3>
                 </Link>
 
-                <div style={{ fontSize: '12px', color: '#34d399', fontWeight: 700, marginBottom: '10px' }}>
-                  Tập mới nhất: Tập {movie.currentEpisode}
+                {/* Studio / Thể loại */}
+                <div style={{
+                  fontSize: '11.5px',
+                  color: 'var(--text-muted)',
+                  marginBottom: '8px',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                }}>
+                  {movie.studio || movie.genres.slice(0, 2).join(', ')}
                 </div>
 
-                <Link
-                  href={`/watch/${movie.slug}/tap-${movie.currentEpisode}`}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    fontSize: '12px',
-                    fontWeight: 800,
-                    color: '#000',
-                    background: 'linear-gradient(135deg, #f59e0b, #d97706)',
-                    padding: '6px 14px',
-                    borderRadius: '6px',
-                    boxShadow: '0 0 10px rgba(245, 158, 11, 0.35)',
-                    transition: 'all 0.2s',
-                    textDecoration: 'none',
-                  }}
-                >
-                  <Play size={12} fill="#000" />
-                  <span>Xem Tập {movie.currentEpisode}</span>
-                </Link>
+                {/* Nút Xem Ngay */}
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                  <Link
+                    href={`/watch/${movie.slug}/tap-${movie.currentEpisode || 1}`}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '5px',
+                      padding: '5px 12px',
+                      borderRadius: '6px',
+                      background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+                      color: '#000',
+                      fontSize: '11.5px',
+                      fontWeight: 800,
+                      textDecoration: 'none',
+                      boxShadow: '0 2px 8px rgba(245, 158, 11, 0.3)',
+                    }}
+                  >
+                    <Play size={11} fill="#000" />
+                    <span>Xem Tập {movie.currentEpisode || 1}</span>
+                  </Link>
+
+                  {movie.views > 0 && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '3px', fontSize: '11px', color: '#94a3b8' }}>
+                      <Eye size={12} />
+                      <span>{formatViewsShort(movie.views)}</span>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           ))}
