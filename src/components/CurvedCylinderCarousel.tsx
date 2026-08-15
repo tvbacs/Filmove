@@ -405,7 +405,14 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
               style={{
                 width: '42px',
                 height: '42px',
+                minWidth: '42px',
+                minHeight: '42px',
+                maxWidth: '42px',
+                maxHeight: '42px',
+                flexShrink: 0,
                 borderRadius: '50%',
+                padding: 0,
+                boxSizing: 'border-box',
                 background: isSaved ? 'rgba(245, 158, 11, 0.3)' : 'rgba(255, 255, 255, 0.12)',
                 border: 'none',
                 color: isSaved ? '#f59e0b' : '#fff',
@@ -599,25 +606,28 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
                       opacity: isActive ? 1 : 0.78,
                     }}
                   >
-                    {/* Top Rank Badge */}
+                    {/* Top Rank Giant Number (Con số màu đen viền trắng siêu to chiếm góc trên) */}
                     <div style={{
                       position: 'absolute',
-                      top: '8px',
-                      left: '8px',
-                      display: 'flex',
-                      gap: '4px',
-                      zIndex: 2,
+                      top: '-2px',
+                      left: '4px',
+                      zIndex: 4,
+                      pointerEvents: 'none',
+                      userSelect: 'none',
                     }}>
                       <span style={{
-                        fontSize: '11px',
+                        fontSize: '54px',
                         fontWeight: 900,
-                        padding: '2px 7px',
-                        borderRadius: '5px',
-                        background: idx === 0 ? '#ffd700' : idx === 1 ? '#cbd5e1' : idx === 2 ? '#f97316' : 'rgba(0,0,0,0.75)',
-                        color: idx === 0 || idx === 1 || idx === 2 ? '#000' : '#fff',
-                        boxShadow: '0 2px 6px rgba(0,0,0,0.6)',
+                        color: '#000000',
+                        WebkitTextStroke: '2px #ffffff',
+                        lineHeight: 1,
+                        fontFamily: 'var(--font-display)',
+                        fontStyle: 'italic',
+                        display: 'inline-block',
+                        letterSpacing: '-2px',
+                        filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.98))',
                       }}>
-                        #{idx + 1}
+                        {idx + 1}
                       </span>
                     </div>
 

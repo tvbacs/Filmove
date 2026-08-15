@@ -100,19 +100,9 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
             />
           </div>
 
-          {/* Bottom Row: Comments on Left (60%) + Episode Selector on Right (40%) */}
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'minmax(0, 1fr) 380px',
-            gap: '28px',
-          }} className="watch-layout">
-            <div>
-              <CommentSection
-                movieSlug={movie.slug}
-                episodeNumber={episodeNumber}
-              />
-            </div>
-            <div>
+          {/* Bottom Row: Comments & Episode Selector */}
+          <div className="theater-bottom-grid">
+            <div className="watch-episodes-area">
               <div className="episode-sticky" style={{ position: 'sticky', top: '90px' }}>
                 <EpisodeSelector
                   movieSlug={movie.slug}
@@ -126,17 +116,20 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
                 />
               </div>
             </div>
+
+            <div className="watch-comments-area">
+              <CommentSection
+                movieSlug={movie.slug}
+                episodeNumber={episodeNumber}
+              />
+            </div>
           </div>
         </div>
       ) : (
-        /* 2. CHẾ ĐỘ TIÊU CHUẨN (NORMAL 2-COLUMN LAYOUT) */
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1fr) 360px',
-          gap: '28px',
-        }} className="watch-layout">
-          {/* Left Column: Player & Comments */}
-          <div>
+        /* 2. CHẾ ĐỘ TIÊU CHUẨN (Thứ tự mobile: Video -> Chọn tập Vietsub/TM -> Bình luận) */
+        <div className="watch-layout-grid">
+          {/* 1. Khu Vực Video Player */}
+          <div className="watch-player-area">
             <VideoPlayer
               movieSlug={movie.slug}
               movieTitle={movie.title}
@@ -147,17 +140,10 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
               isTheaterMode={isTheaterMode}
               onToggleTheaterMode={() => setIsTheaterMode(true)}
             />
-
-            <div style={{ marginBottom: '28px' }} />
-
-            <CommentSection
-              movieSlug={movie.slug}
-              episodeNumber={episodeNumber}
-            />
           </div>
 
-          {/* Right Column: Episode Selector */}
-          <div>
+          {/* 2. Khu Vực Chọn Tập (Mobile: Ngay dưới Video; Desktop: Cột phải Sticky) */}
+          <div className="watch-episodes-area">
             <div className="episode-sticky" style={{ position: 'sticky', top: '90px' }}>
               <EpisodeSelector
                 movieSlug={movie.slug}
@@ -170,6 +156,14 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
                 onModeChange={setAudioMode}
               />
             </div>
+          </div>
+
+          {/* 3. Khu Vực Bình Luận (Mobile: Dưới cùng; Desktop: Dưới Player) */}
+          <div className="watch-comments-area">
+            <CommentSection
+              movieSlug={movie.slug}
+              episodeNumber={episodeNumber}
+            />
           </div>
         </div>
       )}

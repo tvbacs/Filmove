@@ -230,39 +230,33 @@ export const UpcomingMoviesSection: React.FC = () => {
                 >
                   <button
                     style={{
-                      width: '44px',
-                      height: '44px',
+                      width: '42px',
+                      height: '42px',
+                      minWidth: '42px',
+                      minHeight: '42px',
                       borderRadius: '50%',
-                      background: 'rgba(0, 0, 0, 0.75)',
+                      background: '#ffffff',
                       border: 'none',
-                      backdropFilter: 'blur(8px)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       cursor: 'pointer',
-                      boxShadow: '0 4px 20px rgba(0,0,0,0.6)',
-                      transition: 'all 0.2s',
+                      boxShadow: '0 4px 16px rgba(0, 0, 0, 0.5), 0 0 12px rgba(255, 255, 255, 0.4)',
+                      transition: 'transform 0.2s, box-shadow 0.2s',
+                      flexShrink: 0,
+                      padding: 0,
                     }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.transform = 'scale(1.12)';
-                      e.currentTarget.style.boxShadow = '0 0 20px rgba(245, 158, 11, 0.5)';
+                      e.currentTarget.style.transform = 'scale(1.15)';
+                      e.currentTarget.style.boxShadow = '0 6px 20px rgba(0, 0, 0, 0.6), 0 0 16px rgba(255, 255, 255, 0.6)';
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.transform = 'scale(1)';
-                      e.currentTarget.style.boxShadow = '0 4px 20px rgba(0,0,0,0.6)';
+                      e.currentTarget.style.boxShadow = '0 4px 16px rgba(0, 0, 0, 0.5), 0 0 12px rgba(255, 255, 255, 0.4)';
                     }}
+                    title={`Xem Trailer ${movie.title}`}
                   >
-                    <div style={{
-                      width: '26px',
-                      height: '26px',
-                      borderRadius: '50%',
-                      background: 'linear-gradient(135deg, #f59e0b, #d97706)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}>
-                      <Play size={12} fill="#000" color="#000" style={{ marginLeft: '1.5px' }} />
-                    </div>
+                    <Play size={18} fill="#000000" color="#000000" style={{ marginLeft: '2px' }} />
                   </button>
                 </div>
 

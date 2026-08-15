@@ -334,7 +334,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
           </div>
         ) : (
           displayedComments.map((c) => {
-            const frame = getAvatarFrame(c.avatarFrameId);
+            const frame = getAvatarFrame(c.avatarFrameId || 'di-hoa');
 
             return (
               <div

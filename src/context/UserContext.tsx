@@ -33,6 +33,7 @@ interface UserContextType {
   requireAuth: (callback: () => void, promptMsg?: string) => boolean;
   loginUser: (username: string) => void;
   registerUser: (username: string) => void;
+  logoutUser: () => void;
   removeHistoryItem: (movieSlug: string, episodeNumber?: number) => void;
   removeMultipleHistoryItems: (itemsToDelete: { movieSlug: string; episodeNumber: number }[]) => void;
   clearAllHistory: () => void;

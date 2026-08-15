@@ -176,6 +176,34 @@ input, textarea, select {
   }
 }
 
+/* Watch Layout Responsive Grid (Desktop: Player + Comments bên trái, Episodes bên phải; Mobile: Player -> Episodes -> Comments) */
+.watch-layout-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-areas:
+    "player episodes"
+    "comments episodes";
+  gap: 28px;
+  align-items: start;
+}
+.watch-player-area {
+  grid-area: player;
+}
+.watch-comments-area {
+  grid-area: comments;
+}
+.watch-episodes-area {
+  grid-area: episodes;
+}
+
+.theater-bottom-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  grid-template-areas: "comments episodes";
+  gap: 28px;
+  align-items: start;
+}
+
 /* Base Components & Badges */
 .badge-hh3d {
   background: linear-gradient(135deg, #f59e0b, #d97706);
@@ -313,6 +341,12 @@ input, textarea, select {
 .header-icon-btn {
   border: none !important;
   transition: all 0.2s ease !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
+  width: 38px !important;
+  height: 38px !important;
+  flex-shrink: 0 !important;
+  box-sizing: border-box !important;
 }
 .header-icon-btn:hover {
   color: #f59e0b !important;
@@ -461,9 +495,24 @@ input, textarea, select {
     gap: 12px !important;
   }
 
-  /* Watch layout: 1 cột hoàn toàn */
+  /* Watch layout: 1 cột hoàn toàn - Thứ tự: Player -> Episodes -> Comments */
   .watch-layout {
     grid-template-columns: 1fr !important;
+  }
+  .watch-layout-grid {
+    grid-template-columns: 1fr !important;
+    grid-template-areas:
+      "player"
+      "episodes"
+      "comments" !important;
+    gap: 20px !important;
+  }
+  .theater-bottom-grid {
+    grid-template-columns: 1fr !important;
+    grid-template-areas:
+      "episodes"
+      "comments" !important;
+    gap: 20px !important;
   }
 
   /* Episode selector: không sticky */
@@ -484,6 +533,36 @@ input, textarea, select {
     aspect-ratio: 16 / 9;
     height: auto !important;
     min-height: unset !important;
+  }
+
+  /* Movie Detail Hero: Ẩn card poster trên mobile, hiển thị trọn vẹn backdrop banner */
+  .movie-detail-hero-section {
+    min-height: 440px !important;
+    background-size: cover !important;
+    background-position: center top !important;
+  }
+  .movie-detail-hero-container {
+    padding: 0 16px !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+  .movie-detail-hero-row {
+    gap: 0 !important;
+  }
+  .movie-detail-poster-card {
+    display: none !important;
+  }
+  .movie-detail-info-block {
+    padding: 0 !important;
+  }
+  .movie-detail-metadata-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-top: 24px !important;
+    background: var(--bg-card) !important;
+  }
+  .mobile-category-badge {
+    display: inline-block !important;
   }
 
   /* Phim sắp chiếu: 2 cột */

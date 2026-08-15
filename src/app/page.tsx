@@ -49,20 +49,27 @@ export default function HomePage() {
     let isSubscribed = true;
     setIsCarouselLoading(true);
 
+    // Timeout 12s để tránh loading vô hạn trên mobile chậm
+    const timeoutId = setTimeout(() => {
+      if (isSubscribed) setIsCarouselLoading(false);
+    }, 12000);
+
     fetch(`/api/movies?featured=true&category=${activeCategory}&limit=10`)
       .then((res) => res.json())
       .then((json) => {
-        if (isSubscribed && json.success && Array.isArray(json.movies)) {
+        if (isSubscribed && json.success && Array.isArray(json.movies) && json.movies.length > 0) {
           setCarouselMovies(json.movies);
         }
       })
       .catch((err) => console.error('Failed to load carousel API:', err))
       .finally(() => {
+        clearTimeout(timeoutId);
         if (isSubscribed) setIsCarouselLoading(false);
       });
 
     return () => {
       isSubscribed = false;
+      clearTimeout(timeoutId);
     };
   }, [activeCategory]);
 
@@ -112,10 +119,18 @@ export default function HomePage() {
     }
   };
 
+  // Dùng popularMovies ngay khi có — không cần chờ carousel fetch xong
+  const displayCarouselMovies = carouselMovies.length > 0
+    ? carouselMovies
+    : popularMovies; // fallback ngay khi popularMovies load xong
+
   return (
     <div>
-      {/* 1. 3D Curved Cylinder Carousel: Hiển thị Hero Skeleton khi đang tải */}
-      <CurvedCylinderCarousel movies={carouselMovies} isLoading={isCarouselLoading} />
+      {/* 1. 3D Curved Cylinder Carousel */}
+      <CurvedCylinderCarousel
+        movies={displayCarouselMovies}
+        isLoading={displayCarouselMovies.length === 0}
+      />
 
       <div className="container" style={{ marginTop: '32px' }}>
         

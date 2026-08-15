@@ -176,20 +176,12 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    // ── NORMAL MODE ──
+    // ── NORMAL MODE: Trả thẳng, không fetch view riêng từng phim để tăng tốc ──
     const data = await fetchRealMoviesList(category, page, limit);
-    const viewResults = await Promise.allSettled(
-      data.movies.map((m) => fetchViewCount(m.slug))
-    );
-    const moviesWithViews = data.movies.map((movie, idx) => {
-      const result = viewResults[idx];
-      const view = result.status === 'fulfilled' ? result.value : 0;
-      return { ...movie, views: view };
-    });
 
     return NextResponse.json({
       success: true,
-      movies: moviesWithViews,
+      movies: data.movies,
       totalPages: data.totalPages,
       totalItems: data.totalItems,
     });

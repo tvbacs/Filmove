@@ -19,7 +19,8 @@ export interface ApiMovieItem {
   lang?: string;
   category?: Array<{ id: string; name: string; slug: string }> | string;
   country?: Array<{ id: string; name: string; slug: string }> | string;
-  tmdb?: { vote_average?: number };
+  tmdb?: { vote_average?: number; vote_count?: number };
+  view?: number;
 }
 
 export interface ApiEpisodeItem {
@@ -56,7 +57,7 @@ export interface ApiMovieDetailResponse {
     director: string[];
     category: Array<{ id: string; name: string; slug: string }>;
     country: Array<{ id: string; name: string; slug: string }>;
-    tmdb?: { vote_average?: number };
+    tmdb?: { vote_average?: number; vote_count?: number };
     view?: number;
   };
   episodes: ApiEpisodeItem[];
@@ -205,7 +206,7 @@ export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> 
 
     const data: ApiMovieDetailResponse = await res.json();
     const movieData = data?.movie;
-    if (!movieData) return localMovie;
+    if (!movieData) return localMovie || null;
 
     const episodesGroup: ApiEpisodeItem[] = data?.episodes || [];
     const detectedCat = detectCategory(
@@ -365,7 +366,7 @@ export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> 
     };
   } catch (error) {
     console.warn(`Fetch detail for ${slug} failed, returning local:`, error);
-    return localMovie;
+    return localMovie || null;
   }
 }
 
@@ -395,6 +396,7 @@ export async function searchRealMovies(keyword: string): Promise<Movie[]> {
       posterUrl: formatImageUrl(item.poster_url || item.thumb_url),
       backdropUrl: formatImageUrl(item.thumb_url || item.poster_url),
       rating: 8.5,
+      ratingCount: 100,
       releaseYear: item.year || 2024,
       status: 'ongoing',
       totalEpisodes: 24,

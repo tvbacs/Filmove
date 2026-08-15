@@ -488,7 +488,7 @@ export const Header: React.FC = () => {
         </div>
 
         {/* ================= RIGHT SECTION ================= */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
           {/* Search Icon Button */}
           <button
             onClick={() => setIsSearchModalOpen(true)}
@@ -960,10 +960,18 @@ export const Header: React.FC = () => {
           {/* Mobile Menu Toggle */}
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            style={{ display: 'none', color: '#fff' }}
+            style={{
+              display: 'none',
+              width: '38px',
+              height: '38px',
+              minWidth: '38px',
+              minHeight: '38px',
+              color: '#fff',
+              flexShrink: 0,
+            }}
             className="mobile-toggle-btn"
           >
-            {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
 

@@ -49,50 +49,52 @@ export default async function MovieDetailPage({
   return (
     <div>
       {/* Hero Backdrop Banner */}
-      <section style={{
-        position: 'relative',
-        minHeight: '480px',
-        width: '100%',
-        display: 'flex',
-        alignItems: 'flex-end',
-        paddingTop: '80px',
-        paddingBottom: '44px',
-        backgroundImage: `url(${movie.backdropUrl})`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center 30%',
-      }}>
+      <section
+        className="movie-detail-hero-section"
+        style={{
+          position: 'relative',
+          minHeight: '440px',
+          width: '100%',
+          display: 'flex',
+          alignItems: 'flex-start',
+          paddingTop: '96px',
+          paddingBottom: '40px',
+          backgroundImage: `url(${movie.backdropUrl})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center 20%',
+        }}
+      >
         {/* Gradients */}
         <div style={{
           position: 'absolute',
           inset: 0,
           background: `
-            linear-gradient(to right, rgba(5, 5, 5, 0.88) 0%, rgba(5, 5, 5, 0.55) 45%, rgba(5, 5, 5, 0.15) 100%),
-            linear-gradient(to top, rgba(5, 5, 5, 0.92) 0%, rgba(5, 5, 5, 0.45) 40%, transparent 100%),
-            linear-gradient(to bottom, rgba(5, 5, 5, 0.4) 0%, transparent 25%)
+            linear-gradient(to right, rgba(5, 5, 5, 0.92) 0%, rgba(5, 5, 5, 0.65) 45%, rgba(5, 5, 5, 0.2) 100%),
+            linear-gradient(to top, rgba(5, 5, 5, 0.95) 0%, rgba(5, 5, 5, 0.5) 45%, transparent 100%),
+            linear-gradient(to bottom, rgba(5, 5, 5, 0.5) 0%, transparent 30%)
           `,
           zIndex: 1,
         }} />
 
-        <div className="container" style={{ position: 'relative', zIndex: 2, width: '100%' }}>
-          <div style={{
+        <div className="container movie-detail-hero-container" style={{ position: 'relative', zIndex: 2, width: '100%' }}>
+          <div className="movie-detail-hero-row" style={{
             display: 'flex',
             gap: '32px',
-            alignItems: 'stretch',
+            alignItems: 'flex-start',
             flexWrap: 'wrap',
           }}>
-            {/* Poster Card */}
-            <div style={{
-              width: '210px',
-              minHeight: '260px',
-              maxHeight: '340px',
+            {/* Poster Card (Desktop: 230px x 330px ngang hàng đỉnh với Info Block; Mobile: Ẩn card, hiện trọn vẹn banner) */}
+            <div className="movie-detail-poster-card" style={{
+              width: '230px',
+              height: '330px',
               borderRadius: 'var(--radius-lg)',
               overflow: 'hidden',
-              boxShadow: '0 12px 36px rgba(0, 0, 0, 0.8)',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
+              boxShadow: '0 16px 40px rgba(0, 0, 0, 0.85), 0 0 20px rgba(0, 0, 0, 0.5)',
+              border: '1px solid rgba(255, 255, 255, 0.12)',
               flexShrink: 0,
               position: 'relative',
               backgroundColor: '#0c0c0c',
-              alignSelf: 'stretch',
+              alignSelf: 'flex-start',
             }}>
               <img
                 src={movie.posterUrl}
@@ -105,10 +107,19 @@ export default async function MovieDetailPage({
                   display: 'block',
                 }}
               />
+              {/* Hiệu ứng chuyển màu mượt mà xuống phần thông tin trên mobile */}
+              <div className="mobile-poster-fade" style={{
+                display: 'none',
+                position: 'absolute',
+                inset: 0,
+                background: 'linear-gradient(to top, rgba(5, 5, 5, 1) 0%, rgba(5, 5, 5, 0.7) 25%, transparent 70%)',
+                pointerEvents: 'none',
+              }} />
               <div style={{
                 position: 'absolute',
-                top: '10px',
-                left: '10px',
+                top: '12px',
+                left: '12px',
+                zIndex: 3,
               }}>
                 <span className={movie.category === 'hh3d' ? 'badge-hh3d' : 'badge-anime'}>
                   {movie.category === 'hh3d' ? 'HH3D' : 'ANIME'}
@@ -117,8 +128,13 @@ export default async function MovieDetailPage({
             </div>
 
             {/* Info Block */}
-            <div style={{ flex: 1, minWidth: '280px', paddingBottom: '4px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
+            <div className="movie-detail-info-block" style={{ flex: 1, minWidth: '280px', paddingBottom: '4px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px', flexWrap: 'wrap' }}>
+                {/* Category Badge - Hiển thị trên Mobile khi ẩn card poster */}
+                <span className={`mobile-category-badge ${movie.category === 'hh3d' ? 'badge-hh3d' : 'badge-anime'}`} style={{ display: 'none' }}>
+                  {movie.category === 'hh3d' ? 'HH3D' : 'ANIME'}
+                </span>
+
                 <span style={{
                   padding: '4px 10px',
                   borderRadius: '4px',
@@ -202,6 +218,101 @@ export default async function MovieDetailPage({
               {/* Action Buttons */}
               <MovieDetailActions movie={movie} />
             </div>
+
+            {/* Right: Khối Thông Tin Chi Tiết (Cùng 1 hàng với Poster và Nội Dung) */}
+            <div className="movie-detail-metadata-card" style={{
+              width: '300px',
+              flexShrink: 0,
+              background: 'rgba(12, 12, 12, 0.78)',
+              border: '1px solid rgba(255, 255, 255, 0.12)',
+              borderRadius: 'var(--radius-lg)',
+              padding: '20px',
+              fontSize: '13px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '12px',
+              backdropFilter: 'blur(16px)',
+              boxShadow: '0 12px 36px rgba(0, 0, 0, 0.7)',
+              alignSelf: 'flex-start',
+            }}>
+              <h4 style={{
+                fontSize: '14px',
+                fontWeight: 800,
+                color: '#fff',
+                textTransform: 'uppercase',
+                marginBottom: '2px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                letterSpacing: '0.3px',
+              }}>
+                <Tv size={16} color="#f59e0b" />
+                <span>Thông Tin Chi Tiết</span>
+              </h4>
+
+              {/* Tình Trạng (Đang Chiếu / Đã Hoàn Thành) */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '9px' }}>
+                <span style={{ color: '#94a3b8' }}>Tình trạng</span>
+                <span style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  color: isOngoing ? '#34d399' : '#f59e0b',
+                  fontWeight: 800,
+                }}>
+                  {isOngoing ? <Radio size={12} /> : <CheckCircle2 size={12} />}
+                  <span>{isOngoing ? 'Đang Chiếu' : 'Đã Hoàn Thành'}</span>
+                </span>
+              </div>
+
+              {/* Năm Phát Hành */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '9px' }}>
+                <span style={{ color: '#94a3b8' }}>Năm phát hành</span>
+                <span style={{ color: '#fff', fontWeight: 800 }}>{movie.releaseYear || 2024}</span>
+              </div>
+
+              {/* Quốc Gia */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '9px' }}>
+                <span style={{ color: '#94a3b8' }}>Quốc gia</span>
+                <span style={{ color: '#fff', fontWeight: 600 }}>{movie.category === 'hh3d' ? 'Trung Quốc' : 'Nhật Bản'}</span>
+              </div>
+
+              {/* Tiến Độ Tập */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '9px' }}>
+                <span style={{ color: '#94a3b8' }}>Tiến độ phát sóng</span>
+                <span style={{ color: '#fff', fontWeight: 700 }}>
+                  {isOngoing ? `Tập ${movie.currentEpisode} / ${movie.totalEpisodes} Tập` : `Trọn Bộ ${movie.totalEpisodes} Tập`}
+                </span>
+              </div>
+
+              {/* Lịch chiếu nếu đang chiếu */}
+              {isOngoing && movie.releaseSchedule && (
+                <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '9px' }}>
+                  <span style={{ color: '#94a3b8' }}>Lịch tập mới</span>
+                  <span style={{ color: '#f59e0b', fontWeight: 700 }}>
+                    {movie.releaseSchedule.dayName} ({movie.releaseSchedule.time})
+                  </span>
+                </div>
+              )}
+
+              {/* Studio Sản Xuất */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '9px' }}>
+                <span style={{ color: '#94a3b8' }}>Studio Sản Xuất</span>
+                <span style={{ color: '#fff', fontWeight: 600, textAlign: 'right', maxWidth: '160px' }}>{movie.studio || 'Đang cập nhật'}</span>
+              </div>
+
+              {/* Thời lượng */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '9px' }}>
+                <span style={{ color: '#94a3b8' }}>Thời lượng</span>
+                <span style={{ color: '#fff', fontWeight: 600 }}>{movie.durationPerEp || '22 phút/tập'}</span>
+              </div>
+
+              {/* Tổng Lượt Xem */}
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span style={{ color: '#94a3b8' }}>Tổng lượt xem</span>
+                <span style={{ color: '#f59e0b', fontWeight: 800 }}>{movie.views.toLocaleString()} lượt</span>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -257,90 +368,8 @@ export default async function MovieDetailPage({
             />
           </div>
 
-          {/* Right Sidebar: Studio, Stats, Related Movies */}
+          {/* Right Sidebar: Related Movies */}
           <div>
-            {/* Metadata Box */}
-            <div style={{
-              background: 'var(--bg-card)',
-              border: '1px solid var(--border-subtle)',
-              borderRadius: 'var(--radius-lg)',
-              padding: '22px',
-              marginBottom: '24px',
-              fontSize: '13px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '14px',
-            }}>
-              <h4 style={{ fontSize: '14px', fontWeight: 800, color: '#fff', textTransform: 'uppercase', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Tv size={16} color="#f59e0b" />
-                <span>Thông Tin Chi Tiết</span>
-              </h4>
-
-              {/* Tình Trạng (Đang Chiếu / Đã Hoàn Thành) */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '10px' }}>
-                <span style={{ color: 'var(--text-muted)' }}>Tình trạng</span>
-                <span style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  color: isOngoing ? '#34d399' : '#f59e0b',
-                  fontWeight: 800,
-                }}>
-                  {isOngoing ? <Radio size={12} /> : <CheckCircle2 size={12} />}
-                  <span>{isOngoing ? 'Đang Chiếu' : 'Đã Hoàn Thành'}</span>
-                </span>
-              </div>
-
-              {/* Năm Phát Hành */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '10px' }}>
-                <span style={{ color: 'var(--text-muted)' }}>Năm phát hành</span>
-                <span style={{ color: '#fff', fontWeight: 800 }}>{movie.releaseYear || 2024}</span>
-              </div>
-
-              {/* Quốc Gia */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '10px' }}>
-                <span style={{ color: 'var(--text-muted)' }}>Quốc gia</span>
-                <span style={{ color: '#fff', fontWeight: 600 }}>{movie.category === 'hh3d' ? 'Trung Quốc' : 'Nhật Bản'}</span>
-              </div>
-
-              {/* Tiến Độ Tập */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '10px' }}>
-                <span style={{ color: 'var(--text-muted)' }}>Tiến độ phát sóng</span>
-                <span style={{ color: '#fff', fontWeight: 700 }}>
-                  {isOngoing ? `Tập ${movie.currentEpisode} / ${movie.totalEpisodes} Tập` : `Trọn Bộ ${movie.totalEpisodes} Tập`}
-                </span>
-              </div>
-
-              {/* Lịch chiếu nếu đang chiếu */}
-              {isOngoing && movie.releaseSchedule && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '10px' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Lịch tập mới</span>
-                  <span style={{ color: '#f59e0b', fontWeight: 700 }}>
-                    {movie.releaseSchedule.dayName} ({movie.releaseSchedule.time})
-                  </span>
-                </div>
-              )}
-
-              {/* Studio Sản Xuất */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '10px' }}>
-                <span style={{ color: 'var(--text-muted)' }}>Studio Sản Xuất</span>
-                <span style={{ color: '#fff', fontWeight: 600 }}>{movie.studio || 'Đang cập nhật'}</span>
-              </div>
-
-              {/* Thời lượng */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '10px' }}>
-                <span style={{ color: 'var(--text-muted)' }}>Thời lượng</span>
-                <span style={{ color: '#fff', fontWeight: 600 }}>{movie.durationPerEp || '22 phút/tập'}</span>
-              </div>
-
-              {/* Tổng Lượt Xem */}
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: 'var(--text-muted)' }}>Tổng lượt xem</span>
-                <span style={{ color: '#f59e0b', fontWeight: 800 }}>{movie.views.toLocaleString()} lượt</span>
-              </div>
-            </div>
-
-            {/* Related Movies */}
             <div>
               <h4 style={{ fontSize: '14px', fontWeight: 800, color: '#fff', textTransform: 'uppercase', marginBottom: '14px' }}>
                 Đề Xuất Cùng Thể Loại

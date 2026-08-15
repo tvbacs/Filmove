@@ -64,6 +64,7 @@ export type Movie = {
   views: number;
   releaseYear: number;
   studio?: string;
+  director?: string;
   durationPerEp?: string;
   isHot?: boolean;
   isSpotlight?: boolean;
