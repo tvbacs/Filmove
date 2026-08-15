@@ -161,6 +161,16 @@ export const REAL_SCHEDULE_DATABASE: ScheduleItem[] = [
 
   // ==================== THỨ NĂM (4) ====================
   {
+    slug: 'than-an-vuong-toa',
+    title: 'Thần Ấn Vương Tọa',
+    dayOfWeek: 4,
+    time: '10:00',
+    dayName: 'Thứ Năm',
+    category: 'hh3d',
+    studio: 'Shenman Culture',
+    platform: 'Tencent Video',
+  },
+  {
     slug: 'thon-phe-tinh-khong',
     title: 'Thôn Phệ Tinh Không',
     dayOfWeek: 4,
@@ -316,6 +326,16 @@ export const REAL_SCHEDULE_DATABASE: ScheduleItem[] = [
   },
 
   // ==================== CHỦ NHẬT (0) ====================
+  {
+    slug: 'muc-than-ky',
+    title: 'Mục Thần Ký',
+    dayOfWeek: 0,
+    time: '10:00',
+    dayName: 'Chủ Nhật',
+    category: 'hh3d',
+    studio: 'Sparkly Key Animation',
+    platform: 'Tencent Video',
+  },
   {
     slug: 'dau-pha-thuong-khung-phan-5',
     title: 'Đấu Phá Thương Khung: Niên Phiên (Phần 5)',

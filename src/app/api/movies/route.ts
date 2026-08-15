@@ -10,31 +10,35 @@ const IMAGE_CDN_URL = 'https://phimimg.com';
 // Fetch dữ liệu thật (ảnh + view) từ phimapi.com/phim/{slug}
 // ════════════════════════════════════════════════════════════
 const FEATURED_HH3D_SLUGS = [
-  'tien-nghich',              // #1
-  'the-gioi-hoan-my',        // #2
-  'pham-nhan-tu-tien',       // #3
-  'dau-pha-thuong-khung-phan-5', // #4
-  'thon-phe-tinh-khong',     // #5
-  'thuong-nguyen-do',        // #6
-  'nghich-thien-ta-than',    // #7
-  'dai-chua-te-3d',          // #8
-  'gia-thien',               // #9
-  'kiem-lai-phan-2',         // #10
-  'dau-la-dai-luc-2-tuyet-the-duong-mon',
-  'dau-la-dai-luc',
-  'van-gioi-doc-ton',
-  'vu-dong-can-khon',
+  'tien-nghich',                         // #1 Tiên Nghịch
+  'the-gioi-hoan-my',                   // #2 Thế Giới Hoàn Mỹ
+  'pham-nhan-tu-tien',                  // #3 Phàm Nhân Tu Tiên
+  'dau-pha-thuong-khung-phan-5',        // #4 Đấu Phá Thương Khung
+  'muc-than-ky',                        // #5 Mục Thần Ký
+  'than-an-vuong-toa',                  // #6 Thần Ấn Vương Tọa
+  'thon-phe-tinh-khong',                // #7 Thôn Phệ Tinh Không
+  'kiem-lai-phan-1',                    // #8 Kiếm Lai
+  'nhat-niem-vinh-hang',                // #9 Nhất Niệm Vĩnh Hằng
+  'dau-la-dai-luc-2-tuyet-the-duong-mon', // #10 Đấu La Đại Lục 2
+  'gia-thien',                          // #11 Già Thiên
+  'thuong-nguyen-do',                   // #12 Thương Nguyên Đồ
+  'nghich-thien-ta-than',               // #13 Nghịch Thiên Tà Thần
+  'dai-chua-te-3d',                     // #14 Đại Chúa Tể 3D
+  'van-gioi-doc-ton',                   // #15 Vạn Giới Độc Tôn
+  'vu-dong-can-khon',                   // #16 Vũ Động Càn Khôn
 ];
 
 const FEATURED_ANIME_SLUGS = [
-  'chu-thuat-hoi-chien-phan-2',
-  'bleach-huyet-chien-ngan-nam-kiep-nan',
-  'that-nghiep-chuyen-sinh-phan-2',
-  'luc-do-toi-da-chuyen-sinh-thanh-slime-phan-4',
-  'dao-hai-tac',
-  'thieu-chu-gioi-chay-tron-phan-2',
-  'lanh-chua-vung-dat-khong-cu-dan',
-  'toi-tro-thanh-huyen-thoai-sau-tran-chien-cuoi-cung-keo-dai-10-nam',
+  'thang-cap-mot-minh-phan-2',          // #1 Solo Leveling Season 2
+  'frieren-phap-su-tien-tang-phan-1',   // #2 Frieren: Pháp Sư Tiễn Táng
+  'dan-da-dan-phan-1',                  // #3 Dan Da Dan
+  'chu-thuat-hoi-chien-phan-2',         // #4 Chú Thuật Hồi Chiến Phần 2
+  'that-nghiep-chuyen-sinh-phan-2',     // #5 Thất Nghiệp Chuyển Sinh Phần 2
+  'quai-vat-so-8-phan-1',               // #6 Kaiju No. 8
+  'luc-do-toi-da-chuyen-sinh-thanh-slime-phan-4', // #7 Slime Phần 4
+  'bleach-huyet-chien-ngan-nam-kiep-nan', // #8 Bleach: Huyết Chiến Ngàn Năm
+  'dao-hai-tac',                        // #9 One Piece
+  'thieu-chu-gioi-chay-tron-phan-2',    // #10 The Elusive Samurai
 ];
 
 function formatImg(url: string): string {

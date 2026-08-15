@@ -196,6 +196,61 @@ export const FRANCHISE_GROUPS: FranchiseGroup[] = [
       { id: 'overlord-s4', name: 'Mùa 4', slug: 'overlord-phan-4', releaseYear: 2022 },
     ],
   },
+
+  // 15. Mục Thần Ký (Tales of Herding Gods)
+  {
+    id: 'franchise-mtk',
+    name: 'Mục Thần Ký',
+    keywords: ['muc-than-ky', 'muc than ky', 'tan muc', 'mu shen ji'],
+    parts: [
+      { id: 'mtk-s1', name: 'Phần 1: Đại Khư Tàn Lão Thôn', slug: 'muc-than-ky', releaseYear: 2024 },
+      { id: 'mtk-s2', name: 'Phần 2: Duyên Khang Biến Pháp', slug: 'muc-than-ky-phan-2', releaseYear: 2026 },
+    ],
+  },
+
+  // 16. Thần Ấn Vương Tọa (Throne of Seal)
+  {
+    id: 'franchise-tavt',
+    name: 'Thần Ấn Vương Tọa',
+    keywords: ['than-an-vuong-toa', 'than an vuong toa', 'long hao than', 'throne of seal'],
+    parts: [
+      { id: 'tavt-s1', name: 'Bản Truyền Hình (Niên Phiên)', slug: 'than-an-vuong-toa', releaseYear: 2022 },
+      { id: 'tavt-movie', name: 'Movie: Y Lai Khắc Tư Chi Chiến', slug: 'than-an-vuong-toa-movie', releaseYear: 2025 },
+    ],
+  },
+
+  // 17. Kiếm Lai (The Great Ruler / Sword of Coming)
+  {
+    id: 'franchise-kiem-lai',
+    name: 'Kiếm Lai',
+    keywords: ['kiem-lai', 'kiem lai', 'tran binh an'],
+    parts: [
+      { id: 'kiem-lai-1', name: 'Phần 1: Ly Châu Động Thiên', slug: 'kiem-lai-phan-1', releaseYear: 2024 },
+      { id: 'kiem-lai-2', name: 'Phần 2: Kiếm Khí Trường Thành', slug: 'kiem-lai-phan-2', releaseYear: 2025 },
+    ],
+  },
+
+  // 18. Frieren: Pháp Sư Tiễn Táng (Beyond Journey's End)
+  {
+    id: 'franchise-frieren',
+    name: 'Frieren: Pháp Sư Tiễn Táng',
+    keywords: ['frieren', 'phap su tien tang', 'sousou no frieren'],
+    parts: [
+      { id: 'frieren-s1', name: 'Mùa 1 (Season 1)', slug: 'frieren-phap-su-tien-tang-phan-1', releaseYear: 2023 },
+      { id: 'frieren-s2', name: 'Mùa 2 (Season 2)', slug: 'frieren-phap-su-tien-tang-phan-2', releaseYear: 2026 },
+    ],
+  },
+
+  // 19. Dan Da Dan
+  {
+    id: 'franchise-dandadan',
+    name: 'Dan Da Dan',
+    keywords: ['dan-da-dan', 'dandadan', 'okarun', 'momo'],
+    parts: [
+      { id: 'dandadan-s1', name: 'Mùa 1', slug: 'dan-da-dan-phan-1', releaseYear: 2024 },
+      { id: 'dandadan-s2', name: 'Mùa 2', slug: 'dan-da-dan-phan-2', releaseYear: 2025 },
+    ],
+  },
 ];
 
 /**
