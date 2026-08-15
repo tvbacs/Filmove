@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { fetchRealMoviesList } from '@/services/movieApi';
+import { fetchRealMoviesList, fetchRealMovieDetail } from '@/services/movieApi';
 import { Movie } from '@/types/movie';
 
 export const dynamic = 'force-dynamic';
@@ -14,6 +14,29 @@ const DAY_NAMES: Record<number, string> = {
   6: 'Thứ Bảy',
 };
 
+// Danh sách các siêu phẩm Top 10 luôn luôn ưu tiên xuất hiện trong lịch chiếu nếu ĐANG CHIẾU
+const TOP_GUARANTEED_SLUGS = [
+  'dau-pha-thuong-khung-phan-5',
+  'the-gioi-hoan-my',
+  'tien-nghich',
+  'thon-phe-tinh-khong',
+  'gia-thien',
+  'than-an-vuong-toa',
+  'dai-chua-te-3d',
+  'dau-la-dai-luc-2-tuyet-the-duong-mon',
+  'quang-am-chi-ngoai',
+  'nhat-niem-vinh-hang',
+  'van-gioi-doc-ton',
+  'luyen-khi-muoi-van-nam',
+  'nghich-thien-chi-ton',
+  'thuong-nguyen-do',
+  'luc-do-toi-da-chuyen-sinh-thanh-slime-phan-4',
+  'that-nghiep-chuyen-sinh-phan-3',
+  'ban-long',
+  'tuong-da-3d',
+  'nghich-thien-ta-than',
+];
+
 const KNOWN_SCHEDULE: Record<string, { day: number; time: string; studio: string; platform: string }> = {
   'dau-pha': { day: 0, time: '10:00', studio: 'Motion Magic', platform: 'Tencent Video' },
   'thang-cap': { day: 0, time: '23:30', studio: 'A-1 Pictures', platform: 'Tokyo MX' },
@@ -22,12 +45,14 @@ const KNOWN_SCHEDULE: Record<string, { day: number; time: string; studio: string
   'slime': { day: 0, time: '22:00', studio: '8bit', platform: 'Tokyo MX' },
   'tien-nghich': { day: 1, time: '10:00', studio: 'Cast Studio', platform: 'Tencent Video' },
   'van-gioi-doc-ton': { day: 1, time: '10:00', studio: 'Ruo Hong Culture', platform: 'Tencent Video' },
+  'nghich-thien-chi-ton': { day: 1, time: '10:00', studio: 'Suo Yi Tech', platform: 'Tencent Video' },
   'kiem-dao-de-nhat': { day: 1, time: '10:00', studio: 'Foch Film', platform: 'Tencent Video' },
   'bach-luyen': { day: 1, time: '10:00', studio: 'Sparkly Key Animation', platform: 'Youku' },
   'vu-dong': { day: 2, time: '10:00', studio: 'Motion Magic', platform: 'Tencent Video' },
-  'nghich-thien': { day: 2, time: '10:00', studio: 'Foch Film', platform: 'iQIYI' },
+  'nghich-thien-ta-than': { day: 2, time: '10:00', studio: 'Foch Film', platform: 'iQIYI' },
   'van-gioi-tien-tong': { day: 2, time: '10:00', studio: 'Ruo Hong Culture', platform: 'Tencent Video' },
   'doc-bo': { day: 2, time: '10:00', studio: 'Suo Yi Tech', platform: 'Tencent Video' },
+  'tuong-da': { day: 2, time: '10:00', studio: 'Foch Film', platform: 'Tencent Video' },
   'gia-thien': { day: 3, time: '10:00', studio: 'Original Force', platform: 'Tencent Video' },
   'thon-phe': { day: 3, time: '10:00', studio: 'Sparkly Key Animation', platform: 'Tencent Video' },
   'that-nghiep': { day: 3, time: '23:00', studio: 'Studio Bind', platform: 'Tokyo MX' },
@@ -35,7 +60,8 @@ const KNOWN_SCHEDULE: Record<string, { day: number; time: string; studio: string
   'jujutsu': { day: 3, time: '23:56', studio: 'MAPPA', platform: 'MBS/TBS' },
   'than-an': { day: 4, time: '10:00', studio: 'Shenman Culture', platform: 'Tencent Video' },
   'luyen-khi': { day: 4, time: '10:00', studio: 'Suo Yi Tech', platform: 'Tencent Video' },
-  'tuyet-the-duong-mon': { day: 4, time: '10:00', studio: 'Sparkly Key Animation', platform: 'Tencent Video' },
+  'thuong-nguyen-do': { day: 4, time: '10:00', studio: 'Sparkly Key Animation', platform: 'Youku' },
+  'tuyet-the-duong-mon': { day: 6, time: '10:00', studio: 'Sparkly Key Animation', platform: 'Tencent Video' },
   'dr-stone': { day: 4, time: '22:30', studio: 'TMS Entertainment', platform: 'Tokyo MX' },
   'tien-si-da': { day: 4, time: '22:30', studio: 'TMS Entertainment', platform: 'Tokyo MX' },
   'the-gioi-hoan-my': { day: 5, time: '10:00', studio: 'Foch Film', platform: 'Tencent Video' },
@@ -44,6 +70,7 @@ const KNOWN_SCHEDULE: Record<string, { day: number; time: string; studio: string
   'frieren': { day: 5, time: '22:00', studio: 'Madhouse', platform: 'NTV' },
   'dai-chua-te': { day: 6, time: '10:00', studio: 'Foch Film', platform: 'iQIYI' },
   'dau-la': { day: 6, time: '10:00', studio: 'Sparkly Key Animation', platform: 'Tencent Video' },
+  'ban-long': { day: 6, time: '10:00', studio: 'Sparkly Key Animation', platform: 'Tencent Video' },
   'linh-kiem': { day: 6, time: '10:00', studio: 'Suo Yi Tech', platform: 'Tencent Video' },
   'kiem-lai': { day: 6, time: '10:00', studio: 'Sparkly Key Animation', platform: 'Tencent Video' },
   'spy-x': { day: 6, time: '23:00', studio: 'WIT Studio & CloverWorks', platform: 'TV Tokyo' },
@@ -73,18 +100,43 @@ export async function GET(request: NextRequest) {
   const category = (searchParams.get('category') || 'all') as 'all' | 'hh3d' | 'anime';
 
   try {
-    // 1. Fetch 60 real movies across categories from live API
-    const [hh3dRes, animeRes] = await Promise.all([
+    // 1. Fetch song song các phim Top Blockbuster đảm bảo luôn luôn có trong lịch chiếu
+    const topPromises = TOP_GUARANTEED_SLUGS.map((slug) => fetchRealMovieDetail(slug));
+
+    // 2. Fetch thêm danh sách phim mới từ API
+    const listPromises = [
       fetchRealMoviesList('hh3d', 1, 30),
       fetchRealMoviesList('anime', 1, 30),
+    ];
+
+    const [topResults, [hh3dRes, animeRes]] = await Promise.all([
+      Promise.allSettled(topPromises),
+      Promise.all(listPromises),
     ]);
 
-    const allMovies = [...hh3dRes.movies, ...animeRes.movies];
+    const topMovies: Movie[] = [];
+    topResults.forEach((res) => {
+      if (res.status === 'fulfilled' && res.value) {
+        topMovies.push(res.value);
+      }
+    });
 
-    // 2. Filter ONLY ongoing movies (loại bỏ 100% phim đã hoàn thành / full)
-    const ongoingMovies = allMovies.filter((m) => m.status === 'ongoing');
+    const combinedList = [...topMovies, ...hh3dRes.movies, ...animeRes.movies];
 
-    // 3. Attach releaseSchedule & accurate metadata
+    // 3. De-duplicate theo slug
+    const seen = new Set<string>();
+    const uniqueMovies: Movie[] = [];
+    combinedList.forEach((m) => {
+      if (m && m.slug && !seen.has(m.slug)) {
+        seen.add(m.slug);
+        uniqueMovies.push(m);
+      }
+    });
+
+    // 4. LỌC NGHIÊM NGẶT: Chỉ lấy phim ĐANG CHIẾU (status === 'ongoing'), loại bỏ 100% phim đã hoàn thành
+    const ongoingMovies = uniqueMovies.filter((m) => m.status === 'ongoing');
+
+    // 5. Gán releaseSchedule & chuẩn hóa metadata
     const scheduledList = ongoingMovies.map((movie) => {
       const meta = getScheduleMeta(movie.slug, movie.category);
       return {
@@ -98,19 +150,26 @@ export async function GET(request: NextRequest) {
       };
     });
 
-    // 4. Filter by category
+    // 6. Sắp xếp theo độ hot (Lượt xem + Rating) để các phim Top luôn đứng đầu mỗi ngày
+    scheduledList.sort((a, b) => {
+      const scoreA = (a.views || 0) * (a.rating || 8.0);
+      const scoreB = (b.views || 0) * (b.rating || 8.0);
+      return scoreB - scoreA;
+    });
+
+    // 7. Lọc theo danh mục
     const filteredByCategory = scheduledList.filter((m) => 
       category === 'all' || m.category === category
     );
 
-    // 5. If specific day requested
+    // 8. Nếu yêu cầu ngày cụ thể
     if (dayStr !== null && !isNaN(Number(dayStr))) {
       const day = Number(dayStr);
       const dayMovies = filteredByCategory.filter((m) => m.releaseSchedule?.dayOfWeek === day);
       return NextResponse.json({ success: true, day, total: dayMovies.length, data: dayMovies });
     }
 
-    // 6. Group by full 7 days
+    // 9. Nhóm theo toàn bộ 7 ngày trong tuần
     const fullWeekSchedule: Record<number, Movie[]> = {};
     for (let d = 0; d <= 6; d++) {
       fullWeekSchedule[d] = filteredByCategory.filter((m) => m.releaseSchedule?.dayOfWeek === d);
