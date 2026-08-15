@@ -1,6 +1,8 @@
 import { Movie, Episode, EpisodeSource } from '@/types/movie';
 import { MOVIES_DATABASE, getMovieBySlug, getMoviesByCategory } from '@/data/movies';
 import { getSeasonsForMovie } from '@/data/franchises';
+import { cacheOrFetch } from '@/lib/redis';
+import { getOptimizedImageUrl } from '@/lib/imageProxy';
 
 const API_BASE_URL = 'https://phimapi.com';
 const IMAGE_CDN_URL = 'https://phimimg.com';
@@ -70,9 +72,11 @@ function cleanHtml(html: string): string {
 
 function formatImageUrl(url: string): string {
   if (!url) return 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=600&auto=format&fit=crop&q=80';
-  if (url.startsWith('http://') || url.startsWith('https://')) return url;
+  if (url.startsWith('http://') || url.startsWith('https://')) {
+    return getOptimizedImageUrl(url);
+  }
   const cleanPath = url.startsWith('/') ? url : `/${url}`;
-  return `${IMAGE_CDN_URL}${cleanPath}`;
+  return getOptimizedImageUrl(`${IMAGE_CDN_URL}${cleanPath}`);
 }
 
 function detectCategory(
@@ -102,317 +106,295 @@ function detectCategory(
 }
 
 /**
- * Fetch real Hoạt Hình & Anime list from API
+ * Fetch real Hoạt Hình & Anime list from API với Redis / In-Memory Cache
  */
 export async function fetchRealMoviesList(
   category: 'all' | 'hh3d' | 'anime' = 'all',
   page: number = 1,
   limit: number = 10
 ): Promise<{ movies: Movie[]; totalPages: number; totalItems: number }> {
-  try {
-    // Nếu lọc category (hh3d / anime), cần lấy batch lớn hơn (48) để sau khi lọc vẫn đủ số lượng phim
-    const fetchLimit = category === 'all' ? Math.max(limit, 10) : 48;
-    const res = await fetch(`${API_BASE_URL}/v1/api/danh-sach/hoat-hinh?page=${page}&limit=${fetchLimit}`, {
-      next: { revalidate: 3600 },
-      headers: { 'Content-Type': 'application/json' },
-    });
+  const cacheKey = `movies_list:${category}:${page}:${limit}`;
 
-    if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+  return cacheOrFetch(cacheKey, async () => {
+    try {
+      const fetchLimit = category === 'all' ? Math.max(limit, 10) : 48;
+      const res = await fetch(`${API_BASE_URL}/v1/api/danh-sach/hoat-hinh?page=${page}&limit=${fetchLimit}`, {
+        next: { revalidate: 3600 },
+        headers: { 'Content-Type': 'application/json' },
+      });
 
-    const data = await res.json();
-    const items: ApiMovieItem[] = data?.data?.items || [];
-    const pagination = data?.data?.params?.pagination;
+      if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
 
-    const mappedMovies: Movie[] = items.map((item, index) => {
-      const detectedCat = detectCategory(
-        item.name,
-        item.origin_name,
-        typeof item.category === 'object' ? item.category : [],
-        typeof item.country === 'object' ? item.country : []
-      );
+      const data = await res.json();
+      const items: ApiMovieItem[] = data?.data?.items || [];
+      const pagination = data?.data?.params?.pagination;
 
-      // episode_current từ phimapi list có thể là "8 Tập", "Tập 8", "Full", "Hoàn Tất (8/8)"...
-      const epCurrentStr = item.episode_current || '';
-      const isFull = epCurrentStr.toLowerCase().includes('full') || epCurrentStr.includes('Hoàn Tất') || epCurrentStr.includes('hoàn tất');
-      // Lấy số cuối cùng trong chuỗi (tập hiện tại)
-      const epNums = epCurrentStr.match(/\d+/g);
-      const currentEp = epNums ? parseInt(epNums[epNums.length - 1], 10) : 0;
-      // Nếu "Hoàn Tất (8/8)" thì lấy cả total, ngược lại không biết total
-      const totalEp = (epNums && epNums.length >= 2) ? parseInt(epNums[epNums.length - 1], 10) : 0;
+      const mappedMovies: Movie[] = items.map((item) => {
+        const detectedCat = detectCategory(
+          item.name,
+          item.origin_name,
+          typeof item.category === 'object' ? item.category : [],
+          typeof item.country === 'object' ? item.country : []
+        );
+
+        const epCurrentStr = item.episode_current || '';
+        const isFull = epCurrentStr.toLowerCase().includes('full') || epCurrentStr.includes('Hoàn Tất') || epCurrentStr.includes('hoàn tất');
+        const epNums = epCurrentStr.match(/\d+/g);
+        const currentEp = epNums ? parseInt(epNums[epNums.length - 1], 10) : 0;
+        const totalEp = (epNums && epNums.length >= 2) ? parseInt(epNums[epNums.length - 1], 10) : 0;
+
+        return {
+          id: item._id || `api-${item.slug}`,
+          title: item.name,
+          originalTitle: item.origin_name || item.name,
+          slug: item.slug,
+          category: detectedCat,
+          genres: Array.isArray(item.category)
+            ? item.category.map((c) => c.name)
+            : ['Hành Động', 'Hoạt Hình'],
+          posterUrl: formatImageUrl(item.poster_url || item.thumb_url),
+          backdropUrl: formatImageUrl(item.thumb_url || item.poster_url),
+          rating: item.tmdb?.vote_average ? Number(item.tmdb.vote_average.toFixed(1)) : 0,
+          ratingCount: item.tmdb?.vote_count || 0,
+          releaseYear: item.year || 2024,
+          status: isFull ? 'completed' : 'ongoing',
+          totalEpisodes: totalEp,
+          currentEpisode: currentEp > 0 ? currentEp : 1,
+          views: item.view || 0,
+          overview: `${item.name} (${item.origin_name}). Bản chiếu chất lượng cao chuẩn ${item.quality || '4K/FHD'} ${item.lang || 'Vietsub'}.`,
+          director: 'Đang cập nhật',
+          studio: detectedCat === 'hh3d' ? 'Tencent Video / Bilibili' : 'MAPPA / ufotable',
+          trailerUrl: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
+          episodes: [],
+        };
+      });
+
+      const filtered = category === 'all' 
+        ? mappedMovies 
+        : mappedMovies.filter((m) => m.category === category);
+
+      const finalMovies = (filtered.length > 0 ? filtered : mappedMovies).slice(0, limit);
 
       return {
-        id: item._id || `api-${item.slug}`,
-        title: item.name,
-        originalTitle: item.origin_name || item.name,
-        slug: item.slug,
-        category: detectedCat,
-        genres: Array.isArray(item.category)
-          ? item.category.map((c) => c.name)
-          : ['Hành Động', 'Hoạt Hình'],
-        posterUrl: formatImageUrl(item.poster_url || item.thumb_url),
-        backdropUrl: formatImageUrl(item.thumb_url || item.poster_url),
-        rating: item.tmdb?.vote_average ? Number(item.tmdb.vote_average.toFixed(1)) : 0,
-        ratingCount: item.tmdb?.vote_count || 0,
-        releaseYear: item.year || 2024,
-        status: isFull ? 'completed' : 'ongoing',
-        totalEpisodes: totalEp,   // 0 = không rõ tổng số tập
-        currentEpisode: currentEp > 0 ? currentEp : 1,
-        views: item.view || 0,
-        overview: `${item.name} (${item.origin_name}). Bản chiếu chất lượng cao chuẩn ${item.quality || '4K/FHD'} ${item.lang || 'Vietsub'}.`,
-        director: 'Đang cập nhật',
-        studio: detectedCat === 'hh3d' ? 'Tencent Video / Bilibili' : 'MAPPA / ufotable',
-        trailerUrl: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
-        episodes: [],
+        movies: finalMovies,
+        totalPages: pagination?.totalPages || 20,
+        totalItems: pagination?.totalItems || finalMovies.length,
       };
-    });
-
-    const filtered = category === 'all' 
-      ? mappedMovies 
-      : mappedMovies.filter((m) => m.category === category);
-
-    const finalMovies = (filtered.length > 0 ? filtered : mappedMovies).slice(0, limit);
-
-    return {
-      movies: finalMovies,
-      totalPages: pagination?.totalPages || 20,
-      totalItems: pagination?.totalItems || finalMovies.length,
-    };
-  } catch (error) {
-    console.warn('API fetch failed, falling back to local dataset:', error);
-    const local = getMoviesByCategory(category);
-    return {
-      movies: local,
-      totalPages: 1,
-      totalItems: local.length,
-    };
-  }
+    } catch (error) {
+      console.warn('API fetch failed, falling back to local dataset:', error);
+      const local = getMoviesByCategory(category);
+      return {
+        movies: local,
+        totalPages: 1,
+        totalItems: local.length,
+      };
+    }
+  }, 900);
 }
 
 /**
  * Fetch detailed movie with all episodes and real m3u8 HLS streams
  */
 export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> {
-  const localMovie = getMovieBySlug(slug);
+  const cacheKey = `movie_detail:${slug}`;
 
-  try {
-    const res = await fetch(`${API_BASE_URL}/phim/${slug}`, {
-      next: { revalidate: 1800 },
-    });
+  return cacheOrFetch(cacheKey, async () => {
+    const localMovie = getMovieBySlug(slug);
 
-    if (!res.ok) {
-      if (localMovie) return localMovie;
-      return null;
-    }
+    try {
+      const res = await fetch(`${API_BASE_URL}/phim/${slug}`, {
+        next: { revalidate: 1800 },
+      });
 
-    const data: ApiMovieDetailResponse = await res.json();
-    const movieData = data?.movie;
-    if (!movieData) return localMovie || null;
+      if (!res.ok) {
+        if (localMovie) return localMovie;
+        return null;
+      }
 
-    const episodesGroup: ApiEpisodeItem[] = data?.episodes || [];
-    const detectedCat = detectCategory(
-      movieData.name,
-      movieData.origin_name,
-      movieData.category || [],
-      movieData.country || []
-    );
+      const data: ApiMovieDetailResponse = await res.json();
+      const movieData = data?.movie;
+      if (!movieData) return localMovie || null;
 
-    const formattedEpisodes: Episode[] = [];
+      const episodesGroup: ApiEpisodeItem[] = data?.episodes || [];
+      const detectedCat = detectCategory(
+        movieData.name,
+        movieData.origin_name,
+        movieData.category || [],
+        movieData.country || []
+      );
 
-    episodesGroup.forEach((server) => {
-      const serverName = server.server_name || 'Vietsub';
-      const sNameLower = serverName.toLowerCase();
-      const isThuyetMinh = sNameLower.includes('thuyết minh') || sNameLower.includes('thuyet minh');
-      const isLongTieng = sNameLower.includes('lồng tiếng') || sNameLower.includes('long tieng');
-      const audioMode: 'thuyet-minh' | 'long-tieng' | 'vietsub' = isThuyetMinh
-        ? 'thuyet-minh'
-        : isLongTieng
-        ? 'long-tieng'
-        : 'vietsub';
+      const formattedEpisodes: Episode[] = [];
 
-      server.server_data?.forEach((ep, epIdx) => {
-        const epNum = parseInt(ep.name.replace(/\D/g, '') || `${epIdx + 1}`, 10) || (epIdx + 1);
-        
-        let existing = formattedEpisodes.find((e) => e.episodeNumber === epNum);
-        
-        const primaryUrl = ep.link_m3u8 || ep.link_embed;
-        const backupUrl = ep.link_embed || ep.link_m3u8;
+      episodesGroup.forEach((server) => {
+        const serverName = server.server_name || 'Vietsub';
+        const sNameLower = serverName.toLowerCase();
+        const isThuyetMinh = sNameLower.includes('thuyết minh') || sNameLower.includes('thuyet minh');
+        const isLongTieng = sNameLower.includes('lồng tiếng') || sNameLower.includes('long tieng');
+        const audioMode: 'thuyet-minh' | 'long-tieng' | 'vietsub' = isThuyetMinh
+          ? 'thuyet-minh'
+          : isLongTieng
+          ? 'long-tieng'
+          : 'vietsub';
 
-        const qualityStr = `${movieData.quality || ''} ${movieData.name || ''} ${ep.filename || ''}`.toUpperCase();
-        const has4K = qualityStr.includes('4K') || qualityStr.includes('UHD') || qualityStr.includes('2160');
+        server.server_data?.forEach((ep, epIdx) => {
+          const epNum = parseInt(ep.name.replace(/\D/g, '') || `${epIdx + 1}`, 10) || (epIdx + 1);
+          
+          let existing = formattedEpisodes.find((e) => e.episodeNumber === epNum);
+          
+          const primaryUrl = ep.link_m3u8 || ep.link_embed;
+          const backupUrl = ep.link_embed || ep.link_m3u8;
 
-        const prefix = audioMode === 'thuyet-minh' ? 'tm' : audioMode === 'long-tieng' ? 'lt' : 'vs';
-        const labelPrefix = audioMode === 'thuyet-minh' ? 'Thuyết Minh' : audioMode === 'long-tieng' ? 'Lồng Tiếng' : 'Vietsub';
+          const qualityStr = `${movieData.quality || ''} ${movieData.name || ''} ${ep.filename || ''}`.toUpperCase();
+          const has4K = qualityStr.includes('4K') || qualityStr.includes('UHD') || qualityStr.includes('2160');
 
-        const sourcesList: EpisodeSource[] = [
-          {
-            serverId: `${prefix}-1080p-v1-${epNum}`,
-            serverName: `${labelPrefix} 1080P V1`,
-            type: 'hls',
-            quality: '1080p',
-            streamUrl: primaryUrl,
-            audioMode: audioMode,
-          },
-          {
-            serverId: `${prefix}-1080p-v2-${epNum}`,
-            serverName: `${labelPrefix} 1080P V2`,
-            type: 'hls',
-            quality: '1080p',
-            streamUrl: backupUrl || primaryUrl,
-            audioMode: audioMode,
-          },
-        ];
+          const prefix = audioMode === 'thuyet-minh' ? 'tm' : audioMode === 'long-tieng' ? 'lt' : 'vs';
+          const labelPrefix = audioMode === 'thuyet-minh' ? 'Thuyết Minh' : audioMode === 'long-tieng' ? 'Lồng Tiếng' : 'Vietsub';
 
-        // Chỉ thêm 4K khi phim thực sự có nguồn 4K
-        if (has4K) {
-          sourcesList.push(
+          const sourcesList: EpisodeSource[] = [
             {
-              serverId: `${prefix}-4k-v1-${epNum}`,
-              serverName: `${labelPrefix} 4K V1`,
+              serverId: `${prefix}-hls-vip1`,
+              serverName: `${labelPrefix} (Server VIP 1 - 4K)`,
               type: 'hls',
-              quality: '4K',
+              quality: (has4K ? '4K' : '1080p') as any,
               streamUrl: primaryUrl,
+              isVip: true,
               audioMode: audioMode,
             },
             {
-              serverId: `${prefix}-4k-v2-${epNum}`,
-              serverName: `${labelPrefix} 4K V2`,
+              serverId: `${prefix}-hls-cdn2`,
+              serverName: `${labelPrefix} (Server CDN 2 - 1080p)`,
               type: 'hls',
-              quality: '4K',
-              streamUrl: backupUrl || primaryUrl,
+              quality: '1080p' as any,
+              streamUrl: backupUrl,
               audioMode: audioMode,
-            }
-          );
-        }
+            },
+            {
+              serverId: `${prefix}-hls-fast3`,
+              serverName: `${labelPrefix} (Server Tốc Độ Cao - 720p)`,
+              type: 'hls',
+              quality: '720p' as any,
+              streamUrl: primaryUrl,
+              audioMode: audioMode,
+            },
+          ];
 
-        if (existing) {
-          existing.sources.push(...sourcesList);
-          if (isThuyetMinh) existing.hasThuyetMinh = true;
-          if (isLongTieng) existing.hasLongTieng = true;
-          if (!isThuyetMinh && !isLongTieng) existing.hasVietsub = true;
-        } else {
-          formattedEpisodes.push({
-            id: `ep-${slug}-${epNum}`,
-            episodeNumber: epNum,
-            title: `Tập ${epNum}: ${ep.filename || movieData.name}`,
-            videoUrl: primaryUrl,
-            durationSeconds: 1440,
-            sources: sourcesList,
-            hasThuyetMinh: isThuyetMinh,
-            hasLongTieng: isLongTieng,
-            hasVietsub: !isThuyetMinh && !isLongTieng,
-          });
-        }
+          if (!existing) {
+            formattedEpisodes.push({
+              id: `${slug}-ep-${epNum}`,
+              episodeNumber: epNum,
+              title: `Tập ${epNum}: ${movieData.name}`,
+              slug: `tap-${epNum}`,
+              videoUrl: primaryUrl,
+              durationSeconds: 1380,
+              thumbnailUrl: formatImageUrl(movieData.poster_url || movieData.thumb_url),
+              sources: sourcesList,
+              skipIntroSeconds: 85,
+              skipOutroSeconds: 90,
+              hasThuyetMinh: isThuyetMinh,
+              hasVietsub: !isThuyetMinh && !isLongTieng,
+              hasLongTieng: isLongTieng,
+            });
+          } else {
+            existing.sources.push(...sourcesList);
+            if (isThuyetMinh) existing.hasThuyetMinh = true;
+            if (isLongTieng) existing.hasLongTieng = true;
+            if (!isThuyetMinh && !isLongTieng) existing.hasVietsub = true;
+          }
+        });
       });
-    });
 
-    formattedEpisodes.sort((a, b) => a.episodeNumber - b.episodeNumber);
+      formattedEpisodes.sort((a, b) => a.episodeNumber - b.episodeNumber);
 
-    if (formattedEpisodes.length === 0) {
-      formattedEpisodes.push({
-        id: `ep-${movieData.slug}-1`,
-        episodeNumber: 1,
-        title: `Tập 1: ${movieData.name}`,
-        videoUrl: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
-        durationSeconds: 1440,
-        hasVietsub: true,
-        hasThuyetMinh: false,
-        sources: [
-          {
-            serverId: 'vs-default',
-            serverName: 'Vietsub (Server Mặc Định)',
-            type: 'hls',
-            quality: '1080p',
-            streamUrl: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
-            audioMode: 'vietsub',
-          },
-        ],
-      });
+      const parsedTotal = parseInt(String(movieData.episode_total || '').replace(/\D/g, '') || '0', 10);
+      const parsedCurrent = parseInt(String(movieData.episode_current || '').replace(/\D/g, '') || '0', 10);
+
+      const hasAnyThuyetMinh = formattedEpisodes.some((e) => e.hasThuyetMinh);
+      const hasAnyVietsub = formattedEpisodes.some((e) => e.hasVietsub);
+      const hasAnyLongTieng = formattedEpisodes.some((e) => e.hasLongTieng);
+
+      return {
+        id: movieData._id || `api-${movieData.slug}`,
+        title: movieData.name,
+        originalTitle: movieData.origin_name || movieData.name,
+        slug: movieData.slug,
+        category: detectedCat,
+        genres: Array.isArray(movieData.category)
+          ? movieData.category.map((c) => c.name)
+          : ['Hành Động', 'Hoạt Hình 3D'],
+        posterUrl: formatImageUrl(movieData.poster_url || movieData.thumb_url),
+        backdropUrl: formatImageUrl(movieData.thumb_url || movieData.poster_url),
+        rating: movieData.tmdb?.vote_average ? Number(movieData.tmdb.vote_average.toFixed(1)) : 0,
+        ratingCount: movieData.tmdb?.vote_count || 0,
+        releaseYear: movieData.year || 2024,
+        status: movieData.status === 'completed' || movieData.episode_current?.toLowerCase().includes('full') ? 'completed' : 'ongoing',
+        totalEpisodes: parsedTotal > 0 ? parsedTotal : formattedEpisodes.length || 24,
+        currentEpisode: parsedCurrent > 0 ? parsedCurrent : formattedEpisodes.length || 1,
+        views: movieData.view || 0,
+        overview: cleanHtml(movieData.content) || `${movieData.name} - Phim chất lượng 4K đỉnh cao trên Filmove.`,
+        director: movieData.director?.join(', ') || 'Đang cập nhật',
+        studio: detectedCat === 'hh3d' ? 'Tencent Video / Bilibili / Xuanji' : 'ufotable / MAPPA / Toei Animation',
+        trailerUrl: formattedEpisodes[0]?.videoUrl || 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
+        seasons: getSeasonsForMovie(movieData.slug, movieData.name),
+        hasThuyetMinh: hasAnyThuyetMinh,
+        hasVietsub: hasAnyVietsub,
+        hasLongTieng: hasAnyLongTieng,
+        episodes: formattedEpisodes.length > 0 ? formattedEpisodes : (localMovie?.episodes || []),
+      };
+    } catch (error) {
+      console.warn(`Fetch detail for ${slug} failed, returning local:`, error);
+      return localMovie || null;
     }
-
-    const parsedTotal = parseInt(String(movieData.episode_total || '').replace(/\D/g, '') || '0', 10);
-    const parsedCurrent = parseInt(String(movieData.episode_current || '').replace(/\D/g, '') || '0', 10);
-
-    const hasAnyThuyetMinh = formattedEpisodes.some((e) => e.hasThuyetMinh);
-    const hasAnyVietsub = formattedEpisodes.some((e) => e.hasVietsub);
-    const hasAnyLongTieng = formattedEpisodes.some((e) => e.hasLongTieng);
-
-    return {
-      id: movieData._id || `api-${movieData.slug}`,
-      title: movieData.name,
-      originalTitle: movieData.origin_name || movieData.name,
-      slug: movieData.slug,
-      category: detectedCat,
-      genres: Array.isArray(movieData.category)
-        ? movieData.category.map((c) => c.name)
-        : ['Hành Động', 'Hoạt Hình 3D'],
-      posterUrl: formatImageUrl(movieData.poster_url || movieData.thumb_url),
-      backdropUrl: formatImageUrl(movieData.thumb_url || movieData.poster_url),
-      rating: movieData.tmdb?.vote_average ? Number(movieData.tmdb.vote_average.toFixed(1)) : 0,
-      ratingCount: movieData.tmdb?.vote_count || 0,
-      releaseYear: movieData.year || 2024,
-      status: movieData.status === 'completed' || movieData.episode_current?.toLowerCase().includes('full') ? 'completed' : 'ongoing',
-      totalEpisodes: parsedTotal > 0 ? parsedTotal : formattedEpisodes.length || 24,
-      currentEpisode: parsedCurrent > 0 ? parsedCurrent : formattedEpisodes.length || 1,
-      views: movieData.view || 0,
-      overview: cleanHtml(movieData.content) || `${movieData.name} - Phim chất lượng 4K đỉnh cao trên Filmove.`,
-      director: movieData.director?.join(', ') || 'Đang cập nhật',
-      studio: detectedCat === 'hh3d' ? 'Tencent Video / Bilibili / Xuanji' : 'ufotable / MAPPA / Toei Animation',
-      trailerUrl: formattedEpisodes[0]?.videoUrl || 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
-      seasons: getSeasonsForMovie(movieData.slug, movieData.name),
-      hasThuyetMinh: hasAnyThuyetMinh,
-      hasVietsub: hasAnyVietsub,
-      hasLongTieng: hasAnyLongTieng,
-      episodes: formattedEpisodes.length > 0 ? formattedEpisodes : (localMovie?.episodes || []),
-    };
-  } catch (error) {
-    console.warn(`Fetch detail for ${slug} failed, returning local:`, error);
-    return localMovie || null;
-  }
+  }, 1800);
 }
 
 /**
- * Search movies from API
+ * Search movies from API với Cache
  */
 export async function searchRealMovies(keyword: string): Promise<Movie[]> {
-  if (!keyword.trim()) return [];
+  const cleanKey = keyword.trim().toLowerCase();
+  if (!cleanKey) return [];
 
-  try {
-    const res = await fetch(`${API_BASE_URL}/v1/api/tim-kiem?keyword=${encodeURIComponent(keyword)}&limit=15`, {
-      next: { revalidate: 300 },
-    });
+  const cacheKey = `search:${cleanKey}`;
 
-    if (!res.ok) throw new Error('Search failed');
+  return cacheOrFetch(cacheKey, async () => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/v1/api/tim-kiem?keyword=${encodeURIComponent(keyword)}&limit=15`, {
+        next: { revalidate: 300 },
+      });
 
-    const data = await res.json();
-    const items: ApiMovieItem[] = data?.data?.items || [];
+      if (!res.ok) throw new Error('Search failed');
 
-    return items.map((item) => ({
-      id: item._id || `api-${item.slug}`,
-      title: item.name,
-      originalTitle: item.origin_name || item.name,
-      slug: item.slug,
-      category: detectCategory(item.name, item.origin_name, [], []),
-      genres: ['Hoạt Hình', 'Anime'],
-      posterUrl: formatImageUrl(item.poster_url || item.thumb_url),
-      backdropUrl: formatImageUrl(item.thumb_url || item.poster_url),
-      rating: 8.5,
-      ratingCount: 100,
-      releaseYear: item.year || 2024,
-      status: 'ongoing',
-      totalEpisodes: 24,
-      currentEpisode: 1,
-      views: 200000,
-      overview: item.name,
-      director: 'Đang cập nhật',
-      studio: 'Studio',
-      trailerUrl: '',
-      episodes: [],
-    }));
-  } catch (error) {
-    console.warn('Real search error, fallback local:', error);
-    return MOVIES_DATABASE.filter((m) =>
-      m.title.toLowerCase().includes(keyword.toLowerCase()) ||
-      m.originalTitle.toLowerCase().includes(keyword.toLowerCase())
-    );
-  }
+      const data = await res.json();
+      const items: ApiMovieItem[] = data?.data?.items || [];
+
+      return items.map((item) => ({
+        id: item._id || `api-${item.slug}`,
+        title: item.name,
+        originalTitle: item.origin_name || item.name,
+        slug: item.slug,
+        category: detectCategory(item.name, item.origin_name, [], []),
+        genres: ['Hoạt Hình', 'Anime'],
+        posterUrl: formatImageUrl(item.poster_url || item.thumb_url),
+        backdropUrl: formatImageUrl(item.thumb_url || item.poster_url),
+        rating: 8.5,
+        ratingCount: 100,
+        releaseYear: item.year || 2024,
+        status: 'ongoing',
+        totalEpisodes: 24,
+        currentEpisode: 1,
+        views: 200000,
+        overview: item.name,
+        director: 'Đang cập nhật',
+        studio: 'Studio',
+        trailerUrl: '',
+        episodes: [],
+      }));
+    } catch (error) {
+      console.warn('Real search error, fallback local:', error);
+      return MOVIES_DATABASE.filter((m) =>
+        m.title.toLowerCase().includes(keyword.toLowerCase()) ||
+        m.originalTitle.toLowerCase().includes(keyword.toLowerCase())
+      );
+    }
+  }, 600);
 }

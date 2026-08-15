@@ -1,0 +1,222 @@
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { UserProfile, CommentItem } from '@/types/cultivation';
+import { WatchHistoryItem } from '@/types/movie';
+
+// Lấy biến môi trường Supabase
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+
+// Kiểm tra xem Supabase đã được cấu hình env hay chưa
+export const isSupabaseConfigured = Boolean(
+  supabaseUrl && 
+  supabaseAnonKey && 
+  !supabaseUrl.includes('placeholder') &&
+  !supabaseAnonKey.includes('placeholder')
+);
+
+// Tạo Supabase Client singleton
+export const supabase: SupabaseClient | null = isSupabaseConfigured
+  ? createClient(supabaseUrl, supabaseAnonKey, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+      },
+    })
+  : null;
+
+/**
+ * Lấy Profile người dùng từ Supabase Database
+ */
+export async function fetchUserProfileFromDb(userId: string): Promise<UserProfile | null> {
+  if (!supabase) return null;
+  try {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', userId)
+      .single();
+
+    if (error || !data) return null;
+
+    return {
+      username: data.username,
+      nickname: data.nickname || 'Đạo Hữu Vô Danh',
+      avatar: data.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+      avatarFrameId: data.avatar_frame_id || 'di-hoa',
+      cultivationExp: data.cultivation_exp || 100,
+      selectedSystemId: data.selected_system_id || 'dau-pha',
+      dailyCheckinDate: data.daily_checkin_date || null,
+      consecutiveCheckinDays: data.consecutive_checkin_days || 0,
+    };
+  } catch (err) {
+    console.warn('Lỗi khi tải profile từ Supabase:', err);
+    return null;
+  }
+}
+
+/**
+ * Cập nhật Profile / Tu vi EXP lên Supabase
+ */
+export async function updateUserProfileInDb(userId: string, updates: Partial<UserProfile>): Promise<boolean> {
+  if (!supabase) return false;
+  try {
+    const payload: Record<string, any> = {
+      updated_at: new Date().toISOString(),
+    };
+    if (updates.nickname !== undefined) payload.nickname = updates.nickname;
+    if (updates.avatar !== undefined) payload.avatar = updates.avatar;
+    if (updates.avatarFrameId !== undefined) payload.avatar_frame_id = updates.avatarFrameId;
+    if (updates.cultivationExp !== undefined) payload.cultivation_exp = updates.cultivationExp;
+    if (updates.selectedSystemId !== undefined) payload.selected_system_id = updates.selectedSystemId;
+    if (updates.dailyCheckinDate !== undefined) payload.daily_checkin_date = updates.dailyCheckinDate;
+    if (updates.consecutiveCheckinDays !== undefined) payload.consecutive_checkin_days = updates.consecutiveCheckinDays;
+
+    const { error } = await supabase
+      .from('profiles')
+      .update(payload)
+      .eq('id', userId);
+
+    return !error;
+  } catch (err) {
+    console.warn('Lỗi cập nhật profile Supabase:', err);
+    return false;
+  }
+}
+
+/**
+ * Lưu tiến độ xem phim (Watch History) vào Supabase
+ */
+export async function saveWatchHistoryToDb(userId: string, item: WatchHistoryItem): Promise<boolean> {
+  if (!supabase) return false;
+  try {
+    const { error } = await supabase
+      .from('watch_history')
+      .upsert(
+        {
+          user_id: userId,
+          movie_id: item.movieId,
+          movie_slug: item.movieSlug,
+          movie_title: item.movieTitle,
+          poster_url: item.posterUrl,
+          episode_number: item.episodeNumber,
+          current_time_seconds: item.currentTimeSeconds,
+          duration_seconds: item.durationSeconds,
+          last_watched_at: item.lastWatchedAt || new Date().toISOString(),
+        },
+        { onConflict: 'user_id,movie_slug,episode_number' }
+      );
+
+    return !error;
+  } catch (err) {
+    console.warn('Lỗi lưu lịch sử xem Supabase:', err);
+    return false;
+  }
+}
+
+/**
+ * Lấy danh sách lịch sử xem phim từ Supabase
+ */
+export async function fetchWatchHistoryFromDb(userId: string): Promise<WatchHistoryItem[]> {
+  if (!supabase) return [];
+  try {
+    const { data, error } = await supabase
+      .from('watch_history')
+      .select('*')
+      .eq('user_id', userId)
+      .order('last_watched_at', { ascending: false });
+
+    if (error || !data) return [];
+
+    return data.map((d: any) => ({
+      movieId: d.movie_id,
+      movieSlug: d.movie_slug,
+      movieTitle: d.movie_title,
+      posterUrl: d.poster_url,
+      episodeNumber: d.episode_number,
+      currentTimeSeconds: d.current_time_seconds,
+      durationSeconds: d.duration_seconds,
+      lastWatchedAt: d.last_watched_at,
+    }));
+  } catch (err) {
+    console.warn('Lỗi tải lịch sử xem Supabase:', err);
+    return [];
+  }
+}
+
+/**
+ * Lưu / Xóa Watchlist trên Supabase
+ */
+export async function toggleWatchlistInDb(userId: string, movieId: string, isAdd: boolean): Promise<boolean> {
+  if (!supabase) return false;
+  try {
+    if (isAdd) {
+      const { error } = await supabase
+        .from('watchlist')
+        .insert({ user_id: userId, movie_id: movieId });
+      return !error;
+    } else {
+      const { error } = await supabase
+        .from('watchlist')
+        .delete()
+        .eq('user_id', userId)
+        .eq('movie_id', movieId);
+      return !error;
+    }
+  } catch (err) {
+    console.warn('Lỗi cập nhật watchlist Supabase:', err);
+    return false;
+  }
+}
+
+/**
+ * Thêm bình luận vào Supabase
+ */
+export async function addCommentToDb(
+  userId: string,
+  movieSlug: string,
+  episodeNumber: number,
+  userName: string,
+  userAvatar: string,
+  avatarFrameId: string,
+  cultivationTier: string,
+  content: string
+): Promise<CommentItem | null> {
+  if (!supabase) return null;
+  try {
+    const { data, error } = await supabase
+      .from('comments')
+      .insert({
+        user_id: userId,
+        movie_slug: movieSlug,
+        episode_number: episodeNumber,
+        user_name: userName,
+        user_avatar: userAvatar,
+        avatar_frame_id: avatarFrameId,
+        cultivation_tier: cultivationTier,
+        content: content,
+      })
+      .select()
+      .single();
+
+    if (error || !data) return null;
+
+    return {
+      id: String(data.id),
+      username: data.user_name || userName,
+      avatar: data.user_avatar || userAvatar,
+      avatarFrameId: data.avatar_frame_id || avatarFrameId,
+      cultivationExp: 100,
+      systemId: 'dau-pha',
+      realmName: data.cultivation_tier || cultivationTier,
+      badgeColor: '#f59e0b',
+      content: data.content || content,
+      timestamp: new Date(data.created_at).getTime() || Date.now(),
+      likes: data.likes || 0,
+      isLiked: false,
+    };
+  } catch (err) {
+    console.warn('Lỗi thêm bình luận Supabase:', err);
+    return null;
+  }
+}

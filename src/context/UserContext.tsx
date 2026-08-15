@@ -4,6 +4,16 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { UserProfile, CommentItem } from '@/types/cultivation';
 import { WatchHistoryItem } from '@/types/movie';
 import { getUserRankInfo } from '@/data/cultivation';
+import { 
+  supabase, 
+  isSupabaseConfigured,
+  fetchUserProfileFromDb, 
+  updateUserProfileInDb, 
+  saveWatchHistoryToDb, 
+  fetchWatchHistoryFromDb, 
+  toggleWatchlistInDb, 
+  addCommentToDb 
+} from '@/lib/supabase';
 
 interface UserContextType {
   isLoggedIn: boolean;
@@ -33,6 +43,9 @@ interface UserContextType {
   requireAuth: (callback: () => void, promptMsg?: string) => boolean;
   loginUser: (username: string) => void;
   registerUser: (username: string) => void;
+  loginWithEmail: (email: string, pass: string) => Promise<{ success: boolean; error?: string }>;
+  registerWithEmail: (email: string, pass: string, username: string) => Promise<{ success: boolean; error?: string }>;
+  loginWithGoogle: () => Promise<void>;
   logoutUser: () => void;
   removeHistoryItem: (movieSlug: string, episodeNumber?: number) => void;
   removeMultipleHistoryItems: (itemsToDelete: { movieSlug: string; episodeNumber: number }[]) => void;
@@ -42,14 +55,14 @@ interface UserContextType {
 }
 
 const DEFAULT_USER: UserProfile = {
-  username: 'rudy52',
+  username: 'Tân_Đạo_Hữu',
   nickname: 'Đạo Hữu Vô Danh',
   avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
   avatarFrameId: 'di-hoa',
-  cultivationExp: 4850,
+  cultivationExp: 100,
   selectedSystemId: 'dau-pha',
   dailyCheckinDate: null,
-  consecutiveCheckinDays: 3,
+  consecutiveCheckinDays: 0,
 };
 
 const INITIAL_COMMENTS: Record<string, CommentItem[]> = {};
@@ -58,6 +71,7 @@ const UserContext = createContext<UserContextType | undefined>(undefined);
 
 export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfile>(DEFAULT_USER);
   const [activeCategory, setActiveCategory] = useState<'all' | 'hh3d' | 'anime'>('hh3d');
   const [watchlist, setWatchlist] = useState<string[]>([]);
@@ -69,7 +83,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  // Load user data from localStorage
+  // Load user data from localStorage on mount & listen to Supabase auth session
   useEffect(() => {
     try {
       const savedAuth = localStorage.getItem('filmove_is_logged_in');
@@ -96,6 +110,46 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch (e) {
       console.error('Error loading data from localStorage', e);
     }
+
+    // Nếu Supabase đã được cấu hình, lắng nghe session thật
+    if (supabase) {
+      supabase.auth.getSession().then(({ data: { session } }) => {
+        if (session?.user) {
+          setIsLoggedIn(true);
+          setCurrentUserId(session.user.id);
+          fetchUserProfileFromDb(session.user.id).then((profile) => {
+            if (profile) {
+              setUserProfile(profile);
+              localStorage.setItem('filmove_user_profile', JSON.stringify(profile));
+            }
+          });
+          fetchWatchHistoryFromDb(session.user.id).then((hist) => {
+            if (hist && hist.length > 0) {
+              setWatchHistory(hist);
+              localStorage.setItem('filmove_watch_history', JSON.stringify(hist));
+            }
+          });
+        }
+      });
+
+      const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
+        if (session?.user) {
+          setIsLoggedIn(true);
+          setCurrentUserId(session.user.id);
+          const profile = await fetchUserProfileFromDb(session.user.id);
+          if (profile) {
+            setUserProfile(profile);
+            localStorage.setItem('filmove_user_profile', JSON.stringify(profile));
+          }
+        } else {
+          setCurrentUserId(null);
+        }
+      });
+
+      return () => {
+        subscription.unsubscribe();
+      };
+    }
   }, []);
 
   const showToast = (msg: string) => {
@@ -115,8 +169,90 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return true;
   };
 
+  // Đăng nhập bằng Email & Password qua Supabase
+  const loginWithEmail = async (email: string, pass: string): Promise<{ success: boolean; error?: string }> => {
+    if (supabase) {
+      try {
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password: pass,
+        });
+        if (error) {
+          return { success: false, error: error.message };
+        }
+        if (data.user) {
+          setIsLoggedIn(true);
+          setCurrentUserId(data.user.id);
+          localStorage.setItem('filmove_is_logged_in', 'true');
+          const profile = await fetchUserProfileFromDb(data.user.id);
+          if (profile) {
+            setUserProfile(profile);
+            localStorage.setItem('filmove_user_profile', JSON.stringify(profile));
+          }
+          showToast(`Đăng nhập thành công! Chào mừng đạo hữu trở lại!`);
+          return { success: true };
+        }
+      } catch (err: any) {
+        return { success: false, error: err.message || 'Lỗi đăng nhập' };
+      }
+    }
+
+    // Local fallback
+    loginUser(email.split('@')[0] || 'rudy52');
+    return { success: true };
+  };
+
+  // Đăng ký bằng Email & Password qua Supabase
+  const registerWithEmail = async (email: string, pass: string, username: string): Promise<{ success: boolean; error?: string }> => {
+    if (supabase) {
+      try {
+        const { data, error } = await supabase.auth.signUp({
+          email: email.trim(),
+          password: pass,
+          options: {
+            data: {
+              username: username.trim() || email.split('@')[0],
+              nickname: 'Tân Tiến Đạo Hữu',
+            },
+          },
+        });
+        if (error) {
+          return { success: false, error: error.message };
+        }
+        if (data.user) {
+          setIsLoggedIn(true);
+          setCurrentUserId(data.user.id);
+          localStorage.setItem('filmove_is_logged_in', 'true');
+          registerUser(username.trim() || email.split('@')[0]);
+          return { success: true };
+        }
+      } catch (err: any) {
+        return { success: false, error: err.message || 'Lỗi đăng ký' };
+      }
+    }
+
+    // Local fallback
+    registerUser(username.trim() || email.split('@')[0]);
+    return { success: true };
+  };
+
+  // Đăng nhập bằng Google 1-Click OAuth
+  const loginWithGoogle = async (): Promise<void> => {
+    if (supabase) {
+      await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: typeof window !== 'undefined' ? window.location.origin : undefined,
+        },
+      });
+    } else {
+      showToast('Tính năng Google OAuth đang kết nối Supabase...');
+      loginUser('Google_User');
+    }
+  };
+
   const loginUser = (username: string) => {
-    const updatedUser = {
+    const updatedUser: UserProfile = {
       ...userProfile,
       username: username || 'rudy52',
     };
@@ -154,7 +290,11 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const logoutUser = () => {
+    if (supabase) {
+      supabase.auth.signOut().catch(console.error);
+    }
     setIsLoggedIn(false);
+    setCurrentUserId(null);
     try {
       localStorage.removeItem('filmove_is_logged_in');
     } catch (e) {
@@ -178,6 +318,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const newExp = prev.cultivationExp + amount;
       const updated = { ...prev, cultivationExp: newExp };
       localStorage.setItem('filmove_user_profile', JSON.stringify(updated));
+      if (currentUserId) {
+        updateUserProfileInDb(currentUserId, { cultivationExp: newExp });
+      }
       return updated;
     });
     showToast(`+${amount} Tu Vi EXP! ${reason || ''}`);
@@ -188,6 +331,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUserProfile((prev) => {
         const updated = { ...prev, selectedSystemId: systemId };
         localStorage.setItem('filmove_user_profile', JSON.stringify(updated));
+        if (currentUserId) {
+          updateUserProfileInDb(currentUserId, { selectedSystemId: systemId });
+        }
         return updated;
       });
       showToast('Đã chuyển đổi con đường tu luyện thành công!');
@@ -199,6 +345,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUserProfile((prev) => {
         const updated = { ...prev, avatar: avatarUrl };
         localStorage.setItem('filmove_user_profile', JSON.stringify(updated));
+        if (currentUserId) {
+          updateUserProfileInDb(currentUserId, { avatar: avatarUrl });
+        }
         return updated;
       });
       showToast('Đã cập nhật ảnh đại diện mới thành công!');
@@ -210,6 +359,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUserProfile((prev) => {
         const updated = { ...prev, avatarFrameId: frameId };
         localStorage.setItem('filmove_user_profile', JSON.stringify(updated));
+        if (currentUserId) {
+          updateUserProfileInDb(currentUserId, { avatarFrameId: frameId });
+        }
         return updated;
       });
       showToast('Đã cập nhật khung avatar thành công!');
@@ -232,6 +384,13 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           cultivationExp: prev.cultivationExp + 50,
         };
         localStorage.setItem('filmove_user_profile', JSON.stringify(updated));
+        if (currentUserId) {
+          updateUserProfileInDb(currentUserId, {
+            dailyCheckinDate: today,
+            consecutiveCheckinDays: updated.consecutiveCheckinDays,
+            cultivationExp: updated.cultivationExp,
+          });
+        }
         return updated;
       });
       showToast('Điểm danh thành công! Nhận +50 Tu Vi EXP');
@@ -243,6 +402,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const exists = prev.includes(movieId);
       const updated = exists ? prev.filter((id) => id !== movieId) : [...prev, movieId];
       localStorage.setItem('filmove_watchlist', JSON.stringify(updated));
+      if (currentUserId) {
+        toggleWatchlistInDb(currentUserId, movieId, !exists);
+      }
       showToast(exists ? 'Đã xóa khỏi thư viện phim' : 'Đã lưu vào thư viện phim');
       return updated;
     });
@@ -255,6 +417,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       );
       const updated = [item, ...filtered].slice(0, 30);
       localStorage.setItem('filmove_watch_history', JSON.stringify(updated));
+      if (currentUserId) {
+        saveWatchHistoryToDb(currentUserId, item);
+      }
       return updated;
     });
   };
@@ -323,6 +488,19 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return updated;
     });
 
+    if (currentUserId) {
+      addCommentToDb(
+        currentUserId,
+        movieSlug,
+        episodeNumber,
+        userProfile.username,
+        userProfile.avatar,
+        userProfile.avatarFrameId,
+        rankInfo.currentTier.name,
+        content.trim()
+      );
+    }
+
     addCultivationExp(15, 'Bình luận trao đổi đạo pháp (+15 EXP)');
     return true;
   };
@@ -383,6 +561,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         requireAuth,
         loginUser,
         registerUser,
+        loginWithEmail,
+        registerWithEmail,
+        loginWithGoogle,
         logoutUser,
         toastMessage,
         showToast,
