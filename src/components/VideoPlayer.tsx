@@ -430,15 +430,132 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     setCurrentTime(val);
   };
 
-  const toggleFullscreen = () => {
-    const container = playerContainerRef.current;
-    if (!container) return;
+  // Lắng nghe sự kiện Fullscreen đa nền tảng (Desktop, Android, iOS Safari)
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      const isFull = !!(
+        document.fullscreenElement ||
+        (document as any).webkitFullscreenElement ||
+        (document as any).mozFullScreenElement ||
+        (document as any).msFullscreenElement
+      );
+      setIsFullscreen(isFull);
+    };
 
-    if (!document.fullscreenElement) {
-      container.requestFullscreen().then(() => setIsFullscreen(true)).catch(console.error);
-    } else {
-      document.exitFullscreen().then(() => setIsFullscreen(false)).catch(console.error);
+    const video = videoRef.current;
+    const onWebkitBegin = () => setIsFullscreen(true);
+    const onWebkitEnd = () => setIsFullscreen(false);
+
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+    document.addEventListener('mozfullscreenchange', handleFullscreenChange);
+    document.addEventListener('MSFullscreenChange', handleFullscreenChange);
+
+    if (video) {
+      video.addEventListener('webkitbeginfullscreen', onWebkitBegin);
+      video.addEventListener('webkitendfullscreen', onWebkitEnd);
     }
+
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      document.removeEventListener('webkitfullscreenchange', handleFullscreenChange);
+      document.removeEventListener('mozfullscreenchange', handleFullscreenChange);
+      document.removeEventListener('MSFullscreenChange', handleFullscreenChange);
+      if (video) {
+        video.removeEventListener('webkitbeginfullscreen', onWebkitBegin);
+        video.removeEventListener('webkitendfullscreen', onWebkitEnd);
+      }
+    };
+  }, []);
+
+  const toggleFullscreen = async () => {
+    const container = playerContainerRef.current;
+    const video = videoRef.current;
+    if (!container || !video) return;
+
+    const isCurrentFull = !!(
+      document.fullscreenElement ||
+      (document as any).webkitFullscreenElement ||
+      (document as any).mozFullScreenElement ||
+      (document as any).msFullscreenElement ||
+      isFullscreen
+    );
+
+    try {
+      if (!isCurrentFull) {
+        if (container.requestFullscreen) {
+          await container.requestFullscreen();
+          setIsFullscreen(true);
+        } else if ((container as any).webkitRequestFullscreen) {
+          await (container as any).webkitRequestFullscreen();
+          setIsFullscreen(true);
+        } else if ((container as any).mozRequestFullScreen) {
+          await (container as any).mozRequestFullScreen();
+          setIsFullscreen(true);
+        } else if ((container as any).msRequestFullscreen) {
+          await (container as any).msRequestFullscreen();
+          setIsFullscreen(true);
+        } else if ((video as any).webkitEnterFullscreen) {
+          // iOS Safari Native Video Fullscreen
+          (video as any).webkitEnterFullscreen();
+          setIsFullscreen(true);
+        } else if ((video as any).requestFullscreen) {
+          await (video as any).requestFullscreen();
+          setIsFullscreen(true);
+        }
+      } else {
+        if (document.exitFullscreen) {
+          await document.exitFullscreen();
+          setIsFullscreen(false);
+        } else if ((document as any).webkitExitFullscreen) {
+          await (document as any).webkitExitFullscreen();
+          setIsFullscreen(false);
+        } else if ((document as any).mozCancelFullScreen) {
+          await (document as any).mozCancelFullScreen();
+          setIsFullscreen(false);
+        } else if ((document as any).msExitFullscreen) {
+          await (document as any).msExitFullscreen();
+          setIsFullscreen(false);
+        }
+      }
+    } catch (err) {
+      console.warn('Container fullscreen failed, fallback to video native:', err);
+      try {
+        if ((video as any).webkitEnterFullscreen) {
+          (video as any).webkitEnterFullscreen();
+          setIsFullscreen(true);
+        } else if (video.requestFullscreen) {
+          await video.requestFullscreen();
+          setIsFullscreen(true);
+        }
+      } catch (fallbackErr) {
+        console.error('Video fullscreen failed:', fallbackErr);
+      }
+    }
+  };
+
+  // Xử lý chạm/nhấp vào bất kỳ khoảng trống nào để ẩn/hiện điều khiển
+  const handleContainerTap = (e: React.MouseEvent | React.TouchEvent) => {
+    const target = e.target as HTMLElement;
+    if (
+      target.closest('button') ||
+      target.closest('input') ||
+      target.closest('a') ||
+      target.closest('.settings-popover')
+    ) {
+      return;
+    }
+
+    setShowControls((prev) => {
+      const next = !prev;
+      if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
+      if (next && isPlaying) {
+        controlsTimeoutRef.current = setTimeout(() => {
+          if (isPlaying) setShowControls(false);
+        }, 3500);
+      }
+      return next;
+    });
   };
 
   const handleSpeedChange = (speed: number) => {
@@ -533,7 +650,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         {/* Video Element */}
         <video
           ref={videoRef}
-          onClick={togglePlay}
+          onClick={handleContainerTap}
           onTimeUpdate={handleTimeUpdate}
           onLoadedMetadata={handleLoadedMetadata}
           onWaiting={() => setIsBuffering(true)}
@@ -637,13 +754,9 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           </button>
         )}
 
-        {/* Controls Overlay (Click nền trống để ẩn/hiện điều khiển hoặc phát/dừng) */}
+        {/* Controls Overlay (Click nền trống để ẩn/hiện điều khiển) */}
         <div 
-          onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              togglePlay();
-            }
-          }}
+          onClick={handleContainerTap}
           style={{
             position: 'absolute',
             inset: 0,
@@ -673,6 +786,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
           {/* CỤM NÚT TRUNG TÂM: [LÙI 10S] - [PLAY / PAUSE] - [TUA 10S] (CHUẨN ẢNH MẪU) */}
           <div 
+            onClick={handleContainerTap}
             style={{
               display: 'flex',
               alignItems: 'center',

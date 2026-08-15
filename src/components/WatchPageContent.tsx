@@ -47,34 +47,48 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
   return (
     <div className="container" style={{ paddingTop: '24px', paddingBottom: '60px' }}>
       {/* Breadcrumbs Navigation */}
-      <div style={{
+      <nav aria-label="Breadcrumb" style={{
         display: 'flex',
         alignItems: 'center',
-        gap: '8px',
+        gap: '6px',
         fontSize: '13px',
+        lineHeight: 1,
         color: 'var(--text-muted)',
-        marginBottom: '14px',
+        marginBottom: '16px',
         flexWrap: 'wrap',
       }}>
-        <Link href="/" style={{ color: 'var(--text-secondary)' }}>Trang Chủ</Link>
-        <span>/</span>
-        <Link href={`/movie/${movie.slug}`} style={{ color: 'var(--text-secondary)' }}>{movie.title}</Link>
-        <span>/</span>
-        <span style={{ color: '#f59e0b', fontWeight: 700 }}>Tập {episodeNumber}</span>
+        <Link href="/" style={{ color: 'var(--text-secondary)', display: 'inline-flex', alignItems: 'center', lineHeight: 1, textDecoration: 'none' }}>
+          Trang Chủ
+        </Link>
+        <span style={{ color: 'rgba(255,255,255,0.25)', display: 'inline-flex', alignItems: 'center', lineHeight: 1, userSelect: 'none', margin: '0 2px' }}>
+          /
+        </span>
+        <Link href={`/movie/${movie.slug}`} style={{ color: 'var(--text-secondary)', display: 'inline-flex', alignItems: 'center', lineHeight: 1, textDecoration: 'none' }}>
+          {movie.title}
+        </Link>
+        <span style={{ color: 'rgba(255,255,255,0.25)', display: 'inline-flex', alignItems: 'center', lineHeight: 1, userSelect: 'none', margin: '0 2px' }}>
+          /
+        </span>
+        <span style={{ color: '#f59e0b', fontWeight: 700, display: 'inline-flex', alignItems: 'center', lineHeight: 1 }}>
+          Tập {episodeNumber}
+        </span>
         {isTheaterMode && (
           <span style={{
             fontSize: '11px',
             fontWeight: 800,
             background: 'rgba(245, 158, 11, 0.15)',
             color: '#f59e0b',
-            padding: '2px 8px',
+            padding: '3px 8px',
             borderRadius: '4px',
             marginLeft: '6px',
+            display: 'inline-flex',
+            alignItems: 'center',
+            lineHeight: 1,
           }}>
             Chế Độ Rạp Chiếu
           </span>
         )}
-      </div>
+      </nav>
 
       {/* Seasons / Multi-part Selector (Chuyển Mùa / Phần Nhanh) */}
       {movie.seasons && movie.seasons.length > 1 && (
