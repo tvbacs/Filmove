@@ -39,16 +39,16 @@ export default function RankingPage() {
 
   const topViewsMovies = [...realRankMovies].sort((a, b) => (b.views || 0) - (a.views || 0));
 
-  // Mock Top 10 Cultivators on server
+  // Top 10 Cultivators trên máy chủ
   const topCultivators = [
-    { rank: 1, name: 'TieuViem_DauDe', exp: 85200, systemId: 'dau-pha', avatar: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=100&auto=format&fit=crop&q=80' },
-    { rank: 2, name: 'HanLap_ChayNhanh', exp: 76400, systemId: 'pham-nhan', avatar: 'https://images.unsplash.com/photo-1514539079130-25950c84af65?w=100&auto=format&fit=crop&q=80' },
-    { rank: 3, name: 'WangLin_SatThan', exp: 68900, systemId: 'tien-nghich', avatar: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=100&auto=format&fit=crop&q=80' },
-    { rank: 4, name: 'SungJinWoo_Arise', exp: 59000, systemId: 'solo-leveling', avatar: 'https://images.unsplash.com/photo-1563089145-599997674d42?w=100&auto=format&fit=crop&q=80' },
-    { rank: 5, name: 'HoangThienDe_Hoang', exp: 52100, systemId: 'the-gioi-hoan-my', avatar: 'https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?w=100&auto=format&fit=crop&q=80' },
-    { rank: 6, name: 'Luffy_Nika', exp: 44300, systemId: 'one-piece', avatar: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b675?w=100&auto=format&fit=crop&q=80' },
-    { rank: 7, name: 'Gojo_VoLuong', exp: 38200, systemId: 'jujutsu-kaisen', avatar: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=100&auto=format&fit=crop&q=80' },
-    { rank: 8, name: 'DuongTam_HaiThan', exp: 31000, systemId: 'dau-la', avatar: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=100&auto=format&fit=crop&q=80' },
+    { rank: 1, name: 'TieuViem_DauDe', exp: 85200, systemId: 'dau-pha', avatar: '' },
+    { rank: 2, name: 'HanLap_ChayNhanh', exp: 76400, systemId: 'pham-nhan', avatar: '' },
+    { rank: 3, name: 'WangLin_SatThan', exp: 68900, systemId: 'tien-nghich', avatar: '' },
+    { rank: 4, name: 'SungJinWoo_Arise', exp: 59000, systemId: 'solo-leveling', avatar: '' },
+    { rank: 5, name: 'HoangThienDe_Hoang', exp: 52100, systemId: 'the-gioi-hoan-my', avatar: '' },
+    { rank: 6, name: 'Luffy_Nika', exp: 44300, systemId: 'one-piece', avatar: '' },
+    { rank: 7, name: 'Gojo_VoLuong', exp: 38200, systemId: 'jujutsu-kaisen', avatar: '' },
+    { rank: 8, name: 'DuongTam_HaiThan', exp: 31000, systemId: 'dau-la', avatar: '' },
     { rank: 9, name: userProfile.username, exp: userProfile.cultivationExp, systemId: userProfile.selectedSystemId, avatar: userProfile.avatar, isCurrentUser: true },
   ];
 

@@ -520,14 +520,22 @@ export const AvatarFrameModal: React.FC = () => {
                         width: '46px',
                         height: '46px',
                         borderRadius: '50%',
-                        backgroundImage: `url(${userProfile.avatar})`,
+                        backgroundImage: userProfile.avatar ? `url(${userProfile.avatar})` : 'none',
+                        backgroundColor: userProfile.avatar ? 'transparent' : '#27272a',
                         backgroundSize: 'cover',
                         backgroundPosition: 'center',
                         border: `3px solid ${frame.borderColor}`,
                         boxShadow: `0 0 14px ${frame.glowColor}`,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: '#ffffff',
+                        fontWeight: 800,
+                        fontSize: '18px',
                         flexShrink: 0,
                         position: 'relative',
                       }}>
+                        {!userProfile.avatar && (userProfile.username[0] || 'F').toUpperCase()}
                         {!isUnlocked && (
                           <div style={{
                             position: 'absolute',

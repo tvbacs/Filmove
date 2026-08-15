@@ -41,11 +41,9 @@ interface VideoPlayerProps {
 }
 
 const DEFAULT_SOURCES: EpisodeSource[] = [
-  { serverId: 'sv-1080', serverName: '1080', type: 'hls', quality: '1080p', streamUrl: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8' },
-  { serverId: 'sv-1080-sub', serverName: '1080-', type: 'hls', quality: '1080p', streamUrl: 'https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8' },
-  { serverId: 'sv-hd', serverName: 'HD', type: 'hls', quality: '720p', streamUrl: 'https://bitdash-a.akamaihd.net/content/MI201109210084_1/m3u8s/f08e80da-bf1d-4e3d-8899-f0f6155f6efa.m3u8' },
-  { serverId: 'sv-4k', serverName: '4K', type: 'hls', quality: '4K', streamUrl: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8' },
-  { serverId: 'sv-4k-sub', serverName: '4K-', type: 'hls', quality: '4K', streamUrl: 'https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8' },
+  { serverId: 'sv-1080', serverName: 'Full HD 1080p', type: 'hls', quality: '1080p', streamUrl: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8' },
+  { serverId: 'sv-720', serverName: 'HD 720p', type: 'hls', quality: '720p', streamUrl: 'https://bitdash-a.akamaihd.net/content/MI201109210084_1/m3u8s/f08e80da-bf1d-4e3d-8899-f0f6155f6efa.m3u8' },
+  { serverId: 'sv-backup', serverName: 'Dự Phòng', type: 'hls', quality: '1080p', streamUrl: 'https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8' },
 ];
 
 export const VideoPlayer: React.FC<VideoPlayerProps> = ({

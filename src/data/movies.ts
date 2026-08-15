@@ -279,7 +279,7 @@ export const MOVIES_DATABASE: Movie[] = [
       slug: `tap-${i + 1}`,
       durationSeconds: 1320,
       thumbnailUrl: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=400&auto=format&fit=crop&q=80',
-      sources: [{ serverId: 'sv1', serverName: 'Server VIP 4K', type: 'hls', quality: '4K', streamUrl: HLS_STREAM_1 }],
+      sources: [{ serverId: 'sv1', serverName: 'Server VIP Full HD', type: 'hls', quality: '4K', streamUrl: HLS_STREAM_1 }],
     })),
   },
   {
@@ -381,7 +381,7 @@ export const MOVIES_DATABASE: Movie[] = [
       slug: `tap-${i + 1}`,
       durationSeconds: 1350,
       thumbnailUrl: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=400&auto=format&fit=crop&q=80',
-      sources: [{ serverId: 'sv1', serverName: 'Server VIP 4K', type: 'hls', quality: '4K', streamUrl: HLS_STREAM_3 }],
+      sources: [{ serverId: 'sv1', serverName: 'Server VIP Full HD', type: 'hls', quality: '4K', streamUrl: HLS_STREAM_3 }],
     })),
   },
   {
@@ -416,7 +416,7 @@ export const MOVIES_DATABASE: Movie[] = [
       slug: `tap-${i + 1}`,
       durationSeconds: 1380,
       thumbnailUrl: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=400&auto=format&fit=crop&q=80',
-      sources: [{ serverId: 'sv1', serverName: 'Server VIP 4K', type: 'hls', quality: '4K', streamUrl: HLS_STREAM_1 }],
+      sources: [{ serverId: 'sv1', serverName: 'Server VIP Full HD', type: 'hls', quality: '4K', streamUrl: HLS_STREAM_1 }],
     })),
   },
   {
@@ -450,7 +450,7 @@ export const MOVIES_DATABASE: Movie[] = [
       slug: `tap-${i + 1}`,
       durationSeconds: 1320,
       thumbnailUrl: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b675?w=400&auto=format&fit=crop&q=80',
-      sources: [{ serverId: 'sv1', serverName: 'Server VIP 4K', type: 'hls', quality: '4K', streamUrl: HLS_STREAM_2 }],
+      sources: [{ serverId: 'sv1', serverName: 'Server VIP Full HD', type: 'hls', quality: '4K', streamUrl: HLS_STREAM_2 }],
     })),
   },
   {
@@ -485,7 +485,7 @@ export const MOVIES_DATABASE: Movie[] = [
       slug: `tap-${i + 1}`,
       durationSeconds: 1400,
       thumbnailUrl: 'https://images.unsplash.com/photo-1514539079130-25950c84af65?w=400&auto=format&fit=crop&q=80',
-      sources: [{ serverId: 'sv1', serverName: 'Server VIP 4K', type: 'hls', quality: '4K', streamUrl: HLS_STREAM_3 }],
+      sources: [{ serverId: 'sv1', serverName: 'Server VIP Full HD', type: 'hls', quality: '4K', streamUrl: HLS_STREAM_3 }],
     })),
   },
   {
@@ -553,7 +553,7 @@ export const MOVIES_DATABASE: Movie[] = [
       slug: `tap-${i + 1}`,
       durationSeconds: 1260,
       thumbnailUrl: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400&auto=format&fit=crop&q=80',
-      sources: [{ serverId: 'sv1', serverName: 'Server VIP 4K', type: 'hls', quality: '4K', streamUrl: HLS_STREAM_2 }],
+      sources: [{ serverId: 'sv1', serverName: 'Server VIP Full HD', type: 'hls', quality: '4K', streamUrl: HLS_STREAM_2 }],
     })),
   },
 
@@ -593,7 +593,7 @@ export const MOVIES_DATABASE: Movie[] = [
         slug: `tap-${epNum}`,
         durationSeconds: 1440,
         thumbnailUrl: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b675?w=400&auto=format&fit=crop&q=80',
-        sources: [{ serverId: 'sv1', serverName: 'Server VIP 4K', type: 'hls', quality: '4K', streamUrl: HLS_STREAM_3 }],
+        sources: [{ serverId: 'sv1', serverName: 'Server VIP Full HD', type: 'hls', quality: '4K', streamUrl: HLS_STREAM_3 }],
       };
     }),
   },
@@ -634,7 +634,7 @@ export const MOVIES_DATABASE: Movie[] = [
         thumbnailUrl: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=400&auto=format&fit=crop&q=80',
         skipIntroSeconds: 90,
         sources: [
-          { serverId: 'sv1', serverName: 'Server VIP Anime HLS 4K', type: 'hls', quality: '4K', streamUrl: HLS_STREAM_1, isVip: true },
+          { serverId: 'sv1', serverName: 'Server VIP Anime Full HD', type: 'hls', quality: '4K', streamUrl: HLS_STREAM_1, isVip: true },
           { serverId: 'sv2', serverName: 'Server Vietsub Full HD', type: 'hls', quality: '1080p', streamUrl: HLS_STREAM_2 },
         ],
       };
@@ -674,7 +674,7 @@ export const MOVIES_DATABASE: Movie[] = [
       durationSeconds: 1420,
       thumbnailUrl: 'https://images.unsplash.com/photo-1563089145-599997674d42?w=400&auto=format&fit=crop&q=80',
       skipIntroSeconds: 88,
-      sources: [{ serverId: 'sv1', serverName: 'Server VIP 4K', type: 'hls', quality: '4K', streamUrl: HLS_STREAM_3 }],
+      sources: [{ serverId: 'sv1', serverName: 'Server VIP Full HD', type: 'hls', quality: '4K', streamUrl: HLS_STREAM_3 }],
     })),
   },
   {
@@ -710,7 +710,7 @@ export const MOVIES_DATABASE: Movie[] = [
       slug: `tap-${i + 1}`,
       durationSeconds: 1440,
       thumbnailUrl: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=400&auto=format&fit=crop&q=80',
-      sources: [{ serverId: 'sv1', serverName: 'Server VIP 4K', type: 'hls', quality: '4K', streamUrl: HLS_STREAM_1 }],
+      sources: [{ serverId: 'sv1', serverName: 'Server VIP Full HD', type: 'hls', quality: '4K', streamUrl: HLS_STREAM_1 }],
     })),
   },
   {
@@ -745,7 +745,7 @@ export const MOVIES_DATABASE: Movie[] = [
       slug: `tap-${i + 1}`,
       durationSeconds: 1500,
       thumbnailUrl: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400&auto=format&fit=crop&q=80',
-      sources: [{ serverId: 'sv1', serverName: 'Server VIP 4K', type: 'hls', quality: '4K', streamUrl: HLS_STREAM_2 }],
+      sources: [{ serverId: 'sv1', serverName: 'Server VIP Full HD', type: 'hls', quality: '4K', streamUrl: HLS_STREAM_2 }],
     })),
   },
   {
@@ -813,7 +813,7 @@ export const MOVIES_DATABASE: Movie[] = [
       slug: `tap-${i + 1}`,
       durationSeconds: 1440,
       thumbnailUrl: 'https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?w=400&auto=format&fit=crop&q=80',
-      sources: [{ serverId: 'sv1', serverName: 'Server VIP 4K', type: 'hls', quality: '4K', streamUrl: HLS_STREAM_2 }],
+      sources: [{ serverId: 'sv1', serverName: 'Server VIP Full HD', type: 'hls', quality: '4K', streamUrl: HLS_STREAM_2 }],
     })),
   },
   {
@@ -881,7 +881,7 @@ export const MOVIES_DATABASE: Movie[] = [
       slug: `tap-${i + 1}`,
       durationSeconds: 1440,
       thumbnailUrl: 'https://images.unsplash.com/photo-1563089145-599997674d42?w=400&auto=format&fit=crop&q=80',
-      sources: [{ serverId: 'sv1', serverName: 'Server VIP 4K', type: 'hls', quality: '4K', streamUrl: HLS_STREAM_3 }],
+      sources: [{ serverId: 'sv1', serverName: 'Server VIP Full HD', type: 'hls', quality: '4K', streamUrl: HLS_STREAM_3 }],
     })),
   },
   {
@@ -915,7 +915,7 @@ export const MOVIES_DATABASE: Movie[] = [
       slug: `tap-${i + 1}`,
       durationSeconds: 1440,
       thumbnailUrl: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400&auto=format&fit=crop&q=80',
-      sources: [{ serverId: 'sv1', serverName: 'Server VIP 4K', type: 'hls', quality: '4K', streamUrl: HLS_STREAM_1 }],
+      sources: [{ serverId: 'sv1', serverName: 'Server VIP Full HD', type: 'hls', quality: '4K', streamUrl: HLS_STREAM_1 }],
     })),
   },
 ];

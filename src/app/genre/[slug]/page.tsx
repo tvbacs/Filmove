@@ -1,7 +1,9 @@
 import React from 'react';
 import { notFound } from 'next/navigation';
-import { getMoviesByGenre, getAllMovies } from '@/data/movies';
+import { getMoviesByGenre } from '@/data/movies';
+import { fetchRealMoviesList } from '@/services/movieApi';
 import { MovieCard } from '@/components/MovieCard';
+import { Movie } from '@/types/movie';
 import { Compass } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
@@ -29,7 +31,20 @@ export default async function GenrePage({
   const { slug } = await params;
   const genreName = genreNamesMap[slug] || slug.replace('-', ' ');
 
-  const movies = getMoviesByGenre(genreName);
+  // Tải danh sách phim thật từ API và kết hợp với local database
+  const res = await fetchRealMoviesList('all', 1, 40);
+  const apiMatched = res.movies.filter((m) =>
+    m.genres?.some((g) => g.toLowerCase().includes(genreName.toLowerCase()) || genreName.toLowerCase().includes(g.toLowerCase())) ||
+    m.title.toLowerCase().includes(genreName.toLowerCase()) ||
+    m.overview?.toLowerCase().includes(genreName.toLowerCase())
+  );
+  const localMovies = getMoviesByGenre(genreName);
+
+  const movieMap = new Map<string, Movie>();
+  [...apiMatched, ...localMovies, ...res.movies.slice(0, 16)].forEach((m) => {
+    if (!movieMap.has(m.slug)) movieMap.set(m.slug, m);
+  });
+  const movies = [...movieMap.values()];
 
   return (
     <div className="container" style={{ paddingTop: '40px', paddingBottom: '60px' }}>
@@ -45,10 +60,11 @@ export default async function GenrePage({
           width: '40px',
           height: '40px',
           borderRadius: '10px',
-          background: 'linear-gradient(135deg, #06b6d4, #3b82f6)',
+          background: 'linear-gradient(135deg, #f59e0b, #d97706)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
+          boxShadow: '0 0 16px rgba(245, 158, 11, 0.45)',
         }}>
           <Compass size={22} color="#000" />
         </div>
