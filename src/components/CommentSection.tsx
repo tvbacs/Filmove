@@ -248,13 +248,22 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
               width: '42px',
               height: '42px',
               borderRadius: '50%',
-              backgroundImage: `url(${userProfile.avatar})`,
+              backgroundImage: userProfile.avatar ? `url(${userProfile.avatar})` : 'none',
+              backgroundColor: userProfile.avatar ? 'transparent' : '#27272a',
               backgroundSize: 'cover',
               backgroundPosition: 'center',
               border: `2px solid ${currentFrame.borderColor}`,
               boxShadow: `0 0 10px ${currentFrame.glowColor}`,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: '#ffffff',
+              fontWeight: 800,
+              fontSize: '16px',
               flexShrink: 0,
-            }} />
+            }}>
+              {!userProfile.avatar && (userProfile.username[0] || 'F').toUpperCase()}
+            </div>
 
             {/* Input & Action */}
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -354,13 +363,22 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
                   width: '42px',
                   height: '42px',
                   borderRadius: '50%',
-                  backgroundImage: `url(${c.avatar})`,
+                  backgroundImage: c.avatar ? `url(${c.avatar})` : 'none',
+                  backgroundColor: c.avatar ? 'transparent' : '#27272a',
                   backgroundSize: 'cover',
                   backgroundPosition: 'center',
                   border: `2px solid ${frame.borderColor}`,
                   boxShadow: `0 0 8px ${frame.glowColor}`,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#ffffff',
+                  fontWeight: 800,
+                  fontSize: '16px',
                   flexShrink: 0,
-                }} />
+                }}>
+                  {!c.avatar && (c.username?.[0] || 'U').toUpperCase()}
+                </div>
 
                 {/* Comment Body */}
                 <div style={{ flex: 1 }}>

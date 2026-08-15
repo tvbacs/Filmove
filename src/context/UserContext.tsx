@@ -55,9 +55,9 @@ interface UserContextType {
 }
 
 const DEFAULT_USER: UserProfile = {
-  username: 'Tân_Đạo_Hữu',
-  nickname: 'Đạo Hữu Vô Danh',
-  avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80',
+  username: 'filmove_user',
+  nickname: 'filmove_user',
+  avatar: '',
   avatarFrameId: 'luyen-khi',
   cultivationExp: 100,
   selectedSystemId: 'dau-pha',
@@ -268,9 +268,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const loginUser = (username: string) => {
     const cleanUser: UserProfile = {
-      username: username || 'Tân_Đạo_Hữu',
-      nickname: 'Tân Tiến Đạo Hữu',
-      avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80',
+      username: username || 'filmove_user',
+      nickname: username || 'filmove_user',
+      avatar: '',
       avatarFrameId: 'luyen-khi',
       cultivationExp: 100,
       selectedSystemId: 'dau-pha',
@@ -289,14 +289,14 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch (e) {
       console.error(e);
     }
-    showToast(`Chào mừng Đạo Hữu "${cleanUser.username}" đã đăng nhập!`);
+    showToast(`Chào mừng "${cleanUser.username}" đã đăng nhập!`);
   };
 
   const registerUser = (username: string) => {
     const newUser: UserProfile = {
-      username: username || 'Tân_Đạo_Hữu',
-      nickname: 'Tân Tiến Đạo Hữu',
-      avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80',
+      username: username || 'filmove_user',
+      nickname: username || 'filmove_user',
+      avatar: '',
       avatarFrameId: 'luyen-khi',
       cultivationExp: 100, // Quà nhập môn +100 EXP
       selectedSystemId: 'dau-pha',

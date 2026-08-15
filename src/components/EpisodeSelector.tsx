@@ -28,23 +28,33 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
   onModeChange,
 }) => {
   const { showToast } = useUser();
+  const currentEpItem = episodes.find((e) => e.episodeNumber === currentEpisodeNumber);
+  const epHasTM = Boolean(currentEpItem?.hasThuyetMinh);
   const movieHasTM = Boolean(hasThuyetMinh ?? episodes.some((e) => e.hasThuyetMinh));
   
   const [internalMode, setInternalMode] = useState<'thuyet-minh' | 'vietsub'>(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('filmove_audio_mode');
-      if (saved === 'thuyet-minh' && movieHasTM) return 'thuyet-minh';
+      if (saved === 'thuyet-minh' && epHasTM) return 'thuyet-minh';
     }
-    return movieHasTM ? 'thuyet-minh' : 'vietsub';
+    return epHasTM ? 'thuyet-minh' : 'vietsub';
   });
 
-  // Nếu phim không có Thuyết Minh, luôn hiển thị tab Vietsub là active
-  const currentMode = movieHasTM ? (activeMode !== undefined ? activeMode : internalMode) : 'vietsub';
+  // Nếu tập hiện tại không có Thuyết Minh, luôn hiển thị tab Vietsub là active
+  const currentMode = (epHasTM && (activeMode !== undefined ? activeMode : internalMode) === 'thuyet-minh') 
+    ? 'thuyet-minh' 
+    : 'vietsub';
 
   const handleModeChange = (mode: 'thuyet-minh' | 'vietsub') => {
-    if (mode === 'thuyet-minh' && !movieHasTM) {
-      showToast('Phim này trên máy chủ API hiện chỉ có bản Vietsub, chưa có bản Thuyết Minh');
-      return;
+    if (mode === 'thuyet-minh') {
+      if (!epHasTM) {
+        if (movieHasTM) {
+          showToast(`Tập ${currentEpisodeNumber} hiện chưa có bản Thuyết Minh (nhà phát hành mới có ở các tập đầu)`);
+        } else {
+          showToast('Phim này trên máy chủ API hiện chỉ có bản Vietsub, chưa có bản Thuyết Minh');
+        }
+        return;
+      }
     }
     if (onModeChange) {
       onModeChange(mode);
@@ -98,17 +108,11 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
         borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
         paddingBottom: '2px',
       }}>
-        {/* Tab Thuyết Minh: Tự động Disable và hiển thị huy hiệu nếu phim không có Thuyết Minh */}
+        {/* Tab Thuyết Minh: Tự động Disable và hiển thị huy hiệu nếu tập phim không có Thuyết Minh */}
         <button
-          onClick={() => {
-            if (movieHasTM) {
-              handleModeChange('thuyet-minh');
-            } else {
-              showToast('Phim này hiện chỉ có bản Vietsub, chưa có bản Thuyết Minh');
-            }
-          }}
-          disabled={!movieHasTM}
-          title={movieHasTM ? 'Xem bản Thuyết Minh Tiếng Việt' : 'Phim này hiện chỉ có bản Vietsub'}
+          onClick={() => handleModeChange('thuyet-minh')}
+          disabled={!epHasTM}
+          title={epHasTM ? 'Xem bản Thuyết Minh Tiếng Việt' : movieHasTM ? `Tập ${currentEpisodeNumber} chưa có bản Thuyết Minh` : 'Phim này hiện chỉ có bản Vietsub'}
           style={{
             display: 'inline-flex',
             alignItems: 'center',
@@ -116,20 +120,20 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
             padding: '8px 18px',
             fontSize: '14px',
             fontWeight: 800,
-            color: !movieHasTM ? 'rgba(255, 255, 255, 0.25)' : currentMode === 'thuyet-minh' ? '#fff' : 'var(--text-muted)',
-            background: currentMode === 'thuyet-minh' && movieHasTM ? '#222838' : 'transparent',
-            borderBottom: currentMode === 'thuyet-minh' && movieHasTM ? '2.5px solid #f59e0b' : '2.5px solid transparent',
+            color: !epHasTM ? 'rgba(255, 255, 255, 0.25)' : currentMode === 'thuyet-minh' ? '#fff' : 'var(--text-muted)',
+            background: currentMode === 'thuyet-minh' && epHasTM ? '#222838' : 'transparent',
+            borderBottom: currentMode === 'thuyet-minh' && epHasTM ? '2.5px solid #f59e0b' : '2.5px solid transparent',
             borderTop: 'none',
             borderLeft: 'none',
             borderRight: 'none',
             borderRadius: '6px 6px 0 0',
-            cursor: movieHasTM ? 'pointer' : 'not-allowed',
-            opacity: movieHasTM ? 1 : 0.45,
+            cursor: epHasTM ? 'pointer' : 'not-allowed',
+            opacity: epHasTM ? 1 : 0.45,
             transition: 'all 0.2s',
           }}
         >
           <span>Thuyết Minh</span>
-          {!movieHasTM && (
+          {!epHasTM && (
             <span style={{
               fontSize: '10px',
               fontWeight: 700,
@@ -138,7 +142,7 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
               padding: '1px 5px',
               borderRadius: '3px',
             }}>
-              Chưa có
+              {movieHasTM ? 'Chưa có tập này' : 'Chưa có'}
             </span>
           )}
         </button>

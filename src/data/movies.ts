@@ -46,7 +46,7 @@ export const MOVIES_DATABASE: Movie[] = [
         skipIntroSeconds: 85,
         skipOutroSeconds: 90,
         sources: [
-          { serverId: 'sv1', serverName: 'Server VIP 1 (HLS 4K)', type: 'hls', quality: '4K', streamUrl: HLS_STREAM_1, isVip: true },
+          { serverId: 'sv1', serverName: 'Server VIP 1 (Full HD)', type: 'hls', quality: '1080p', streamUrl: HLS_STREAM_1, isVip: true },
           { serverId: 'sv2', serverName: 'Server CDN Singapore (1080p)', type: 'hls', quality: '1080p', streamUrl: HLS_STREAM_2 },
           { serverId: 'sv3', serverName: 'Server Thuyết Minh Bắc', type: 'hls', quality: '720p', streamUrl: HLS_STREAM_3 },
         ],
@@ -90,7 +90,7 @@ export const MOVIES_DATABASE: Movie[] = [
         thumbnailUrl: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400&auto=format&fit=crop&q=80',
         skipIntroSeconds: 80,
         sources: [
-          { serverId: 'sv1', serverName: 'Server VIP 1 (4K Ultra HD)', type: 'hls', quality: '4K', streamUrl: HLS_STREAM_2, isVip: true },
+          { serverId: 'sv1', serverName: 'Server VIP 1 (Full HD)', type: 'hls', quality: '1080p', streamUrl: HLS_STREAM_2, isVip: true },
           { serverId: 'sv2', serverName: 'Server Vietsub Chuẩn', type: 'hls', quality: '1080p', streamUrl: HLS_STREAM_1 },
         ],
       };
@@ -133,7 +133,7 @@ export const MOVIES_DATABASE: Movie[] = [
         thumbnailUrl: 'https://images.unsplash.com/photo-1514539079130-25950c84af65?w=400&auto=format&fit=crop&q=80',
         skipIntroSeconds: 85,
         sources: [
-          { serverId: 'sv1', serverName: 'Server VIP HLS 4K', type: 'hls', quality: '4K', streamUrl: HLS_STREAM_3, isVip: true },
+          { serverId: 'sv1', serverName: 'Server VIP 1 (Full HD)', type: 'hls', quality: '1080p', streamUrl: HLS_STREAM_3, isVip: true },
           { serverId: 'sv2', serverName: 'Server Backup CDN', type: 'hls', quality: '1080p', streamUrl: HLS_STREAM_1 },
         ],
       };
@@ -173,7 +173,7 @@ export const MOVIES_DATABASE: Movie[] = [
       thumbnailUrl: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=400&auto=format&fit=crop&q=80',
       skipIntroSeconds: 90,
       sources: [
-        { serverId: 'sv1', serverName: 'Server VIP 60FPS', type: 'hls', quality: '4K', streamUrl: HLS_STREAM_1, isVip: true },
+        { serverId: 'sv1', serverName: 'Server VIP (Full HD)', type: 'hls', quality: '1080p', streamUrl: HLS_STREAM_1, isVip: true },
         { serverId: 'sv2', serverName: 'Server Vietsub 1080p', type: 'hls', quality: '1080p', streamUrl: HLS_STREAM_2 },
       ],
     })),
@@ -211,7 +211,7 @@ export const MOVIES_DATABASE: Movie[] = [
       durationSeconds: 1390,
       thumbnailUrl: 'https://images.unsplash.com/photo-1563089145-599997674d42?w=400&auto=format&fit=crop&q=80',
       skipIntroSeconds: 85,
-      sources: [{ serverId: 'sv1', serverName: 'Server VIP 4K', type: 'hls', quality: '4K', streamUrl: HLS_STREAM_2, isVip: true }],
+      sources: [{ serverId: 'sv1', serverName: 'Server VIP (Full HD)', type: 'hls', quality: '1080p', streamUrl: HLS_STREAM_2, isVip: true }],
     })),
   },
   {

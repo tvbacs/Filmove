@@ -109,6 +109,7 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
           {/* Top Row: Full-width Expanded Video Player Engine */}
           <div style={{ width: '100%' }}>
             <VideoPlayer
+              key={`${movie.slug}-${currentEp.episodeNumber}-${effectiveAudioMode}`}
               movieSlug={movie.slug}
               movieTitle={movie.title}
               posterUrl={movie.posterUrl}
@@ -151,6 +152,7 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
           {/* 1. Khu Vực Video Player */}
           <div className="watch-player-area">
             <VideoPlayer
+              key={`${movie.slug}-${currentEp.episodeNumber}-${effectiveAudioMode}`}
               movieSlug={movie.slug}
               movieTitle={movie.title}
               posterUrl={movie.posterUrl}

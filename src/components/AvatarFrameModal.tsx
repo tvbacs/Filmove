@@ -175,13 +175,22 @@ export const AvatarFrameModal: React.FC = () => {
               width: '56px',
               height: '56px',
               borderRadius: '50%',
-              backgroundImage: `url(${userProfile.avatar})`,
+              backgroundImage: userProfile.avatar ? `url(${userProfile.avatar})` : 'none',
+              backgroundColor: userProfile.avatar ? 'transparent' : '#27272a',
               backgroundSize: 'cover',
               backgroundPosition: 'center',
               border: `3px solid ${currentFrame.borderColor}`,
               boxShadow: `0 0 16px ${currentFrame.glowColor}`,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: '#ffffff',
+              fontWeight: 800,
+              fontSize: '22px',
               flexShrink: 0,
-            }} />
+            }}>
+              {!userProfile.avatar && (userProfile.username[0] || 'F').toUpperCase()}
+            </div>
 
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>

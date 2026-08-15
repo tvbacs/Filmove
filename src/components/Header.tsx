@@ -700,13 +700,22 @@ export const Header: React.FC = () => {
                   width: '32px',
                   height: '32px',
                   borderRadius: '50%',
-                  backgroundImage: `url(${userProfile.avatar})`,
+                  backgroundImage: userProfile.avatar ? `url(${userProfile.avatar})` : 'none',
+                  backgroundColor: userProfile.avatar ? 'transparent' : '#27272a',
                   backgroundSize: 'cover',
                   backgroundPosition: 'center',
                   border: `2px solid ${currentFrame.borderColor}`,
                   boxShadow: `0 0 8px ${currentFrame.glowColor}`,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#f4f4f5',
+                  fontWeight: 800,
+                  fontSize: '13px',
                   flexShrink: 0,
-                }} />
+                }}>
+                  {!userProfile.avatar && (userProfile.username[0] || 'F').toUpperCase()}
+                </div>
 
                 {/* Username (trên) & EXP (dưới) */}
                 <div className="user-header-text" style={{ display: 'flex', flexDirection: 'column', gap: '0px' }}>
@@ -761,17 +770,25 @@ export const Header: React.FC = () => {
                         width: '50px',
                         height: '50px',
                         borderRadius: '50%',
-                        backgroundImage: `url(${userProfile.avatar})`,
+                        backgroundImage: userProfile.avatar ? `url(${userProfile.avatar})` : 'none',
+                        backgroundColor: userProfile.avatar ? 'transparent' : '#27272a',
                         backgroundSize: 'cover',
                         backgroundPosition: 'center',
                         border: `3px solid ${currentFrame.borderColor}`,
                         boxShadow: `0 0 14px ${currentFrame.glowColor}`,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: '#ffffff',
+                        fontWeight: 800,
+                        fontSize: '20px',
                         flexShrink: 0,
                         cursor: 'pointer',
                         position: 'relative',
                       }}
                       title="Nhấn để đổi ảnh Avatar"
                     >
+                      {!userProfile.avatar && (userProfile.username[0] || 'F').toUpperCase()}
                       <div style={{
                         position: 'absolute',
                         bottom: '-2px',
@@ -1248,13 +1265,22 @@ export const Header: React.FC = () => {
                     width: '46px',
                     height: '46px',
                     borderRadius: '50%',
-                    backgroundImage: `url(${userProfile.avatar})`,
+                    backgroundImage: userProfile.avatar ? `url(${userProfile.avatar})` : 'none',
+                    backgroundColor: userProfile.avatar ? 'transparent' : '#27272a',
                     backgroundSize: 'cover',
                     backgroundPosition: 'center',
                     border: `2px solid ${currentFrame.borderColor}`,
                     boxShadow: `0 0 12px ${currentFrame.glowColor}`,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: '#ffffff',
+                    fontWeight: 800,
+                    fontSize: '18px',
                     flexShrink: 0,
-                  }} />
+                  }}>
+                    {!userProfile.avatar && (userProfile.username[0] || 'F').toUpperCase()}
+                  </div>
                   <div>
                     <div style={{ fontSize: '15px', fontWeight: 800, color: '#fff', marginBottom: '2px' }}>
                       {userProfile.username}
