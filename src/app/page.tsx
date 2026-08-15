@@ -4,7 +4,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { useUser } from '@/context/UserContext';
 import { CurvedCylinderCarousel } from '@/components/CurvedCylinderCarousel';
-import { MovieCard } from '@/components/MovieCard';
+import { MovieCard, SkeletonMovieCard } from '@/components/MovieCard';
 import { UpcomingMoviesSection } from '@/components/UpcomingMoviesSection';
 import { Movie } from '@/types/movie';
 import { 
@@ -35,6 +35,7 @@ export default function HomePage() {
   const [totalPages, setTotalPages] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
+  const [isCarouselLoading, setIsCarouselLoading] = useState(true);
   const popularSectionRef = useRef<HTMLDivElement>(null);
   const historyScrollRef = useRef<HTMLDivElement>(null);
 
@@ -46,6 +47,8 @@ export default function HomePage() {
   // 2. Fetch danh sách Top 10 Siêu Phẩm Hot Nhất cho 3D Carousel
   useEffect(() => {
     let isSubscribed = true;
+    setIsCarouselLoading(true);
+
     fetch(`/api/movies?featured=true&category=${activeCategory}&limit=10`)
       .then((res) => res.json())
       .then((json) => {
@@ -53,7 +56,10 @@ export default function HomePage() {
           setCarouselMovies(json.movies);
         }
       })
-      .catch((err) => console.error('Failed to load carousel API:', err));
+      .catch((err) => console.error('Failed to load carousel API:', err))
+      .finally(() => {
+        if (isSubscribed) setIsCarouselLoading(false);
+      });
 
     return () => {
       isSubscribed = false;
@@ -108,8 +114,8 @@ export default function HomePage() {
 
   return (
     <div>
-      {/* 1. 3D Curved Cylinder Carousel: Top 10 Phim Thật Từ API */}
-      <CurvedCylinderCarousel movies={carouselMovies.length > 0 ? carouselMovies : popularMovies} />
+      {/* 1. 3D Curved Cylinder Carousel: Hiển thị Hero Skeleton khi đang tải */}
+      <CurvedCylinderCarousel movies={carouselMovies} isLoading={isCarouselLoading} />
 
       <div className="container" style={{ marginTop: '32px' }}>
         
@@ -124,7 +130,7 @@ export default function HomePage() {
               borderBottom: '1px solid rgba(255,255,255,0.08)',
               paddingBottom: '12px',
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
                 <div style={{
                   width: '28px',
                   height: '28px',
@@ -134,17 +140,18 @@ export default function HomePage() {
                   alignItems: 'center',
                   justifyContent: 'center',
                   boxShadow: '0 0 10px rgba(245, 158, 11, 0.4)',
+                  flexShrink: 0,
                 }}>
                   <History size={16} color="#000" />
                 </div>
-                <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#fff', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                <h2 style={{ fontSize: 'clamp(14px, 3.5vw, 18px)', fontWeight: 800, color: '#fff', textTransform: 'uppercase', letterSpacing: '0.5px', whiteSpace: 'nowrap' }}>
                   Tiếp Tục Xem ({watchHistory.length})
                 </h2>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                {/* Scroll controls (Không Border) */}
-                <div style={{ display: 'flex', gap: '6px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+                {/* Scroll controls */}
+                <div className="desktop-only-icon" style={{ gap: '6px' }}>
                   <button
                     onClick={() => scrollHistory('left')}
                     style={{
@@ -203,7 +210,7 @@ export default function HomePage() {
                   </button>
                 </div>
 
-                {/* Nút Xem Tất Cả Lịch Sử (Không Border) */}
+                {/* Nút Xem Tất Cả Lịch Sử */}
                 <Link
                   href="/history"
                   style={{
@@ -218,6 +225,9 @@ export default function HomePage() {
                     transition: 'all 0.2s',
                     display: 'inline-flex',
                     alignItems: 'center',
+                    whiteSpace: 'nowrap',
+                    flexShrink: 0,
+                    textDecoration: 'none',
                   }}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.background = 'rgba(245, 158, 11, 0.25)';
@@ -226,7 +236,7 @@ export default function HomePage() {
                     e.currentTarget.style.background = 'rgba(245, 158, 11, 0.15)';
                   }}
                 >
-                  Xem Tất Cả Lịch Sử
+                  Xem Tất Cả
                 </Link>
               </div>
             </div>
@@ -236,9 +246,11 @@ export default function HomePage() {
               ref={historyScrollRef}
               style={{
                 display: 'flex',
-                gap: '14px',
+                alignItems: 'center',
+                gap: '12px',
                 overflowX: 'auto',
-                paddingBottom: '12px',
+                paddingTop: '2px',
+                paddingBottom: '10px',
                 scrollbarWidth: 'none',
               }}
             >
@@ -252,13 +264,13 @@ export default function HomePage() {
                     key={`${item.movieId}-${item.episodeNumber}`}
                     style={{
                       flexShrink: 0,
-                      width: '280px',
+                      width: '250px',
                       background: '#121212',
                       border: 'none',
-                      borderRadius: 'var(--radius-md)',
-                      padding: '12px',
+                      borderRadius: '10px',
+                      padding: '8px 10px',
                       display: 'flex',
-                      gap: '12px',
+                      gap: '10px',
                       alignItems: 'center',
                       boxShadow: '0 4px 14px rgba(0,0,0,0.5)',
                       transition: 'all 0.2s',
@@ -266,23 +278,31 @@ export default function HomePage() {
                   >
                     {/* Thumbnail Poster */}
                     <div style={{
-                      width: '68px',
-                      height: '92px',
-                      borderRadius: '8px',
-                      backgroundImage: `url(${item.posterUrl})`,
-                      backgroundSize: 'cover',
-                      backgroundPosition: 'center',
+                      width: '56px',
+                      height: '76px',
+                      borderRadius: '6px',
                       flexShrink: 0,
                       position: 'relative',
                       overflow: 'hidden',
                       border: 'none',
+                      background: '#1e1e1e',
                     }}>
+                      <img
+                        src={item.posterUrl}
+                        alt={item.movieTitle}
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          objectFit: 'cover',
+                          display: 'block',
+                        }}
+                      />
                       <Link
                         href={`/watch/${item.movieSlug}/tap-${item.episodeNumber}`}
                         style={{
                           position: 'absolute',
                           inset: 0,
-                          background: 'rgba(0,0,0,0.45)',
+                          background: 'rgba(0,0,0,0.35)',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
@@ -290,36 +310,37 @@ export default function HomePage() {
                         }}
                       >
                         <div style={{
-                          width: '28px',
-                          height: '28px',
+                          width: '24px',
+                          height: '24px',
                           borderRadius: '50%',
                           background: 'linear-gradient(135deg, #f59e0b, #d97706)',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          boxShadow: '0 0 10px rgba(245, 158, 11, 0.5)',
+                          boxShadow: '0 0 8px rgba(245, 158, 11, 0.6)',
                         }}>
-                          <Play size={13} fill="#000" color="#000" style={{ marginLeft: '1.5px' }} />
+                          <Play size={11} fill="#000" color="#000" style={{ marginLeft: '1px' }} />
                         </div>
                       </Link>
                     </div>
 
                     {/* Movie Info & Progress */}
-                    <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
                       <Link
                         href={`/watch/${item.movieSlug}/tap-${item.episodeNumber}`}
                         style={{
-                          fontSize: '14px',
+                          fontSize: '13px',
                           fontWeight: 800,
                           color: '#fff',
                           lineHeight: 1.3,
                           marginBottom: '4px',
-                          display: '-webkit-box',
-                          WebkitLineClamp: 1,
-                          WebkitBoxOrient: 'vertical',
+                          display: 'block',
+                          whiteSpace: 'nowrap',
                           overflow: 'hidden',
+                          textOverflow: 'ellipsis',
                           textDecoration: 'none',
                         }}
+                        title={item.movieTitle}
                       >
                         {item.movieTitle}
                       </Link>
@@ -329,36 +350,43 @@ export default function HomePage() {
                         alignItems: 'center',
                         justifyContent: 'space-between',
                         fontSize: '11px',
-                        marginBottom: '6px',
+                        marginBottom: '4px',
                       }}>
                         <span style={{ color: '#f59e0b', fontWeight: 800 }}>
                           Tập {item.episodeNumber}
                         </span>
-                        <span style={{ color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '3px' }}>
-                          <Clock size={11} />
-                          {currentMinutes}:{item.currentTimeSeconds % 60 < 10 ? '0' : ''}{item.currentTimeSeconds % 60} / {totalMinutes}p
+                        <span style={{ color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '2px', fontSize: '10px' }}>
+                          <Clock size={10} />
+                          {currentMinutes}:{item.currentTimeSeconds % 60 < 10 ? '0' : ''}{item.currentTimeSeconds % 60}/{totalMinutes}p
                         </span>
                       </div>
 
                       {/* Golden Progress Bar */}
                       <div style={{
                         width: '100%',
-                        height: '5px',
+                        height: '4px',
                         background: 'rgba(255,255,255,0.1)',
-                        borderRadius: '3px',
+                        borderRadius: '2px',
                         overflow: 'hidden',
-                        marginBottom: '6px',
+                        marginBottom: '4px',
                       }}>
                         <div style={{
                           width: `${percent}%`,
                           height: '100%',
                           background: 'linear-gradient(90deg, #f59e0b, #fbbf24)',
-                          boxShadow: '0 0 8px rgba(245, 158, 11, 0.6)',
+                          boxShadow: '0 0 6px rgba(245, 158, 11, 0.6)',
                         }} />
                       </div>
 
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
+                      {/* Bottom Row: Đã xem % & Xem tiếp trên cùng 1 hàng */}
+                      <div style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        width: '100%',
+                        lineHeight: 1,
+                      }}>
+                        <span style={{ fontSize: '11px', color: '#94a3b8', whiteSpace: 'nowrap' }}>
                           Đã xem {percent}%
                         </span>
                         <Link
@@ -368,6 +396,7 @@ export default function HomePage() {
                             fontWeight: 700,
                             color: '#f59e0b',
                             textDecoration: 'none',
+                            whiteSpace: 'nowrap',
                           }}
                         >
                           Xem tiếp
@@ -461,9 +490,20 @@ export default function HomePage() {
 
           {/* Movie Grid */}
           <div className="movie-grid-auto" style={{ display: 'grid' }}>
-            {displayedPopularMovies.map((movie) => (
-              <MovieCard key={movie.id} movie={movie} />
-            ))}
+            {isLoading ? (
+              Array.from({ length: 10 }).map((_, idx) => (
+                <SkeletonMovieCard key={`skeleton-load-${idx}`} />
+              ))
+            ) : displayedPopularMovies.length > 0 ? (
+              displayedPopularMovies.map((movie) => (
+                <MovieCard key={movie.id} movie={movie} />
+              ))
+            ) : (
+              /* Fallback dữ liệu để không bao giờ bị mất tăm phần UI */
+              getMoviesByCategory(activeCategory).slice(0, 10).map((movie) => (
+                <MovieCard key={movie.id} movie={movie} />
+              ))
+            )}
           </div>
 
           {/* THANH PHÂN TRANG (Cố định 2 hàng = 10 phim / trang, quá 2 hàng tự động phân trang) */}

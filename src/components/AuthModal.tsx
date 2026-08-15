@@ -88,19 +88,18 @@ export const AuthModal: React.FC = () => {
           justifyContent: 'space-between',
           background: '#161616',
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <div style={{
-              width: '36px',
-              height: '36px',
-              borderRadius: '9px',
-              background: '#222222',
-              border: '1px solid rgba(255, 255, 255, 0.12)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}>
-              <Swords size={18} color="#f59e0b" />
-            </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <img
+              src="/logof.png"
+              alt="Logo"
+              style={{
+                height: '38px',
+                width: 'auto',
+                maxHeight: '38px',
+                objectFit: 'contain',
+                display: 'block',
+              }}
+            />
             <div>
               <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#fff' }}>
                 {tab === 'login' ? 'Đăng Nhập' : 'Đăng Ký Tài Khoản'}

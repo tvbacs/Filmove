@@ -18,9 +18,10 @@ import {
 
 interface CurvedCylinderCarouselProps {
   movies: Movie[];
+  isLoading?: boolean;
 }
 
-export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ movies }) => {
+export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ movies, isLoading = false }) => {
   const router = useRouter();
   const { watchlist, toggleWatchlist } = useUser();
   const [activeIndex, setActiveIndex] = useState(0);
@@ -95,7 +96,82 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
     setDragOffset(0);
   };
 
-  if (total === 0) return null;
+  if (isLoading || total === 0) {
+    return (
+      <div style={{
+        position: 'relative',
+        width: '100%',
+        minHeight: '680px',
+        marginTop: 0,
+        paddingTop: '86px',
+        paddingBottom: '24px',
+        overflow: 'hidden',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        backgroundColor: '#07090e',
+      }}>
+        {/* Background Shimmer */}
+        <div className="skeleton-shimmer" style={{
+          position: 'absolute',
+          inset: 0,
+          opacity: 0.4,
+          pointerEvents: 'none',
+        }} />
+
+        <div className="container" style={{
+          width: '100%',
+          position: 'relative',
+          zIndex: 10,
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          flex: 1,
+          gap: '28px',
+        }}>
+          {/* Info Skeleton */}
+          <div style={{ maxWidth: '650px', paddingTop: '16px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            {/* Badge */}
+            <div className="skeleton-shimmer" style={{ width: '130px', height: '26px', borderRadius: '5px' }} />
+            {/* Title */}
+            <div className="skeleton-shimmer" style={{ width: '75%', height: '44px', borderRadius: '8px' }} />
+            {/* Meta line */}
+            <div className="skeleton-shimmer" style={{ width: '55%', height: '18px', borderRadius: '4px' }} />
+            {/* Description */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <div className="skeleton-shimmer" style={{ width: '90%', height: '14px', borderRadius: '4px' }} />
+              <div className="skeleton-shimmer" style={{ width: '70%', height: '14px', borderRadius: '4px' }} />
+            </div>
+            {/* Buttons */}
+            <div style={{ display: 'flex', gap: '12px', marginTop: '10px' }}>
+              <div className="skeleton-shimmer" style={{ width: '130px', height: '42px', borderRadius: '999px' }} />
+              <div className="skeleton-shimmer" style={{ width: '110px', height: '42px', borderRadius: '999px' }} />
+            </div>
+          </div>
+
+          {/* Cards Row Skeleton */}
+          <div>
+            <div className="skeleton-shimmer" style={{ width: '240px', height: '18px', borderRadius: '4px', marginBottom: '14px' }} />
+            <div style={{ display: 'flex', gap: '12px', overflow: 'hidden' }}>
+              {[1, 2, 3, 4, 5, 6, 7].map((n) => (
+                <div
+                  key={n}
+                  className="skeleton-shimmer"
+                  style={{
+                    width: '160px',
+                    height: '240px',
+                    borderRadius: '10px',
+                    flexShrink: 0,
+                    backgroundColor: '#121212',
+                  }}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const activeMovie = effectiveMovies[activeIndex] || effectiveMovies[0];
   const isSaved = watchlist.includes(activeMovie.id);
@@ -380,7 +456,7 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
               textTransform: 'uppercase',
               letterSpacing: '0.6px',
             }}>
-              Danh Sách Thịnh Hành ({total} Phim)
+              Danh Sách Top 10 Phim Thịnh Hành
             </span>
           </div>
 
@@ -562,11 +638,14 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
                         fontWeight: 800,
                         color: '#fff',
                         lineHeight: 1.3,
-                        whiteSpace: 'nowrap',
+                        display: '-webkit-box',
+                        WebkitLineClamp: 2,
+                        WebkitBoxOrient: 'vertical',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
                         textShadow: '0 2px 8px rgba(0,0,0,0.95)',
                         marginBottom: '4px',
+                        minHeight: '34px',
                       }}>
                         {movie.title}
                       </h4>
@@ -590,24 +669,37 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
             display: 'flex',
             justifyContent: 'center',
             alignItems: 'center',
-            gap: '6px',
+            gap: '8px',
             width: '100%',
-            marginTop: '10px',
+            marginTop: '14px',
+            marginBottom: '4px',
           }}>
             {effectiveMovies.map((_, i) => (
               <button
                 key={i}
+                type="button"
                 onClick={() => setActiveIndex(i)}
                 style={{
-                  width: activeIndex === i ? '20px' : '6px',
-                  height: '6px',
+                  width: activeIndex === i ? '24px' : '8px',
+                  height: '8px',
+                  minHeight: '8px',
+                  maxHeight: '8px',
+                  minWidth: activeIndex === i ? '24px' : '8px',
+                  maxWidth: activeIndex === i ? '24px' : '8px',
                   borderRadius: '999px',
                   background: activeIndex === i ? '#f59e0b' : 'rgba(255, 255, 255, 0.25)',
-                  boxShadow: activeIndex === i ? '0 0 8px rgba(245, 158, 11, 0.6)' : 'none',
-                  transition: 'all 0.3s ease',
+                  boxShadow: activeIndex === i ? '0 0 10px rgba(245, 158, 11, 0.8)' : 'none',
+                  transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                   border: 'none',
+                  outline: 'none',
                   padding: 0,
+                  margin: 0,
                   cursor: 'pointer',
+                  flexShrink: 0,
+                  display: 'inline-block',
+                  appearance: 'none',
+                  WebkitAppearance: 'none',
+                  boxSizing: 'border-box',
                 }}
                 aria-label={`Slide ${i + 1}`}
               />

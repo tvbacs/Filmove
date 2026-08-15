@@ -209,12 +209,13 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie }) => {
               fontSize: '14px',
               fontWeight: 800,
               color: '#fff',
-              lineHeight: 1.3,
+              lineHeight: 1.35,
               display: '-webkit-box',
-              WebkitLineClamp: 1,
+              WebkitLineClamp: 2,
               WebkitBoxOrient: 'vertical',
               overflow: 'hidden',
               textOverflow: 'ellipsis',
+              minHeight: '38px',
               transition: 'color 0.2s',
             }}
             onMouseEnter={(e) => (e.currentTarget.style.color = '#f59e0b')}
@@ -251,6 +252,44 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie }) => {
             <Eye size={12} color="#f59e0b" />
             {formatViewsShort(movie.views)}
           </span>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* Skeleton Card Loading Placeholder (Thẻ phim loading giả) */
+export const SkeletonMovieCard: React.FC = () => {
+  return (
+    <div className="movie-card" style={{ display: 'flex', flexDirection: 'column', pointerEvents: 'none', background: '#121212' }}>
+      {/* Poster Skeleton */}
+      <div style={{
+        position: 'relative',
+        width: '100%',
+        aspectRatio: '3 / 3.4',
+        overflow: 'hidden',
+        backgroundColor: '#181818',
+      }}>
+        <div className="skeleton-shimmer" style={{ width: '100%', height: '100%' }} />
+      </div>
+
+      {/* Info Skeleton */}
+      <div style={{ padding: '12px', display: 'flex', flexDirection: 'column', gap: '8px', flex: 1, justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+          <div className="skeleton-shimmer" style={{ height: '14px', width: '85%', borderRadius: '4px' }} />
+          <div className="skeleton-shimmer" style={{ height: '14px', width: '60%', borderRadius: '4px' }} />
+          <div className="skeleton-shimmer" style={{ height: '10px', width: '40%', borderRadius: '3px', marginTop: '2px' }} />
+        </div>
+        <div style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          marginTop: '4px',
+          borderTop: '1px solid rgba(255, 255, 255, 0.05)',
+          paddingTop: '6px',
+        }}>
+          <div className="skeleton-shimmer" style={{ height: '10px', width: '30%', borderRadius: '3px' }} />
+          <div className="skeleton-shimmer" style={{ height: '10px', width: '25%', borderRadius: '3px' }} />
         </div>
       </div>
     </div>

@@ -146,13 +146,7 @@ input, textarea, select {
   width: 180px;
 }
 
-/* Header Logo & Desktop Icons Responsive */
-.logo-desktop {
-  display: block !important;
-}
-.logo-mobile {
-  display: none !important;
-}
+/* Desktop Only Icons Responsive */
 .desktop-only-icon {
   display: flex !important;
 }
@@ -170,14 +164,15 @@ input, textarea, select {
   .header-search-bar span {
     display: none !important;
   }
-  .logo-desktop {
-    display: none !important;
-  }
-  .logo-mobile {
-    display: block !important;
-  }
   .desktop-only-icon {
     display: none !important;
+  }
+  .user-header-text {
+    display: none !important;
+  }
+  .user-header-pill {
+    padding: 3px !important;
+    gap: 0 !important;
   }
 }
 
@@ -558,5 +553,26 @@ input, textarea, select {
   /* Hiển thị controls video cố định trên touch */
   .video-controls-touch {
     opacity: 1 !important;
+  }
+}
+
+/* Skeleton Loading Shimmer Animation */
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.03) 0%,
+    rgba(255, 255, 255, 0.09) 50%,
+    rgba(255, 255, 255, 0.03) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s infinite ease-in-out;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
   }
 }

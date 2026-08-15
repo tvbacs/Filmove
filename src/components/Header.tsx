@@ -136,48 +136,13 @@ export const Header: React.FC = () => {
         
         {/* ================= LEFT SECTION ================= */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '22px' }}>
-          {/* Logo */}
+          {/* Logo - Hiển thị trực tiếp logo.png không delay/không loading */}
           <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '9px' }}>
-            {isMounted && !logoError ? (
-              <>
-                {/* Desktop: logo đầy đủ */}
-                <img
-                  src="/logo.png"
-                  alt="FILMOVE"
-                  className="logo-desktop"
-                  style={{ height: '38px', width: 'auto', maxHeight: '38px', objectFit: 'contain' }}
-                  onError={() => setLogoError(true)}
-                />
-                {/* Mobile: logo icon logof */}
-                <img
-                  src="/logof.png"
-                  alt="FILMOVE"
-                  className="logo-mobile"
-                  style={{ height: '36px', width: 'auto', maxHeight: '36px', objectFit: 'contain' }}
-                  onError={() => setLogoError(true)}
-                />
-              </>
-            ) : (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '9px' }}>
-                <div style={{
-                  width: '36px',
-                  height: '36px',
-                  borderRadius: '9px',
-                  background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #b45309 100%)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  boxShadow: '0 0 16px rgba(245, 158, 11, 0.45)',
-                }}>
-                  <span style={{ fontSize: '20px', fontWeight: 900, color: '#000', fontFamily: 'var(--font-display)' }}>F</span>
-                </div>
-                <div className="logo-desktop" style={{ display: 'flex', flexDirection: 'column' }}>
-                  <span style={{ fontSize: '21px', fontWeight: 800, letterSpacing: '-0.5px', color: '#fff' }}>
-                    FILM<span style={{ color: '#f59e0b' }}>OVE</span>
-                  </span>
-                </div>
-              </div>
-            )}
+            <img
+              src="/logo.png"
+              alt="FILMOVE"
+              style={{ height: '38px', width: 'auto', maxHeight: '38px', objectFit: 'contain', display: 'block' }}
+            />
           </Link>
 
           {/* Nav Items (Desktop) */}
@@ -463,31 +428,27 @@ export const Header: React.FC = () => {
               <span>Lịch Chiếu</span>
             </Link>
 
-            {/* Anime | HH3D Toggle Switcher Button (Đứng sau Lịch Chiếu) */}
+            {/* Anime | HH3D Toggle Switcher Button (Đứng sau Lịch Chiếu - Active chỉ chữ cam, không background) */}
             <div style={{
               display: 'flex',
               alignItems: 'center',
               background: '#121212',
-              border: 'none',
               borderRadius: '999px',
-              padding: '3px',
-              gap: '2px',
-              boxShadow: '0 2px 10px rgba(0, 0, 0, 0.4)',
+              padding: '2px 8px',
+              gap: '4px',
               marginLeft: '4px',
             }}>
               <button
                 onClick={() => handleToggleCategory('anime')}
                 style={{
-                  padding: '5px 14px',
-                  borderRadius: '999px',
-                  fontSize: '12px',
-                  fontWeight: 700,
-                  color: isMounted && activeCategory === 'anime' ? '#000' : 'var(--text-secondary)',
-                  background: isMounted && activeCategory === 'anime' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'transparent',
-                  boxShadow: isMounted && activeCategory === 'anime' ? '0 0 12px rgba(245, 158, 11, 0.5)' : 'none',
+                  padding: '4px 8px',
+                  fontSize: '13px',
+                  fontWeight: activeCategory === 'anime' ? 800 : 600,
+                  color: activeCategory === 'anime' ? '#f59e0b' : 'var(--text-secondary)',
+                  background: 'transparent',
                   border: 'none',
                   cursor: 'pointer',
-                  transition: 'all 0.2s',
+                  transition: 'color 0.2s',
                 }}
                 onMouseEnter={(e) => {
                   if (activeCategory !== 'anime') e.currentTarget.style.color = '#f59e0b';
@@ -499,21 +460,19 @@ export const Header: React.FC = () => {
                 Anime
               </button>
 
-              <span style={{ color: 'rgba(255,255,255,0.15)', fontSize: '11px', fontWeight: 600 }}>|</span>
+              <span style={{ color: 'rgba(255,255,255,0.2)', fontSize: '11px', fontWeight: 600 }}>|</span>
 
               <button
                 onClick={() => handleToggleCategory('hh3d')}
                 style={{
-                  padding: '5px 14px',
-                  borderRadius: '999px',
-                  fontSize: '12px',
-                  fontWeight: 700,
-                  color: isMounted && activeCategory === 'hh3d' ? '#000' : 'var(--text-secondary)',
-                  background: isMounted && activeCategory === 'hh3d' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'transparent',
-                  boxShadow: isMounted && activeCategory === 'hh3d' ? '0 0 12px rgba(245, 158, 11, 0.5)' : 'none',
+                  padding: '4px 8px',
+                  fontSize: '13px',
+                  fontWeight: activeCategory === 'hh3d' ? 800 : 600,
+                  color: activeCategory === 'hh3d' ? '#f59e0b' : 'var(--text-secondary)',
+                  background: 'transparent',
                   border: 'none',
                   cursor: 'pointer',
-                  transition: 'all 0.2s',
+                  transition: 'color 0.2s',
                 }}
                 onMouseEnter={(e) => {
                   if (activeCategory !== 'hh3d') e.currentTarget.style.color = '#f59e0b';
@@ -710,6 +669,7 @@ export const Header: React.FC = () => {
                   userSelect: 'none',
                   transition: 'all 0.2s',
                 }}
+                className="user-header-pill"
                 onMouseEnter={(e) => {
                   e.currentTarget.style.transform = 'translateY(-1px)';
                   e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)';
@@ -735,7 +695,7 @@ export const Header: React.FC = () => {
                 }} />
 
                 {/* Username (trên) & EXP (dưới) */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0px' }}>
+                <div className="user-header-text" style={{ display: 'flex', flexDirection: 'column', gap: '0px' }}>
                   <span style={{
                     fontSize: '12px',
                     fontWeight: 800,
@@ -1052,13 +1012,7 @@ export const Header: React.FC = () => {
               background: '#111',
             }}>
               <Link href="/" onClick={() => setIsMobileMenuOpen(false)} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                {isMounted && !logoError ? (
-                  <img src="/logo.png" alt="FILMOVE" style={{ height: '32px', width: 'auto', objectFit: 'contain' }} onError={() => setLogoError(true)} />
-                ) : (
-                  <span style={{ fontSize: '18px', fontWeight: 900, color: '#fff', letterSpacing: '-0.5px' }}>
-                    FILM<span style={{ color: '#f59e0b' }}>OVE</span>
-                  </span>
-                )}
+                <img src="/logo.png" alt="FILMOVE" style={{ height: '32px', width: 'auto', objectFit: 'contain' }} />
               </Link>
               <button
                 onClick={() => setIsMobileMenuOpen(false)}

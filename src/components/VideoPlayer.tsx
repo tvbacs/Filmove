@@ -21,7 +21,8 @@ import {
   Settings,
   Check,
   Tv,
-  Scan
+  Scan,
+  PictureInPicture2
 } from 'lucide-react';
 
 interface VideoPlayerProps {
@@ -97,8 +98,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     { label: '720p (HD)', height: 720, levelIndex: 1 },
     { label: '480p (SD)', height: 480, levelIndex: 2 },
   ]);
-  const [selectedQuality, setSelectedQuality] = useState<string>('Auto');
-  const [isQualityMenuOpen, setIsQualityMenuOpen] = useState(false);
+  const [isSettingsMenuOpen, setIsSettingsMenuOpen] = useState(false);
+  const settingsMenuRef = useRef<HTMLDivElement>(null);
   const [fitMode, setFitMode] = useState<'contain' | 'cover'>('contain');
 
   const theaterActive = isTheaterMode ?? internalTheater;
@@ -123,6 +124,26 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       setInternalTheater((prev) => !prev);
     }
     showToast(!theaterActive ? 'Chế độ rạp chiếu phim (Mở rộng)' : 'Đã thu gọn giao diện');
+  };
+
+  const togglePictureInPicture = async () => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    try {
+      if (document.pictureInPictureElement) {
+        await document.exitPictureInPicture();
+        showToast('Đã đóng chế độ thu nhỏ góc');
+      } else if (document.pictureInPictureEnabled) {
+        await video.requestPictureInPicture();
+        showToast('Đã thu nhỏ video về góc màn hình (Picture-in-Picture)');
+      } else {
+        showToast('Trình duyệt không hỗ trợ thu nhỏ video');
+      }
+    } catch (err) {
+      console.warn('PiP not allowed or cancelled:', err);
+      showToast('Không thể bật chế độ thu nhỏ');
+    }
   };
 
   useEffect(() => {
@@ -296,6 +317,21 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isPlaying, volume, isMuted, theaterActive, isLightsOff]);
+
+  // Click outside to close settings menu
+  useEffect(() => {
+    const handleOutsideClick = (e: MouseEvent) => {
+      if (settingsMenuRef.current && !settingsMenuRef.current.contains(e.target as Node)) {
+        setIsSettingsMenuOpen(false);
+      }
+    };
+    if (isSettingsMenuOpen) {
+      document.addEventListener('mousedown', handleOutsideClick);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+    };
+  }, [isSettingsMenuOpen]);
 
   // Video Time Update & Cultivation EXP Tracker
   const handleTimeUpdate = () => {
@@ -605,45 +641,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           </button>
         )}
 
-        {/* Dark Overlay when Paused (Lớp phủ mờ đen khi dừng) */}
-        {!isPlaying && (
-          <div
-            onClick={togglePlay}
-            style={{
-              position: 'absolute',
-              inset: 0,
-              background: 'rgba(0, 0, 0, 0.55)',
-              backdropFilter: 'blur(3px)',
-              zIndex: 7,
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              animation: 'fadeIn 0.2s ease-out',
-            }}
-          >
-            {/* Center Play Button Indicator */}
-            <div
-              style={{
-                width: '68px',
-                height: '68px',
-                borderRadius: '50%',
-                background: '#ffffff',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow: '0 0 35px rgba(255, 255, 255, 0.5), 0 4px 24px rgba(0, 0, 0, 0.8)',
-                transition: 'transform 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.12)')}
-              onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
-            >
-              <Play size={28} fill="#000000" color="#000000" style={{ marginLeft: '4px' }} />
-            </div>
-          </div>
-        )}
-
-        {/* Controls Overlay (Click vào nền trống để Phát/Dừng 1 click) */}
+        {/* Controls Overlay (Click nền trống để ẩn/hiện điều khiển hoặc phát/dừng) */}
         <div 
           onClick={(e) => {
             if (e.target === e.currentTarget) {
@@ -653,7 +651,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           style={{
             position: 'absolute',
             inset: 0,
-            background: 'linear-gradient(to top, rgba(0, 0, 0, 0.95) 0%, rgba(0,0,0,0.15) 30%, transparent 60%, rgba(0,0,0,0.6) 100%)',
+            background: showControls || !isPlaying ? 'linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0,0,0,0.15) 30%, transparent 60%, rgba(0,0,0,0.6) 100%)' : 'transparent',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
@@ -665,7 +663,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             cursor: 'pointer',
           }}
         >
-          {/* Top Bar: Movie Title only */}
+          {/* Top Bar: Movie Title */}
           <div 
             onClick={(e) => e.stopPropagation()}
             style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
@@ -677,16 +675,133 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             </div>
           </div>
 
-          {/* Spacer to allow center clicks */}
+          {/* CỤM NÚT TRUNG TÂM: [LÙI 10S] - [PLAY / PAUSE] - [TUA 10S] (CHUẨN ẢNH MẪU) */}
           <div 
-            onClick={togglePlay}
-            style={{ flex: 1, width: '100%', cursor: 'pointer' }} 
-          />
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 'clamp(28px, 10vw, 70px)',
+              flex: 1,
+              width: '100%',
+              userSelect: 'none',
+            }}
+          >
+            {/* 1. Nút Lùi 10 Giây */}
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                skipTime(-10);
+              }}
+              style={{
+                background: 'rgba(0, 0, 0, 0.45)',
+                border: 'none',
+                borderRadius: '50%',
+                width: '54px',
+                height: '54px',
+                color: '#ffffff',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                transition: 'transform 0.15s, background 0.15s',
+                boxShadow: '0 4px 20px rgba(0,0,0,0.6)',
+                backdropFilter: 'blur(6px)',
+              }}
+              onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.15)')}
+              onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
+              title="Lùi 10 giây (J hoặc ←)"
+            >
+              <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <RotateCcw size={32} color="#ffffff" strokeWidth={2.4} />
+                <span style={{
+                  position: 'absolute',
+                  fontSize: '11px',
+                  fontWeight: 900,
+                  color: '#ffffff',
+                  top: '9px',
+                  fontFamily: 'monospace',
+                }}>
+                  10
+                </span>
+              </div>
+            </button>
 
-          {/* Bottom Bar: Timeline & Controls (Thuần Trắng Tinh Tế) */}
+            {/* 2. Nút Play / Pause Lớn ở Trung Tâm */}
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                togglePlay();
+              }}
+              style={{
+                width: '68px',
+                height: '68px',
+                borderRadius: '50%',
+                background: '#ffffff',
+                border: 'none',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxShadow: '0 0 35px rgba(255, 255, 255, 0.5), 0 4px 24px rgba(0, 0, 0, 0.8)',
+                cursor: 'pointer',
+                transition: 'transform 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+              }}
+              onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.12)')}
+              onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
+              title={isPlaying ? 'Tạm dừng (K hoặc Space)' : 'Phát (K hoặc Space)'}
+            >
+              {isPlaying ? (
+                <Pause size={30} fill="#000000" color="#000000" />
+              ) : (
+                <Play size={30} fill="#000000" color="#000000" style={{ marginLeft: '4px' }} />
+              )}
+            </button>
+
+            {/* 3. Nút Tua Tới 10 Giây */}
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                skipTime(10);
+              }}
+              style={{
+                background: 'rgba(0, 0, 0, 0.45)',
+                border: 'none',
+                borderRadius: '50%',
+                width: '54px',
+                height: '54px',
+                color: '#ffffff',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                transition: 'transform 0.15s, background 0.15s',
+                boxShadow: '0 4px 20px rgba(0,0,0,0.6)',
+                backdropFilter: 'blur(6px)',
+              }}
+              onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.15)')}
+              onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
+              title="Tua tới 10 giây (L hoặc →)"
+            >
+              <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <RotateCw size={32} color="#ffffff" strokeWidth={2.4} />
+                <span style={{
+                  position: 'absolute',
+                  fontSize: '11px',
+                  fontWeight: 900,
+                  color: '#ffffff',
+                  top: '9px',
+                  fontFamily: 'monospace',
+                }}>
+                  10
+                </span>
+              </div>
+            </button>
+          </div>
+
+          {/* Bottom Bar: Timeline & Controls Tinh Gọn */}
           <div 
             onClick={(e) => e.stopPropagation()}
-            style={{ display: 'flex', flexDirection: 'column', gap: '8px', cursor: 'default' }}
+            style={{ display: 'flex', flexDirection: 'column', gap: '10px', cursor: 'default' }}
           >
             {/* Progress Slider (Thanh Tiến Trình Trắng Tinh Khôi) */}
             <input
@@ -706,245 +821,174 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             />
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              {/* Left Controls: Trắng 100% */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+              {/* Left Controls: Âm lượng & Thời lượng phát */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                {/* Volume Button */}
                 <button
-                  onClick={togglePlay}
-                  style={{ background: 'none', border: 'none', color: '#ffffff', cursor: 'pointer' }}
+                  onClick={toggleMute}
+                  style={{ background: 'none', border: 'none', color: '#ffffff', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
+                  title={isMuted ? 'Bật âm thanh (M)' : 'Tắt tiếng (M)'}
                 >
-                  {isPlaying ? <Pause size={20} color="#ffffff" /> : <Play size={20} fill="#ffffff" color="#ffffff" />}
+                  {isMuted || volume === 0 ? <VolumeX size={22} color="#ffffff" /> : <Volume2 size={22} color="#ffffff" />}
                 </button>
 
-                <button
-                  onClick={() => skipTime(-10)}
-                  style={{ background: 'none', border: 'none', color: '#ffffff', cursor: 'pointer' }}
-                  title="Lùi 10 giây (J hoặc ←)"
-                >
-                  <RotateCcw size={16} color="#ffffff" />
-                </button>
-
-                <button
-                  onClick={() => skipTime(10)}
-                  style={{ background: 'none', border: 'none', color: '#ffffff', cursor: 'pointer' }}
-                  title="Tua tới 10 giây (L hoặc →)"
-                >
-                  <RotateCw size={16} color="#ffffff" />
-                </button>
-
-                {/* Volume */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <button
-                    onClick={toggleMute}
-                    style={{ background: 'none', border: 'none', color: '#ffffff', cursor: 'pointer' }}
-                  >
-                    {isMuted || volume === 0 ? <VolumeX size={18} color="#ffffff" /> : <Volume2 size={18} color="#ffffff" />}
-                  </button>
-                  <input
-                    type="range"
-                    min={0}
-                    max={1}
-                    step={0.05}
-                    value={isMuted ? 0 : volume}
-                    onChange={handleVolumeSlider}
-                    className="video-slider"
-                    style={{
-                      width: '65px',
-                      height: '4px',
-                      borderRadius: '2px',
-                      background: `linear-gradient(to right, #ffffff 0%, #ffffff ${(isMuted ? 0 : volume) * 100}%, rgba(255,255,255,0.25) ${(isMuted ? 0 : volume) * 100}%, rgba(255,255,255,0.25) 100%)`,
-                      outline: 'none',
-                    }}
-                  />
-                </div>
+                {/* Volume Slider on Desktop */}
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={isMuted ? 0 : volume}
+                  onChange={handleVolumeSlider}
+                  className="video-slider desktop-only-icon"
+                  style={{
+                    width: '60px',
+                    height: '4px',
+                    borderRadius: '2px',
+                    background: `linear-gradient(to right, #ffffff 0%, #ffffff ${(isMuted ? 0 : volume) * 100}%, rgba(255,255,255,0.25) ${(isMuted ? 0 : volume) * 100}%, rgba(255,255,255,0.25) 100%)`,
+                    outline: 'none',
+                  }}
+                />
 
                 {/* Timestamp */}
-                <span style={{ fontSize: '12px', color: '#ffffff', fontWeight: 600 }}>
+                <span style={{ fontSize: '13px', color: '#ffffff', fontWeight: 600, letterSpacing: '0.3px' }}>
                   {formatTime(currentTime)} / {formatTime(duration)}
                 </span>
               </div>
 
-              {/* Right Controls: Trắng 100% */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                {/* 1. NÚT CHỌN CHẤT LƯỢNG (1080p, 720p, Auto) */}
-                <div style={{ position: 'relative' }}>
+              {/* Right Controls: Cài Đặt (Settings) & Toàn Màn Hình (Fullscreen) */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                {/* NÚT CÀI ĐẶT (SETTINGS POPUP: Tốc độ, Tràn viền, Tắt đèn) */}
+                <div ref={settingsMenuRef} style={{ position: 'relative' }}>
                   <button
-                    onClick={() => setIsQualityMenuOpen(!isQualityMenuOpen)}
+                    onClick={() => setIsSettingsMenuOpen(!isSettingsMenuOpen)}
                     style={{
-                      background: isQualityMenuOpen ? 'rgba(245, 158, 11, 0.25)' : 'rgba(255, 255, 255, 0.1)',
-                      border: isQualityMenuOpen ? '1px solid #f59e0b' : 'none',
-                      color: isQualityMenuOpen ? '#f59e0b' : '#ffffff',
+                      background: 'none',
+                      border: 'none',
+                      color: isSettingsMenuOpen ? '#f59e0b' : '#ffffff',
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
-                      gap: '4px',
-                      padding: '3px 8px',
-                      borderRadius: '4px',
-                      fontSize: '11px',
-                      fontWeight: 800,
-                      transition: 'all 0.2s',
+                      justifyContent: 'center',
+                      padding: '4px',
+                      transition: 'transform 0.2s',
                     }}
-                    title="Chọn độ phân giải / chất lượng video"
+                    onMouseEnter={(e) => (e.currentTarget.style.transform = 'rotate(30deg) scale(1.15)')}
+                    onMouseLeave={(e) => (e.currentTarget.style.transform = 'rotate(0deg) scale(1)')}
+                    title="Cài đặt phát video"
                   >
-                    <Settings size={13} />
-                    <span>{selectedQuality.split(' ')[0]}</span>
+                    <Settings size={22} color={isSettingsMenuOpen ? '#f59e0b' : '#ffffff'} />
                   </button>
 
-                  {/* Popup Menu Danh Sách Chất Lượng */}
-                  {isQualityMenuOpen && (
+                  {/* Popup Menu Cài Đặt (Tối ưu không bị tràn/che trên Mobile) */}
+                  {isSettingsMenuOpen && (
                     <div
                       style={{
                         position: 'absolute',
-                        bottom: '125%',
+                        bottom: 'calc(100% + 8px)',
                         right: 0,
-                        background: 'rgba(18, 18, 18, 0.96)',
-                        backdropFilter: 'blur(16px)',
-                        border: '1px solid rgba(255, 255, 255, 0.1)',
-                        borderRadius: '8px',
-                        padding: '6px',
-                        minWidth: '160px',
-                        boxShadow: '0 10px 30px rgba(0,0,0,0.9)',
+                        background: 'rgba(18, 18, 18, 0.98)',
+                        backdropFilter: 'blur(20px)',
+                        border: '1px solid rgba(255, 255, 255, 0.18)',
+                        borderRadius: '10px',
+                        padding: '10px',
+                        width: '215px',
+                        maxHeight: '180px',
+                        overflowY: 'auto',
+                        boxShadow: '0 12px 35px rgba(0,0,0,0.95)',
                         zIndex: 100,
                         display: 'flex',
                         flexDirection: 'column',
-                        gap: '3px',
+                        gap: '8px',
                       }}
                     >
-                      <div style={{ fontSize: '10px', color: 'var(--text-muted)', fontWeight: 800, padding: '4px 8px', textTransform: 'uppercase' }}>
-                        Độ phân giải
+                      {/* Section 1: Tốc độ phát */}
+                      <div>
+                        <div style={{ fontSize: '10px', color: '#94a3b8', fontWeight: 800, textTransform: 'uppercase', marginBottom: '6px' }}>
+                          Tốc Độ Phát
+                        </div>
+                        <div style={{ display: 'flex', gap: '3px' }}>
+                          {[0.75, 1, 1.25, 1.5, 2].map((s) => (
+                            <button
+                              key={s}
+                              onClick={() => {
+                                handleSpeedChange(s);
+                                setIsSettingsMenuOpen(false);
+                              }}
+                              style={{
+                                flex: 1,
+                                padding: '4px 2px',
+                                borderRadius: '4px',
+                                fontSize: '11px',
+                                fontWeight: 800,
+                                background: playbackSpeed === s ? '#f59e0b' : 'rgba(255, 255, 255, 0.08)',
+                                color: playbackSpeed === s ? '#000000' : '#ffffff',
+                                border: 'none',
+                                cursor: 'pointer',
+                                transition: 'all 0.15s',
+                              }}
+                            >
+                              {s}x
+                            </button>
+                          ))}
+                        </div>
                       </div>
-                      {qualities.map((q) => {
-                        const isCurrent = selectedQuality === q.label;
-                        return (
-                          <button
-                            key={q.label}
-                            onClick={() => {
-                              setSelectedQuality(q.label);
-                              setIsQualityMenuOpen(false);
-                              if (hlsRef.current) {
-                                hlsRef.current.currentLevel = q.levelIndex;
-                              }
-                              showToast(`Đã chuyển sang chất lượng: ${q.label}`);
-                            }}
-                            style={{
-                              padding: '6px 10px',
-                              borderRadius: '4px',
-                              fontSize: '12px',
-                              fontWeight: isCurrent ? 800 : 600,
-                              background: isCurrent ? 'rgba(245, 158, 11, 0.15)' : 'transparent',
-                              color: isCurrent ? '#f59e0b' : '#fff',
-                              border: 'none',
-                              cursor: 'pointer',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
-                              textAlign: 'left',
-                              transition: 'background 0.15s',
-                            }}
-                            onMouseEnter={(e) => {
-                              if (!isCurrent) e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
-                            }}
-                            onMouseLeave={(e) => {
-                              if (!isCurrent) e.currentTarget.style.background = 'transparent';
-                            }}
-                          >
-                            <span>{q.label}</span>
-                            {isCurrent && <Check size={13} color="#f59e0b" />}
-                          </button>
-                        );
-                      })}
+
+                      <div style={{ height: '1px', background: 'rgba(255,255,255,0.08)' }} />
+
+                      {/* Section 2: Bật / Tắt Đèn (Rạp Tối) */}
+                      <button
+                        onClick={() => {
+                          toggleLights();
+                          setIsSettingsMenuOpen(false);
+                        }}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          background: 'transparent',
+                          border: 'none',
+                          color: '#ffffff',
+                          fontSize: '11px',
+                          fontWeight: 700,
+                          padding: '4px 0',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          {isLightsOff ? <Sun size={14} color="#f59e0b" /> : <Moon size={14} color="#f59e0b" />}
+                          <span>Rạp tối (Tắt đèn)</span>
+                        </div>
+                        <span style={{ fontSize: '10px', color: isLightsOff ? '#f59e0b' : '#94a3b8' }}>
+                          {isLightsOff ? 'Bật' : 'Tắt'}
+                        </span>
+                      </button>
                     </div>
                   )}
                 </div>
 
-                {/* 2. Playback Speed */}
-                <div style={{ display: 'flex', gap: '3px' }}>
-                  {[1, 1.25, 1.5, 2].map((s) => (
-                    <button
-                      key={s}
-                      onClick={() => handleSpeedChange(s)}
-                      style={{
-                        padding: '2px 6px',
-                        borderRadius: '3px',
-                        fontSize: '11px',
-                        fontWeight: 800,
-                        background: playbackSpeed === s ? '#ffffff' : 'transparent',
-                        color: playbackSpeed === s ? '#000000' : 'rgba(255, 255, 255, 0.7)',
-                        border: 'none',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      {s}x
-                    </button>
-                  ))}
-                </div>
-
-                {/* 3. Nút Tắt / Bật Đèn (L) */}
+                {/* NÚT THU NHỎ VỀ GÓC (PICTURE-IN-PICTURE) */}
                 <button
-                  onClick={toggleLights}
+                  onClick={togglePictureInPicture}
                   style={{
                     background: 'none',
                     border: 'none',
-                    color: isLightsOff ? '#f59e0b' : '#ffffff',
+                    color: '#ffffff',
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     padding: '4px',
-                    borderRadius: '4px',
                     transition: 'transform 0.2s',
                   }}
                   onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.15)')}
                   onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
-                  title={isLightsOff ? 'Bật đèn (L)' : 'Tắt đèn (L)'}
+                  title="Thu nhỏ video về góc màn hình (Picture-in-Picture)"
                 >
-                  {isLightsOff ? <Sun size={18} color="#f59e0b" /> : <Moon size={18} color="#ffffff" />}
+                  <PictureInPicture2 size={22} color="#ffffff" />
                 </button>
 
-                {/* 4. Nút Mở Rộng Rạp Chiếu (T) */}
-                <button
-                  onClick={toggleTheater}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    color: theaterActive ? '#f59e0b' : '#ffffff',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    padding: '4px',
-                    borderRadius: '4px',
-                    transition: 'transform 0.2s',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.15)')}
-                  onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
-                  title={theaterActive ? 'Thu nhỏ giao diện (T)' : 'Mở rộng rạp chiếu (T)'}
-                >
-                  <RectangleHorizontal size={19} color={theaterActive ? '#f59e0b' : '#ffffff'} />
-                </button>
-
-                {/* 5. Nút Tràn Viền / Khử Viền Đen (Scan / Cover) */}
-                <button
-                  onClick={toggleFitMode}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    color: fitMode === 'cover' ? '#f59e0b' : '#ffffff',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    padding: '4px',
-                    borderRadius: '4px',
-                    transition: 'transform 0.2s',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.15)')}
-                  onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
-                  title={fitMode === 'cover' ? 'Chuyển về chuẩn gốc 100% (Contain)' : 'Tràn viền (Lấp đầy viền trên dưới)'}
-                >
-                  <Scan size={18} color={fitMode === 'cover' ? '#f59e0b' : '#ffffff'} />
-                </button>
-
-                {/* 6. Nút Toàn Màn Hình (F) */}
+                {/* NÚT TOÀN MÀN HÌNH (FULLSCREEN) */}
                 <button
                   onClick={toggleFullscreen}
                   style={{
@@ -956,14 +1000,13 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                     alignItems: 'center',
                     justifyContent: 'center',
                     padding: '4px',
-                    borderRadius: '4px',
                     transition: 'transform 0.2s',
                   }}
                   onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.15)')}
                   onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
                   title="Toàn màn hình (F)"
                 >
-                  {isFullscreen ? <Minimize size={18} color="#ffffff" /> : <Maximize size={18} color="#ffffff" />}
+                  {isFullscreen ? <Minimize size={22} color="#ffffff" /> : <Maximize size={22} color="#ffffff" />}
                 </button>
               </div>
             </div>
