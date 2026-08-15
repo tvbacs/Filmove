@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getHotMovies } from '@/data/movies';
 import { fetchRealMovieDetail, fetchRealMoviesList } from '@/services/movieApi';
+import { getSeasonsForMovie } from '@/data/franchises';
 import { EpisodeSelector } from '@/components/EpisodeSelector';
 import { MovieDetailActions } from '@/components/MovieDetailActions';
 import { SeasonPartSelector } from '@/components/SeasonPartSelector';
@@ -213,7 +214,11 @@ export default async function MovieDetailPage({
               />
 
               {/* Season / Multi-part Selector (Dành cho anime / phim nhiều phần) */}
-              <SeasonPartSelector currentSlug={movie.slug} seasons={movie.seasons} mode="movie" />
+              <SeasonPartSelector 
+                currentSlug={movie.slug} 
+                seasons={getSeasonsForMovie(movie.slug, movie.title) || movie.seasons} 
+                mode="movie" 
+              />
 
               {/* Action Buttons */}
               <MovieDetailActions movie={movie} />
