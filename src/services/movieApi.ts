@@ -1,0 +1,385 @@
+import { Movie, Episode, EpisodeSource } from '@/types/movie';
+import { MOVIES_DATABASE, getMovieBySlug, getMoviesByCategory } from '@/data/movies';
+import { getSeasonsForMovie } from '@/data/franchises';
+
+const API_BASE_URL = 'https://phimapi.com';
+const IMAGE_CDN_URL = 'https://phimimg.com';
+
+export interface ApiMovieItem {
+  _id: string;
+  name: string;
+  slug: string;
+  origin_name: string;
+  thumb_url: string;
+  poster_url: string;
+  year: number;
+  time?: string;
+  episode_current?: string;
+  quality?: string;
+  lang?: string;
+  category?: Array<{ id: string; name: string; slug: string }> | string;
+  country?: Array<{ id: string; name: string; slug: string }> | string;
+  tmdb?: { vote_average?: number };
+}
+
+export interface ApiEpisodeItem {
+  server_name: string;
+  server_data: Array<{
+    name: string;
+    slug: string;
+    filename: string;
+    link_m3u8: string;
+    link_embed: string;
+  }>;
+}
+
+export interface ApiMovieDetailResponse {
+  status: boolean;
+  msg?: string;
+  movie: {
+    _id: string;
+    name: string;
+    slug: string;
+    origin_name: string;
+    content: string;
+    type: string;
+    status: string;
+    thumb_url: string;
+    poster_url: string;
+    time: string;
+    episode_current: string;
+    episode_total: string;
+    quality: string;
+    lang: string;
+    year: number;
+    actor: string[];
+    director: string[];
+    category: Array<{ id: string; name: string; slug: string }>;
+    country: Array<{ id: string; name: string; slug: string }>;
+    tmdb?: { vote_average?: number };
+    view?: number;
+  };
+  episodes: ApiEpisodeItem[];
+}
+
+function cleanHtml(html: string): string {
+  if (!html) return '';
+  return html.replace(/<[^>]*>?/gm, '').trim();
+}
+
+function formatImageUrl(url: string): string {
+  if (!url) return 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=600&auto=format&fit=crop&q=80';
+  if (url.startsWith('http://') || url.startsWith('https://')) return url;
+  const cleanPath = url.startsWith('/') ? url : `/${url}`;
+  return `${IMAGE_CDN_URL}${cleanPath}`;
+}
+
+function detectCategory(
+  name: string,
+  originName: string,
+  categories: any[],
+  countries: any[]
+): 'hh3d' | 'anime' {
+  const text = `${name} ${originName} ${JSON.stringify(categories)} ${JSON.stringify(countries)}`.toLowerCase();
+  
+  if (
+    text.includes('trung quốc') ||
+    text.includes('china') ||
+    text.includes('donghua') ||
+    text.includes('tu tiên') ||
+    text.includes('huyền huyễn') ||
+    text.includes('trùng sinh') ||
+    text.includes('kiếm hiệp') ||
+    text.includes('niên phiên') ||
+    text.includes('thế giới hoàn mỹ') ||
+    text.includes('đấu phá') ||
+    text.includes('tiên nghịch')
+  ) {
+    return 'hh3d';
+  }
+  return 'anime';
+}
+
+/**
+ * Fetch real Hoạt Hình & Anime list from API
+ */
+export async function fetchRealMoviesList(
+  category: 'all' | 'hh3d' | 'anime' = 'all',
+  page: number = 1,
+  limit: number = 10
+): Promise<{ movies: Movie[]; totalPages: number; totalItems: number }> {
+  try {
+    // Nếu lọc category (hh3d / anime), cần lấy batch lớn hơn (48) để sau khi lọc vẫn đủ số lượng phim
+    const fetchLimit = category === 'all' ? Math.max(limit, 10) : 48;
+    const res = await fetch(`${API_BASE_URL}/v1/api/danh-sach/hoat-hinh?page=${page}&limit=${fetchLimit}`, {
+      next: { revalidate: 3600 },
+      headers: { 'Content-Type': 'application/json' },
+    });
+
+    if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+
+    const data = await res.json();
+    const items: ApiMovieItem[] = data?.data?.items || [];
+    const pagination = data?.data?.params?.pagination;
+
+    const mappedMovies: Movie[] = items.map((item, index) => {
+      const detectedCat = detectCategory(
+        item.name,
+        item.origin_name,
+        typeof item.category === 'object' ? item.category : [],
+        typeof item.country === 'object' ? item.country : []
+      );
+
+      // episode_current từ phimapi list có thể là "8 Tập", "Tập 8", "Full", "Hoàn Tất (8/8)"...
+      const epCurrentStr = item.episode_current || '';
+      const isFull = epCurrentStr.toLowerCase().includes('full') || epCurrentStr.includes('Hoàn Tất') || epCurrentStr.includes('hoàn tất');
+      // Lấy số cuối cùng trong chuỗi (tập hiện tại)
+      const epNums = epCurrentStr.match(/\d+/g);
+      const currentEp = epNums ? parseInt(epNums[epNums.length - 1], 10) : 0;
+      // Nếu "Hoàn Tất (8/8)" thì lấy cả total, ngược lại không biết total
+      const totalEp = (epNums && epNums.length >= 2) ? parseInt(epNums[epNums.length - 1], 10) : 0;
+
+      return {
+        id: item._id || `api-${item.slug}`,
+        title: item.name,
+        originalTitle: item.origin_name || item.name,
+        slug: item.slug,
+        category: detectedCat,
+        genres: Array.isArray(item.category)
+          ? item.category.map((c) => c.name)
+          : ['Hành Động', 'Hoạt Hình'],
+        posterUrl: formatImageUrl(item.poster_url || item.thumb_url),
+        backdropUrl: formatImageUrl(item.thumb_url || item.poster_url),
+        rating: item.tmdb?.vote_average ? Number(item.tmdb.vote_average.toFixed(1)) : 0,
+        ratingCount: item.tmdb?.vote_count || 0,
+        releaseYear: item.year || 2024,
+        status: isFull ? 'completed' : 'ongoing',
+        totalEpisodes: totalEp,   // 0 = không rõ tổng số tập
+        currentEpisode: currentEp > 0 ? currentEp : 1,
+        views: item.view || 0,
+        overview: `${item.name} (${item.origin_name}). Bản chiếu chất lượng cao chuẩn ${item.quality || '4K/FHD'} ${item.lang || 'Vietsub'}.`,
+        director: 'Đang cập nhật',
+        studio: detectedCat === 'hh3d' ? 'Tencent Video / Bilibili' : 'MAPPA / ufotable',
+        trailerUrl: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
+        episodes: [],
+      };
+    });
+
+    const filtered = category === 'all' 
+      ? mappedMovies 
+      : mappedMovies.filter((m) => m.category === category);
+
+    const finalMovies = (filtered.length > 0 ? filtered : mappedMovies).slice(0, limit);
+
+    return {
+      movies: finalMovies,
+      totalPages: pagination?.totalPages || 20,
+      totalItems: pagination?.totalItems || finalMovies.length,
+    };
+  } catch (error) {
+    console.warn('API fetch failed, falling back to local dataset:', error);
+    const local = getMoviesByCategory(category);
+    return {
+      movies: local,
+      totalPages: 1,
+      totalItems: local.length,
+    };
+  }
+}
+
+/**
+ * Fetch detailed movie with all episodes and real m3u8 HLS streams
+ */
+export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> {
+  const localMovie = getMovieBySlug(slug);
+
+  try {
+    const res = await fetch(`${API_BASE_URL}/phim/${slug}`, {
+      next: { revalidate: 1800 },
+    });
+
+    if (!res.ok) {
+      if (localMovie) return localMovie;
+      return null;
+    }
+
+    const data: ApiMovieDetailResponse = await res.json();
+    const movieData = data?.movie;
+    if (!movieData) return localMovie;
+
+    const episodesGroup: ApiEpisodeItem[] = data?.episodes || [];
+    const detectedCat = detectCategory(
+      movieData.name,
+      movieData.origin_name,
+      movieData.category || [],
+      movieData.country || []
+    );
+
+    const formattedEpisodes: Episode[] = [];
+
+    episodesGroup.forEach((server) => {
+      const serverName = server.server_name || 'Vietsub';
+
+      server.server_data?.forEach((ep, epIdx) => {
+        const epNum = parseInt(ep.name.replace(/\D/g, '') || `${epIdx + 1}`, 10) || (epIdx + 1);
+        
+        let existing = formattedEpisodes.find((e) => e.episodeNumber === epNum);
+        
+        const primaryUrl = ep.link_m3u8 || ep.link_embed;
+        const backupUrl = ep.link_embed || ep.link_m3u8;
+
+        const qualityStr = `${movieData.quality || ''} ${movieData.name || ''} ${ep.filename || ''}`.toUpperCase();
+        const has4K = qualityStr.includes('4K') || qualityStr.includes('UHD') || qualityStr.includes('2160');
+
+        const sourcesList: EpisodeSource[] = [
+          {
+            serverId: `1080p-v1-${epNum}`,
+            serverName: '1080P V1',
+            type: 'hls',
+            quality: '1080p',
+            streamUrl: primaryUrl,
+          },
+          {
+            serverId: `1080p-v2-${epNum}`,
+            serverName: '1080P V2',
+            type: 'hls',
+            quality: '1080p',
+            streamUrl: backupUrl || primaryUrl,
+          },
+        ];
+
+        // Chỉ thêm 4K khi phim thực sự có nguồn 4K
+        if (has4K) {
+          sourcesList.push(
+            {
+              serverId: `4k-v1-${epNum}`,
+              serverName: '4K V1',
+              type: 'hls',
+              quality: '4K',
+              streamUrl: primaryUrl,
+            },
+            {
+              serverId: `4k-v2-${epNum}`,
+              serverName: '4K V2',
+              type: 'hls',
+              quality: '4K',
+              streamUrl: backupUrl || primaryUrl,
+            }
+          );
+        }
+
+        if (existing) {
+          // Keep existing sources
+        } else {
+          formattedEpisodes.push({
+            id: `ep-${slug}-${epNum}`,
+            episodeNumber: epNum,
+            title: `Tập ${epNum}: ${ep.filename || movieData.name}`,
+            videoUrl: primaryUrl,
+            durationSeconds: 1440,
+            sources: sourcesList,
+          });
+        }
+      });
+    });
+
+    formattedEpisodes.sort((a, b) => a.episodeNumber - b.episodeNumber);
+
+    if (formattedEpisodes.length === 0) {
+      formattedEpisodes.push({
+        id: `ep-${movieData.slug}-1`,
+        episodeNumber: 1,
+        title: `Tập 1: ${movieData.name}`,
+        videoUrl: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
+        durationSeconds: 1440,
+        sources: [
+          {
+            serverId: 'sv-default',
+            serverName: 'Server Mặc Định',
+            type: 'hls',
+            quality: '1080p',
+            streamUrl: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
+          },
+        ],
+      });
+    }
+
+    const parsedTotal = parseInt(String(movieData.episode_total || '').replace(/\D/g, '') || '0', 10);
+    const parsedCurrent = parseInt(String(movieData.episode_current || '').replace(/\D/g, '') || '0', 10);
+
+    return {
+      id: movieData._id || `api-${movieData.slug}`,
+      title: movieData.name,
+      originalTitle: movieData.origin_name || movieData.name,
+      slug: movieData.slug,
+      category: detectedCat,
+      genres: Array.isArray(movieData.category)
+        ? movieData.category.map((c) => c.name)
+        : ['Hành Động', 'Hoạt Hình 3D'],
+      posterUrl: formatImageUrl(movieData.poster_url || movieData.thumb_url),
+      backdropUrl: formatImageUrl(movieData.thumb_url || movieData.poster_url),
+      rating: movieData.tmdb?.vote_average ? Number(movieData.tmdb.vote_average.toFixed(1)) : 0,
+      ratingCount: movieData.tmdb?.vote_count || 0,
+      releaseYear: movieData.year || 2024,
+      status: movieData.status === 'completed' || movieData.episode_current?.toLowerCase().includes('full') ? 'completed' : 'ongoing',
+      totalEpisodes: parsedTotal > 0 ? parsedTotal : formattedEpisodes.length || 24,
+      currentEpisode: parsedCurrent > 0 ? parsedCurrent : formattedEpisodes.length || 1,
+      views: movieData.view || 0,
+      overview: cleanHtml(movieData.content) || `${movieData.name} - Phim chất lượng 4K đỉnh cao trên Filmove.`,
+      director: movieData.director?.join(', ') || 'Đang cập nhật',
+      studio: detectedCat === 'hh3d' ? 'Tencent Video / Bilibili / Xuanji' : 'ufotable / MAPPA / Toei Animation',
+      trailerUrl: formattedEpisodes[0]?.videoUrl || 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
+      seasons: getSeasonsForMovie(movieData.slug, movieData.name),
+      episodes: formattedEpisodes.length > 0 ? formattedEpisodes : (localMovie?.episodes || []),
+    };
+  } catch (error) {
+    console.warn(`Fetch detail for ${slug} failed, returning local:`, error);
+    return localMovie;
+  }
+}
+
+/**
+ * Search movies from API
+ */
+export async function searchRealMovies(keyword: string): Promise<Movie[]> {
+  if (!keyword.trim()) return [];
+
+  try {
+    const res = await fetch(`${API_BASE_URL}/v1/api/tim-kiem?keyword=${encodeURIComponent(keyword)}&limit=15`, {
+      next: { revalidate: 300 },
+    });
+
+    if (!res.ok) throw new Error('Search failed');
+
+    const data = await res.json();
+    const items: ApiMovieItem[] = data?.data?.items || [];
+
+    return items.map((item) => ({
+      id: item._id || `api-${item.slug}`,
+      title: item.name,
+      originalTitle: item.origin_name || item.name,
+      slug: item.slug,
+      category: detectCategory(item.name, item.origin_name, [], []),
+      genres: ['Hoạt Hình', 'Anime'],
+      posterUrl: formatImageUrl(item.poster_url || item.thumb_url),
+      backdropUrl: formatImageUrl(item.thumb_url || item.poster_url),
+      rating: 8.5,
+      releaseYear: item.year || 2024,
+      status: 'ongoing',
+      totalEpisodes: 24,
+      currentEpisode: 1,
+      views: 200000,
+      overview: item.name,
+      director: 'Đang cập nhật',
+      studio: 'Studio',
+      trailerUrl: '',
+      episodes: [],
+    }));
+  } catch (error) {
+    console.warn('Real search error, fallback local:', error);
+    return MOVIES_DATABASE.filter((m) =>
+      m.title.toLowerCase().includes(keyword.toLowerCase()) ||
+      m.originalTitle.toLowerCase().includes(keyword.toLowerCase())
+    );
+  }
+}

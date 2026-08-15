@@ -1,0 +1,41 @@
+/**
+ * Format số lượt xem thông minh & chính xác:
+ * - Chỉ hiển thị đơn vị M (Triệu) khi số lượt xem >= 1.000.000
+ * - Từ 1.000 đến dưới 1.000.000: hiển thị phân tách hàng nghìn chuẩn tiếng Việt (vd: 450.000 lượt xem)
+ * - Dưới 1.000: hiển thị số nguyên chính xác (vd: 850 lượt xem)
+ */
+export function formatViews(views: number | undefined): string {
+  const count = views || 0;
+  if (count === 0) return 'Chưa có lượt xem';
+  if (count >= 1_000_000) {
+    const m = (count / 1_000_000).toFixed(1).replace(/\.0$/, '');
+    return `${m}M lượt xem`;
+  }
+  if (count >= 1_000) {
+    return `${count.toLocaleString('vi-VN')} lượt xem`;
+  }
+  return `${count} lượt xem`;
+}
+
+/**
+ * Format số lượt xem rút gọn cho Card / Badge nhỏ:
+ * - >= 1.000.000: "1.5M" / "12M"
+ * - >= 10.000: "450K" / "85K"
+ * - < 10.000: "8.500" / "950"
+ */
+export function formatViewsShort(views: number | undefined): string {
+  const count = views || 0;
+  if (count === 0) return 'Chưa có';
+  if (count >= 1_000_000) {
+    const m = (count / 1_000_000).toFixed(1).replace(/\.0$/, '');
+    return `${m}M`;
+  }
+  if (count >= 10_000) {
+    const k = (count / 1_000).toFixed(1).replace(/\.0$/, '');
+    return `${k}K`;
+  }
+  if (count >= 1_000) {
+    return count.toLocaleString('vi-VN');
+  }
+  return `${count}`;
+}

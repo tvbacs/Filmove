@@ -1,0 +1,403 @@
+import { CultivationSystem, AvatarFrame } from '@/types/cultivation';
+
+export const AVATAR_FRAMES: AvatarFrame[] = [
+  {
+    id: 'default',
+    name: 'Khung Cơ Bản (Thanh Đồng)',
+    requiredExp: 0,
+    borderColor: '#64748b',
+    glowColor: 'rgba(100, 116, 139, 0.4)',
+    description: 'Khung mặc định dành cho tu sĩ mới bước chân vào tu đạo.',
+  },
+  {
+    id: 'di-hoa',
+    name: 'Khung Dị Hỏa Đấu Đế',
+    requiredExp: 1000,
+    borderColor: '#f97316',
+    glowColor: 'rgba(249, 115, 22, 0.6)',
+    description: 'Viền lửa rực cháy hấp thụ từ 23 loại Dị Hỏa thiên hạ.',
+  },
+  {
+    id: 'kim-dan',
+    name: 'Khung Kim Đan Hào Quang',
+    requiredExp: 2500,
+    borderColor: '#ffd700',
+    glowColor: 'rgba(255, 215, 0, 0.7)',
+    description: 'Hào quang hoàng kim chói lọi của bậc chân nhân đắc đạo.',
+  },
+  {
+    id: 'shadow-monarch',
+    name: 'Khung Bóng Tối Quân Vương (Arise)',
+    requiredExp: 5000,
+    borderColor: '#8b5cf6',
+    glowColor: 'rgba(139, 92, 246, 0.8)',
+    description: 'Hắc ám hắc lôi bao quanh ma ảnh của Sung Jin-Woo.',
+  },
+  {
+    id: 'vu-tru',
+    name: 'Khung Tinh Không Vũ Trụ',
+    requiredExp: 10000,
+    borderColor: '#06b6d4',
+    glowColor: 'rgba(6, 182, 212, 0.8)',
+    description: 'Tinh vân và dải ngân hà huyền bí của Thôn Phệ Tinh Không.',
+  },
+  {
+    id: 'doc-doan-van-co',
+    name: 'Khung Chí Tôn Hoang Cổ',
+    requiredExp: 20000,
+    borderColor: '#ef4444',
+    glowColor: 'rgba(239, 68, 68, 0.9)',
+    description: 'Khí tức vô địch độc đoán vạn cổ của Hoang Thiên Đế.',
+  },
+];
+
+export const CULTIVATION_SYSTEMS: CultivationSystem[] = [
+  // ==================== HOẠT HÌNH 3D TRUNG QUỐC ====================
+  {
+    id: 'tien-nghich',
+    name: 'Tiên Nghịch (Vương Lâm)',
+    category: 'hh3d',
+    icon: '',
+    tagline: 'Thuận vi phàm, nghịch vi tiên! Con đường sát phạt đỉnh phong của Vương Ma Đầu.',
+    color: '#8b5cf6',
+    tiers: [
+      { name: 'Ngưng Khí Kỳ', minExp: 0, maxExp: 200, badgeColor: '#94a3b8', glowColor: 'rgba(148, 163, 184, 0.4)', description: 'Tập tành thổ nạp linh khí đất trời.' },
+      { name: 'Trúc Cơ Kỳ', minExp: 200, maxExp: 600, badgeColor: '#38bdf8', glowColor: 'rgba(56, 189, 248, 0.4)', description: 'Đắp nền đạo cơ, thoát khỏi thân xác phàm tục.' },
+      { name: 'Kết Đan Kỳ', minExp: 600, maxExp: 1500, badgeColor: '#34d399', glowColor: 'rgba(52, 211, 153, 0.4)', description: 'Ngưng kết kim đan, thọ nguyên kéo dài 500 năm.' },
+      { name: 'Nguyên Anh Kỳ', minExp: 1500, maxExp: 3500, badgeColor: '#a855f7', glowColor: 'rgba(168, 85, 247, 0.5)', description: 'Nguyên Anh xuất khiếu, uy chấn một phương.' },
+      { name: 'Hóa Thần Kỳ', minExp: 3500, maxExp: 7500, badgeColor: '#f59e0b', glowColor: 'rgba(245, 158, 11, 0.5)', description: 'Lĩnh ngộ ý cảnh sinh tử, thiên đạo luân hồi.' },
+      { name: 'Anh Biến Kỳ', minExp: 7500, maxExp: 15000, badgeColor: '#f97316', glowColor: 'rgba(249, 115, 22, 0.6)', description: 'Chuyển hóa linh lực thành tiên nguyên chi lực.' },
+      { name: 'Vấn Đỉnh Kỳ', minExp: 15000, maxExp: 30000, badgeColor: '#ef4444', glowColor: 'rgba(239, 68, 68, 0.6)', description: 'Đỉnh phong tu chân tinh, vấn đỉnh thiên hạ.' },
+      { name: 'Toái Niết Đại Viên Mãn', minExp: 30000, maxExp: 60000, badgeColor: '#ec4899', glowColor: 'rgba(236, 72, 153, 0.7)', description: 'Phá toái hư vô, niết bàn trùng sinh cảnh giới thứ hai.' },
+      { name: 'Đạp Thiên Chí Tôn', minExp: 60000, maxExp: Infinity, badgeColor: '#ffd700', glowColor: 'rgba(255, 215, 0, 0.9)', description: 'Chân chính đạp toái hư không, chúa tể vạn giới!' },
+    ],
+  },
+  {
+    id: 'dau-pha',
+    name: 'Đấu Phá Thương Khung',
+    category: 'hh3d',
+    icon: '',
+    tagline: 'Ba mươi năm Hà Đông, ba mươi năm Hà Tây, đừng khinh thiếu niên nghèo!',
+    color: '#f97316',
+    tiers: [
+      { name: 'Đấu Giả', minExp: 0, maxExp: 200, badgeColor: '#94a3b8', glowColor: 'rgba(148, 163, 184, 0.4)', description: 'Ngưng tụ Đấu Khí Khí Toàn, chính thức nhập môn.' },
+      { name: 'Đấu Sư', minExp: 200, maxExp: 600, badgeColor: '#38bdf8', glowColor: 'rgba(56, 189, 248, 0.4)', description: 'Đấu khí hóa dịch thể, thực lực tăng vọt.' },
+      { name: 'Đại Đấu Sư', minExp: 600, maxExp: 1500, badgeColor: '#10b981', glowColor: 'rgba(16, 185, 129, 0.4)', description: 'Đấu khí hóa thành khôi giáp, cứng rắn phi thường.' },
+      { name: 'Đấu Linh', minExp: 1500, maxExp: 3500, badgeColor: '#06b6d4', glowColor: 'rgba(6, 182, 212, 0.5)', description: 'Đấu khí ngưng tụ thành vũ khí sắc bén.' },
+      { name: 'Đấu Vương', minExp: 3500, maxExp: 7500, badgeColor: '#8b5cf6', glowColor: 'rgba(139, 92, 246, 0.5)', description: 'Đấu khí hóa cánh bay lượn trên không trung.' },
+      { name: 'Đấu Hoàng', minExp: 7500, maxExp: 15000, badgeColor: '#f59e0b', glowColor: 'rgba(245, 158, 11, 0.6)', description: 'Cường giả cấp cao, uy chấn đế quốc.' },
+      { name: 'Đấu Tông', minExp: 15000, maxExp: 30000, badgeColor: '#f97316', glowColor: 'rgba(249, 115, 22, 0.6)', description: 'Khống chế không gian, đạp không mà đi.' },
+      { name: 'Đấu Tôn', minExp: 30000, maxExp: 50000, badgeColor: '#ef4444', glowColor: 'rgba(239, 68, 68, 0.7)', description: 'Nắm giữ quy tắc không gian, chưởng quản sơn hà.' },
+      { name: 'Đấu Thánh', minExp: 50000, maxExp: 80000, badgeColor: '#d946ef', glowColor: 'rgba(217, 70, 239, 0.8)', description: 'Dời non lấp biển, mở ra không gian riêng.' },
+      { name: 'Đấu Đế Chí Tôn', minExp: 80000, maxExp: Infinity, badgeColor: '#ffd700', glowColor: 'rgba(255, 215, 0, 0.9)', description: 'Vạn hỏa quy tông, chí tôn vô thượng của Đấu Khí Đại Lục!' },
+    ],
+  },
+  {
+    id: 'pham-nhan',
+    name: 'Phàm Nhân Tu Tiên',
+    category: 'hh3d',
+    icon: '',
+    tagline: 'Hàn Lập một lòng cầu đạo trường sinh, vững vàng cẩn trọng vượt vạn ức thiên kiếp.',
+    color: '#10b981',
+    tiers: [
+      { name: 'Luyện Khí', minExp: 0, maxExp: 200, badgeColor: '#94a3b8', glowColor: 'rgba(148, 163, 184, 0.4)', description: 'Cảm nhận linh khí sơ khởi.' },
+      { name: 'Trúc Cơ', minExp: 200, maxExp: 600, badgeColor: '#38bdf8', glowColor: 'rgba(56, 189, 248, 0.4)', description: 'Uống Trúc Cơ Đan, gột rửa kinh mạch.' },
+      { name: 'Kết Đan', minExp: 600, maxExp: 1500, badgeColor: '#34d399', glowColor: 'rgba(52, 211, 153, 0.4)', description: 'Ngưng đan độ kiếp, trở thành đan sư chân nhân.' },
+      { name: 'Nguyên Anh Lão Tổ', minExp: 1500, maxExp: 3500, badgeColor: '#a855f7', glowColor: 'rgba(168, 85, 247, 0.5)', description: 'Đứng đầu một tông môn, đại năng phương ngoại.' },
+      { name: 'Hóa Thần Tu Sĩ', minExp: 3500, maxExp: 7500, badgeColor: '#f59e0b', glowColor: 'rgba(245, 158, 11, 0.5)', description: 'Linh giới tiếp dẫn, phi thăng thượng giới.' },
+      { name: 'Luyện Hư Cường Giả', minExp: 7500, maxExp: 15000, badgeColor: '#f97316', glowColor: 'rgba(249, 115, 22, 0.6)', description: 'Lĩnh ngộ ngũ hành pháp tắc.' },
+      { name: 'Hợp Thể Thánh Nhân', minExp: 15000, maxExp: 30000, badgeColor: '#ef4444', glowColor: 'rgba(239, 68, 68, 0.7)', description: 'Thân xác cùng nguyên thần hợp nhất hoàn mỹ.' },
+      { name: 'Đại Thừa Kỳ', minExp: 30000, maxExp: 60000, badgeColor: '#ec4899', glowColor: 'rgba(236, 72, 153, 0.8)', description: 'Bán bộ chân tiên, chờ ngày độ kiếp.' },
+      { name: 'Độ Kiếp Tiên Tôn', minExp: 60000, maxExp: Infinity, badgeColor: '#ffd700', glowColor: 'rgba(255, 215, 0, 0.9)', description: 'Phi thăng Tiên Giới, chưởng quản luân hồi đạo quả!' },
+    ],
+  },
+  {
+    id: 'thon-phe',
+    name: 'Thôn Phệ Tinh Không',
+    category: 'hh3d',
+    icon: '',
+    tagline: 'La Phong từ chiến sĩ Trái Đất vươn lên thành Chúa Tể Vũ Trụ vĩ đại.',
+    color: '#06b6d4',
+    tiers: [
+      { name: 'Chiến Sĩ Học Đồ', minExp: 0, maxExp: 200, badgeColor: '#94a3b8', glowColor: 'rgba(148, 163, 184, 0.4)', description: 'Đột phá giới hạn sinh học nhân loại.' },
+      { name: 'Hành Tinh Cấp', minExp: 200, maxExp: 800, badgeColor: '#38bdf8', glowColor: 'rgba(56, 189, 248, 0.4)', description: 'Thoát ly trọng lực Trái Đất, chiến đấu không gian.' },
+      { name: 'Hằng Tinh Cấp', minExp: 800, maxExp: 2000, badgeColor: '#10b981', glowColor: 'rgba(16, 185, 129, 0.4)', description: 'Sở hữu năng lượng như một ngôi sao rực cháy.' },
+      { name: 'Vũ Trụ Cấp', minExp: 2000, maxExp: 5000, badgeColor: '#8b5cf6', glowColor: 'rgba(139, 92, 246, 0.5)', description: 'Nắm trong tay hạm đội viễn chinh ngân hà.' },
+      { name: 'Vực Chủ Cấp', minExp: 5000, maxExp: 12000, badgeColor: '#f59e0b', glowColor: 'rgba(245, 158, 11, 0.6)', description: 'Thống lĩnh cả một Tinh Vực rộng lớn.' },
+      { name: 'Giới Chủ Cấp', minExp: 12000, maxExp: 25000, badgeColor: '#f97316', glowColor: 'rgba(249, 115, 22, 0.6)', description: 'Kiến tạo Thế Giới Thể Nội riêng biệt.' },
+      { name: 'Bất Hủ Thần Linh', minExp: 25000, maxExp: 50000, badgeColor: '#ef4444', glowColor: 'rgba(239, 68, 68, 0.7)', description: 'Thần thể bất tử, thọ mệnh cùng vũ trụ bất diệt.' },
+      { name: 'Vũ Trụ Tôn Giả', minExp: 50000, maxExp: 80000, badgeColor: '#d946ef', glowColor: 'rgba(217, 70, 239, 0.8)', description: 'Thao túng dòng thời gian và không gian.' },
+      { name: 'Vũ Trụ Chi Chủ', minExp: 80000, maxExp: Infinity, badgeColor: '#ffd700', glowColor: 'rgba(255, 215, 0, 0.9)', description: 'Nắm giữ bí pháp tối thượng, chúa tể nguyên vũ trụ!' },
+    ],
+  },
+  {
+    id: 'the-gioi-hoan-my',
+    name: 'Thế Giới Hoàn Mỹ',
+    category: 'hh3d',
+    icon: '',
+    tagline: 'Hoang Thiên Đế một thân độc đoán vạn cổ, vì một người mà chinh phạt thượng thương!',
+    color: '#e11d48',
+    tiers: [
+      { name: 'Chuyển Huyết Cảnh', minExp: 0, maxExp: 200, badgeColor: '#94a3b8', glowColor: 'rgba(148, 163, 184, 0.4)', description: 'Luyện khí huyết như sấm sét cuồn cuộn.' },
+      { name: 'Động Thiên Cảnh', minExp: 200, maxExp: 700, badgeColor: '#38bdf8', glowColor: 'rgba(56, 189, 248, 0.4)', description: 'Khai mở Thập Động Thiên chí tôn vô thượng.' },
+      { name: 'Hóa Linh Cảnh', minExp: 700, maxExp: 1800, badgeColor: '#10b981', glowColor: 'rgba(16, 185, 129, 0.4)', description: 'Thần hi hóa linh, thân thể thông linh.' },
+      { name: 'Minh Văn Cảnh', minExp: 1800, maxExp: 4000, badgeColor: '#8b5cf6', glowColor: 'rgba(139, 92, 246, 0.5)', description: 'Khắc sâu phù văn bảo thuật vào cốt nhục.' },
+      { name: 'Liệt Trận / Tôn Giả', minExp: 4000, maxExp: 10000, badgeColor: '#f59e0b', glowColor: 'rgba(245, 158, 11, 0.6)', description: 'Xưng vương xưng tôn ở bát hoang hạ giới.' },
+      { name: 'Thần Hỏa Cảnh', minExp: 10000, maxExp: 22000, badgeColor: '#f97316', glowColor: 'rgba(249, 115, 22, 0.6)', description: 'Thắp sáng thần hỏa, tiến vào hàng ngũ ngụy thần.' },
+      { name: 'Chân Nhất / Thánh Nhân', minExp: 22000, maxExp: 45000, badgeColor: '#ef4444', glowColor: 'rgba(239, 68, 68, 0.7)', description: 'Siêu phàm nhập thánh, xưng hùng 3000 châu.' },
+      { name: 'Chí Tôn Cảnh', minExp: 45000, maxExp: 75000, badgeColor: '#d946ef', glowColor: 'rgba(217, 70, 239, 0.8)', description: 'Một lời định đoạt càn khôn đại đạo.' },
+      { name: 'Hoang Thiên Đế (Tiên Đế)', minExp: 75000, maxExp: Infinity, badgeColor: '#ffd700', glowColor: 'rgba(255, 215, 0, 0.9)', description: 'Độc đoán vạn cổ, vô địch thiên hạ lưu truyền muôn đời!' },
+    ],
+  },
+  {
+    id: 'dau-la',
+    name: 'Đấu La Đại Lục',
+    category: 'hh3d',
+    icon: '',
+    tagline: 'Đường Tam thức tỉnh Song Sinh Vũ Hồn, phục hưng Đường Môn vang danh thiên hạ.',
+    color: '#3b82f6',
+    tiers: [
+      { name: 'Hồn Sĩ (Cấp 1-10)', minExp: 0, maxExp: 200, badgeColor: '#94a3b8', glowColor: 'rgba(148, 163, 184, 0.4)', description: 'Thức tỉnh Võ Hồn sơ khởi.' },
+      { name: 'Hồn Sư (1 Hồn Hoàn)', minExp: 200, maxExp: 600, badgeColor: '#38bdf8', glowColor: 'rgba(56, 189, 248, 0.4)', description: 'Hấp thụ hồn hoàn trăm năm đầu tiên.' },
+      { name: 'Đại Hồn Sư (2 Hồn Hoàn)', minExp: 600, maxExp: 1500, badgeColor: '#10b981', glowColor: 'rgba(16, 185, 129, 0.4)', description: 'Tập hợp Sử Lai Khắc Thất Quái.' },
+      { name: 'Hồn Tôn (3 Hồn Hoàn)', minExp: 1500, maxExp: 3500, badgeColor: '#8b5cf6', glowColor: 'rgba(139, 92, 246, 0.5)', description: 'Hồn hoàn nghìn năm màu tím lấp lánh.' },
+      { name: 'Hồn Tông / Hồn Vương', minExp: 3500, maxExp: 8000, badgeColor: '#f59e0b', glowColor: 'rgba(245, 158, 11, 0.5)', description: 'Lĩnh ngộ Vạn Niên Hồn Hoàn màu đen uy áp.' },
+      { name: 'Hồn Đế / Hồn Thánh', minExp: 8000, maxExp: 18000, badgeColor: '#f97316', glowColor: 'rgba(249, 115, 22, 0.6)', description: 'Khai mở Võ Hồn Chân Thân cuồng bạo.' },
+      { name: 'Hồn Đấu La (8 Hoàn)', minExp: 18000, maxExp: 35000, badgeColor: '#ef4444', glowColor: 'rgba(239, 68, 68, 0.7)', description: 'Một bước chân vào hàng ngũ tông sư thế giới.' },
+      { name: 'Phong Hào Đấu La (95+)', minExp: 35000, maxExp: 65000, badgeColor: '#d946ef', glowColor: 'rgba(217, 70, 239, 0.8)', description: 'Hồn Hoàn 10 vạn năm màu đỏ huyết rực cháy.' },
+      { name: 'Hải Thần / Tu La Thần', minExp: 65000, maxExp: Infinity, badgeColor: '#ffd700', glowColor: 'rgba(255, 215, 0, 0.9)', description: 'Thần Cách Viên Mãn, Chúa Tể Thần Giới Đấu La!' },
+    ],
+  },
+
+  // ==================== ANIME NHẬT BẢN ====================
+  {
+    id: 'solo-leveling',
+    name: 'Solo Leveling (Hệ Thợ Săn)',
+    category: 'anime',
+    icon: '',
+    tagline: 'Từ thợ săn yếu nhất nhân loại trở thành Quân Vương Bóng Tối bất khả chiến bại.',
+    color: '#8b5cf6',
+    tiers: [
+      { name: 'Thợ Săn Hạng E', minExp: 0, maxExp: 200, badgeColor: '#94a3b8', glowColor: 'rgba(148, 163, 184, 0.4)', description: 'Thợ săn yếu nhất, dọn dẹp hầm ngục sơ cấp.' },
+      { name: 'Thợ Săn Hạng D', minExp: 200, maxExp: 600, badgeColor: '#38bdf8', glowColor: 'rgba(56, 189, 248, 0.4)', description: 'Chiến đấu quái vật hầm ngục hạng D an toàn.' },
+      { name: 'Thợ Săn Hạng C', minExp: 600, maxExp: 1500, badgeColor: '#10b981', glowColor: 'rgba(16, 185, 129, 0.4)', description: 'Trụ cột các nhóm đột kích phó bản hạng trung.' },
+      { name: 'Thợ Săn Hạng B', minExp: 1500, maxExp: 3500, badgeColor: '#8b5cf6', glowColor: 'rgba(139, 92, 246, 0.5)', description: 'Được các bang hội lớn săn đón nồng nhiệt.' },
+      { name: 'Thợ Săn Hạng A', minExp: 3500, maxExp: 8000, badgeColor: '#f59e0b', glowColor: 'rgba(245, 158, 11, 0.6)', description: 'Đội trưởng đột kích phó bản quái vật cấp cao.' },
+      { name: 'Thợ Săn Hạng S', minExp: 8000, maxExp: 20000, badgeColor: '#ef4444', glowColor: 'rgba(239, 68, 68, 0.7)', description: 'Sức mạnh ngang ngửa một đạo quân quân sự.' },
+      { name: 'Thợ Săn Cấp Quốc Gia', minExp: 20000, maxExp: 45000, badgeColor: '#d946ef', glowColor: 'rgba(217, 70, 239, 0.8)', description: 'Được thế giới công nhận, người mượn sức mạnh quân vương.' },
+      { name: 'Quân Vương Bóng Tối (Arise)', minExp: 45000, maxExp: Infinity, badgeColor: '#ffd700', glowColor: 'rgba(255, 215, 0, 0.9)', description: 'Trỗi dậy! Quân đoàn bóng tối hàng triệu linh hồn bất diệt!' },
+    ],
+  },
+  {
+    id: 'naruto',
+    name: 'Naruto (Hệ Nhẫn Giả)',
+    category: 'anime',
+    icon: '',
+    tagline: 'Ta sẽ trở thành Hokage! Đó chính là nhẫn đạo của ta!',
+    color: '#f97316',
+    tiers: [
+      { name: 'Học Viện Nhẫn Giả', minExp: 0, maxExp: 200, badgeColor: '#94a3b8', glowColor: 'rgba(148, 163, 184, 0.4)', description: 'Tập luyện nhẫn thuật phân thân cơ bản.' },
+      { name: 'Hạ Nhẫn (Genin)', minExp: 200, maxExp: 600, badgeColor: '#38bdf8', glowColor: 'rgba(56, 189, 248, 0.4)', description: 'Đeo băng trán Làng Lá, làm nhiệm vụ cấp D-C.' },
+      { name: 'Trung Nhẫn (Chunin)', minExp: 600, maxExp: 1500, badgeColor: '#10b981', glowColor: 'rgba(16, 185, 129, 0.4)', description: 'Đỗ kỳ thi Chunin, chỉ huy tiểu đội tác chiến.' },
+      { name: 'Thượng Nhẫn (Jonin)', minExp: 1500, maxExp: 4000, badgeColor: '#8b5cf6', glowColor: 'rgba(139, 92, 246, 0.5)', description: 'Thông thạo nhiều thuộc tính Chakra, thực hiện nhiệm vụ cấp S.' },
+      { name: 'Ám Bộ ANBU', minExp: 4000, maxExp: 10000, badgeColor: '#f59e0b', glowColor: 'rgba(245, 158, 11, 0.6)', description: 'Lực lượng tinh nhuệ bí mật bảo vệ làng.' },
+      { name: 'Sannin Huyền Thoại', minExp: 10000, maxExp: 25000, badgeColor: '#ef4444', glowColor: 'rgba(239, 68, 68, 0.7)', description: 'Tiên nhân cảnh giới, danh xưng chấn động Ngũ Đại Quốc.' },
+      { name: 'Hokage (Kage Đệ Thất)', minExp: 25000, maxExp: 55000, badgeColor: '#d946ef', glowColor: 'rgba(217, 70, 239, 0.8)', description: 'Lãnh tụ tối cao bảo vệ toàn bộ dân làng.' },
+      { name: 'Lục Đạo Tiên Nhân', minExp: 55000, maxExp: Infinity, badgeColor: '#ffd700', glowColor: 'rgba(255, 215, 0, 0.9)', description: 'Chủ nhân Âm Dương Ngũ Hành, đỉnh cao nhẫn thuật thế giới!' },
+    ],
+  },
+  {
+    id: 'one-piece',
+    name: 'One Piece (Hệ Hải Tặc)',
+    category: 'anime',
+    icon: '',
+    tagline: 'Ta là Monkey D. Luffy, người sẽ trở thành Vua Hải Tặc!',
+    color: '#ef4444',
+    tiers: [
+      { name: 'Tân Binh Biển Đông', minExp: 0, maxExp: 200, badgeColor: '#94a3b8', glowColor: 'rgba(148, 163, 184, 0.4)', description: 'Tiền thưởng dưới 10.000.000 Berries.' },
+      { name: 'Siêu Tân Tinh (Supernova)', minExp: 200, maxExp: 800, badgeColor: '#38bdf8', glowColor: 'rgba(56, 189, 248, 0.4)', description: 'Tiền thưởng vượt 100 Triệu Berries tại Sabaody.' },
+      { name: 'Thợ Săn Hải Tặc Tân Thế Giới', minExp: 800, maxExp: 2000, badgeColor: '#10b981', glowColor: 'rgba(16, 185, 129, 0.4)', description: 'Vượt qua Grand Line, tiến vào Tân Thế Giới.' },
+      { name: 'Thất Vũ Hải Hoàng Gia', minExp: 2000, maxExp: 6000, badgeColor: '#8b5cf6', glowColor: 'rgba(139, 92, 246, 0.5)', description: 'Hải tặc được Chính Phủ Thế Giới công nhận.' },
+      { name: 'Chỉ Huy Tứ Hoàng (Tam Tai / Ngọt)', minExp: 6000, maxExp: 15000, badgeColor: '#f59e0b', glowColor: 'rgba(245, 158, 11, 0.6)', description: 'Tiền thưởng trên 1 Tỷ Berries, thông thạo Haki cao cấp.' },
+      { name: 'Tứ Hoàng Biển Cả (Yonko)', minExp: 15000, maxExp: 35000, badgeColor: '#ef4444', glowColor: 'rgba(239, 68, 68, 0.7)', description: 'Chúa tể một phương xưng bá Tân Thế Giới.' },
+      { name: 'Thần Mặt Trời Nika (Gear 5)', minExp: 35000, maxExp: 65000, badgeColor: '#d946ef', glowColor: 'rgba(217, 70, 239, 0.8)', description: 'Thức tỉnh Trái Ác Quỷ Thần Thoại Nika cười vang.' },
+      { name: 'Vua Hải Tặc (Pirate King)', minExp: 65000, maxExp: Infinity, badgeColor: '#ffd700', glowColor: 'rgba(255, 215, 0, 0.9)', description: 'Tìm ra kho báu One Piece tại Laugh Tale, tự do tuyệt đối!' },
+    ],
+  },
+  {
+    id: 'jujutsu-kaisen',
+    name: 'Jujutsu Kaisen (Chú Thuật Sư)',
+    category: 'anime',
+    icon: '',
+    tagline: 'Vực Lại Vô Lượng - Ngươi mạnh đấy, nhưng ta là kẻ mạnh nhất!',
+    color: '#3b82f6',
+    tiers: [
+      { name: 'Chú Thuật Sư Cấp 4', minExp: 0, maxExp: 200, badgeColor: '#94a3b8', glowColor: 'rgba(148, 163, 184, 0.4)', description: 'Học sinh mới làm quen điều khiển Chú Lực.' },
+      { name: 'Chú Thuật Sư Cấp 3', minExp: 200, maxExp: 700, badgeColor: '#38bdf8', glowColor: 'rgba(56, 189, 248, 0.4)', description: 'Thanh tẩy chú linh cấp thấp trong thành phố.' },
+      { name: 'Chú Thuật Sư Bán Cấp 2', minExp: 700, maxExp: 1800, badgeColor: '#10b981', glowColor: 'rgba(16, 185, 129, 0.4)', description: 'Thao túng thuật thức cá nhân vững vàng.' },
+      { name: 'Chú Thuật Sư Cấp 2', minExp: 1800, maxExp: 4500, badgeColor: '#8b5cf6', glowColor: 'rgba(139, 92, 246, 0.5)', description: 'Có thể đánh đơn độc tiêu diệt chú linh nguy hiểm.' },
+      { name: 'Chú Thuật Sư Cấp 1', minExp: 4500, maxExp: 12000, badgeColor: '#f59e0b', glowColor: 'rgba(245, 158, 11, 0.6)', description: 'Trụ cột trường Chú Thuật Tokyo và Kyoto.' },
+      { name: 'Bành Trướng Lãnh Địa', minExp: 12000, maxExp: 28000, badgeColor: '#ef4444', glowColor: 'rgba(239, 68, 68, 0.7)', description: 'Triển khai Lãnh Địa Tuyệt Đối tất trúng.' },
+      { name: 'Chú Thuật Sư Đặc Cấp', minExp: 28000, maxExp: 60000, badgeColor: '#d946ef', glowColor: 'rgba(217, 70, 239, 0.8)', description: 'Sức mạnh hủy diệt cả một quốc gia (như Gojo, Sukuna).' },
+      { name: 'Thiên Thượng Thiên Hạ Duy Ngã Độc Tôn', minExp: 60000, maxExp: Infinity, badgeColor: '#ffd700', glowColor: 'rgba(255, 215, 0, 0.9)', description: 'Kẻ mạnh nhất của nhân loại và chú thuật giới!' },
+    ],
+  },
+  {
+    id: 'kimetsu',
+    name: 'Kimetsu no Yaiba (Sát Quỷ Đội)',
+    category: 'anime',
+    icon: '',
+    tagline: 'Hơi Thở Mặt Trời - Chặt đứt mọi bóng tối của bầy quỷ dữ!',
+    color: '#06b6d4',
+    tiers: [
+      { name: 'Tân Binh Quý / Nhâm', minExp: 0, maxExp: 200, badgeColor: '#94a3b8', glowColor: 'rgba(148, 163, 184, 0.4)', description: 'Vượt qua kỳ sát hạch trên núi hoa tử đằng.' },
+      { name: 'Kiếm Sĩ Tân / Canh', minExp: 200, maxExp: 700, badgeColor: '#38bdf8', glowColor: 'rgba(56, 189, 248, 0.4)', description: 'Sở hữu Nhật Luân Đao biến đổi màu sắc.' },
+      { name: 'Kiếm Sĩ Kỷ / Mậu', minExp: 700, maxExp: 1800, badgeColor: '#10b981', glowColor: 'rgba(16, 185, 129, 0.4)', description: 'Luyện thành thạo Hơi Thở Tập Trung Toàn Phần.' },
+      { name: 'Kiếm Sĩ Đinh / Bính / Ất', minExp: 1800, maxExp: 5000, badgeColor: '#8b5cf6', glowColor: 'rgba(139, 92, 246, 0.5)', description: 'Chiến đấu kiên cường bảo vệ sinh mạng người dân.' },
+      { name: 'Kiếm Sĩ Giáp (Kinoe)', minExp: 5000, maxExp: 12000, badgeColor: '#f59e0b', glowColor: 'rgba(245, 158, 11, 0.6)', description: 'Cấp bậc cao nhất trước ngưỡng cửa Trụ Cột.' },
+      { name: 'Thức Tỉnh Dấu Ấn Sát Quỷ', minExp: 12000, maxExp: 26000, badgeColor: '#ef4444', glowColor: 'rgba(239, 68, 68, 0.7)', description: 'Vượt qua cực hạn, dấu ấn ngọn lửa hiện trên trán.' },
+      { name: 'Trụ Cột (Hashira)', minExp: 26000, maxExp: 55000, badgeColor: '#d946ef', glowColor: 'rgba(217, 70, 239, 0.8)', description: '9 kiếm sĩ mạnh nhất chấn giữ Sát Quỷ Đội.' },
+      { name: 'Kiếm Sĩ Khởi Nguyên (Yoriichi)', minExp: 55000, maxExp: Infinity, badgeColor: '#ffd700', glowColor: 'rgba(255, 215, 0, 0.9)', description: 'Người sáng tạo Hơi Thở Của Mặt Trời khiến Muzan run sợ!' },
+    ],
+  },
+];
+
+export function getCultivationSystem(systemId: string): CultivationSystem {
+  return CULTIVATION_SYSTEMS.find((s) => s.id === systemId) || CULTIVATION_SYSTEMS[0];
+}
+
+export function getAvatarFrame(frameId: string): AvatarFrame {
+  return AVATAR_FRAMES.find((f) => f.id === frameId) || AVATAR_FRAMES[0];
+}
+
+export type PresetAvatar = {
+  id: string;
+  name: string;
+  source: string;
+  category: 'hh3d' | 'anime';
+  url: string;
+};
+
+export const PRESET_AVATARS: PresetAvatar[] = [
+  {
+    id: 'tieu-viem',
+    name: 'Tiêu Viêm',
+    source: 'Đấu Phá Thương Khung',
+    category: 'hh3d',
+    url: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=300&auto=format&fit=crop&q=80',
+  },
+  {
+    id: 'vuong-lam',
+    name: 'Vương Lâm',
+    source: 'Tiên Nghịch',
+    category: 'hh3d',
+    url: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=300&auto=format&fit=crop&q=80',
+  },
+  {
+    id: 'bach-tieu-thuan',
+    name: 'Bạch Tiểu Thuần',
+    source: 'Nhất Niệm Vĩnh Hằng',
+    category: 'hh3d',
+    url: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=300&auto=format&fit=crop&q=80',
+  },
+  {
+    id: 'thach-hao',
+    name: 'Thạch Hạo (Hoang)',
+    source: 'Thế Giới Hoàn Mỹ',
+    category: 'hh3d',
+    url: 'https://images.unsplash.com/photo-1514539079130-25950c84af65?w=300&auto=format&fit=crop&q=80',
+  },
+  {
+    id: 'la-phong',
+    name: 'La Phong',
+    source: 'Thôn Phệ Tinh Không',
+    category: 'hh3d',
+    url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&auto=format&fit=crop&q=80',
+  },
+  {
+    id: 'duoc-lao',
+    name: 'Dược Trần',
+    source: 'Đấu Phá Thương Khung',
+    category: 'hh3d',
+    url: 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=300&auto=format&fit=crop&q=80',
+  },
+  {
+    id: 'sung-jin-woo',
+    name: 'Sung Jin-Woo',
+    source: 'Solo Leveling',
+    category: 'anime',
+    url: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b675?w=300&auto=format&fit=crop&q=80',
+  },
+  {
+    id: 'gojo-satoru',
+    name: 'Gojo Satoru',
+    source: 'Jujutsu Kaisen',
+    category: 'anime',
+    url: 'https://images.unsplash.com/photo-1563089145-599997674d42?w=300&auto=format&fit=crop&q=80',
+  },
+  {
+    id: 'frieren',
+    name: 'Frieren Pháp Sư',
+    source: 'Frieren',
+    category: 'anime',
+    url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80',
+  },
+  {
+    id: 'tanjiro',
+    name: 'Tanjiro Kamado',
+    source: 'Kimetsu no Yaiba',
+    category: 'anime',
+    url: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=300&auto=format&fit=crop&q=80',
+  },
+  {
+    id: 'saitama',
+    name: 'Saitama',
+    source: 'One Punch Man',
+    category: 'anime',
+    url: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=300&auto=format&fit=crop&q=80',
+  },
+  {
+    id: 'denji',
+    name: 'Denji (Chainsaw)',
+    source: 'Chainsaw Man',
+    category: 'anime',
+    url: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=300&auto=format&fit=crop&q=80',
+  },
+];
+
+export function getUserRankInfo(exp: number, systemId: string) {
+  const system = getCultivationSystem(systemId);
+  const tiers = system.tiers;
+
+  let currentTier = tiers[0];
+  let nextTier = tiers[1] || null;
+  let tierIndex = 0;
+
+  for (let i = 0; i < tiers.length; i++) {
+    if (exp >= tiers[i].minExp) {
+      currentTier = tiers[i];
+      tierIndex = i;
+      nextTier = tiers[i + 1] || null;
+    }
+  }
+
+  let progressPercent = 100;
+  let expToNext = 0;
+
+  if (nextTier && currentTier.maxExp !== Infinity) {
+    const range = currentTier.maxExp - currentTier.minExp;
+    const currentInRange = exp - currentTier.minExp;
+    progressPercent = Math.min(100, Math.max(0, Math.round((currentInRange / range) * 100)));
+    expToNext = currentTier.maxExp - exp;
+  }
+
+  return {
+    system,
+    currentTier,
+    nextTier,
+    tierIndex,
+    progressPercent,
+    expToNext,
+    isMaxTier: !nextTier,
+  };
+}
