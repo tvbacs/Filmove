@@ -6,7 +6,6 @@ import { WatchHistoryItem } from '@/types/movie';
 import { getUserRankInfo } from '@/data/cultivation';
 import { 
   supabase, 
-  isSupabaseConfigured,
   fetchUserProfileFromDb, 
   updateUserProfileInDb, 
   saveWatchHistoryToDb, 
@@ -57,8 +56,8 @@ interface UserContextType {
 const DEFAULT_USER: UserProfile = {
   username: 'Tân_Đạo_Hữu',
   nickname: 'Đạo Hữu Vô Danh',
-  avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-  avatarFrameId: 'di-hoa',
+  avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80',
+  avatarFrameId: 'luyen-khi',
   cultivationExp: 100,
   selectedSystemId: 'dau-pha',
   dailyCheckinDate: null,
@@ -89,16 +88,20 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const savedAuth = localStorage.getItem('filmove_is_logged_in');
       if (savedAuth === 'true') {
         setIsLoggedIn(true);
+        const savedUser = localStorage.getItem('filmove_user_profile');
+        if (savedUser) setUserProfile(JSON.parse(savedUser));
+
+        const savedWatchlist = localStorage.getItem('filmove_watchlist');
+        if (savedWatchlist) setWatchlist(JSON.parse(savedWatchlist));
+
+        const savedHistory = localStorage.getItem('filmove_watch_history');
+        if (savedHistory) setWatchHistory(JSON.parse(savedHistory));
+      } else {
+        // Chưa đăng nhập thì dọn sạch dữ liệu cũ
+        setUserProfile(DEFAULT_USER);
+        setWatchlist([]);
+        setWatchHistory([]);
       }
-
-      const savedUser = localStorage.getItem('filmove_user_profile');
-      if (savedUser) setUserProfile(JSON.parse(savedUser));
-
-      const savedWatchlist = localStorage.getItem('filmove_watchlist');
-      if (savedWatchlist) setWatchlist(JSON.parse(savedWatchlist));
-
-      const savedHistory = localStorage.getItem('filmove_watch_history');
-      if (savedHistory) setWatchHistory(JSON.parse(savedHistory));
 
       const savedComments = localStorage.getItem('filmove_comments');
       if (savedComments) {
@@ -124,7 +127,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
             }
           });
           fetchWatchHistoryFromDb(session.user.id).then((hist) => {
-            if (hist && hist.length > 0) {
+            if (hist) {
               setWatchHistory(hist);
               localStorage.setItem('filmove_watch_history', JSON.stringify(hist));
             }
@@ -140,6 +143,11 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           if (profile) {
             setUserProfile(profile);
             localStorage.setItem('filmove_user_profile', JSON.stringify(profile));
+          }
+          const hist = await fetchWatchHistoryFromDb(session.user.id);
+          if (hist) {
+            setWatchHistory(hist);
+            localStorage.setItem('filmove_watch_history', JSON.stringify(hist));
           }
         } else {
           setCurrentUserId(null);
@@ -189,6 +197,10 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
             setUserProfile(profile);
             localStorage.setItem('filmove_user_profile', JSON.stringify(profile));
           }
+          const hist = await fetchWatchHistoryFromDb(data.user.id);
+          setWatchHistory(hist || []);
+          localStorage.setItem('filmove_watch_history', JSON.stringify(hist || []));
+
           showToast(`Đăng nhập thành công! Chào mừng đạo hữu trở lại!`);
           return { success: true };
         }
@@ -198,7 +210,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     // Local fallback
-    loginUser(email.split('@')[0] || 'rudy52');
+    loginUser(email.split('@')[0] || 'Tân_Đạo_Hữu');
     return { success: true };
   };
 
@@ -239,32 +251,44 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Đăng nhập bằng Google 1-Click OAuth
   const loginWithGoogle = async (): Promise<void> => {
     if (supabase) {
-      await supabase.auth.signInWithOAuth({
+      const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
           redirectTo: typeof window !== 'undefined' ? window.location.origin : undefined,
         },
       });
+      if (error) {
+        showToast(`Lỗi đăng nhập Google: ${error.message}`);
+      }
     } else {
-      showToast('Tính năng Google OAuth đang kết nối Supabase...');
-      loginUser('Google_User');
+      showToast('Vui lòng kết nối Supabase và bật Google Provider trong dashboard!');
     }
   };
 
   const loginUser = (username: string) => {
-    const updatedUser: UserProfile = {
-      ...userProfile,
-      username: username || 'rudy52',
+    const cleanUser: UserProfile = {
+      username: username || 'Tân_Đạo_Hữu',
+      nickname: 'Tân Tiến Đạo Hữu',
+      avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80',
+      avatarFrameId: 'luyen-khi',
+      cultivationExp: 100,
+      selectedSystemId: 'dau-pha',
+      dailyCheckinDate: null,
+      consecutiveCheckinDays: 0,
     };
-    setUserProfile(updatedUser);
+    setUserProfile(cleanUser);
     setIsLoggedIn(true);
+    setWatchlist([]);
+    setWatchHistory([]);
     try {
       localStorage.setItem('filmove_is_logged_in', 'true');
-      localStorage.setItem('filmove_user_profile', JSON.stringify(updatedUser));
+      localStorage.setItem('filmove_user_profile', JSON.stringify(cleanUser));
+      localStorage.removeItem('filmove_watch_history');
+      localStorage.removeItem('filmove_watchlist');
     } catch (e) {
       console.error(e);
     }
-    showToast(`Chào mừng Đạo Hữu "${updatedUser.username}" đã trở lại!`);
+    showToast(`Chào mừng Đạo Hữu "${cleanUser.username}" đã đăng nhập!`);
   };
 
   const registerUser = (username: string) => {
@@ -274,15 +298,19 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80',
       avatarFrameId: 'luyen-khi',
       cultivationExp: 100, // Quà nhập môn +100 EXP
-      selectedSystemId: 'pham-nhan',
+      selectedSystemId: 'dau-pha',
       dailyCheckinDate: null,
-      consecutiveCheckinDays: 1,
+      consecutiveCheckinDays: 0,
     };
     setUserProfile(newUser);
     setIsLoggedIn(true);
+    setWatchlist([]);
+    setWatchHistory([]);
     try {
       localStorage.setItem('filmove_is_logged_in', 'true');
       localStorage.setItem('filmove_user_profile', JSON.stringify(newUser));
+      localStorage.removeItem('filmove_watch_history');
+      localStorage.removeItem('filmove_watchlist');
     } catch (e) {
       console.error(e);
     }
@@ -295,8 +323,14 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
     setIsLoggedIn(false);
     setCurrentUserId(null);
+    setUserProfile(DEFAULT_USER);
+    setWatchlist([]);
+    setWatchHistory([]);
     try {
       localStorage.removeItem('filmove_is_logged_in');
+      localStorage.removeItem('filmove_user_profile');
+      localStorage.removeItem('filmove_watch_history');
+      localStorage.removeItem('filmove_watchlist');
     } catch (e) {
       console.error(e);
     }
