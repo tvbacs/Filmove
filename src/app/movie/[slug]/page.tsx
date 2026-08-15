@@ -291,6 +291,18 @@ export default async function MovieDetailPage({
                 </span>
               </div>
 
+              {/* Năm Phát Hành */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '10px' }}>
+                <span style={{ color: 'var(--text-muted)' }}>Năm phát hành</span>
+                <span style={{ color: '#fff', fontWeight: 800 }}>{movie.releaseYear || 2024}</span>
+              </div>
+
+              {/* Quốc Gia */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '10px' }}>
+                <span style={{ color: 'var(--text-muted)' }}>Quốc gia</span>
+                <span style={{ color: '#fff', fontWeight: 600 }}>{movie.category === 'hh3d' ? 'Trung Quốc' : 'Nhật Bản'}</span>
+              </div>
+
               {/* Tiến Độ Tập */}
               <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '10px' }}>
                 <span style={{ color: 'var(--text-muted)' }}>Tiến độ phát sóng</span>

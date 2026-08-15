@@ -7,17 +7,23 @@ export type EpisodeSource = {
   quality: '4K' | '1080p' | '720p' | 'Auto';
   streamUrl: string;
   isVip?: boolean;
+  audioMode?: 'vietsub' | 'thuyet-minh' | 'long-tieng';
 };
 
 export type Episode = {
+  id?: string;
   episodeNumber: number;
   title: string;
-  slug: string;
+  slug?: string;
+  videoUrl?: string;
   durationSeconds: number;
-  thumbnailUrl: string;
+  thumbnailUrl?: string;
   sources: EpisodeSource[];
   skipIntroSeconds?: number;
   skipOutroSeconds?: number;
+  hasThuyetMinh?: boolean;
+  hasVietsub?: boolean;
+  hasLongTieng?: boolean;
 };
 
 export type MovieSeasonPart = {
@@ -37,10 +43,13 @@ export type Movie = {
   slug: string;
   category: 'hh3d' | 'anime';
   genres: string[];
-  type: 'series' | 'single';
+  type?: 'series' | 'single';
   totalEpisodes: number;
   currentEpisode: number;
   status: 'ongoing' | 'completed';
+  hasThuyetMinh?: boolean;
+  hasVietsub?: boolean;
+  hasLongTieng?: boolean;
   releaseSchedule?: {
     dayOfWeek: 0 | 1 | 2 | 3 | 4 | 5 | 6; // 0: Chủ Nhật, 1: Thứ 2, ..., 6: Thứ 7
     time: string; // e.g. "10:00"

@@ -33,7 +33,9 @@ interface UserContextType {
   requireAuth: (callback: () => void, promptMsg?: string) => boolean;
   loginUser: (username: string) => void;
   registerUser: (username: string) => void;
-  logoutUser: () => void;
+  removeHistoryItem: (movieSlug: string, episodeNumber?: number) => void;
+  removeMultipleHistoryItems: (itemsToDelete: { movieSlug: string; episodeNumber: number }[]) => void;
+  clearAllHistory: () => void;
   toastMessage: string | null;
   showToast: (msg: string) => void;
 }
@@ -236,21 +238,16 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const toggleWatchlist = (movieId: string) => {
-    requireAuth(() => {
-      setWatchlist((prev) => {
-        const exists = prev.includes(movieId);
-        const updated = exists ? prev.filter((id) => id !== movieId) : [...prev, movieId];
-        localStorage.setItem('filmove_watchlist', JSON.stringify(updated));
-        showToast(exists ? 'Đã xóa khỏi thư viện phim' : 'Đã thêm vào thư viện phim');
-        return updated;
-      });
-    }, 'Vui lòng đăng nhập để lưu phim vào thư viện!');
+    setWatchlist((prev) => {
+      const exists = prev.includes(movieId);
+      const updated = exists ? prev.filter((id) => id !== movieId) : [...prev, movieId];
+      localStorage.setItem('filmove_watchlist', JSON.stringify(updated));
+      showToast(exists ? 'Đã xóa khỏi thư viện phim' : 'Đã lưu vào thư viện phim');
+      return updated;
+    });
   };
 
   const saveWatchProgress = (item: WatchHistoryItem) => {
-    // Chỉ lưu lịch sử khi người dùng ĐÃ ĐĂNG NHẬP
-    if (!isLoggedIn) return;
-
     setWatchHistory((prev) => {
       const filtered = prev.filter(
         (h) => !(h.movieSlug === item.movieSlug && h.episodeNumber === item.episodeNumber)
@@ -259,6 +256,37 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       localStorage.setItem('filmove_watch_history', JSON.stringify(updated));
       return updated;
     });
+  };
+
+  const removeHistoryItem = (movieSlug: string, episodeNumber?: number) => {
+    setWatchHistory((prev) => {
+      const updated = prev.filter((h) => {
+        if (episodeNumber !== undefined) {
+          return !(h.movieSlug === movieSlug && h.episodeNumber === episodeNumber);
+        }
+        return h.movieSlug !== movieSlug;
+      });
+      localStorage.setItem('filmove_watch_history', JSON.stringify(updated));
+      return updated;
+    });
+    showToast('Đã xóa phim khỏi lịch sử xem');
+  };
+
+  const removeMultipleHistoryItems = (itemsToDelete: { movieSlug: string; episodeNumber: number }[]) => {
+    setWatchHistory((prev) => {
+      const updated = prev.filter((h) => 
+        !itemsToDelete.some((del) => del.movieSlug === h.movieSlug && del.episodeNumber === h.episodeNumber)
+      );
+      localStorage.setItem('filmove_watch_history', JSON.stringify(updated));
+      return updated;
+    });
+    showToast(`Đã xóa ${itemsToDelete.length} phim được chọn khỏi lịch sử`);
+  };
+
+  const clearAllHistory = () => {
+    setWatchHistory([]);
+    localStorage.removeItem('filmove_watch_history');
+    showToast('Đã xóa toàn bộ lịch sử xem phim');
   };
 
   const addComment = (movieSlug: string, episodeNumber: number, content: string): boolean => {
@@ -333,10 +361,13 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setAvatar,
         setAvatarFrame,
         checkInToday,
-        watchlist: isLoggedIn ? watchlist : [],
+        watchlist,
         toggleWatchlist,
-        watchHistory: isLoggedIn ? watchHistory : [],
+        watchHistory,
         saveWatchProgress,
+        removeHistoryItem,
+        removeMultipleHistoryItems,
+        clearAllHistory,
         comments,
         addComment,
         likeComment,

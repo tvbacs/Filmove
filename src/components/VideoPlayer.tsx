@@ -20,7 +20,8 @@ import {
   RectangleHorizontal,
   Settings,
   Check,
-  Tv
+  Tv,
+  Scan
 } from 'lucide-react';
 
 interface VideoPlayerProps {
@@ -98,9 +99,18 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   ]);
   const [selectedQuality, setSelectedQuality] = useState<string>('Auto');
   const [isQualityMenuOpen, setIsQualityMenuOpen] = useState(false);
+  const [fitMode, setFitMode] = useState<'contain' | 'cover'>('contain');
 
   const theaterActive = isTheaterMode ?? internalTheater;
   const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const toggleFitMode = () => {
+    setFitMode((prev) => {
+      const next = prev === 'contain' ? 'cover' : 'contain';
+      showToast(next === 'cover' ? 'Chế độ Tràn Viền (Lấp đầy viền đen trên dưới)' : 'Chế độ Chuẩn Gốc (Tỉ lệ nguyên bản)');
+      return next;
+    });
+  };
 
   const toggleLights = () => {
     setIsLightsOff((prev) => {
@@ -128,7 +138,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   // Initialize HLS stream on video element with buffering detection and recovery
   const loadStream = useCallback((url: string) => {
     const video = videoRef.current;
-    if (!video) return;
+    if (!video || !url) return;
 
     if (hlsRef.current) {
       hlsRef.current.destroy();
@@ -137,17 +147,42 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
     setIsBuffering(true);
 
-    if (Hls.isSupported()) {
+    // Trích xuất link m3u8 sạch nếu url là dạng player embed wrap
+    let streamUrl = url;
+    if (url.includes('/player/?url=')) {
+      try {
+        streamUrl = decodeURIComponent(url.split('/player/?url=')[1]);
+      } catch {
+        streamUrl = url;
+      }
+    }
+
+    // Safety timeout: không bao giờ để spinner buffering kẹt quá 3.5 giây
+    const bufferSafetyTimer = setTimeout(() => {
+      setIsBuffering(false);
+    }, 3500);
+
+    if (Hls.isSupported() && (streamUrl.includes('.m3u8') || !video.canPlayType('application/vnd.apple.mpegurl'))) {
       const hls = new Hls({
         enableWorker: true,
         lowLatencyMode: true,
+        manifestLoadingTimeOut: 12000,
+        manifestLoadingMaxRetry: 4,
+        levelLoadingTimeOut: 12000,
+        levelLoadingMaxRetry: 4,
+        fragLoadingTimeOut: 15000,
+        fragLoadingMaxRetry: 4,
       });
-      hls.loadSource(url);
+
+      hls.loadSource(streamUrl);
       hls.attachMedia(video);
+
       hls.on(Hls.Events.MANIFEST_LOADING, () => {
         setIsBuffering(true);
       });
+
       hls.on(Hls.Events.MANIFEST_PARSED, (_event, data) => {
+        clearTimeout(bufferSafetyTimer);
         setIsBuffering(false);
         if (data.levels && data.levels.length > 0) {
           const list = data.levels.map((lvl, idx) => ({
@@ -158,30 +193,47 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           setQualities([{ label: 'Tự động (Auto)', height: 0, levelIndex: -1 }, ...list]);
         }
       });
+
+      hls.on(Hls.Events.FRAG_LOADED, () => {
+        clearTimeout(bufferSafetyTimer);
+        setIsBuffering(false);
+      });
+
       hls.on(Hls.Events.BUFFER_STALLED, () => {
         setIsBuffering(true);
       });
+
       hls.on(Hls.Events.BUFFER_APPENDED, () => {
+        clearTimeout(bufferSafetyTimer);
         setIsBuffering(false);
       });
+
       hls.on(Hls.Events.ERROR, (_event, data) => {
         if (data.fatal) {
           switch (data.type) {
             case Hls.ErrorTypes.NETWORK_ERROR:
+              console.warn('HLS Network error, recovering...', data);
               hls.startLoad();
               break;
             case Hls.ErrorTypes.MEDIA_ERROR:
+              console.warn('HLS Media error, recovering...', data);
               hls.recoverMediaError();
               break;
             default:
-              hls.destroy();
+              console.error('Fatal HLS error, fallback to direct src:', data);
+              clearTimeout(bufferSafetyTimer);
+              setIsBuffering(false);
+              video.src = streamUrl;
               break;
           }
         }
       });
+
       hlsRef.current = hls;
-    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-      video.src = url;
+    } else {
+      clearTimeout(bufferSafetyTimer);
+      setIsBuffering(false);
+      video.src = streamUrl;
     }
   }, []);
 
@@ -471,8 +523,9 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           style={{
             width: '100%',
             height: '100%',
-            objectFit: 'contain',
+            objectFit: fitMode,
             cursor: 'pointer',
+            transition: 'object-fit 0.2s ease',
           }}
           playsInline
         />
@@ -872,7 +925,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   {isLightsOff ? <Sun size={18} color="#f59e0b" /> : <Moon size={18} color="#ffffff" />}
                 </button>
 
-                {/* 4. Nút Mở Rộng Rạp Chiếu (T) - Không Full Màn Hình */}
+                {/* 4. Nút Mở Rộng Rạp Chiếu (T) */}
                 <button
                   onClick={toggleTheater}
                   style={{
@@ -894,7 +947,29 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   <RectangleHorizontal size={19} color={theaterActive ? '#f59e0b' : '#ffffff'} />
                 </button>
 
-                {/* 5. Nút Toàn Màn Hình (F) */}
+                {/* 5. Nút Tràn Viền / Khử Viền Đen (Scan / Cover) */}
+                <button
+                  onClick={toggleFitMode}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: fitMode === 'cover' ? '#f59e0b' : '#ffffff',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: '4px',
+                    borderRadius: '4px',
+                    transition: 'transform 0.2s',
+                  }}
+                  onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.15)')}
+                  onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
+                  title={fitMode === 'cover' ? 'Chuyển về chuẩn gốc 100% (Contain)' : 'Tràn viền (Lấp đầy viền trên dưới)'}
+                >
+                  <Scan size={18} color={fitMode === 'cover' ? '#f59e0b' : '#ffffff'} />
+                </button>
+
+                {/* 6. Nút Toàn Màn Hình (F) */}
                 <button
                   onClick={toggleFullscreen}
                   style={{

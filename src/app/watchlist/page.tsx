@@ -1,69 +1,123 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useUser } from '@/context/UserContext';
-import { getAllMovies } from '@/data/movies';
+import { Movie } from '@/types/movie';
 import { MovieCard } from '@/components/MovieCard';
-import { Bookmark, Sparkles, Film } from 'lucide-react';
+import { Bookmark, Loader2 } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 
 export default function WatchlistPage() {
-  const { watchlist } = useUser();
-  const allMovies = getAllMovies();
+  const { watchlist, toggleWatchlist } = useUser();
+  const [savedMovies, setSavedMovies] = useState<Movie[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const savedMovies = allMovies.filter((m) => watchlist.includes(m.id));
+  useEffect(() => {
+    if (watchlist.length === 0) {
+      setSavedMovies([]);
+      setIsLoading(false);
+      return;
+    }
+
+    setIsLoading(true);
+
+    // Tải nhiều trang từ API để tìm đủ tất cả phim đã lưu
+    Promise.all([
+      fetch('/api/movies?category=all&page=1&limit=60').then(r => r.json()),
+      fetch('/api/movies?category=all&page=2&limit=60').then(r => r.json()),
+    ])
+      .then(([data1, data2]) => {
+        const allMovies: Movie[] = [
+          ...(data1?.movies || []),
+          ...(data2?.movies || []),
+        ];
+
+        // Loại bỏ trùng lặp
+        const uniqueMap = new Map<string, Movie>();
+        allMovies.forEach((m) => {
+          if (!uniqueMap.has(m.id)) uniqueMap.set(m.id, m);
+          if (!uniqueMap.has(m.slug)) uniqueMap.set(m.slug, m);
+        });
+
+        // Khớp với watchlist (có thể lưu bằng id hoặc slug)
+        const matched: Movie[] = [];
+        const seen = new Set<string>();
+
+        watchlist.forEach((savedKey) => {
+          const byId = uniqueMap.get(savedKey);
+          const bySlug = byId ?? [...uniqueMap.values()].find(m => m.slug === savedKey || m.id === savedKey);
+          const found = byId || bySlug;
+          if (found && !seen.has(found.id)) {
+            seen.add(found.id);
+            matched.push(found);
+          }
+        });
+
+        setSavedMovies(matched);
+      })
+      .catch(console.error)
+      .finally(() => setIsLoading(false));
+  }, [watchlist]);
 
   return (
     <div className="container" style={{ paddingTop: '40px', paddingBottom: '60px' }}>
+      {/* Header */}
       <div style={{
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        borderBottom: '1px solid var(--border-subtle)',
+        borderBottom: '1px solid rgba(255,255,255,0.08)',
         paddingBottom: '20px',
         marginBottom: '32px',
         flexWrap: 'wrap',
         gap: '12px',
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <div style={{
-            width: '36px',
-            height: '36px',
-            borderRadius: '9px',
+            width: '40px',
+            height: '40px',
+            borderRadius: '10px',
             background: 'linear-gradient(135deg, #f59e0b, #ef4444)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
+            boxShadow: '0 0 16px rgba(245,158,11,0.4)',
           }}>
-            <Bookmark size={20} color="#fff" fill="#fff" />
+            <Bookmark size={22} color="#fff" fill="#fff" />
           </div>
           <div>
-            <h1 style={{ fontSize: '22px', fontWeight: 900, color: '#fff', textTransform: 'uppercase' }}>
+            <h1 style={{ fontSize: '22px', fontWeight: 900, color: '#fff', textTransform: 'uppercase', letterSpacing: '-0.3px' }}>
               Thư Viện Phim Đã Lưu
             </h1>
             <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-              Danh sách các bộ phim bạn đã đánh dấu ({savedMovies.length} bộ phim)
+              {isLoading ? 'Đang tải...' : `${savedMovies.length} bộ phim trong thư viện của bạn`}
             </p>
           </div>
         </div>
       </div>
 
-      {savedMovies.length === 0 ? (
+      {/* Content */}
+      {isLoading ? (
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '80px 0', gap: '12px' }}>
+          <Loader2 size={28} color="#f59e0b" style={{ animation: 'spin 1s linear infinite' }} />
+          <span style={{ color: 'var(--text-muted)', fontSize: '14px' }}>Đang tải thư viện phim...</span>
+        </div>
+      ) : watchlist.length === 0 || savedMovies.length === 0 ? (
         <div style={{
           textAlign: 'center',
           padding: '80px 20px',
-          background: 'var(--bg-card)',
+          background: 'rgba(255,255,255,0.04)',
           borderRadius: 'var(--radius-xl)',
-          border: '1px dashed var(--border-subtle)',
+          border: '1px dashed rgba(255,255,255,0.1)',
         }}>
           <Bookmark size={48} color="var(--text-muted)" style={{ margin: '0 auto 16px auto', opacity: 0.5 }} />
           <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#fff', marginBottom: '8px' }}>
             Thư viện của bạn đang trống
           </h3>
-          <p style={{ fontSize: '14px', color: 'var(--text-muted)', marginBottom: '20px' }}>
-            Hãy bấm vào biểu tượng Bookmark trên poster để lưu lại những bộ phim yêu thích của bạn!
+          <p style={{ fontSize: '14px', color: 'var(--text-muted)', marginBottom: '20px', maxWidth: '380px', margin: '0 auto 20px' }}>
+            Nhấn vào biểu tượng <Bookmark size={14} style={{ display: 'inline', verticalAlign: 'middle' }} /> trên poster để lưu lại những bộ phim yêu thích!
           </p>
           <Link
             href="/"
@@ -73,10 +127,11 @@ export default function WatchlistPage() {
               gap: '6px',
               padding: '10px 24px',
               borderRadius: '999px',
-              background: '#06b6d4',
+              background: 'linear-gradient(135deg, #f59e0b, #d97706)',
               color: '#000',
               fontWeight: 800,
               fontSize: '13px',
+              textDecoration: 'none',
             }}
           >
             Khám Phá Phim Ngay

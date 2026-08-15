@@ -97,14 +97,34 @@ export const Header: React.FC = () => {
 
   const displayedGenres = activeCategory === 'hh3d' ? hh3dGenres : activeCategory === 'anime' ? animeGenres : [...hh3dGenres, ...animeGenres];
 
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 20);
+    };
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const shouldHaveBackground = isScrolled || pathname !== '/';
+
   return (
-    <header style={{
-      position: 'sticky',
+    <>
+      <header style={{
+      position: 'fixed',
       top: 0,
-      zIndex: 100,
-      backgroundColor: 'rgba(0, 0, 0, 0.95)',
-      backdropFilter: 'blur(20px)',
-      borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+      left: 0,
+      right: 0,
+      width: '100%',
+      zIndex: 1000,
+      backgroundColor: shouldHaveBackground ? 'rgba(8, 11, 18, 0.94)' : 'transparent',
+      backdropFilter: shouldHaveBackground ? 'blur(16px)' : 'none',
+      WebkitBackdropFilter: shouldHaveBackground ? 'blur(16px)' : 'none',
+      borderBottom: shouldHaveBackground ? '1px solid rgba(255, 255, 255, 0.08)' : 'none',
+      boxShadow: shouldHaveBackground ? '0 4px 20px rgba(0, 0, 0, 0.6)' : 'none',
+      transition: 'background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), backdrop-filter 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease',
     }}>
       <div className="container" style={{
         display: 'flex',
@@ -504,14 +524,15 @@ export const Header: React.FC = () => {
 
         {/* ================= RIGHT SECTION ================= */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          {/* Search Bar (Không Border) */}
+          {/* Search Bar (Đồng bộ Dark Glass) */}
           <div
             onClick={() => setIsSearchModalOpen(true)}
             style={{
               display: 'flex',
               alignItems: 'center',
               gap: '9px',
-              background: '#121212',
+              background: 'rgba(255, 255, 255, 0.08)',
+              backdropFilter: 'blur(10px)',
               border: 'none',
               borderRadius: '999px',
               padding: '8px 16px',
@@ -522,12 +543,12 @@ export const Header: React.FC = () => {
             }}
             className="header-search-bar"
             onMouseEnter={(e) => {
-              e.currentTarget.style.background = '#1a1a1a';
+              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)';
               const textSpan = e.currentTarget.querySelector('span');
               if (textSpan) textSpan.style.color = '#f59e0b';
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.background = '#121212';
+              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
               const textSpan = e.currentTarget.querySelector('span');
               if (textSpan) textSpan.style.color = 'var(--text-muted)';
             }}
@@ -536,7 +557,7 @@ export const Header: React.FC = () => {
             <span style={{ fontSize: '13px', color: 'var(--text-muted)', transition: 'color 0.2s' }}>Search...</span>
           </div>
 
-          {/* Icon Thư Viện Bookmark (Không Border) */}
+          {/* Icon Thư Viện Bookmark (Đồng bộ Dark Glass) */}
           <button
             onClick={() => {
               requireAuth(() => {
@@ -548,7 +569,8 @@ export const Header: React.FC = () => {
               width: '38px',
               height: '38px',
               borderRadius: '50%',
-              background: '#121212',
+              background: 'rgba(255, 255, 255, 0.08)',
+              backdropFilter: 'blur(10px)',
               border: 'none',
               boxShadow: '0 2px 10px rgba(0, 0, 0, 0.4)',
               display: 'flex',
@@ -557,6 +579,13 @@ export const Header: React.FC = () => {
               position: 'relative',
               flexShrink: 0,
               cursor: 'pointer',
+              transition: 'all 0.2s',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
             }}
             title="Thư viện phim đã lưu"
           >
@@ -583,7 +612,7 @@ export const Header: React.FC = () => {
             )}
           </button>
 
-          {/* Nút Điểm Danh (Không Border) */}
+          {/* Nút Điểm Danh (Đồng bộ Dark Glass) */}
           <button
             onClick={checkInToday}
             disabled={isCheckedIn}
@@ -592,20 +621,30 @@ export const Header: React.FC = () => {
               width: '38px',
               height: '38px',
               borderRadius: '50%',
-              background: isCheckedIn ? 'rgba(255, 255, 255, 0.06)' : '#121212',
+              background: 'rgba(255, 255, 255, 0.08)',
+              backdropFilter: 'blur(10px)',
               border: 'none',
               boxShadow: '0 2px 10px rgba(0, 0, 0, 0.4)',
-              color: '#cbd5e1',
+              color: isCheckedIn ? '#34d399' : '#cbd5e1',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               position: 'relative',
               flexShrink: 0,
-              cursor: 'pointer',
+              cursor: isCheckedIn ? 'default' : 'pointer',
+              transition: 'all 0.2s',
             }}
-            title={isCheckedIn ? 'Hôm nay đã điểm danh' : 'Điểm danh nhận +50 Tu Vi EXP'}
+            onMouseEnter={(e) => {
+              if (!isCheckedIn) {
+                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)';
+              }
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
+            }}
+            title={isCheckedIn ? 'Hôm nay đã điểm danh (+50 EXP)' : 'Điểm danh nhận +50 Tu Vi EXP'}
           >
-            <CalendarCheck size={16} color="#cbd5e1" />
+            <CalendarCheck size={16} color={isCheckedIn ? '#34d399' : '#cbd5e1'} />
             {!isCheckedIn && (
               <span style={{
                 position: 'absolute',
@@ -664,7 +703,8 @@ export const Header: React.FC = () => {
                   display: 'flex',
                   alignItems: 'center',
                   gap: '8px',
-                  background: '#121212',
+                  background: 'rgba(255, 255, 255, 0.08)',
+                  backdropFilter: 'blur(10px)',
                   border: 'none',
                   boxShadow: '0 2px 10px rgba(0, 0, 0, 0.4)',
                   borderRadius: '999px',
@@ -675,12 +715,12 @@ export const Header: React.FC = () => {
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.transform = 'translateY(-1px)';
-                  e.currentTarget.style.background = '#1a1a1a';
+                  e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)';
                   e.currentTarget.style.boxShadow = '0 4px 14px rgba(0, 0, 0, 0.6)';
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.transform = 'translateY(0)';
-                  e.currentTarget.style.background = '#121212';
+                  e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
                   e.currentTarget.style.boxShadow = '0 2px 10px rgba(0, 0, 0, 0.4)';
                 }}
               >
@@ -1266,5 +1306,9 @@ export const Header: React.FC = () => {
         </>
       )}
     </header>
-  );
+    {pathname !== '/' && (
+      <div style={{ height: '74px', width: '100%', flexShrink: 0 }} aria-hidden="true" />
+    )}
+  </>
+);
 };

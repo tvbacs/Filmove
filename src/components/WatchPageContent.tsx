@@ -22,6 +22,27 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
   nextEpisode,
 }) => {
   const [isTheaterMode, setIsTheaterMode] = useState(false);
+  const movieHasTM = Boolean(movie.hasThuyetMinh ?? movie.episodes.some((e) => e.hasThuyetMinh));
+  const epHasTM = Boolean(currentEp.hasThuyetMinh);
+
+  const [audioMode, setAudioMode] = useState<'thuyet-minh' | 'vietsub'>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('filmove_audio_mode');
+      if (saved === 'thuyet-minh' && movieHasTM) return 'thuyet-minh';
+    }
+    return movieHasTM ? 'thuyet-minh' : 'vietsub';
+  });
+
+  // Tự động fallback về Vietsub nếu tập hiện tại không có Thuyết Minh
+  const effectiveAudioMode = (audioMode === 'thuyet-minh' && !epHasTM) ? 'vietsub' : audioMode;
+
+  // Lấy danh sách nguồn phát khớp chính xác với chế độ Thuyết Minh / Vietsub đang chọn
+  const activeSources = React.useMemo(() => {
+    if (!currentEp || !currentEp.sources || currentEp.sources.length === 0) return [];
+    const matched = currentEp.sources.filter((s) => s.audioMode === effectiveAudioMode);
+    if (matched.length > 0) return matched;
+    return currentEp.sources;
+  }, [currentEp, effectiveAudioMode]);
 
   return (
     <div className="container" style={{ paddingTop: '24px', paddingBottom: '60px' }}>
@@ -72,6 +93,7 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
               movieTitle={movie.title}
               posterUrl={movie.posterUrl}
               episode={currentEp}
+              sources={activeSources}
               hasNextEpisode={!!nextEpisode}
               isTheaterMode={isTheaterMode}
               onToggleTheaterMode={() => setIsTheaterMode(false)}
@@ -97,6 +119,10 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
                   episodes={movie.episodes}
                   currentEpisodeNumber={episodeNumber}
                   category={movie.category}
+                  hasThuyetMinh={movieHasTM}
+                  hasVietsub={movie.hasVietsub}
+                  activeMode={audioMode}
+                  onModeChange={setAudioMode}
                 />
               </div>
             </div>
@@ -116,6 +142,7 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
               movieTitle={movie.title}
               posterUrl={movie.posterUrl}
               episode={currentEp}
+              sources={activeSources}
               hasNextEpisode={!!nextEpisode}
               isTheaterMode={isTheaterMode}
               onToggleTheaterMode={() => setIsTheaterMode(true)}
@@ -137,6 +164,10 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
                 episodes={movie.episodes}
                 currentEpisodeNumber={episodeNumber}
                 category={movie.category}
+                hasThuyetMinh={movieHasTM}
+                hasVietsub={movie.hasVietsub}
+                activeMode={audioMode}
+                onModeChange={setAudioMode}
               />
             </div>
           </div>

@@ -219,6 +219,14 @@ export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> 
 
     episodesGroup.forEach((server) => {
       const serverName = server.server_name || 'Vietsub';
+      const sNameLower = serverName.toLowerCase();
+      const isThuyetMinh = sNameLower.includes('thuyết minh') || sNameLower.includes('thuyet minh');
+      const isLongTieng = sNameLower.includes('lồng tiếng') || sNameLower.includes('long tieng');
+      const audioMode: 'thuyet-minh' | 'long-tieng' | 'vietsub' = isThuyetMinh
+        ? 'thuyet-minh'
+        : isLongTieng
+        ? 'long-tieng'
+        : 'vietsub';
 
       server.server_data?.forEach((ep, epIdx) => {
         const epNum = parseInt(ep.name.replace(/\D/g, '') || `${epIdx + 1}`, 10) || (epIdx + 1);
@@ -231,20 +239,25 @@ export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> 
         const qualityStr = `${movieData.quality || ''} ${movieData.name || ''} ${ep.filename || ''}`.toUpperCase();
         const has4K = qualityStr.includes('4K') || qualityStr.includes('UHD') || qualityStr.includes('2160');
 
+        const prefix = audioMode === 'thuyet-minh' ? 'tm' : audioMode === 'long-tieng' ? 'lt' : 'vs';
+        const labelPrefix = audioMode === 'thuyet-minh' ? 'Thuyết Minh' : audioMode === 'long-tieng' ? 'Lồng Tiếng' : 'Vietsub';
+
         const sourcesList: EpisodeSource[] = [
           {
-            serverId: `1080p-v1-${epNum}`,
-            serverName: '1080P V1',
+            serverId: `${prefix}-1080p-v1-${epNum}`,
+            serverName: `${labelPrefix} 1080P V1`,
             type: 'hls',
             quality: '1080p',
             streamUrl: primaryUrl,
+            audioMode: audioMode,
           },
           {
-            serverId: `1080p-v2-${epNum}`,
-            serverName: '1080P V2',
+            serverId: `${prefix}-1080p-v2-${epNum}`,
+            serverName: `${labelPrefix} 1080P V2`,
             type: 'hls',
             quality: '1080p',
             streamUrl: backupUrl || primaryUrl,
+            audioMode: audioMode,
           },
         ];
 
@@ -252,24 +265,29 @@ export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> 
         if (has4K) {
           sourcesList.push(
             {
-              serverId: `4k-v1-${epNum}`,
-              serverName: '4K V1',
+              serverId: `${prefix}-4k-v1-${epNum}`,
+              serverName: `${labelPrefix} 4K V1`,
               type: 'hls',
               quality: '4K',
               streamUrl: primaryUrl,
+              audioMode: audioMode,
             },
             {
-              serverId: `4k-v2-${epNum}`,
-              serverName: '4K V2',
+              serverId: `${prefix}-4k-v2-${epNum}`,
+              serverName: `${labelPrefix} 4K V2`,
               type: 'hls',
               quality: '4K',
               streamUrl: backupUrl || primaryUrl,
+              audioMode: audioMode,
             }
           );
         }
 
         if (existing) {
-          // Keep existing sources
+          existing.sources.push(...sourcesList);
+          if (isThuyetMinh) existing.hasThuyetMinh = true;
+          if (isLongTieng) existing.hasLongTieng = true;
+          if (!isThuyetMinh && !isLongTieng) existing.hasVietsub = true;
         } else {
           formattedEpisodes.push({
             id: `ep-${slug}-${epNum}`,
@@ -278,6 +296,9 @@ export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> 
             videoUrl: primaryUrl,
             durationSeconds: 1440,
             sources: sourcesList,
+            hasThuyetMinh: isThuyetMinh,
+            hasLongTieng: isLongTieng,
+            hasVietsub: !isThuyetMinh && !isLongTieng,
           });
         }
       });
@@ -292,13 +313,16 @@ export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> 
         title: `Tập 1: ${movieData.name}`,
         videoUrl: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
         durationSeconds: 1440,
+        hasVietsub: true,
+        hasThuyetMinh: false,
         sources: [
           {
-            serverId: 'sv-default',
-            serverName: 'Server Mặc Định',
+            serverId: 'vs-default',
+            serverName: 'Vietsub (Server Mặc Định)',
             type: 'hls',
             quality: '1080p',
             streamUrl: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
+            audioMode: 'vietsub',
           },
         ],
       });
@@ -306,6 +330,10 @@ export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> 
 
     const parsedTotal = parseInt(String(movieData.episode_total || '').replace(/\D/g, '') || '0', 10);
     const parsedCurrent = parseInt(String(movieData.episode_current || '').replace(/\D/g, '') || '0', 10);
+
+    const hasAnyThuyetMinh = formattedEpisodes.some((e) => e.hasThuyetMinh);
+    const hasAnyVietsub = formattedEpisodes.some((e) => e.hasVietsub);
+    const hasAnyLongTieng = formattedEpisodes.some((e) => e.hasLongTieng);
 
     return {
       id: movieData._id || `api-${movieData.slug}`,
@@ -330,6 +358,9 @@ export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> 
       studio: detectedCat === 'hh3d' ? 'Tencent Video / Bilibili / Xuanji' : 'ufotable / MAPPA / Toei Animation',
       trailerUrl: formattedEpisodes[0]?.videoUrl || 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
       seasons: getSeasonsForMovie(movieData.slug, movieData.name),
+      hasThuyetMinh: hasAnyThuyetMinh,
+      hasVietsub: hasAnyVietsub,
+      hasLongTieng: hasAnyLongTieng,
       episodes: formattedEpisodes.length > 0 ? formattedEpisodes : (localMovie?.episodes || []),
     };
   } catch (error) {
