@@ -470,9 +470,12 @@ input, textarea, select {
     position: static !important;
   }
 
-  /* Hero minHeight nhỏ hơn */
+  /* Hero minHeight nhỏ hơn & ẩn mô tả */
   .hero-section {
     min-height: 420px !important;
+  }
+  .hero-movie-overview {
+    display: none !important;
   }
 
   /* Video player: đảm bảo aspect ratio */

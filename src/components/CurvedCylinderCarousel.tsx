@@ -250,19 +250,22 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
             )}
           </div>
 
-          {/* 2 Lines Overview (Tối đa đúng 2 dòng) */}
-          <p style={{
-            fontSize: '14px',
-            color: '#cbd5e1',
-            lineHeight: 1.55,
-            marginBottom: '20px',
-            display: '-webkit-box',
-            WebkitLineClamp: 2,
-            WebkitBoxOrient: 'vertical',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            textShadow: '0 2px 8px rgba(0,0,0,0.8)',
-          }}>
+          {/* 2 Lines Overview (Tối đa đúng 2 dòng, ẩn trên mobile) */}
+          <p 
+            className="hero-movie-overview"
+            style={{
+              fontSize: '14px',
+              color: '#cbd5e1',
+              lineHeight: 1.55,
+              marginBottom: '20px',
+              display: '-webkit-box',
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: 'vertical',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              textShadow: '0 2px 8px rgba(0,0,0,0.8)',
+            }}
+          >
             {activeMovie.overview}
           </p>
 
