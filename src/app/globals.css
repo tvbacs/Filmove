@@ -1110,27 +1110,38 @@ input, textarea, select {
   color: #f59e0b !important;
 }
 
-/* Skeleton Loading Shimmer Animation (Chuẩn xám trắng sang trọng, lướt sóng mượt mà 60fps) */
+/* Skeleton Loading Shimmer Animation - màu xám bạc đủ sáng, lướt sóng mượt */
 @keyframes shimmer {
   0% {
-    background-position: -200% 0;
+    background-position: 200% 0;
   }
   100% {
-    background-position: 200% 0;
+    background-position: -200% 0;
   }
 }
 
 .skeleton-shimmer {
   background: linear-gradient(
     90deg,
-    #1e1e24 0%,
-    #1e1e24 20%,
-    #383846 50%,
-    #1e1e24 80%,
-    #1e1e24 100%
+    #2a2a33 0%,
+    #2a2a33 20%,
+    #50505f 50%,
+    #2a2a33 80%,
+    #2a2a33 100%
   ) !important;
-  background-color: #1e1e24 !important;
+  background-color: #2a2a33 !important;
   background-size: 200% 100% !important;
   animation: shimmer 1.5s infinite ease-in-out !important;
   border-radius: 8px;
+}
+
+/* Ẩn cột cards 3D bên phải trên mobile */
+.desktop-only-hero-cards {
+  display: flex;
+}
+
+@media (max-width: 768px) {
+  .desktop-only-hero-cards {
+    display: none !important;
+  }
 }

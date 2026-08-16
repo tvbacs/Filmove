@@ -110,11 +110,13 @@ export default function HomePage() {
 
   return (
     <div>
-      {/* 1. 3D Curved Cylinder Carousel (Luôn chuẩn xác 10 phim) */}
-      <CurvedCylinderCarousel
-        movies={carouselMovies}
-        isLoading={isCarouselLoading && carouselMovies.length === 0}
-      />
+      {/* 1. 3D Curved Cylinder Carousel - wrapper cố định chiều cao để tránh layout shift */}
+      <div style={{ minHeight: '680px', position: 'relative' }}>
+        <CurvedCylinderCarousel
+          movies={carouselMovies}
+          isLoading={isCarouselLoading && carouselMovies.length === 0}
+        />
+      </div>
 
       <div className="container" style={{ marginTop: '32px' }}>
         
