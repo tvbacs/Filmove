@@ -252,7 +252,7 @@ export const MOVIES_DATABASE: Movie[] = [
     id: 'hh3d-07',
     title: 'Đấu La Đại Lục 2: Tuyệt Thế Đường Môn',
     originalTitle: 'Soul Land Season 2: Peerless Tang Clan',
-    slug: 'dau-la-dai-luc-2',
+    slug: 'dau-la-dai-luc-2-tuyet-the-duong-mon',
     category: 'hh3d',
     genres: ['Huyền Huyễn', 'Hành Động', 'Niên Phiên'],
     type: 'series',

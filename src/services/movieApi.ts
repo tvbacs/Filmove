@@ -318,20 +318,37 @@ export async function fetchRealMoviesList(
   }, 900);
 }
 
+const SLUG_ALIASES: Record<string, string> = {
+  'dau-la-dai-luc-2': 'dau-la-dai-luc-2-tuyet-the-duong-mon',
+  'solo-leveling': 'thang-cap-mot-minh-phan-2',
+  'one-piece-egghead': 'dao-hai-tac',
+  'jujutsu-kaisen-season-2': 'chu-thuat-hoi-chien-phan-2',
+  'sousou-no-frieren': 'frieren-phap-su-tien-tang-phan-1',
+  'kimetsu-no-yaiba-hashira-training': 'thanh-guom-diet-quy-phan-4-lang-tho-ren',
+  'tensura-season-3': 'luc-do-toi-da-chuyen-sinh-thanh-slime-phan-4',
+  'bleach-thousand-year-blood-war': 'bleach-huyet-chien-ngan-nam-kiep-nan',
+  'mushoku-tensei-season-2': 'that-nghiep-chuyen-sinh-phan-2',
+  'chainsaw-man': 'tho-san-quy-2022',
+  'dandadan': 'dan-da-dan-phan-1',
+  'tram-than-pham-tran-than-minh': 'tram-than-pham-tran-than-vuc-phan-2',
+  'dai-chua-te': 'dai-chua-te-3d',
+};
+
 /**
  * Fetch detailed movie with all episodes and real m3u8 HLS streams
  */
 export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> {
-  const cacheKey = `movie_detail:${slug}`;
+  const targetSlug = SLUG_ALIASES[slug] || slug;
+  const cacheKey = `movie_detail:${targetSlug}`;
 
   return cacheOrFetch(cacheKey, async () => {
-    const localMovie = getMovieBySlug(slug);
+    const localMovie = getMovieBySlug(targetSlug) || getMovieBySlug(slug);
 
     try {
       // 1. Fetch từ PhimAPI chính với timeout 3s (cực nhanh: ~200ms)
       let data: any = null;
       try {
-        const phimApiRes = await fetch(`${API_BASE_URL}/phim/${slug}`, {
+        const phimApiRes = await fetch(`${API_BASE_URL}/phim/${targetSlug}`, {
           next: { revalidate: 1800 },
           signal: AbortSignal.timeout(3000),
         });
@@ -339,14 +356,14 @@ export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> 
           data = await phimApiRes.json();
         }
       } catch (err) {
-        console.warn(`PhimAPI fetch failed for ${slug}:`, err);
+        console.warn(`PhimAPI fetch failed for ${targetSlug}:`, err);
       }
 
       // 2. Nếu PhimAPI không có dữ liệu, thử fallback sang OPhim với timeout 2.5s
       let ophimData: any = null;
       if (!data?.movie) {
         try {
-          const ophimRes = await fetch(`https://ophim1.com/phim/${slug}`, {
+          const ophimRes = await fetch(`https://ophim1.com/phim/${targetSlug}`, {
             next: { revalidate: 1800 },
             signal: AbortSignal.timeout(2500),
           });
@@ -354,7 +371,7 @@ export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> 
             ophimData = await ophimRes.json();
           }
         } catch (err) {
-          console.warn(`OPhim fallback failed for ${slug}:`, err);
+          console.warn(`OPhim fallback failed for ${targetSlug}:`, err);
         }
       }
 
