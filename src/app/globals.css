@@ -548,17 +548,20 @@ input, textarea, select {
   }
   .carousel-hero-info {
     padding-top: 0 !important;
-    max-width: 100% !important;
+    max-width: 78% !important;
+    width: 78% !important;
   }
   .carousel-hero-title {
     font-size: 20px !important;
     line-height: 1.2 !important;
     margin-bottom: 6px !important;
+    max-width: 100% !important;
   }
   .carousel-hero-meta {
     margin-bottom: 8px !important;
     gap: 6px !important;
     font-size: 11px !important;
+    max-width: 100% !important;
   }
   .hero-movie-overview {
     display: -webkit-box !important;
