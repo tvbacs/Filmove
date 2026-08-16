@@ -211,20 +211,17 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie }) => {
       </div>
 
       {/* Info Body */}
-      <div style={{ padding: '12px', display: 'flex', flexDirection: 'column', gap: '4px', flex: 1, justifyContent: 'space-between' }}>
+      <div style={{ padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: '3px', flex: 1, justifyContent: 'space-between' }}>
         <div>
           <Link href={`/movie/${movie.slug}`}>
             <h3 style={{
-              fontSize: '14px',
+              fontSize: '13px',
               fontWeight: 800,
               color: '#fff',
               lineHeight: 1.35,
-              display: '-webkit-box',
-              WebkitLineClamp: 2,
-              WebkitBoxOrient: 'vertical',
+              whiteSpace: 'nowrap',
               overflow: 'hidden',
               textOverflow: 'ellipsis',
-              minHeight: '38px',
               transition: 'color 0.2s',
             }}
             onMouseEnter={(e) => (e.currentTarget.style.color = '#f59e0b')}
