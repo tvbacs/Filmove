@@ -104,11 +104,13 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
       {/* 1. CHỌN GIỮA [ THUYẾT MINH ] VÀ [ VIETSUB ] (CHỈ HIỂN THỊ KHI PHIM CÓ BẢN THUYẾT MINH) */}
       {movieHasTM && (
         <div style={{
-          display: 'flex',
-          gap: '8px',
+          display: 'inline-flex',
+          background: 'rgba(0, 0, 0, 0.4)',
+          borderRadius: '999px',
+          padding: '4px',
+          gap: '4px',
           marginBottom: '18px',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-          paddingBottom: '2px',
+          border: 'none',
         }}>
           {/* Tab Thuyết Minh / Lồng Tiếng */}
           <button
@@ -116,18 +118,15 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '6px',
-              padding: '8px 18px',
-              fontSize: '14px',
+              padding: '6px 16px',
+              fontSize: '13px',
               fontWeight: 800,
-              color: currentMode === 'thuyet-minh' ? '#fff' : 'var(--text-muted)',
-              background: currentMode === 'thuyet-minh' ? '#222838' : 'transparent',
-              borderBottom: currentMode === 'thuyet-minh' ? '2.5px solid #f59e0b' : '2.5px solid transparent',
-              borderTop: 'none',
-              borderLeft: 'none',
-              borderRight: 'none',
-              borderRadius: '6px 6px 0 0',
+              color: currentMode === 'thuyet-minh' ? '#000000' : '#94a3b8',
+              background: currentMode === 'thuyet-minh' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'transparent',
+              border: 'none',
+              borderRadius: '999px',
               cursor: 'pointer',
+              boxShadow: currentMode === 'thuyet-minh' ? '0 2px 10px rgba(245, 158, 11, 0.4)' : 'none',
               transition: 'all 0.2s',
             }}
           >
@@ -138,17 +137,15 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
           <button
             onClick={() => handleModeChange('vietsub')}
             style={{
-              padding: '8px 18px',
-              fontSize: '14px',
+              padding: '6px 16px',
+              fontSize: '13px',
               fontWeight: 800,
-              color: currentMode === 'vietsub' ? '#fff' : 'var(--text-muted)',
-              background: currentMode === 'vietsub' ? '#222838' : 'transparent',
-              borderBottom: currentMode === 'vietsub' ? '2.5px solid #f59e0b' : '2.5px solid transparent',
-              borderTop: 'none',
-              borderLeft: 'none',
-              borderRight: 'none',
-              borderRadius: '6px 6px 0 0',
+              color: currentMode === 'vietsub' ? '#000000' : '#94a3b8',
+              background: currentMode === 'vietsub' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'transparent',
+              border: 'none',
+              borderRadius: '999px',
               cursor: 'pointer',
+              boxShadow: currentMode === 'vietsub' ? '0 2px 10px rgba(245, 158, 11, 0.4)' : 'none',
               transition: 'all 0.2s',
             }}
           >

@@ -713,13 +713,13 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           position: 'relative',
           zIndex: isLightsOff ? 9995 : (isFullscreen ? 1000 : 1),
           width: '100%',
-          backgroundColor: '#000',
-          borderRadius: isFullscreen ? 0 : 'var(--radius-lg)',
+          backgroundColor: '#000000',
+          borderRadius: isFullscreen ? 0 : '14px',
           overflow: 'hidden',
           border: 'none',
           boxShadow: isLightsOff 
             ? '0 0 100px rgba(0, 0, 0, 1), 0 0 50px rgba(245, 158, 11, 0.35)' 
-            : '0 12px 36px rgba(0, 0, 0, 0.7)',
+            : '0 24px 64px -12px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(255, 255, 255, 0.08)',
           aspectRatio: theaterActive ? '21/9' : '16/9',
           maxHeight: theaterActive ? 'calc(100vh - 180px)' : 'none',
           minHeight: theaterActive ? '440px' : 'auto',
@@ -758,29 +758,27 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           playsInline
         />
 
-        {/* Buffering & Loading Spinner (Khi mạng lag / Đang tải dữ liệu) */}
+        {/* Buffering & Loading Spinner (Khi mạng lag) */}
         {isBuffering && (
           <div
             style={{
               position: 'absolute',
               inset: 0,
-              background: 'rgba(0, 0, 0, 0.5)',
-              backdropFilter: 'blur(4px)',
+              background: 'rgba(0, 0, 0, 0.45)',
+              backdropFilter: 'blur(3px)',
               display: 'flex',
-              flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
               zIndex: 15,
               pointerEvents: 'none',
               animation: 'fadeIn 0.2s ease-out',
-              gap: '14px',
             }}
           >
-            {/* Dual Ring Glowing Spinner */}
+            {/* Dual Ring Glowing Spinner (Không kèm text) */}
             <div
               style={{
-                width: '54px',
-                height: '54px',
+                width: '50px',
+                height: '50px',
                 borderRadius: '50%',
                 border: '3px solid rgba(245, 158, 11, 0.2)',
                 borderTopColor: '#f59e0b',
@@ -789,21 +787,6 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 boxShadow: '0 0 25px rgba(245, 158, 11, 0.5)',
               }}
             />
-            <div
-              style={{
-                fontSize: '12px',
-                fontWeight: 800,
-                color: '#ffffff',
-                background: 'rgba(0, 0, 0, 0.8)',
-                padding: '5px 14px',
-                borderRadius: '999px',
-                letterSpacing: '0.3px',
-                backdropFilter: 'blur(8px)',
-                boxShadow: '0 2px 12px rgba(0, 0, 0, 0.6)',
-              }}
-            >
-              Đang tải dữ liệu...
-            </div>
           </div>
         )}
 
@@ -1308,7 +1291,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           padding: '8px 12px',
           background: '#121212',
           borderRadius: '8px',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
+          border: 'none',
+          boxShadow: '0 4px 16px rgba(0, 0, 0, 0.4)',
           display: 'flex',
           alignItems: 'center',
           gap: '10px',
