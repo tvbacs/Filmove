@@ -345,6 +345,30 @@ input, textarea, select {
   to { transform: scale(1); opacity: 1; }
 }
 
+@keyframes slideInRight {
+  from {
+    transform: translateX(110%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.resume-watch-toast-container {
+  max-width: 420px;
+}
+
+@media (max-width: 768px) {
+  .resume-watch-toast-container {
+    top: 68px !important;
+    left: 12px !important;
+    right: 12px !important;
+    max-width: calc(100vw - 24px) !important;
+  }
+}
+
 /* Responsive Grid Helpers */
 @media (max-width: 1024px) {
   .detail-layout {

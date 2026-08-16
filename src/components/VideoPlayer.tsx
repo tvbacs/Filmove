@@ -58,7 +58,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const playerContainerRef = useRef<HTMLDivElement>(null);
   const hlsRef = useRef<Hls | null>(null);
 
-  const { saveWatchProgress, addCultivationExp, showToast, watchHistory } = useUser();
+  const { saveWatchProgress, addCultivationExp, showToast, watchHistory, triggerResumeToast } = useUser();
 
   // Nguồn phát thực tế của tập phim từ API
   const availableSources: EpisodeSource[] = (sources && sources.length > 0)
@@ -211,6 +211,47 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       setResumePrompt(null);
     }
   }, [movieSlug, episode?.episodeNumber]);
+
+  // Theo dõi phiên xem phim để lưu và đẩy thông báo Resume Toast khi người dùng thoát ra ngoài
+  const watchSessionRef = useRef({
+    movieSlug,
+    movieTitle,
+    posterUrl,
+    episodeNumber: episode?.episodeNumber || 1,
+    currentTime: 0,
+    duration: 0,
+  });
+
+  useEffect(() => {
+    watchSessionRef.current = {
+      movieSlug,
+      movieTitle,
+      posterUrl,
+      episodeNumber: episode?.episodeNumber || 1,
+      currentTime,
+      duration,
+    };
+  }, [movieSlug, movieTitle, posterUrl, episode?.episodeNumber, currentTime, duration]);
+
+  useEffect(() => {
+    return () => {
+      const s = watchSessionRef.current;
+      if (s.movieSlug && s.episodeNumber && s.currentTime > 8 && (!s.duration || s.currentTime < s.duration - 15)) {
+        const item = {
+          movieId: s.movieSlug,
+          movieSlug: s.movieSlug,
+          movieTitle: s.movieTitle,
+          posterUrl: s.posterUrl,
+          episodeNumber: s.episodeNumber,
+          currentTimeSeconds: Math.floor(s.currentTime),
+          durationSeconds: Math.floor(s.duration),
+          lastWatchedAt: new Date().toISOString(),
+        };
+        saveWatchProgress(item);
+        triggerResumeToast(item);
+      }
+    };
+  }, [saveWatchProgress, triggerResumeToast]);
 
   useEffect(() => {
     if (availableSources && availableSources[0]) {

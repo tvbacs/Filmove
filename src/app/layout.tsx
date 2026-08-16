@@ -8,6 +8,7 @@ import { AvatarFrameModal } from '@/components/AvatarFrameModal';
 import { SearchModal } from '@/components/SearchModal';
 import { AuthModal } from '@/components/AuthModal';
 import { ToastNotifier } from '@/components/ToastNotifier';
+import { ResumeWatchToast } from '@/components/ResumeWatchToast';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://filmove.vercel.app'),
@@ -70,6 +71,7 @@ export default function RootLayout({
           <SearchModal />
           <AuthModal />
           <ToastNotifier />
+          <ResumeWatchToast />
         </UserProvider>
       </body>
     </html>

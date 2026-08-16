@@ -52,6 +52,9 @@ interface UserContextType {
   clearAllHistory: () => void;
   toastMessage: string | null;
   showToast: (msg: string) => void;
+  resumeToastItem: WatchHistoryItem | null;
+  setResumeToastItem: (item: WatchHistoryItem | null) => void;
+  triggerResumeToast: (item: WatchHistoryItem) => void;
 }
 
 const DEFAULT_USER: UserProfile = {
@@ -82,6 +85,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [resumeToastItem, setResumeToastItem] = useState<WatchHistoryItem | null>(null);
 
   // Load user data from localStorage on mount & listen to Supabase auth session
   useEffect(() => {
@@ -111,7 +115,12 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
             if (savedWatchlist) setWatchlist(JSON.parse(savedWatchlist));
 
             const savedHistory = localStorage.getItem('filmove_watch_history');
-            if (savedHistory) setWatchHistory(JSON.parse(savedHistory));
+            if (savedHistory) {
+              const parsed = JSON.parse(savedHistory);
+              if (Array.isArray(parsed)) {
+                setWatchHistory(parsed.sort((a, b) => new Date(b.lastWatchedAt || 0).getTime() - new Date(a.lastWatchedAt || 0).getTime()));
+              }
+            }
           } else {
             // Xóa sạch dữ liệu mẫu, đưa về trạng thái chưa đăng nhập
             setIsLoggedIn(false);
@@ -222,9 +231,10 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         localStorage.setItem('filmove_user_profile', JSON.stringify(profile));
 
         const hist = await fetchWatchHistoryFromDb(user.id);
-        if (hist && hist.length > 0) {
-          setWatchHistory(hist);
-          localStorage.setItem('filmove_watch_history', JSON.stringify(hist));
+        if (hist) {
+          const sorted = hist.sort((a, b) => new Date(b.lastWatchedAt || 0).getTime() - new Date(a.lastWatchedAt || 0).getTime());
+          setWatchHistory(sorted);
+          localStorage.setItem('filmove_watch_history', JSON.stringify(sorted));
         }
       };
 
@@ -611,16 +621,24 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const saveWatchProgress = (item: WatchHistoryItem) => {
     setWatchHistory((prev) => {
+      const now = item.lastWatchedAt || new Date().toISOString();
+      const updatedItem = { ...item, lastWatchedAt: now };
       const filtered = prev.filter(
-        (h) => !(h.movieSlug === item.movieSlug && h.episodeNumber === item.episodeNumber)
+        (h) => !(h.movieSlug === updatedItem.movieSlug && h.episodeNumber === updatedItem.episodeNumber)
       );
-      const updated = [item, ...filtered].slice(0, 30);
+      const updated = [updatedItem, ...filtered]
+        .sort((a, b) => new Date(b.lastWatchedAt || 0).getTime() - new Date(a.lastWatchedAt || 0).getTime())
+        .slice(0, 30);
       localStorage.setItem('filmove_watch_history', JSON.stringify(updated));
       if (currentUserId) {
-        saveWatchHistoryToDb(currentUserId, item);
+        saveWatchHistoryToDb(currentUserId, updatedItem);
       }
       return updated;
     });
+  };
+
+  const triggerResumeToast = (item: WatchHistoryItem) => {
+    setResumeToastItem(item);
   };
 
   const removeHistoryItem = (movieSlug: string, episodeNumber?: number) => {
@@ -767,6 +785,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         logoutUser,
         toastMessage,
         showToast,
+        resumeToastItem,
+        setResumeToastItem,
+        triggerResumeToast,
       }}
     >
       {children}
