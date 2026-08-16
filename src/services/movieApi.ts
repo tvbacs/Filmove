@@ -348,16 +348,25 @@ export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> 
             realQuality = '1080p';
           }
 
-          const prefix = audioMode === 'thuyet-minh' ? 'tm' : audioMode === 'long-tieng' ? 'lt' : 'vs';
-          const labelPrefix = audioMode === 'thuyet-minh' ? 'Thuyết Minh' : audioMode === 'long-tieng' ? 'Lồng Tiếng' : 'Vietsub';
+          let cleanServerLabel = '';
+          if (isThuyetMinh) {
+            cleanServerLabel = `Server Thuyết Minh ${sIdx > 0 ? `#${sIdx + 1}` : ''}`;
+          } else if (isLongTieng) {
+            cleanServerLabel = `Server Lồng Tiếng ${sIdx > 0 ? `#${sIdx + 1}` : ''}`;
+          } else if (server.server_name?.includes('OPhim')) {
+            cleanServerLabel = `Server VIP 1 (OPhim)`;
+          } else {
+            cleanServerLabel = `Server VIP ${sIdx + 1} (${realQuality.toUpperCase()})`;
+          }
 
+          const prefix = audioMode === 'thuyet-minh' ? 'tm' : audioMode === 'long-tieng' ? 'lt' : 'vs';
           const sourcesList: EpisodeSource[] = [];
 
           // 1. Luồng chính HLS (nếu API có link_m3u8)
           if (ep.link_m3u8) {
             sourcesList.push({
               serverId: `${prefix}-${sIdx}-hls`,
-              serverName: `${labelPrefix} (${server.server_name || 'Server VIP'} - ${realQuality.toUpperCase()})`,
+              serverName: cleanServerLabel,
               type: 'hls',
               quality: realQuality,
               streamUrl: ep.link_m3u8,
@@ -370,7 +379,7 @@ export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> 
           if (ep.link_embed && ep.link_embed !== ep.link_m3u8) {
             sourcesList.push({
               serverId: `${prefix}-${sIdx}-embed`,
-              serverName: `${labelPrefix} (Dự Phòng - ${realQuality.toUpperCase()})`,
+              serverName: `${cleanServerLabel} (Dự Phòng)`,
               type: 'hls',
               quality: realQuality,
               streamUrl: ep.link_embed,
@@ -383,7 +392,7 @@ export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> 
             const fallbackUrl = ep.link_m3u8 || ep.link_embed || '';
             sourcesList.push({
               serverId: `${prefix}-${sIdx}-default`,
-              serverName: `${labelPrefix} (${realQuality.toUpperCase()})`,
+              serverName: cleanServerLabel,
               type: 'hls',
               quality: realQuality,
               streamUrl: fallbackUrl,

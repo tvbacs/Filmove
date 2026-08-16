@@ -1371,6 +1371,79 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           </div>
         </div>
       </div>
+
+      {/* KHỐI ĐỔI SERVER PHÁT (HIỂN THỊ BÊN NGOÀI CHO NGƯỜI DÙNG DỄ DÀNG CHUYỂN SERVER) */}
+      {availableSources && availableSources.length > 1 && (
+        <div style={{
+          marginTop: '12px',
+          padding: '10px 16px',
+          background: '#121212',
+          borderRadius: '10px',
+          border: '1px solid rgba(255, 255, 255, 0.08)',
+          boxShadow: '0 4px 16px rgba(0, 0, 0, 0.4)',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+          flexWrap: 'wrap',
+        }}>
+          <div style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            fontSize: '12px',
+            fontWeight: 800,
+            color: '#f59e0b',
+            textTransform: 'uppercase',
+            letterSpacing: '0.5px',
+          }}>
+            <Tv size={15} color="#f59e0b" />
+            <span>Đổi Server:</span>
+          </div>
+
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+            {availableSources.map((src, idx) => {
+              const isSelected = selectedSource?.serverId === src.serverId || selectedSource?.streamUrl === src.streamUrl;
+              return (
+                <button
+                  key={src.serverId || idx}
+                  onClick={() => {
+                    setSelectedSource(src);
+                    showToast(`Đã chuyển sang: ${src.serverName}`);
+                  }}
+                  style={{
+                    padding: '6px 14px',
+                    borderRadius: '6px',
+                    fontSize: '12.5px',
+                    fontWeight: isSelected ? 800 : 600,
+                    background: isSelected ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'rgba(255, 255, 255, 0.07)',
+                    color: isSelected ? '#000000' : '#ffffff',
+                    border: 'none',
+                    boxShadow: isSelected ? '0 2px 10px rgba(245, 158, 11, 0.45)' : 'none',
+                    cursor: 'pointer',
+                    transition: 'all 0.15s ease',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!isSelected) {
+                      e.currentTarget.style.background = 'rgba(255, 255, 255, 0.14)';
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!isSelected) {
+                      e.currentTarget.style.background = 'rgba(255, 255, 255, 0.07)';
+                    }
+                  }}
+                >
+                  <Zap size={12} fill={isSelected ? '#000' : 'none'} color={isSelected ? '#000' : '#94a3b8'} />
+                  <span>{src.serverName}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 };
