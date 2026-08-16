@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { getHotMovies } from '@/data/movies';
 import { fetchRealMovieDetail, fetchRealMoviesList } from '@/services/movieApi';
 import { getSeasonsForMovie } from '@/data/franchises';
+import { getMovieScheduleInfo } from '@/data/scheduleData';
 import { EpisodeSelector } from '@/components/EpisodeSelector';
 import { MovieDetailActions } from '@/components/MovieDetailActions';
 import { SeasonPartSelector } from '@/components/SeasonPartSelector';
@@ -36,6 +37,7 @@ export default async function MovieDetailPage({
   }
 
   const isOngoing = movie.status === 'ongoing';
+  const scheduleInfo = getMovieScheduleInfo(movie.slug, movie.category as 'hh3d' | 'anime', movie.title);
 
   // Fetch phim cùng thể loại từ API thật
   const relatedData = await fetchRealMoviesList(movie.category as 'hh3d' | 'anime', 1, 12);
@@ -194,12 +196,12 @@ export default async function MovieDetailPage({
                   <span>{formatViews(movie.views)}</span>
                 </div>
 
-                {movie.releaseSchedule && isOngoing && (
+                {isOngoing && (
                   <>
                     <span style={{ color: 'var(--text-muted)' }}>•</span>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '13px', color: '#34d399' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '13px', color: '#f59e0b' }}>
                       <Calendar size={15} />
-                      <span>Phát sóng {movie.releaseSchedule.dayName} lúc {movie.releaseSchedule.time}</span>
+                      <span>Lịch chiếu: <strong>{scheduleInfo.displaySchedule}</strong></span>
                     </div>
                   </>
                 )}
@@ -290,20 +292,20 @@ export default async function MovieDetailPage({
                 </span>
               </div>
 
-              {/* Lịch chiếu nếu đang chiếu */}
-              {isOngoing && movie.releaseSchedule && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '9px' }}>
-                  <span style={{ color: '#94a3b8' }}>Lịch tập mới</span>
-                  <span style={{ color: '#f59e0b', fontWeight: 700 }}>
-                    {movie.releaseSchedule.dayName} ({movie.releaseSchedule.time})
-                  </span>
-                </div>
-              )}
+              {/* Lịch Chiếu Phim Hàng Tuần */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '9px' }}>
+                <span style={{ color: '#94a3b8' }}>Lịch chiếu</span>
+                <span style={{ color: isOngoing ? '#f59e0b' : '#cbd5e1', fontWeight: 700, textAlign: 'right' }}>
+                  {isOngoing ? scheduleInfo.displaySchedule : 'Đã hoàn tất trọn bộ'}
+                </span>
+              </div>
 
               {/* Studio Sản Xuất */}
               <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '9px' }}>
                 <span style={{ color: '#94a3b8' }}>Studio Sản Xuất</span>
-                <span style={{ color: '#fff', fontWeight: 600, textAlign: 'right', maxWidth: '160px' }}>{movie.studio || 'Đang cập nhật'}</span>
+                <span style={{ color: '#fff', fontWeight: 600, textAlign: 'right', maxWidth: '160px' }}>
+                  {movie.studio && !movie.studio.includes('Đang cập nhật') ? movie.studio : (scheduleInfo.studio || 'Đang cập nhật')}
+                </span>
               </div>
 
               {/* Thời lượng */}
