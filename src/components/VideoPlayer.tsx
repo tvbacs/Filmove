@@ -464,6 +464,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const skipTime = (seconds: number) => {
     const video = videoRef.current;
     if (!video) return;
+    setIsBuffering(true);
     video.currentTime = Math.max(0, Math.min(video.duration, video.currentTime + seconds));
   };
 
@@ -505,6 +506,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     const val = parseFloat(e.target.value);
     const video = videoRef.current;
     if (!video) return;
+    setIsBuffering(true);
     video.currentTime = val;
     setCurrentTime(val);
   };
@@ -843,10 +845,11 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
               <button
                 onClick={() => {
                   if (videoRef.current) {
+                    setIsBuffering(true);
                     videoRef.current.currentTime = resumePrompt.savedTime;
                     videoRef.current.play().catch(() => {});
                     setIsPlaying(true);
-                    showToast(`Tiếp tục xem từ ${resumePrompt.formattedTime}`);
+                    showToast(`⚡ Đang chuyển đến phút ${resumePrompt.formattedTime}...`);
                   }
                   setResumePrompt(null);
                 }}
@@ -872,12 +875,13 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
               <button
                 onClick={() => {
                   if (videoRef.current) {
+                    setIsBuffering(true);
                     videoRef.current.currentTime = 0;
                     videoRef.current.play().catch(() => {});
                     setIsPlaying(true);
+                    showToast('Đang phát lại từ đầu (00:00)...');
                   }
                   setResumePrompt(null);
-                  showToast('Xem lại từ đầu (00:00)');
                 }}
                 style={{
                   background: 'rgba(255, 255, 255, 0.12)',
