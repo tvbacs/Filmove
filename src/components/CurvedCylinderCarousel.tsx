@@ -575,15 +575,12 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
                 return (
                   <div
                     key={`${movie.id}-${idx}`}
+                    className="carousel-card-item"
                     onClick={(e) => {
                       if (Math.abs(dragOffset) > 8) return;
-                      if (isActive) {
-                        router.push(`/movie/${movie.slug}`);
-                      } else {
-                        setActiveIndex(idx);
-                      }
+                      router.push(`/movie/${movie.slug}`);
                     }}
-                    title={isActive ? `Xem chi tiết: ${movie.title}` : `Chọn phim: ${movie.title}`}
+                    title={`Xem chi tiết: ${movie.title}`}
                     style={{
                       position: 'relative',
                       flex: '0 0 165px',
@@ -603,15 +600,15 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
                         ? '0 12px 30px rgba(0, 0, 0, 0.9), 0 0 20px rgba(245, 158, 11, 0.5)' 
                         : '0 6px 16px rgba(0, 0, 0, 0.6)',
                       zIndex: isActive ? 10 : 2,
-                      opacity: isActive ? 1 : 0.78,
+                      opacity: isActive ? 1 : 0.82,
                     }}
                   >
-                    {/* Top Rank Giant Number (Con số màu đen viền trắng siêu to chiếm góc trên) */}
+                    {/* Top Rank Giant Number */}
                     <div style={{
                       position: 'absolute',
                       top: '-2px',
                       left: '4px',
-                      zIndex: 4,
+                      zIndex: 7,
                       pointerEvents: 'none',
                       userSelect: 'none',
                     }}>
@@ -631,7 +628,57 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
                       </span>
                     </div>
 
-                    {/* Gradient Shadow Overlay */}
+                    {/* Full Card Hover Overlay with "Xem Chi Tiết" Button */}
+                    <div
+                      className="carousel-card-hover-overlay"
+                      style={{
+                        position: 'absolute',
+                        inset: 0,
+                        background: 'rgba(0, 0, 0, 0.78)',
+                        backdropFilter: 'blur(6px)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '10px',
+                        padding: '14px',
+                        zIndex: 6,
+                        opacity: 0,
+                        transition: 'opacity 0.25s ease, transform 0.25s ease',
+                        transform: 'scale(0.92)',
+                        textAlign: 'center',
+                      }}
+                    >
+                      <div style={{
+                        width: '44px',
+                        height: '44px',
+                        borderRadius: '50%',
+                        background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        boxShadow: '0 0 18px rgba(245, 158, 11, 0.7)',
+                        transform: 'scale(1)',
+                        transition: 'transform 0.2s',
+                      }}>
+                        <Info size={22} color="#000" />
+                      </div>
+
+                      <span style={{
+                        fontSize: '12px',
+                        fontWeight: 800,
+                        color: '#000',
+                        background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+                        padding: '6px 14px',
+                        borderRadius: '999px',
+                        boxShadow: '0 4px 14px rgba(0,0,0,0.5)',
+                        whiteSpace: 'nowrap',
+                      }}>
+                        Xem Chi Tiết
+                      </span>
+                    </div>
+
+                    {/* Gradient Shadow Overlay for Normal State */}
                     <div style={{
                       position: 'absolute',
                       inset: 0,
@@ -642,6 +689,7 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
                       flexDirection: 'column',
                       justifyContent: 'flex-end',
                       padding: '12px',
+                      zIndex: 3,
                     }}>
                       <h4 style={{
                         fontSize: '13px',
