@@ -225,3 +225,39 @@ export async function addCommentToDb(
     return null;
   }
 }
+
+/**
+ * Lấy danh sách Bảng Xếp Hạng Tu Tiên từ Supabase Database
+ */
+export async function fetchLeaderboardFromDb(limit: number = 30): Promise<Array<{
+  id: string;
+  username: string;
+  avatar: string;
+  avatarFrameId: string;
+  cultivationExp: number;
+  selectedSystemId: string;
+}>> {
+  if (!supabase) return [];
+  try {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('id, username, nickname, avatar, avatar_frame_id, cultivation_exp, selected_system_id')
+      .order('cultivation_exp', { ascending: false })
+      .limit(limit);
+
+    if (error || !data) return [];
+
+    return data.map((d: any) => ({
+      id: d.id,
+      username: d.nickname || d.username || 'Đạo_Hữu',
+      avatar: d.avatar || '',
+      avatarFrameId: d.avatar_frame_id || 'default',
+      cultivationExp: d.cultivation_exp || 0,
+      selectedSystemId: d.selected_system_id || 'dau-pha',
+    }));
+  } catch (err) {
+    console.warn('Lỗi tải bảng xếp hạng từ Supabase:', err);
+    return [];
+  }
+}
+

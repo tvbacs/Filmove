@@ -3,210 +3,352 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useUser } from '@/context/UserContext';
-import { getUserRankInfo, getCultivationSystem } from '@/data/cultivation';
-import { Movie } from '@/types/movie';
-import { formatViews } from '@/utils/format';
-import { Trophy, Flame, Zap, Crown, Star, Eye, Sparkles, Medal } from 'lucide-react';
+import { getUserRankInfo, getAvatarFrame, getCultivationSystem } from '@/data/cultivation';
+import { fetchLeaderboardFromDb } from '@/lib/supabase';
+import { Trophy, Crown, Sparkles, Scroll, UserCheck, ShieldCheck, Flame } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 
+interface LeaderboardUser {
+  id?: string;
+  username: string;
+  avatar: string;
+  avatarFrameId: string;
+  cultivationExp: number;
+  selectedSystemId: string;
+  isCurrentUser?: boolean;
+}
+
 export default function RankingPage() {
   const { userProfile, setIsCultivationModalOpen } = useUser();
-  const [rankingTab, setRankingTab] = useState<'cultivation' | 'movies'>('cultivation');
-  const [movieCategory, setMovieCategory] = useState<'all' | 'hh3d' | 'anime'>('all');
-  const [realRankMovies, setRealRankMovies] = useState<Movie[]>([]);
-  const [isLoadingMovies, setIsLoadingMovies] = useState(false);
+  const [leaderboard, setLeaderboard] = useState<LeaderboardUser[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     let isSubscribed = true;
-    setIsLoadingMovies(true);
-    fetch(`/api/movies?category=${movieCategory}&page=1&limit=20`)
-      .then((res) => res.json())
-      .then((json) => {
-        if (isSubscribed && json.success && Array.isArray(json.movies)) {
-          setRealRankMovies(json.movies);
+    setIsLoading(true);
+
+    fetchLeaderboardFromDb(50)
+      .then((dbUsers) => {
+        if (!isSubscribed) return;
+
+        // Kết hợp dữ liệu từ Supabase và user hiện tại
+        const list: LeaderboardUser[] = [...dbUsers];
+
+        // Nếu user hiện tại chưa có trong danh sách DB thì thêm vào
+        const existingIndex = list.findIndex(
+          (u) => (userProfile.username && u.username.toLowerCase() === userProfile.username.toLowerCase())
+        );
+
+        if (existingIndex >= 0) {
+          list[existingIndex] = {
+            ...list[existingIndex],
+            username: userProfile.username,
+            avatar: userProfile.avatar || list[existingIndex].avatar,
+            avatarFrameId: userProfile.avatarFrameId || list[existingIndex].avatarFrameId,
+            cultivationExp: Math.max(list[existingIndex].cultivationExp, userProfile.cultivationExp),
+            selectedSystemId: userProfile.selectedSystemId || list[existingIndex].selectedSystemId,
+            isCurrentUser: true,
+          };
+        } else {
+          list.push({
+            username: userProfile.username || 'Bạn',
+            avatar: userProfile.avatar || '',
+            avatarFrameId: userProfile.avatarFrameId || 'default',
+            cultivationExp: userProfile.cultivationExp || 100,
+            selectedSystemId: userProfile.selectedSystemId || 'dau-pha',
+            isCurrentUser: true,
+          });
         }
+
+        // Sắp xếp theo EXP giảm dần
+        list.sort((a, b) => (b.cultivationExp || 0) - (a.cultivationExp || 0));
+
+        setLeaderboard(list);
       })
-      .catch((err) => console.error('Failed to load ranking movies:', err))
+      .catch((err) => {
+        console.error('Failed to load cultivation leaderboard:', err);
+        // Fallback hiển thị chính user hiện tại
+        setLeaderboard([{
+          username: userProfile.username || 'Bạn',
+          avatar: userProfile.avatar || '',
+          avatarFrameId: userProfile.avatarFrameId || 'default',
+          cultivationExp: userProfile.cultivationExp || 100,
+          selectedSystemId: userProfile.selectedSystemId || 'dau-pha',
+          isCurrentUser: true,
+        }]);
+      })
       .finally(() => {
-        if (isSubscribed) setIsLoadingMovies(false);
+        if (isSubscribed) setIsLoading(false);
       });
 
     return () => {
       isSubscribed = false;
     };
-  }, [movieCategory]);
+  }, [userProfile]);
 
-  const topViewsMovies = [...realRankMovies].sort((a, b) => (b.views || 0) - (a.views || 0));
-
-  // Top 10 Cultivators trên máy chủ
-  const topCultivators = [
-    { rank: 1, name: 'TieuViem_DauDe', exp: 85200, systemId: 'dau-pha', avatar: '' },
-    { rank: 2, name: 'HanLap_ChayNhanh', exp: 76400, systemId: 'pham-nhan', avatar: '' },
-    { rank: 3, name: 'WangLin_SatThan', exp: 68900, systemId: 'tien-nghich', avatar: '' },
-    { rank: 4, name: 'SungJinWoo_Arise', exp: 59000, systemId: 'solo-leveling', avatar: '' },
-    { rank: 5, name: 'HoangThienDe_Hoang', exp: 52100, systemId: 'the-gioi-hoan-my', avatar: '' },
-    { rank: 6, name: 'Luffy_Nika', exp: 44300, systemId: 'one-piece', avatar: '' },
-    { rank: 7, name: 'Gojo_VoLuong', exp: 38200, systemId: 'jujutsu-kaisen', avatar: '' },
-    { rank: 8, name: 'DuongTam_HaiThan', exp: 31000, systemId: 'dau-la', avatar: '' },
-    { rank: 9, name: userProfile.username, exp: userProfile.cultivationExp, systemId: userProfile.selectedSystemId, avatar: userProfile.avatar, isCurrentUser: true },
-  ];
+  const userRankInfo = getUserRankInfo(userProfile.cultivationExp, userProfile.selectedSystemId);
+  const userCurrentFrame = getAvatarFrame(userProfile.avatarFrameId || 'default');
 
   return (
-    <div className="container" style={{ paddingTop: '40px', paddingBottom: '60px' }}>
-      {/* Header */}
-      <div style={{ textAlign: 'center', marginBottom: '36px' }}>
+    <div className="container" style={{ paddingTop: '40px', paddingBottom: '70px' }}>
+      
+      {/* Header Phong Thần */}
+      <div style={{ textAlign: 'center', marginBottom: '32px' }}>
         <div style={{
           display: 'inline-flex',
           alignItems: 'center',
           gap: '6px',
-          color: '#ffd700',
+          color: '#f59e0b',
           fontSize: '12px',
           fontWeight: 800,
           textTransform: 'uppercase',
           letterSpacing: '1px',
-          marginBottom: '8px',
+          background: 'rgba(245, 158, 11, 0.12)',
+          padding: '4px 14px',
+          borderRadius: '999px',
+          marginBottom: '10px',
         }}>
-          <Crown size={16} />
-          BẢNG PHONG THẦN VÀ XẾP HẠNG
+          <Crown size={14} />
+          BẢNG PHONG THẦN TU TIÊN
         </div>
-        <h1 style={{ fontSize: 'clamp(24px, 4vw, 36px)', fontWeight: 900, color: '#fff', marginBottom: '12px' }}>
-          Vinh Danh Top Cao Thủ & Phim Đình Đám
+
+        <h1 style={{ fontSize: 'clamp(24px, 4vw, 36px)', fontWeight: 900, color: '#fff', marginBottom: '10px' }}>
+          Vinh Danh Đại Năng Cao Thủ
         </h1>
-        <p style={{ fontSize: '14px', color: 'var(--text-muted)', maxWidth: '560px', margin: '0 auto' }}>
-          Tích cực xem phim, điểm danh mỗi ngày và thảo luận bình luận để gia tăng Tu Vi EXP và khắc tên lên Bảng Phong Thần!
+        <p style={{ fontSize: '14px', color: 'var(--text-muted)', maxWidth: '560px', margin: '0 auto', lineHeight: 1.6 }}>
+          Tích cực điểm danh mỗi ngày, tu luyện cảnh giới và đàm đạo để gia tăng Tu Vi EXP và khắc tên lên Bảng Phong Thần!
         </p>
       </div>
 
-      {/* Tabs Switcher: Cultivation vs Movies */}
-      <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', marginBottom: '36px' }}>
-        <button
-          onClick={() => setRankingTab('cultivation')}
-          style={{
+      {/* Hero Card: Thẻ Tu Vi Của Bản Thân */}
+      <div style={{
+        maxWidth: '820px',
+        margin: '0 auto 30px auto',
+        padding: '18px 22px',
+        borderRadius: '16px',
+        background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(0, 0, 0, 0.6))',
+        border: '1px solid rgba(245, 158, 11, 0.3)',
+        boxShadow: '0 8px 30px rgba(0, 0, 0, 0.8)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        flexWrap: 'wrap',
+        gap: '14px',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+          {/* Avatar User */}
+          <div style={{
+            width: '54px',
+            height: '54px',
+            minWidth: '54px',
+            minHeight: '54px',
+            borderRadius: '50%',
+            backgroundImage: userProfile.avatar ? `url(${userProfile.avatar})` : 'none',
+            backgroundColor: userProfile.avatar ? 'transparent' : '#27272a',
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            border: `2.5px solid ${userCurrentFrame.borderColor}`,
+            boxShadow: `0 0 14px ${userCurrentFrame.glowColor}`,
             display: 'flex',
             alignItems: 'center',
-            gap: '8px',
-            padding: '10px 24px',
-            borderRadius: '999px',
-            fontSize: '14px',
+            justifyContent: 'center',
+            color: '#ffffff',
             fontWeight: 800,
-            background: rankingTab === 'cultivation' ? 'linear-gradient(135deg, #ffd700, #f59e0b)' : 'var(--bg-card)',
-            color: rankingTab === 'cultivation' ? '#000' : 'var(--text-secondary)',
-            boxShadow: rankingTab === 'cultivation' ? '0 0 20px rgba(255, 215, 0, 0.4)' : 'none',
-            border: '1px solid var(--border-subtle)',
-            transition: 'all 0.2s',
-          }}
-        >
-          <Trophy size={16} />
-          Bảng Phong Thần Tu Tiên
-        </button>
-        <button
-          onClick={() => setRankingTab('movies')}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            padding: '10px 24px',
-            borderRadius: '999px',
-            fontSize: '14px',
-            fontWeight: 800,
-            background: rankingTab === 'movies' ? 'linear-gradient(135deg, #06b6d4, #3b82f6)' : 'var(--bg-card)',
-            color: rankingTab === 'movies' ? '#000' : 'var(--text-secondary)',
-            boxShadow: rankingTab === 'movies' ? '0 0 20px rgba(6, 182, 212, 0.4)' : 'none',
-            border: '1px solid var(--border-subtle)',
-            transition: 'all 0.2s',
-          }}
-        >
-          <Flame size={16} />
-          Top Phim Xem Nhiều Nhất
-        </button>
+            fontSize: '20px',
+            flexShrink: 0,
+          }}>
+            {!userProfile.avatar && (userProfile.username?.[0] || 'U').toUpperCase()}
+          </div>
+
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <span style={{ fontSize: '16px', fontWeight: 900, color: '#fff' }}>
+                {userProfile.username}
+              </span>
+              <span style={{
+                fontSize: '10px',
+                fontWeight: 800,
+                color: '#f59e0b',
+                background: 'rgba(245, 158, 11, 0.2)',
+                padding: '2px 7px',
+                borderRadius: '4px',
+              }}>
+                BẠN
+              </span>
+            </div>
+            <div style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              fontSize: '12px',
+              fontWeight: 700,
+              color: userRankInfo.currentTier.badgeColor,
+              marginTop: '3px',
+            }}>
+              <span>[ {userRankInfo.currentTier.name} ]</span>
+              <span style={{ color: 'var(--text-muted)', fontSize: '11px' }}>
+                • {userRankInfo.system.name}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <div style={{ textAlign: 'right' }}>
+            <div style={{ fontSize: '18px', fontWeight: 900, color: '#f59e0b' }}>
+              {userProfile.cultivationExp.toLocaleString()}
+            </div>
+            <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+              Tu Vi EXP
+            </div>
+          </div>
+
+          <button
+            onClick={() => setIsCultivationModalOpen(true)}
+            style={{
+              padding: '8px 16px',
+              borderRadius: '8px',
+              background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+              border: 'none',
+              color: '#000',
+              fontSize: '12px',
+              fontWeight: 800,
+              cursor: 'pointer',
+              boxShadow: '0 0 12px rgba(245, 158, 11, 0.35)',
+              transition: 'all 0.2s',
+            }}
+          >
+            Đổi Hệ
+          </button>
+        </div>
       </div>
 
-      {/* 1. Bảng Phong Thần Tu Tiên */}
-      {rankingTab === 'cultivation' && (
-        <div style={{ maxWidth: '820px', margin: '0 auto' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {topCultivators.map((user) => {
-              const rankInfo = getUserRankInfo(user.exp, user.systemId);
-              const isTop1 = user.rank === 1;
-              const isTop2 = user.rank === 2;
-              const isTop3 = user.rank === 3;
+      {/* Danh Sách Cao Thủ */}
+      <div style={{ maxWidth: '820px', margin: '0 auto' }}>
+        <div style={{
+          fontSize: '12px',
+          fontWeight: 800,
+          color: '#94a3b8',
+          textTransform: 'uppercase',
+          letterSpacing: '0.8px',
+          marginBottom: '14px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '6px',
+        }}>
+          <Trophy size={14} color="#f59e0b" />
+          <span>Danh Sách Đại Năng Tu Vi ({leaderboard.length})</span>
+        </div>
+
+        {isLoading ? (
+          <div style={{ textAlign: 'center', padding: '40px 0', color: 'var(--text-muted)' }}>
+            Đang triệu hồi Bảng Phong Thần...
+          </div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            {leaderboard.map((user, idx) => {
+              const rankNumber = idx + 1;
+              const rankInfo = getUserRankInfo(user.cultivationExp, user.selectedSystemId);
+              const frame = getAvatarFrame(user.avatarFrameId || 'default');
+              const isTop1 = rankNumber === 1;
+              const isTop2 = rankNumber === 2;
+              const isTop3 = rankNumber === 3;
 
               return (
                 <div
-                  key={user.name}
+                  key={`${user.username}-${idx}`}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    padding: '14px 20px',
-                    borderRadius: 'var(--radius-lg)',
+                    padding: '12px 18px',
+                    borderRadius: '12px',
                     background: user.isCurrentUser 
                       ? 'rgba(245, 158, 11, 0.12)' 
-                      : 'var(--bg-card)',
+                      : '#121212',
                     border: user.isCurrentUser 
-                      ? '2px solid #f59e0b' 
+                      ? '1.5px solid rgba(245, 158, 11, 0.5)' 
                       : isTop1 
-                      ? '1px solid rgba(255, 215, 0, 0.5)' 
-                      : '1px solid var(--border-subtle)',
-                    boxShadow: isTop1 ? '0 0 25px rgba(255, 215, 0, 0.2)' : 'none',
+                      ? '1px solid rgba(255, 215, 0, 0.4)' 
+                      : '1px solid rgba(255, 255, 255, 0.05)',
+                    boxShadow: isTop1 ? '0 0 20px rgba(255, 215, 0, 0.18)' : '0 2px 10px rgba(0, 0, 0, 0.5)',
+                    transition: 'all 0.2s',
                   }}
                 >
-                  {/* Left: Rank number & Avatar & Name */}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                    {/* Rank Badge */}
+                  {/* Left: Rank badge, Avatar, Name & Realm */}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '14px', minWidth: 0, flex: 1 }}>
+                    {/* Rank Badge Number */}
                     <div style={{
-                      width: '36px',
-                      height: '36px',
+                      width: '32px',
+                      height: '32px',
+                      minWidth: '32px',
+                      minHeight: '32px',
                       borderRadius: '50%',
                       background: isTop1 
                         ? 'linear-gradient(135deg, #ffd700, #f59e0b)' 
                         : isTop2 
-                        ? 'linear-gradient(135deg, #cbd5e1, #94a3b8)' 
+                        ? 'linear-gradient(135deg, #e2e8f0, #94a3b8)' 
                         : isTop3 
                         ? 'linear-gradient(135deg, #f97316, #ea580c)' 
-                        : 'var(--bg-secondary)',
-                      color: isTop1 || isTop2 || isTop3 ? '#000' : 'var(--text-muted)',
+                        : 'rgba(255, 255, 255, 0.05)',
+                      color: isTop1 || isTop2 || isTop3 ? '#000' : '#94a3b8',
                       fontWeight: 900,
-                      fontSize: '15px',
+                      fontSize: '14px',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       flexShrink: 0,
                     }}>
-                      {user.rank}
+                      {rankNumber}
                     </div>
 
-                    {/* Avatar */}
+                    {/* Avatar with Frame */}
                     <div style={{
-                      width: '44px',
-                      height: '44px',
+                      width: '42px',
+                      height: '42px',
+                      minWidth: '42px',
+                      minHeight: '42px',
                       borderRadius: '50%',
                       backgroundImage: user.avatar ? `url(${user.avatar})` : 'none',
                       backgroundColor: user.avatar ? 'transparent' : '#27272a',
                       backgroundSize: 'cover',
                       backgroundPosition: 'center',
-                      border: `2px solid ${rankInfo.currentTier.badgeColor}`,
-                      boxShadow: `0 0 10px ${rankInfo.currentTier.glowColor}`,
+                      border: `2px solid ${frame.borderColor}`,
+                      boxShadow: `0 0 10px ${frame.glowColor}`,
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       color: '#ffffff',
                       fontWeight: 800,
-                      fontSize: '17px',
+                      fontSize: '16px',
                       flexShrink: 0,
                     }}>
-                      {!user.avatar && (user.name?.[0] || 'U').toUpperCase()}
+                      {!user.avatar && (user.username?.[0] || 'U').toUpperCase()}
                     </div>
 
-                    {/* Name & Title */}
-                    <div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <span style={{ fontSize: '15px', fontWeight: 800, color: '#fff' }}>
-                          {user.name}
+                    {/* Name & System Tier */}
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                        <span style={{
+                          fontSize: '14px',
+                          fontWeight: 800,
+                          color: user.isCurrentUser ? '#f59e0b' : '#ffffff',
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                        }}>
+                          {user.username}
                         </span>
                         {user.isCurrentUser && (
-                          <span style={{ fontSize: '10px', color: '#f59e0b', fontWeight: 800, background: 'rgba(245, 158, 11, 0.2)', padding: '1px 6px', borderRadius: '4px' }}>
+                          <span style={{
+                            fontSize: '9px',
+                            color: '#f59e0b',
+                            fontWeight: 800,
+                            background: 'rgba(245, 158, 11, 0.2)',
+                            padding: '1px 5px',
+                            borderRadius: '3px',
+                          }}>
                             BẠN
                           </span>
                         )}
@@ -220,19 +362,22 @@ export default function RankingPage() {
                         fontWeight: 700,
                         color: rankInfo.currentTier.badgeColor,
                         marginTop: '2px',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
                       }}>
                         <span>[ {rankInfo.currentTier.name} ]</span>
-                        <span style={{ color: 'var(--text-muted)' }}>• {rankInfo.system.name}</span>
+                        <span style={{ color: '#64748b' }}>• {rankInfo.system.name}</span>
                       </div>
                     </div>
                   </div>
 
                   {/* Right: EXP */}
-                  <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: '16px', fontWeight: 900, color: '#ffd700' }}>
-                      {user.exp.toLocaleString()}
+                  <div style={{ textAlign: 'right', flexShrink: 0, marginLeft: '12px' }}>
+                    <div style={{ fontSize: '15px', fontWeight: 900, color: '#f59e0b' }}>
+                      {user.cultivationExp.toLocaleString()}
                     </div>
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                    <div style={{ fontSize: '10px', color: '#64748b' }}>
                       Tu Vi EXP
                     </div>
                   </div>
@@ -240,136 +385,10 @@ export default function RankingPage() {
               );
             })}
           </div>
+        )}
+      </div>
 
-          <div style={{ textAlign: 'center', marginTop: '28px' }}>
-            <button
-              onClick={() => setIsCultivationModalOpen(true)}
-              style={{
-                padding: '10px 24px',
-                borderRadius: '999px',
-                background: 'rgba(245, 158, 11, 0.15)',
-                border: '1px solid rgba(245, 158, 11, 0.4)',
-                color: '#f59e0b',
-                fontSize: '13px',
-                fontWeight: 700,
-              }}
-            >
-              ⚙️ Đổi Con Đường Tu Luyện Của Bạn
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* 2. Top Phim Xem Nhiều Nhất */}
-      {rankingTab === 'movies' && (
-        <div style={{ maxWidth: '860px', margin: '0 auto' }}>
-          {/* Category Filter Switcher */}
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '8px', marginBottom: '24px' }}>
-            {(['all', 'hh3d', 'anime'] as const).map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setMovieCategory(cat)}
-                style={{
-                  padding: '6px 18px',
-                  borderRadius: '999px',
-                  fontSize: '12px',
-                  fontWeight: 800,
-                  background: movieCategory === cat ? 'linear-gradient(135deg, #f59e0b, #d97706)' : '#121212',
-                  color: movieCategory === cat ? '#000' : 'var(--text-secondary)',
-                  border: 'none',
-                  cursor: 'pointer',
-                  boxShadow: movieCategory === cat ? '0 0 14px rgba(245, 158, 11, 0.4)' : '0 2px 8px rgba(0,0,0,0.4)',
-                  transition: 'all 0.2s',
-                }}
-              >
-                {cat === 'all' ? 'Tất Cả' : cat === 'hh3d' ? 'Hoạt Hình 3D' : 'Anime'}
-              </button>
-            ))}
-          </div>
-
-          {isLoadingMovies ? (
-            <div style={{ textAlign: 'center', padding: '40px 0', color: 'var(--text-muted)' }}>
-              Đang tải bảng xếp hạng phim từ máy chủ...
-            </div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              {topViewsMovies.map((movie, idx) => (
-                <div
-                  key={movie.id}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '16px',
-                    padding: '12px 18px',
-                    borderRadius: 'var(--radius-lg)',
-                    background: '#121212',
-                    border: 'none',
-                    boxShadow: '0 4px 16px rgba(0,0,0,0.4)',
-                  }}
-                >
-                  <div style={{
-                    fontSize: '20px',
-                    fontWeight: 900,
-                    color: idx === 0 ? '#ffd700' : idx === 1 ? '#cbd5e1' : idx === 2 ? '#f97316' : 'var(--text-muted)',
-                    width: '30px',
-                    textAlign: 'center',
-                  }}>
-                    #{idx + 1}
-                  </div>
-
-                  <div style={{
-                    width: '52px',
-                    height: '70px',
-                    borderRadius: '6px',
-                    overflow: 'hidden',
-                    flexShrink: 0,
-                    backgroundColor: '#1a1a1a',
-                  }}>
-                    <img
-                      src={movie.posterUrl}
-                      alt={movie.title}
-                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                    />
-                  </div>
-
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '2px' }}>
-                      <span className={movie.category === 'hh3d' ? 'badge-hh3d' : 'badge-anime'} style={{ fontSize: '9px', padding: '1px 5px' }}>
-                        {movie.category === 'hh3d' ? 'HH3D' : 'ANIME'}
-                      </span>
-                      <span style={{ fontSize: '11px', color: '#34d399', fontWeight: 700 }}>
-                        Tập {movie.currentEpisode}
-                      </span>
-                    </div>
-
-                    <Link href={`/movie/${movie.slug}`} style={{ textDecoration: 'none' }}>
-                      <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        {movie.title}
-                      </h3>
-                    </Link>
-
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                      {movie.originalTitle || movie.genres.slice(0, 3).join(', ')}
-                    </div>
-                  </div>
-
-                  <div style={{ textAlign: 'right' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#f59e0b', fontSize: '13px', fontWeight: 800 }}>
-                      <Eye size={14} />
-                      <span>{formatViews(movie.views)}</span>
-                    </div>
-                    {movie.rating > 0 && (
-                      <div style={{ fontSize: '11px', color: '#ffd700', marginTop: '2px' }}>
-                        ⭐ {movie.rating}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
     </div>
   );
 }
+

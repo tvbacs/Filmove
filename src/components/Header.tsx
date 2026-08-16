@@ -441,6 +441,26 @@ export const Header: React.FC = () => {
               <span>Lịch Chiếu</span>
             </Link>
 
+            {/* Bảng Xếp Hạng Tu Tiên (Hiện trên Desktop) */}
+            <Link
+              href="/ranking"
+              className="nav-link-item"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px',
+                fontSize: '14px',
+                fontWeight: pathname === '/ranking' ? 800 : 600,
+                color: pathname === '/ranking' ? '#f59e0b' : 'var(--text-secondary)',
+                padding: '6px 10px',
+                borderRadius: '6px',
+                transition: 'color 0.2s',
+              }}
+            >
+              <Swords size={14} />
+              <span>Xếp Hạng</span>
+            </Link>
+
             {/* Anime | HH3D Toggle Switcher Button (Đứng sau Lịch Chiếu - Active chỉ chữ cam, không background) */}
             <div style={{
               display: 'flex',
