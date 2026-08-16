@@ -132,7 +132,7 @@ export const Header: React.FC = () => {
       left: 0,
       right: 0,
       width: '100%',
-      zIndex: 1000,
+      zIndex: isMobileMenuOpen ? 999999 : 1000,
       backgroundColor: shouldHaveBackground ? 'rgba(8, 11, 18, 0.94)' : 'transparent',
       backdropFilter: shouldHaveBackground ? 'blur(16px)' : 'none',
       WebkitBackdropFilter: shouldHaveBackground ? 'blur(16px)' : 'none',
@@ -1299,9 +1299,9 @@ export const Header: React.FC = () => {
             style={{
               position: 'fixed',
               inset: 0,
-              background: 'rgba(0,0,0,0.75)',
-              backdropFilter: 'blur(6px)',
-              zIndex: 9980,
+              background: 'rgba(0,0,0,0.8)',
+              backdropFilter: 'blur(8px)',
+              zIndex: 999998,
               animation: 'fadeIn 0.2s ease-out',
             }}
           />
@@ -1316,10 +1316,11 @@ export const Header: React.FC = () => {
             maxWidth: '85vw',
             backgroundColor: '#0e0e0e',
             borderRight: '1px solid rgba(255,255,255,0.07)',
-            zIndex: 9990,
+            zIndex: 999999,
             display: 'flex',
             flexDirection: 'column',
             overflowY: 'auto',
+            boxShadow: '8px 0 32px rgba(0,0,0,0.8)',
             animation: 'slideInLeft 0.28s cubic-bezier(0.16, 1, 0.3, 1)',
           }}>
 
