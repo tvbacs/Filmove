@@ -692,14 +692,15 @@ input, textarea, select {
 }
 
 .carousel-card-item:hover {
-  border-color: rgba(255, 255, 255, 0.35) !important;
+  border-color: rgba(245, 158, 11, 0.45) !important;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85) !important;
   opacity: 1 !important;
   z-index: 12 !important;
 }
 
-.carousel-card-item:hover .carousel-card-hover-overlay {
-  opacity: 1 !important;
+.carousel-card-item:hover .carousel-card-title {
+  color: #f59e0b !important;
 }
+
 
 

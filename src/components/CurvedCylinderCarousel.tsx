@@ -628,58 +628,7 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
                       </span>
                     </div>
 
-                    {/* Full Card Soft Translucent Hover Overlay with "Xem Chi Tiết" Button */}
-                    <div
-                      className="carousel-card-hover-overlay"
-                      style={{
-                        position: 'absolute',
-                        inset: 0,
-                        background: 'rgba(0, 0, 0, 0.45)',
-                        backdropFilter: 'blur(3px)',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: '8px',
-                        padding: '12px',
-                        zIndex: 6,
-                        opacity: 0,
-                        transition: 'opacity 0.2s ease',
-                        textAlign: 'center',
-                      }}
-                    >
-                      <div style={{
-                        width: '38px',
-                        height: '38px',
-                        borderRadius: '50%',
-                        background: 'rgba(255, 255, 255, 0.18)',
-                        border: '1px solid rgba(255, 255, 255, 0.3)',
-                        backdropFilter: 'blur(8px)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        boxShadow: '0 4px 14px rgba(0,0,0,0.4)',
-                      }}>
-                        <Info size={18} color="#fff" />
-                      </div>
-
-                      <span style={{
-                        fontSize: '11.5px',
-                        fontWeight: 700,
-                        color: '#fff',
-                        background: 'rgba(0, 0, 0, 0.65)',
-                        border: '1px solid rgba(255, 255, 255, 0.2)',
-                        padding: '5px 12px',
-                        borderRadius: '999px',
-                        backdropFilter: 'blur(8px)',
-                        boxShadow: '0 2px 8px rgba(0,0,0,0.4)',
-                        whiteSpace: 'nowrap',
-                      }}>
-                        Xem Chi Tiết
-                      </span>
-                    </div>
-
-                    {/* Gradient Shadow Overlay for Normal State */}
+                    {/* Gradient Shadow Overlay */}
                     <div style={{
                       position: 'absolute',
                       inset: 0,
@@ -692,20 +641,24 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
                       padding: '12px',
                       zIndex: 3,
                     }}>
-                      <h4 style={{
-                        fontSize: '13px',
-                        fontWeight: 800,
-                        color: '#fff',
-                        lineHeight: 1.3,
-                        display: '-webkit-box',
-                        WebkitLineClamp: 2,
-                        WebkitBoxOrient: 'vertical',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        textShadow: '0 2px 8px rgba(0,0,0,0.95)',
-                        marginBottom: '4px',
-                        minHeight: '34px',
-                      }}>
+                      <h4
+                        className="carousel-card-title"
+                        style={{
+                          fontSize: '13px',
+                          fontWeight: 800,
+                          color: '#fff',
+                          lineHeight: 1.3,
+                          display: '-webkit-box',
+                          WebkitLineClamp: 2,
+                          WebkitBoxOrient: 'vertical',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          textShadow: '0 2px 8px rgba(0,0,0,0.95)',
+                          marginBottom: '4px',
+                          minHeight: '34px',
+                          transition: 'color 0.2s ease',
+                        }}
+                      >
                         {movie.title}
                       </h4>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
