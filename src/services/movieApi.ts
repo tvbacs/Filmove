@@ -133,17 +133,52 @@ export async function fetchRealMoviesList(
 
   return cacheOrFetch(cacheKey, async () => {
     try {
-      const fetchLimit = category === 'all' ? Math.max(limit, 10) : 48;
-      const res = await fetch(`${API_BASE_URL}/v1/api/danh-sach/hoat-hinh?page=${page}&limit=${fetchLimit}`, {
-        next: { revalidate: 3600 },
-        headers: { 'Content-Type': 'application/json' },
-      });
+      let items: ApiMovieItem[] = [];
+      let totalPages = 20;
+      let totalItems = 0;
 
-      if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
-
-      const data = await res.json();
-      const items: ApiMovieItem[] = data?.data?.items || [];
-      const pagination = data?.data?.params?.pagination;
+      if (category === 'hh3d') {
+        const res = await fetch(`${API_BASE_URL}/v1/api/danh-sach/hoat-hinh?page=${page}&limit=${limit}`, {
+          next: { revalidate: 3600 },
+        });
+        if (res.ok) {
+          const data = await res.json();
+          items = data?.data?.items || [];
+          const pg = data?.data?.params?.pagination;
+          if (pg) { totalPages = pg.totalPages || 20; totalItems = pg.totalItems || 0; }
+        }
+      } else if (category === 'anime') {
+        const res = await fetch(`${API_BASE_URL}/v1/api/quoc-gia/nhat-ban?page=${page}&limit=${limit}&type=phim-bo`, {
+          next: { revalidate: 3600 },
+        });
+        if (res.ok) {
+          const data = await res.json();
+          items = data?.data?.items || [];
+          const pg = data?.data?.params?.pagination;
+          if (pg) { totalPages = pg.totalPages || 20; totalItems = pg.totalItems || 0; }
+        }
+      } else {
+        const half = Math.ceil(limit / 2);
+        const [hhRes, animeRes] = await Promise.all([
+          fetch(`${API_BASE_URL}/v1/api/danh-sach/hoat-hinh?page=${page}&limit=${half}`, { next: { revalidate: 3600 } }),
+          fetch(`${API_BASE_URL}/v1/api/quoc-gia/nhat-ban?page=${page}&limit=${half}&type=phim-bo`, { next: { revalidate: 3600 } }),
+        ]);
+        const [hhData, animeData] = await Promise.all([
+          hhRes.ok ? hhRes.json() : { data: { items: [] } },
+          animeRes.ok ? animeRes.json() : { data: { items: [] } },
+        ]);
+        const hhItems: ApiMovieItem[] = hhData?.data?.items || [];
+        const animeItems: ApiMovieItem[] = animeData?.data?.items || [];
+        const merged: ApiMovieItem[] = [];
+        const maxLen = Math.max(hhItems.length, animeItems.length);
+        for (let i = 0; i < maxLen; i++) {
+          if (i < hhItems.length) merged.push(hhItems[i]);
+          if (i < animeItems.length) merged.push(animeItems[i]);
+        }
+        items = merged.slice(0, limit);
+        const hhPg = hhData?.data?.params?.pagination;
+        if (hhPg) { totalPages = hhPg.totalPages || 20; totalItems = (hhPg.totalItems || 0) * 2; }
+      }
 
       const mappedMovies: Movie[] = items.map((item) => {
         const detectedCat = detectCategory(
@@ -185,41 +220,10 @@ export async function fetchRealMoviesList(
         };
       });
 
-      const filtered = category === 'all' 
-        ? mappedMovies 
-        : mappedMovies.filter((m) => m.category === category);
-
-      const targetMovies = (filtered.length > 0 ? filtered : mappedMovies).slice(0, limit);
-
-      // Gọi API song song (Promise.all) lấy trực tiếp số lượt xem (view) thật từ API của từng bộ phim
-      const finalMovies = await Promise.all(
-        targetMovies.map(async (movie) => {
-          try {
-            const detailRes = await fetch(`${API_BASE_URL}/phim/${movie.slug}`, {
-              next: { revalidate: 3600 },
-              headers: { 'Content-Type': 'application/json' },
-            });
-            if (detailRes.ok) {
-              const detailJson = await detailRes.json();
-              const realView = detailJson?.movie?.view;
-              const tmdbVote = detailJson?.movie?.tmdb?.vote_average;
-              return {
-                ...movie,
-                views: typeof realView === 'number' ? realView : (movie.views || 0),
-                rating: tmdbVote ? Number(tmdbVote.toFixed(1)) : (movie.rating || 8.5),
-              };
-            }
-          } catch {
-            // fallback
-          }
-          return movie;
-        })
-      );
-
       return {
-        movies: finalMovies,
-        totalPages: pagination?.totalPages || 20,
-        totalItems: pagination?.totalItems || finalMovies.length,
+        movies: mappedMovies,
+        totalPages,
+        totalItems: totalItems || mappedMovies.length,
       };
     } catch (error) {
       console.warn('API fetch failed, falling back to local dataset:', error);
