@@ -485,22 +485,13 @@ export function getMovieScheduleInfo(slug: string, category: 'hh3d' | 'anime' = 
     }
   }
 
-  let hash = 0;
-  for (let i = 0; i < slug.length; i++) {
-    hash = ((hash << 5) - hash) + slug.charCodeAt(i);
-  }
-  const day = (Math.abs(hash) % 7) as 0 | 1 | 2 | 3 | 4 | 5 | 6;
-  const time = category === 'hh3d' ? '10:00' : '23:00';
-  const studio = category === 'hh3d' ? 'Tencent / Bilibili' : 'MAPPA / ufotable / Toei';
-  const platform = category === 'hh3d' ? 'Tencent Video / Youku' : 'Tokyo MX / Crunchyroll';
-
   return {
-    dayOfWeek: day,
-    dayName: DAY_NAMES_MAP[day],
-    time,
-    displaySchedule: `${DAY_NAMES_MAP[day]} hàng tuần (${time})`,
-    studio,
-    platform,
+    dayOfWeek: 0,
+    dayName: 'Chủ Nhật',
+    time: category === 'hh3d' ? '10:00' : '23:00',
+    displaySchedule: 'Đang cập nhật',
+    studio: 'Đang cập nhật',
+    platform: 'Đang cập nhật',
   };
 }
 

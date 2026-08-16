@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { fetchRealMoviesList, getDeterministicViews } from '@/services/movieApi';
+import { fetchRealMoviesList } from '@/services/movieApi';
 import { Movie } from '@/types/movie';
 
 const API_BASE_URL = 'https://phimapi.com';
@@ -119,9 +119,7 @@ async function fetchMovieDetail(slug: string): Promise<Movie | null> {
       nameText.includes('quang âm')
     );
 
-    const calculatedViews = (typeof m.view === 'number' && m.view > 0)
-      ? m.view
-      : getDeterministicViews(m.slug || slug, currentEp, m.year || 2024);
+    const calculatedViews = typeof m.view === 'number' ? m.view : 0;
 
     return {
       id: m._id || slug,

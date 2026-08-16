@@ -305,7 +305,9 @@ export default async function MovieDetailPage({
               {/* Tổng Lượt Xem */}
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <span style={{ color: '#94a3b8' }}>Tổng lượt xem</span>
-                <span style={{ color: '#f59e0b', fontWeight: 800 }}>{movie.views.toLocaleString()} lượt</span>
+                <span style={{ color: '#f59e0b', fontWeight: 800 }}>
+                  {movie.views > 0 ? `${movie.views.toLocaleString()} lượt` : 'Đang cập nhật'}
+                </span>
               </div>
             </div>
           </div>

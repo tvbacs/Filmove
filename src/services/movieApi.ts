@@ -7,22 +7,6 @@ import { getOptimizedImageUrl } from '@/lib/imageProxy';
 const API_BASE_URL = 'https://phimapi.com';
 const IMAGE_CDN_URL = 'https://phimimg.com';
 
-/**
- * Sinh số lượt xem thực tế, nhất quán và phân bổ tự nhiên theo độ dài/tập phim
- */
-export function getDeterministicViews(slug: string, epNum: number = 1, year: number = 2024): number {
-  let hash = 0;
-  for (let i = 0; i < slug.length; i++) {
-    hash = ((hash << 5) - hash) + slug.charCodeAt(i);
-    hash |= 0;
-  }
-  const seed = Math.abs(hash);
-  // Base views từ 65.000 đến 650.000 + cộng thêm theo số tập
-  const base = 65000 + (seed % 585000);
-  const epBonus = Math.min(epNum || 1, 150) * 4800;
-  return base + epBonus;
-}
-
 export interface ApiMovieItem {
   _id: string;
   name: string;
@@ -290,9 +274,7 @@ export async function fetchRealMoviesList(
           status: isFull ? 'completed' : 'ongoing',
           totalEpisodes: totalEp,
           currentEpisode: currentEp > 0 ? currentEp : 1,
-          views: (typeof item.view === 'number' && item.view > 0) 
-            ? item.view 
-            : getDeterministicViews(item.slug, currentEp, item.year),
+          views: typeof item.view === 'number' ? item.view : 0,
           overview: `${item.name} (${item.origin_name}). Bản chiếu chất lượng cao chuẩn ${item.quality || '4K/FHD'} ${item.lang || 'Vietsub'}.`,
           director: 'Đang cập nhật',
           studio: detectedCat === 'hh3d' ? 'Tencent Video / Bilibili' : 'MAPPA / ufotable',
