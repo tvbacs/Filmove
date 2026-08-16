@@ -61,6 +61,7 @@ export const SearchModal: React.FC = () => {
   return (
     <div
       onClick={() => setIsSearchModalOpen(false)}
+      className="search-modal-overlay"
       style={{
         position: 'fixed',
         inset: 0,
@@ -70,13 +71,16 @@ export const SearchModal: React.FC = () => {
         display: 'flex',
         alignItems: 'flex-start',
         justifyContent: 'center',
-        paddingTop: '80px',
+        paddingTop: '60px',
         paddingLeft: '16px',
         paddingRight: '16px',
+        paddingBottom: '20px',
+        boxSizing: 'border-box',
       }}
     >
       <div
         onClick={(e) => e.stopPropagation()}
+        className="search-modal-dialog"
         style={{
           width: '100%',
           maxWidth: '640px',
@@ -87,7 +91,8 @@ export const SearchModal: React.FC = () => {
           overflow: 'hidden',
           display: 'flex',
           flexDirection: 'column',
-          maxHeight: '80vh',
+          maxHeight: 'calc(100dvh - 90px)',
+          boxSizing: 'border-box',
         }}
       >
         {/* Search Input Bar */}
@@ -98,6 +103,7 @@ export const SearchModal: React.FC = () => {
           padding: '16px 20px',
           borderBottom: '1px solid var(--border-subtle)',
           background: 'var(--bg-secondary)',
+          flexShrink: 0,
         }}>
           <Search size={20} color="#06b6d4" />
           <input
@@ -125,7 +131,7 @@ export const SearchModal: React.FC = () => {
 
         {/* Hot Keywords Bar (If no query) */}
         {!query && (
-          <div style={{ padding: '20px' }}>
+          <div style={{ padding: '20px', overflowY: 'auto' }}>
             <div style={{
               fontSize: '12px',
               fontWeight: 700,
@@ -173,16 +179,19 @@ export const SearchModal: React.FC = () => {
 
         {/* Results List */}
         {query && (
-          <div style={{
-            padding: '12px',
-            overflowY: 'auto',
-            flex: 1,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '10px',
-            maxHeight: 'calc(80vh - 75px)',
-            WebkitOverflowScrolling: 'touch',
-          }}>
+          <div
+            className="search-modal-results"
+            style={{
+              padding: '12px',
+              overflowY: 'auto',
+              flex: 1,
+              minHeight: 0,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '10px',
+              WebkitOverflowScrolling: 'touch',
+            }}
+          >
             {isLoading ? (
               <div style={{ padding: '30px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '14px' }}>
                 Đang tìm kiếm...
