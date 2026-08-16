@@ -28,6 +28,7 @@ export const dynamic = 'force-dynamic';
 
 export default function HomePage() {
   const { activeCategory, watchHistory, isLoggedIn } = useUser();
+  const [isSortedByUser, setIsSortedByUser] = useState(false);
   const [viewSortOrder, setViewSortOrder] = useState<'desc' | 'asc'>('desc');
   const [currentPage, setCurrentPage] = useState(1);
   const [popularMovies, setPopularMovies] = useState<Movie[]>([]);
@@ -97,13 +98,15 @@ export default function HomePage() {
     };
   }, [activeCategory, currentPage]);
 
-  const displayedPopularMovies = [...popularMovies].sort((a, b) => {
-    if (viewSortOrder === 'desc') {
-      return (b.views || 0) - (a.views || 0);
-    } else {
-      return (a.views || 0) - (b.views || 0);
-    }
-  });
+  const displayedPopularMovies = isSortedByUser
+    ? [...popularMovies].sort((a, b) => {
+        if (viewSortOrder === 'desc') {
+          return (b.views || 0) - (a.views || 0);
+        } else {
+          return (a.views || 0) - (b.views || 0);
+        }
+      })
+    : popularMovies;
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
@@ -468,6 +471,7 @@ export default function HomePage() {
               {/* Nút Lọc Lượt Xem (Không Border) */}
               <button
                 onClick={() => {
+                  setIsSortedByUser(true);
                   setViewSortOrder(viewSortOrder === 'desc' ? 'asc' : 'desc');
                   setCurrentPage(1);
                 }}

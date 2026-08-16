@@ -827,23 +827,40 @@ input, textarea, select {
   color: #f59e0b !important;
 }
 
-/* Skeleton Shimmer Loading Animation */
-@keyframes shimmerAnim {
+/* Skeleton Shimmer Loading Animation (Chuẩn YouTube / Netflix với sóng ánh sáng động cực mượt) */
+@keyframes skeletonWave {
   0% {
-    background-position: -200% 0;
+    transform: translateX(-100%);
   }
   100% {
-    background-position: 200% 0;
+    transform: translateX(100%);
   }
 }
 
 .skeleton-shimmer {
+  position: relative !important;
+  overflow: hidden !important;
+  background-color: #181818 !important;
+}
+
+.skeleton-shimmer::after {
+  content: '' !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
   background: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.04) 25%,
-    rgba(255, 255, 255, 0.09) 50%,
-    rgba(255, 255, 255, 0.04) 75%
+    transparent 0%,
+    rgba(255, 255, 255, 0.05) 30%,
+    rgba(245, 158, 11, 0.22) 50%,
+    rgba(255, 255, 255, 0.05) 70%,
+    transparent 100%
   ) !important;
-  background-size: 200% 100% !important;
-  animation: shimmerAnim 1.4s ease-in-out infinite !important;
+  transform: translateX(-100%) !important;
+  animation: skeletonWave 1.4s ease-in-out infinite !important;
+  pointer-events: none !important;
 }

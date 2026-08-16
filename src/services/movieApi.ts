@@ -259,40 +259,6 @@ export async function fetchRealMoviesList(
         if (hhPg) { totalPages = hhPg.totalPages || 20; totalItems = (hhPg.totalItems || 0) * 2; }
       }
 
-      // Khi ở Trang 1: Ưu tiên đưa các siêu phẩm Anime và HH3D kinh điển hot nhất lên đầu
-      if (page === 1) {
-        let curatedSlugs: string[] = [];
-        if (category === 'hh3d') {
-          curatedSlugs = TOP_POPULAR_HH3D_SLUGS;
-        } else if (category === 'anime') {
-          curatedSlugs = TOP_POPULAR_ANIME_SLUGS;
-        } else {
-          curatedSlugs = Array.from(new Set([...TOP_POPULAR_HH3D_SLUGS, ...TOP_POPULAR_ANIME_SLUGS]));
-        }
-
-        const curatedResults = await Promise.allSettled(
-          curatedSlugs.slice(0, limit).map(async (slug) => {
-            try {
-              const res = await fetch(`${API_BASE_URL}/phim/${slug}`, { next: { revalidate: 3600 } });
-              if (!res.ok) return null;
-              const data = await res.json();
-              return data?.movie || null;
-            } catch {
-              return null;
-            }
-          })
-        );
-        const curatedItems: ApiMovieItem[] = curatedResults
-          .filter((r): r is PromiseFulfilledResult<ApiMovieItem> => r.status === 'fulfilled' && r.value !== null)
-          .map((r) => r.value);
-
-        if (curatedItems.length > 0) {
-          const seenSlugs = new Set(curatedItems.map((c) => c.slug));
-          const restItems = items.filter((it) => !seenSlugs.has(it.slug));
-          items = [...curatedItems, ...restItems].slice(0, Math.max(limit, curatedItems.length));
-        }
-      }
-
       const mappedMovies: Movie[] = items.map((item) => {
         const detectedCat = detectCategory(
           item.name,
@@ -360,42 +326,47 @@ export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> 
     const localMovie = getMovieBySlug(slug);
 
     try {
-      // Gọi song song PhimAPI và OPhim để đảm bảo luôn có nguồn phim chất lượng cao nhất
-      const [phimApiRes, ophimRes] = await Promise.allSettled([
-        fetch(`${API_BASE_URL}/phim/${slug}`, { next: { revalidate: 1800 } }),
-        fetch(`https://ophim1.com/phim/${slug}`, { next: { revalidate: 1800 } }),
-      ]);
-
+      // 1. Fetch từ PhimAPI chính với timeout 3s (cực nhanh: ~200ms)
       let data: any = null;
-      let ophimData: any = null;
-
-      if (phimApiRes.status === 'fulfilled' && phimApiRes.value.ok) {
-        try {
-          data = await phimApiRes.value.json();
-        } catch {}
+      try {
+        const phimApiRes = await fetch(`${API_BASE_URL}/phim/${slug}`, {
+          next: { revalidate: 1800 },
+          signal: AbortSignal.timeout(3000),
+        });
+        if (phimApiRes.ok) {
+          data = await phimApiRes.json();
+        }
+      } catch (err) {
+        console.warn(`PhimAPI fetch failed for ${slug}:`, err);
       }
 
-      if (ophimRes.status === 'fulfilled' && ophimRes.value.ok) {
+      // 2. Nếu PhimAPI không có dữ liệu, thử fallback sang OPhim với timeout 2.5s
+      let ophimData: any = null;
+      if (!data?.movie) {
         try {
-          ophimData = await ophimRes.value.json();
-        } catch {}
+          const ophimRes = await fetch(`https://ophim1.com/phim/${slug}`, {
+            next: { revalidate: 1800 },
+            signal: AbortSignal.timeout(2500),
+          });
+          if (ophimRes.ok) {
+            ophimData = await ophimRes.json();
+          }
+        } catch (err) {
+          console.warn(`OPhim fallback failed for ${slug}:`, err);
+        }
       }
 
       const movieData = data?.movie || ophimData?.movie;
       if (!movieData) return localMovie || null;
 
-      // Gom tất cả các server từ cả 2 nguồn PhimAPI và OPhim
+      // Gom danh sách server từ nguồn thành công
       const episodesGroup: ApiEpisodeItem[] = [];
       if (data?.episodes && Array.isArray(data.episodes)) {
         episodesGroup.push(...data.episodes);
-      }
-      if (ophimData?.episodes && Array.isArray(ophimData.episodes)) {
+      } else if (ophimData?.episodes && Array.isArray(ophimData.episodes)) {
         ophimData.episodes.forEach((opServer: any) => {
-          const opServerName = opServer.server_name?.includes('OPhim')
-            ? opServer.server_name
-            : `VIP (OPhim CDN) - ${opServer.server_name || '1080p'}`;
           episodesGroup.push({
-            server_name: opServerName,
+            server_name: opServer.server_name || 'VIP (1080p)',
             server_data: opServer.server_data || [],
           });
         });
