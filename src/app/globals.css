@@ -1110,30 +1110,32 @@ input, textarea, select {
   color: #f59e0b !important;
 }
 
-/* Skeleton Loading Shimmer Animation - xám bạc đủ sáng thấy rõ trên PC */
-@keyframes shimmer {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -200% 0;
-  }
+/* Skeleton Loading Shimmer - dùng transform thay background-position, luôn thấy trên mọi màn hình */
+@keyframes shimmer-slide {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
 }
 
 .skeleton-shimmer {
+  position: relative !important;
+  background-color: #3a3a4d !important;
+  background-image: none !important;
+  overflow: hidden !important;
+  border: none !important;
+}
+
+.skeleton-shimmer::after {
+  content: '' !important;
+  position: absolute !important;
+  inset: 0 !important;
   background: linear-gradient(
     90deg,
-    #333340 0%,
-    #333340 20%,
-    #5c5c70 50%,
-    #333340 80%,
-    #333340 100%
+    transparent 0%,
+    rgba(160, 160, 200, 0.22) 50%,
+    transparent 100%
   ) !important;
-  background-color: #333340 !important;
-  background-size: 200% 100% !important;
-  animation: shimmer 1.5s infinite ease-in-out !important;
-  border-radius: 8px;
-  border: none !important;
+  animation: shimmer-slide 1.6s ease-in-out infinite !important;
+  pointer-events: none !important;
 }
 
 /* Ẩn cột cards 3D bên phải trên mobile */
@@ -1146,4 +1148,5 @@ input, textarea, select {
     display: none !important;
   }
 }
+
 
