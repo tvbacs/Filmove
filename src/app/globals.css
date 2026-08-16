@@ -639,11 +639,42 @@ input, textarea, select {
     -webkit-overflow-scrolling: touch !important;
   }
 
-  /* Video player: đảm bảo aspect ratio */
+  /* Video player: đảm bảo aspect ratio & tối ưu kích thước nút bấm trung tâm */
   .video-player-wrapper {
     aspect-ratio: 16 / 9;
     height: auto !important;
     min-height: unset !important;
+  }
+  .player-center-controls {
+    gap: clamp(16px, 6vw, 32px) !important;
+  }
+  .player-btn-play {
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    min-height: 48px !important;
+    max-width: 48px !important;
+    max-height: 48px !important;
+  }
+  .player-btn-play svg {
+    width: 22px !important;
+    height: 22px !important;
+  }
+  .player-btn-skip {
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    min-height: 38px !important;
+    max-width: 38px !important;
+    max-height: 38px !important;
+  }
+  .player-btn-skip svg {
+    width: 22px !important;
+    height: 22px !important;
+  }
+  .player-btn-skip span {
+    font-size: 8px !important;
+    top: 6px !important;
   }
 
   /* Movie Detail Hero: Hiển thị card poster căn giữa, thu nhỏ kích thước trên mobile */

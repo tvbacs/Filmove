@@ -952,6 +952,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           {/* CỤM NÚT TRUNG TÂM: [LÙI 10S] - [PLAY / PAUSE] - [TUA 10S] (CHUẨN ẢNH MẪU) */}
           <div 
             onClick={handleContainerTap}
+            className="player-center-controls"
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -968,6 +969,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 e.stopPropagation();
                 skipTime(-10);
               }}
+              className="player-btn-skip"
               style={{
                 background: 'rgba(0, 0, 0, 0.45)',
                 border: 'none',
@@ -1008,6 +1010,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 e.stopPropagation();
                 togglePlay();
               }}
+              className="player-btn-play"
               style={{
                 width: '68px',
                 height: '68px',
@@ -1038,6 +1041,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 e.stopPropagation();
                 skipTime(10);
               }}
+              className="player-btn-skip"
               style={{
                 background: 'rgba(0, 0, 0, 0.45)',
                 border: 'none',
