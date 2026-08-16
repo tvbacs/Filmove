@@ -688,19 +688,18 @@ input, textarea, select {
 /* Home Carousel Scroll Cards Hover Effects */
 .carousel-card-item {
   position: relative;
-  transition: all 0.3s cubic-bezier(0.2, 0.9, 0.3, 1) !important;
+  transition: all 0.25s ease !important;
 }
 
 .carousel-card-item:hover {
-  transform: translateY(-6px) scale(1.03) !important;
-  border-color: #f59e0b !important;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.95), 0 0 24px rgba(245, 158, 11, 0.45) !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85) !important;
   opacity: 1 !important;
-  z-index: 15 !important;
+  z-index: 12 !important;
 }
 
 .carousel-card-item:hover .carousel-card-hover-overlay {
   opacity: 1 !important;
-  transform: scale(1) !important;
 }
+
 

@@ -628,50 +628,51 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
                       </span>
                     </div>
 
-                    {/* Full Card Hover Overlay with "Xem Chi Tiết" Button */}
+                    {/* Full Card Soft Translucent Hover Overlay with "Xem Chi Tiết" Button */}
                     <div
                       className="carousel-card-hover-overlay"
                       style={{
                         position: 'absolute',
                         inset: 0,
-                        background: 'rgba(0, 0, 0, 0.78)',
-                        backdropFilter: 'blur(6px)',
+                        background: 'rgba(0, 0, 0, 0.45)',
+                        backdropFilter: 'blur(3px)',
                         display: 'flex',
                         flexDirection: 'column',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        gap: '10px',
-                        padding: '14px',
+                        gap: '8px',
+                        padding: '12px',
                         zIndex: 6,
                         opacity: 0,
-                        transition: 'opacity 0.25s ease, transform 0.25s ease',
-                        transform: 'scale(0.92)',
+                        transition: 'opacity 0.2s ease',
                         textAlign: 'center',
                       }}
                     >
                       <div style={{
-                        width: '44px',
-                        height: '44px',
+                        width: '38px',
+                        height: '38px',
                         borderRadius: '50%',
-                        background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+                        background: 'rgba(255, 255, 255, 0.18)',
+                        border: '1px solid rgba(255, 255, 255, 0.3)',
+                        backdropFilter: 'blur(8px)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        boxShadow: '0 0 18px rgba(245, 158, 11, 0.7)',
-                        transform: 'scale(1)',
-                        transition: 'transform 0.2s',
+                        boxShadow: '0 4px 14px rgba(0,0,0,0.4)',
                       }}>
-                        <Info size={22} color="#000" />
+                        <Info size={18} color="#fff" />
                       </div>
 
                       <span style={{
-                        fontSize: '12px',
-                        fontWeight: 800,
-                        color: '#000',
-                        background: 'linear-gradient(135deg, #f59e0b, #d97706)',
-                        padding: '6px 14px',
+                        fontSize: '11.5px',
+                        fontWeight: 700,
+                        color: '#fff',
+                        background: 'rgba(0, 0, 0, 0.65)',
+                        border: '1px solid rgba(255, 255, 255, 0.2)',
+                        padding: '5px 12px',
                         borderRadius: '999px',
-                        boxShadow: '0 4px 14px rgba(0,0,0,0.5)',
+                        backdropFilter: 'blur(8px)',
+                        boxShadow: '0 2px 8px rgba(0,0,0,0.4)',
                         whiteSpace: 'nowrap',
                       }}>
                         Xem Chi Tiết
