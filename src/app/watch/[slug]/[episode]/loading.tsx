@@ -20,7 +20,7 @@ export default function WatchPageLoading() {
           aspectRatio: '16 / 9',
           borderRadius: '12px',
           background: '#0a0a0a',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
+          border: 'none',
           position: 'relative',
           display: 'flex',
           alignItems: 'center',
@@ -36,7 +36,7 @@ export default function WatchPageLoading() {
             height: '60px',
             borderRadius: '50%',
             background: 'rgba(245, 158, 11, 0.15)',
-            border: '2px solid rgba(245, 158, 11, 0.4)',
+            border: 'none',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -75,56 +75,30 @@ export default function WatchPageLoading() {
         </div>
       </div>
 
-      {/* Server Switcher Skeleton */}
-      <div
-        style={{
-          padding: '8px 12px',
-          background: '#121212',
-          borderRadius: '8px',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
-          display: 'flex',
-          gap: '8px',
-          marginBottom: '20px',
-        }}
-      >
-        <div className="skeleton-shimmer" style={{ width: '100px', height: '34px', borderRadius: '4px' }} />
-        <div className="skeleton-shimmer" style={{ width: '100px', height: '34px', borderRadius: '4px' }} />
-      </div>
-
-      {/* Episode Selector Skeleton Card */}
+      {/* Episode Selector Skeleton */}
       <div
         style={{
           background: '#121212',
-          borderRadius: '16px',
+          borderRadius: '12px',
           padding: '20px',
-          border: '1px solid rgba(255, 255, 255, 0.06)',
-          boxShadow: '0 8px 24px rgba(0,0,0,0.6)',
+          border: 'none',
+          marginBottom: '24px',
         }}
       >
-        {/* Mode Tabs Skeleton */}
-        <div style={{ display: 'flex', gap: '8px', marginBottom: '18px', borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: '2px' }}>
-          <div className="skeleton-shimmer" style={{ width: '110px', height: '34px', borderRadius: '6px 6px 0 0' }} />
-          <div className="skeleton-shimmer" style={{ width: '80px', height: '34px', borderRadius: '6px 6px 0 0' }} />
+        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '16px' }}>
+          <div className="skeleton-shimmer" style={{ width: '140px', height: '20px', borderRadius: '4px' }} />
+          <div className="skeleton-shimmer" style={{ width: '100px', height: '24px', borderRadius: '6px' }} />
         </div>
-
-        {/* Episode Grid Skeleton */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(65px, 1fr))', gap: '8px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(56px, 1fr))', gap: '8px' }}>
           {Array.from({ length: 24 }).map((_, idx) => (
             <div
               key={idx}
               className="skeleton-shimmer"
-              style={{ height: '40px', borderRadius: '8px' }}
+              style={{ height: '42px', borderRadius: '6px' }}
             />
           ))}
         </div>
       </div>
-
-      <style>{`
-        @keyframes spin {
-          0% { transform: rotate(0deg); }
-          100% { transform: rotate(360deg); }
-        }
-      `}</style>
     </div>
   );
 }

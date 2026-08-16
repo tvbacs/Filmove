@@ -25,7 +25,7 @@ export default function RankingLoading() {
               borderRadius: '16px',
               background: '#121212',
               padding: '20px',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              border: 'none',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
@@ -48,7 +48,7 @@ export default function RankingLoading() {
               padding: '14px 18px',
               borderRadius: '12px',
               background: '#121212',
-              border: '1px solid rgba(255, 255, 255, 0.06)',
+              border: 'none',
               display: 'flex',
               alignItems: 'center',
               gap: '16px',
@@ -58,9 +58,9 @@ export default function RankingLoading() {
             <div className="skeleton-shimmer" style={{ width: '46px', height: '64px', borderRadius: '6px' }} />
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '6px' }}>
               <div className="skeleton-shimmer" style={{ width: '50%', height: '16px', borderRadius: '4px' }} />
-              <div className="skeleton-shimmer" style={{ width: '30%', height: '13px', borderRadius: '4px' }} />
+              <div className="skeleton-shimmer" style={{ width: '30%', height: '12px', borderRadius: '4px' }} />
             </div>
-            <div className="skeleton-shimmer" style={{ width: '80px', height: '20px', borderRadius: '4px' }} />
+            <div className="skeleton-shimmer" style={{ width: '60px', height: '24px', borderRadius: '4px' }} />
           </div>
         ))}
       </div>

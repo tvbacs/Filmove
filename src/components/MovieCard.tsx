@@ -263,7 +263,7 @@ export const SkeletonMovieCard: React.FC = () => {
           justifyContent: 'space-between',
           alignItems: 'center',
           marginTop: '4px',
-          borderTop: '1px solid rgba(255, 255, 255, 0.05)',
+          border: 'none',
           paddingTop: '6px',
         }}>
           <div className="skeleton-shimmer" style={{ height: '10px', width: '30%', borderRadius: '3px' }} />
