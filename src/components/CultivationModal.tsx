@@ -93,7 +93,9 @@ export const CultivationModal: React.FC = () => {
           borderRadius: 'var(--radius-xl)',
           width: '100%',
           maxWidth: '720px',
-          maxHeight: '86vh',
+          height: '84vh',
+          maxHeight: '84vh',
+          minHeight: 0,
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
@@ -248,15 +250,19 @@ export const CultivationModal: React.FC = () => {
         </div>
 
         {/* Scrollable Systems List */}
-        <div style={{
-          padding: '16px 20px',
-          overflowY: 'auto',
-          flex: 1,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '10px',
-          scrollbarWidth: 'thin',
-        }}>
+        <div 
+          className="cultivation-systems-list"
+          style={{
+            padding: '16px 20px',
+            overflowY: 'auto',
+            flex: '1 1 0%',
+            minHeight: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '10px',
+            WebkitOverflowScrolling: 'touch',
+          }}
+        >
           {(activeTab === 'hh3d' ? hh3dSystems : animeSystems).map((sys) => {
             const isSelected = selectedId === sys.id;
             const isExpanded = expandedSystemId === sys.id;
