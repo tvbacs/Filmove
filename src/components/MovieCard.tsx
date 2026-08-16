@@ -145,31 +145,20 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie }) => {
           </span>
         </Link>
 
-        {/* Bottom Badges inside poster (Ngang hàng: Tập bên trái, Sao bên phải) */}
+        {/* Bottom Badges inside poster (chỉ Sao rating bên phải) */}
         <div style={{
           position: 'absolute',
           bottom: '8px',
           left: '8px',
           right: '8px',
           display: 'flex',
-          justifyContent: 'space-between',
+          justifyContent: 'flex-end',
           alignItems: 'center',
           zIndex: 5,
           pointerEvents: 'none',
         }}>
-          {/* Nhãn Tập bên trái */}
-          <span style={{
-            fontSize: '11px',
-            fontWeight: 800,
-            background: 'rgba(0,0,0,0.75)',
-            color: '#34d399',
-            padding: '2px 7px',
-            borderRadius: '4px',
-            backdropFilter: 'blur(6px)',
-            border: 'none',
-          }}>
-            Tập {movie.currentEpisode}
-          </span>
+          {/* Placeholder để giữ layout */}
+          <span />
 
           {/* Nhãn Sao bên phải */}
           <span style={{
@@ -241,24 +230,7 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie }) => {
           </div>
         </div>
 
-        <div style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          fontSize: '11px',
-          color: 'var(--text-secondary)',
-          marginTop: '4px',
-          borderTop: '1px solid rgba(255, 255, 255, 0.05)',
-          paddingTop: '6px',
-        }}>
-          <span style={{ color: 'var(--text-muted)' }}>
-            Năm {movie.releaseYear || 2024}
-          </span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: '3px', color: 'var(--text-muted)' }}>
-            <Eye size={12} color="#f59e0b" />
-            {formatViewsShort(movie.views)}
-          </span>
-        </div>
+
       </div>
     </div>
   );
