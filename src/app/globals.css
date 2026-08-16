@@ -1110,7 +1110,7 @@ input, textarea, select {
   color: #f59e0b !important;
 }
 
-/* Skeleton Loading Shimmer Animation - màu xám bạc đủ sáng, lướt sóng mượt */
+/* Skeleton Loading Shimmer Animation - xám bạc đủ sáng thấy rõ trên PC */
 @keyframes shimmer {
   0% {
     background-position: 200% 0;
@@ -1123,16 +1123,17 @@ input, textarea, select {
 .skeleton-shimmer {
   background: linear-gradient(
     90deg,
-    #2a2a33 0%,
-    #2a2a33 20%,
-    #50505f 50%,
-    #2a2a33 80%,
-    #2a2a33 100%
+    #333340 0%,
+    #333340 20%,
+    #5c5c70 50%,
+    #333340 80%,
+    #333340 100%
   ) !important;
-  background-color: #2a2a33 !important;
+  background-color: #333340 !important;
   background-size: 200% 100% !important;
   animation: shimmer 1.5s infinite ease-in-out !important;
   border-radius: 8px;
+  border: none !important;
 }
 
 /* Ẩn cột cards 3D bên phải trên mobile */
@@ -1145,3 +1146,4 @@ input, textarea, select {
     display: none !important;
   }
 }
+

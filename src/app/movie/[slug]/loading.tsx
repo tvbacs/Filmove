@@ -15,7 +15,6 @@ export default function MovieDetailLoading() {
           paddingTop: '96px',
           paddingBottom: '40px',
           background: 'linear-gradient(to bottom, #141418 0%, #08080a 100%)',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
         }}
       >
         <div className="container movie-detail-hero-container" style={{ position: 'relative', zIndex: 2, width: '100%' }}>
@@ -69,14 +68,14 @@ export default function MovieDetailLoading() {
               </div>
             </div>
 
-            {/* Metadata Card Skeleton (Cột Phải) */}
+            {/* Metadata Card Skeleton (Cột Phải) - KHÔNG BORDER */}
             <div
               className="movie-detail-metadata-card"
               style={{
                 width: '300px',
                 flexShrink: 0,
-                background: 'rgba(12, 12, 12, 0.78)',
-                border: '1px solid rgba(255, 255, 255, 0.12)',
+                background: 'rgba(42, 42, 51, 0.5)',
+                border: 'none',
                 borderRadius: 'var(--radius-lg)',
                 padding: '20px',
                 display: 'flex',
@@ -107,12 +106,12 @@ export default function MovieDetailLoading() {
         >
           {/* Left Column: Overview Box & Episode Selector */}
           <div>
-            {/* Overview Box Skeleton */}
+            {/* Overview Box Skeleton - KHÔNG BORDER */}
             <div
               className="movie-overview-card"
               style={{
-                background: 'var(--bg-card)',
-                border: '1px solid var(--border-subtle)',
+                background: 'rgba(42, 42, 51, 0.5)',
+                border: 'none',
                 borderRadius: 'var(--radius-lg)',
                 padding: '24px',
                 marginBottom: '28px',
@@ -168,7 +167,7 @@ export default function MovieDetailLoading() {
             </div>
           </div>
 
-          {/* Right Sidebar: Related Movies Skeleton */}
+          {/* Right Sidebar: Related Movies Skeleton - KHÔNG BORDER */}
           <div>
             <div className="skeleton-shimmer" style={{ width: '180px', height: '20px', borderRadius: '4px', marginBottom: '14px' }} />
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -180,8 +179,8 @@ export default function MovieDetailLoading() {
                     gap: '10px',
                     padding: '8px',
                     borderRadius: 'var(--radius-md)',
-                    background: 'var(--bg-card)',
-                    border: '1px solid var(--border-subtle)',
+                    background: 'rgba(42, 42, 51, 0.5)',
+                    border: 'none',
                     alignItems: 'center',
                   }}
                 >
