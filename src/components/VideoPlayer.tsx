@@ -758,17 +758,20 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           playsInline
         />
 
-        {/* Buffering & Loading Spinner (Chuẩn theo ảnh mẫu: Vòng xoay đỏ ngay giữa khung video, nền trong suốt) */}
+        {/* Buffering & Loading Spinner (Khi loading làm tối nhẹ nền video để nổi bật vòng xoay đỏ ở giữa) */}
         {isBuffering && (
           <div
             style={{
               position: 'absolute',
-              top: '50%',
-              left: '50%',
-              transform: 'translate(-50%, -50%)',
+              inset: 0,
+              background: 'rgba(0, 0, 0, 0.35)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
               zIndex: 15,
               pointerEvents: 'none',
               animation: 'fadeIn 0.15s ease-out',
+              transition: 'all 0.2s ease',
             }}
           >
             <div
@@ -780,7 +783,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 borderTopColor: '#ef4444',
                 borderRightColor: '#ef4444',
                 animation: 'spin 0.75s linear infinite',
-                filter: 'drop-shadow(0 0 10px rgba(239, 68, 68, 0.7))',
+                filter: 'drop-shadow(0 0 12px rgba(239, 68, 68, 0.8))',
               }}
             />
           </div>
