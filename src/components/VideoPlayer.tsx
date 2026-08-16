@@ -1209,92 +1209,9 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                         </div>
                       </div>
 
-                      {/* Section 2: Độ Phân Giải / Chất Lượng Thực */}
-                      {qualities && qualities.length > 1 && (
-                        <>
-                          <div style={{ height: '1px', background: 'rgba(255,255,255,0.08)' }} />
-                          <div>
-                            <div style={{ fontSize: '10px', color: '#94a3b8', fontWeight: 800, textTransform: 'uppercase', marginBottom: '6px' }}>
-                              Chất Lượng Video
-                            </div>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', maxHeight: '110px', overflowY: 'auto' }}>
-                              {qualities.map((q) => (
-                                <button
-                                  key={q.levelIndex}
-                                  onClick={() => handleQualityChange(q.levelIndex, q.label)}
-                                  style={{
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'space-between',
-                                    padding: '5px 8px',
-                                    borderRadius: '4px',
-                                    fontSize: '11px',
-                                    fontWeight: selectedQualityIndex === q.levelIndex ? 800 : 600,
-                                    background: selectedQualityIndex === q.levelIndex ? 'rgba(245, 158, 11, 0.18)' : 'rgba(255, 255, 255, 0.05)',
-                                    color: selectedQualityIndex === q.levelIndex ? '#f59e0b' : '#ffffff',
-                                    border: 'none',
-                                    cursor: 'pointer',
-                                    textAlign: 'left',
-                                  }}
-                                >
-                                  <span>{q.label}</span>
-                                  {selectedQualityIndex === q.levelIndex && <Check size={12} color="#f59e0b" />}
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        </>
-                      )}
-
-                      {/* Section: Đổi Server Phát (Multi-Source / Multi-Server) */}
-                      {availableSources && availableSources.length > 1 && (
-                        <>
-                          <div style={{ height: '1px', background: 'rgba(255,255,255,0.08)' }} />
-                          <div>
-                            <div style={{ fontSize: '10px', color: '#94a3b8', fontWeight: 800, textTransform: 'uppercase', marginBottom: '6px' }}>
-                              Đổi Server Phát ({availableSources.length})
-                            </div>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', maxHeight: '110px', overflowY: 'auto' }}>
-                              {availableSources.map((s, idx) => {
-                                const isCurrent = selectedSource?.streamUrl === s.streamUrl || selectedSource?.serverId === s.serverId;
-                                return (
-                                  <button
-                                    key={s.serverId || idx}
-                                    onClick={() => {
-                                      setSelectedSource(s);
-                                      setIsSettingsMenuOpen(false);
-                                      showToast(`Đã chuyển sang: ${s.serverName}`);
-                                    }}
-                                    style={{
-                                      display: 'flex',
-                                      alignItems: 'center',
-                                      justifyContent: 'space-between',
-                                      padding: '5px 8px',
-                                      borderRadius: '4px',
-                                      fontSize: '11px',
-                                      fontWeight: isCurrent ? 800 : 600,
-                                      background: isCurrent ? 'rgba(245, 158, 11, 0.18)' : 'rgba(255, 255, 255, 0.05)',
-                                      color: isCurrent ? '#f59e0b' : '#ffffff',
-                                      border: 'none',
-                                      cursor: 'pointer',
-                                      textAlign: 'left',
-                                    }}
-                                  >
-                                    <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '160px' }}>
-                                      {s.serverName}
-                                    </span>
-                                    {isCurrent && <Check size={12} color="#f59e0b" style={{ flexShrink: 0 }} />}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        </>
-                      )}
-
                       <div style={{ height: '1px', background: 'rgba(255,255,255,0.08)' }} />
 
-                      {/* Section 3: Bật / Tắt Đèn (Rạp Tối) */}
+                      {/* Section 2: Bật / Tắt Đèn (Rạp Tối) */}
                       <button
                         onClick={() => {
                           toggleLights();
