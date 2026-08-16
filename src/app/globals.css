@@ -914,7 +914,7 @@ input, textarea, select {
   color: #f59e0b !important;
 }
 
-/* Skeleton Loading Shimmer Animation (Chuẩn xám bạc sang trọng, lướt sóng rõ nét 100% trên mọi màn hình) */
+/* Skeleton Loading Shimmer Animation (Tone xám than dịu nhẹ, lướt sóng mềm mại cao cấp) */
 @keyframes shimmer {
   0% {
     background-position: 200% 0;
@@ -927,13 +927,13 @@ input, textarea, select {
 .skeleton-shimmer {
   background: linear-gradient(
     90deg,
-    #38384a 0%,
-    #38384a 20%,
-    #6c6c84 50%,
-    #38384a 80%,
-    #38384a 100%
+    #222228 0%,
+    #222228 20%,
+    #3e3e4c 50%,
+    #222228 80%,
+    #222228 100%
   ) !important;
-  background-color: #38384a !important;
+  background-color: #222228 !important;
   background-size: 200% 100% !important;
   animation: shimmer 1.6s infinite ease-in-out !important;
   border-radius: 6px;
