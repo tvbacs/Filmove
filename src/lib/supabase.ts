@@ -79,12 +79,15 @@ export async function updateUserProfileInDb(userId: string, updates: Partial<Use
       .upsert(payload, { onConflict: 'id' });
 
     if (error) {
-      console.warn('Lỗi upsert profile Supabase:', error);
+      if ((error as any).code === 'PGRST303' || (error as any).message?.includes('JWT expired')) {
+        supabase.auth.refreshSession().catch(() => {});
+      } else {
+        console.warn('Lỗi upsert profile Supabase:', error.message || error);
+      }
       return false;
     }
     return true;
   } catch (err) {
-    console.warn('Lỗi cập nhật profile Supabase:', err);
     return false;
   }
 }
@@ -112,9 +115,12 @@ export async function saveWatchHistoryToDb(userId: string, item: WatchHistoryIte
         { onConflict: 'user_id,movie_slug,episode_number' }
       );
 
+    if (error && ((error as any).code === 'PGRST303' || (error as any).message?.includes('JWT expired'))) {
+      supabase.auth.refreshSession().catch(() => {});
+    }
+
     return !error;
   } catch (err) {
-    console.warn('Lỗi lưu lịch sử xem Supabase:', err);
     return false;
   }
 }

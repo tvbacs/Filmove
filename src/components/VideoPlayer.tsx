@@ -165,6 +165,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
   const prevSourceUrlRef = useRef<string>('');
   const hasPromptedResumeRef = useRef<string>('');
+  const lastSavedSecondRef = useRef<number>(-1);
 
   // Kiểm tra lịch sử xem để hiện popup "Tiếp tục xem / Xem từ đầu" DUY NHẤT 1 LẦN khi vào tập phim
   useEffect(() => {
@@ -222,6 +223,14 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     duration: 0,
   });
 
+  const saveWatchProgressRef = useRef(saveWatchProgress);
+  const triggerResumeToastRef = useRef(triggerResumeToast);
+
+  useEffect(() => {
+    saveWatchProgressRef.current = saveWatchProgress;
+    triggerResumeToastRef.current = triggerResumeToast;
+  }, [saveWatchProgress, triggerResumeToast]);
+
   useEffect(() => {
     watchSessionRef.current = {
       movieSlug,
@@ -233,6 +242,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     };
   }, [movieSlug, movieTitle, posterUrl, episode?.episodeNumber, currentTime, duration]);
 
+  // CHỈ CHẠY 1 LẦN DUY NHẤT KHI COMPONENT THỰC SỰ UNMOUNT (Người dùng thoát trang)
   useEffect(() => {
     return () => {
       const s = watchSessionRef.current;
@@ -247,11 +257,11 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           durationSeconds: Math.floor(s.duration),
           lastWatchedAt: new Date().toISOString(),
         };
-        saveWatchProgress(item);
-        triggerResumeToast(item);
+        saveWatchProgressRef.current(item);
+        triggerResumeToastRef.current(item);
       }
     };
-  }, [saveWatchProgress, triggerResumeToast]);
+  }, []);
 
   useEffect(() => {
     if (availableSources && availableSources[0]) {
@@ -475,15 +485,17 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
     setCurrentTime(video.currentTime);
 
-    // Save history periodically every 5s if movie info exists
-    if (movieSlug && episode && Math.floor(video.currentTime) % 5 === 0) {
-      saveWatchProgress({
+    // Lưu lịch sử xem định kỳ 10 giây/lần (throttle chuẩn, tránh spam re-render)
+    const currentSec = Math.floor(video.currentTime);
+    if (movieSlug && episode && currentSec > 0 && currentSec % 10 === 0 && lastSavedSecondRef.current !== currentSec) {
+      lastSavedSecondRef.current = currentSec;
+      saveWatchProgressRef.current({
         movieId: movieSlug,
         movieSlug,
         movieTitle,
         posterUrl,
         episodeNumber: episode.episodeNumber,
-        currentTimeSeconds: Math.floor(video.currentTime),
+        currentTimeSeconds: currentSec,
         durationSeconds: Math.floor(video.duration || episode.durationSeconds || 0),
         lastWatchedAt: new Date().toISOString(),
       });

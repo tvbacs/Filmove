@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { UserProfile, CommentItem } from '@/types/cultivation';
 import { WatchHistoryItem } from '@/types/movie';
 import { getUserRankInfo, getAvatarFrame } from '@/data/cultivation';
@@ -225,8 +225,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           profile.avatarFrameId = 'default';
         }
 
-        // Cập nhật DB và lưu localStorage
-        updateUserProfileInDb(user.id, profile).catch(console.error);
+        if (!dbProfile) {
+          updateUserProfileInDb(user.id, profile).catch(() => {});
+        }
         setUserProfile(profile);
         localStorage.setItem('filmove_user_profile', JSON.stringify(profile));
 
@@ -619,7 +620,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
   };
 
-  const saveWatchProgress = (item: WatchHistoryItem) => {
+  const saveWatchProgress = useCallback((item: WatchHistoryItem) => {
     setWatchHistory((prev) => {
       const now = item.lastWatchedAt || new Date().toISOString();
       const updatedItem = { ...item, lastWatchedAt: now };
@@ -635,11 +636,11 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       return updated;
     });
-  };
+  }, [currentUserId]);
 
-  const triggerResumeToast = (item: WatchHistoryItem) => {
+  const triggerResumeToast = useCallback((item: WatchHistoryItem) => {
     setResumeToastItem(item);
-  };
+  }, []);
 
   const removeHistoryItem = (movieSlug: string, episodeNumber?: number) => {
     setWatchHistory((prev) => {
