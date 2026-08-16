@@ -65,13 +65,13 @@ export const SearchModal: React.FC = () => {
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(4, 7, 13, 0.88)',
+        backgroundColor: 'rgba(0, 0, 0, 0.88)',
         backdropFilter: 'blur(16px)',
-        zIndex: 2000,
+        zIndex: 99999,
         display: 'flex',
         alignItems: 'flex-start',
         justifyContent: 'center',
-        paddingTop: '60px',
+        paddingTop: '80px',
         paddingLeft: '16px',
         paddingRight: '16px',
         paddingBottom: '20px',
@@ -84,14 +84,14 @@ export const SearchModal: React.FC = () => {
         style={{
           width: '100%',
           maxWidth: '640px',
-          background: 'var(--bg-card)',
-          border: '1px solid rgba(255, 255, 255, 0.12)',
+          background: '#121212',
+          border: 'none',
           borderRadius: 'var(--radius-xl)',
-          boxShadow: 'var(--shadow-lg), 0 0 40px rgba(6, 182, 212, 0.2)',
+          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.95), 0 0 30px rgba(245, 158, 11, 0.15)',
           overflow: 'hidden',
           display: 'flex',
           flexDirection: 'column',
-          maxHeight: 'min(65vh, 480px)',
+          maxHeight: 'min(75vh, 560px)',
           boxSizing: 'border-box',
         }}
       >
@@ -101,11 +101,11 @@ export const SearchModal: React.FC = () => {
           alignItems: 'center',
           gap: '12px',
           padding: '16px 20px',
-          borderBottom: '1px solid var(--border-subtle)',
-          background: 'var(--bg-secondary)',
+          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+          background: '#181818',
           flexShrink: 0,
         }}>
-          <Search size={20} color="#06b6d4" />
+          <Search size={20} color="#f59e0b" />
           <input
             ref={inputRef}
             type="text"

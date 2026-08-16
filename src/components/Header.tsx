@@ -132,7 +132,7 @@ export const Header: React.FC = () => {
       left: 0,
       right: 0,
       width: '100%',
-      zIndex: 99999,
+      zIndex: 1000,
       backgroundColor: shouldHaveBackground ? 'rgba(8, 11, 18, 0.94)' : 'transparent',
       backdropFilter: shouldHaveBackground ? 'blur(16px)' : 'none',
       WebkitBackdropFilter: shouldHaveBackground ? 'blur(16px)' : 'none',
