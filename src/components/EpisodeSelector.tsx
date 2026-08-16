@@ -29,8 +29,15 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
 }) => {
   const { showToast } = useUser();
   const currentEpItem = episodes.find((e) => e.episodeNumber === currentEpisodeNumber);
-  const epHasTM = Boolean(currentEpItem?.hasThuyetMinh);
-  const movieHasTM = Boolean(hasThuyetMinh ?? episodes.some((e) => e.hasThuyetMinh));
+  const epHasTM = Boolean(
+    currentEpItem?.hasThuyetMinh ||
+    currentEpItem?.hasLongTieng ||
+    currentEpItem?.sources?.some(s => s.audioMode === 'thuyet-minh' || s.audioMode === 'long-tieng')
+  );
+  const movieHasTM = Boolean(
+    hasThuyetMinh ||
+    episodes.some((e) => e.hasThuyetMinh || e.hasLongTieng || e.sources?.some(s => s.audioMode === 'thuyet-minh' || s.audioMode === 'long-tieng'))
+  );
   
   const [internalMode, setInternalMode] = useState<'thuyet-minh' | 'vietsub'>(() => {
     if (typeof window !== 'undefined') {
@@ -46,15 +53,9 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
     : 'vietsub';
 
   const handleModeChange = (mode: 'thuyet-minh' | 'vietsub') => {
-    if (mode === 'thuyet-minh') {
-      if (!epHasTM) {
-        if (movieHasTM) {
-          showToast(`Tập ${currentEpisodeNumber} hiện chưa có bản Thuyết Minh (nhà phát hành mới có ở các tập đầu)`);
-        } else {
-          showToast('Phim này trên máy chủ API hiện chỉ có bản Vietsub, chưa có bản Thuyết Minh');
-        }
-        return;
-      }
+    if (mode === 'thuyet-minh' && !epHasTM) {
+      showToast(`Tập ${currentEpisodeNumber} hiện chưa có bản Thuyết Minh`);
+      return;
     }
     if (onModeChange) {
       onModeChange(mode);
@@ -66,7 +67,7 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
     } catch (e) {
       console.error(e);
     }
-    showToast(`Đã chuyển sang: ${mode === 'thuyet-minh' ? 'Bản Thuyết Minh Tiếng Việt' : 'Bản Phụ Đề Vietsub'}`);
+    showToast(`Đã chuyển sang: ${mode === 'thuyet-minh' ? 'Bản Thuyết Minh / Lồng Tiếng' : 'Bản Phụ Đề Vietsub'}`);
   };
 
   const CHUNK_SIZE = 50;
@@ -100,74 +101,61 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
       marginBottom: '24px',
       boxShadow: '0 8px 24px rgba(0,0,0,0.6)',
     }}>
-      {/* 1. CHỌN GIỮA [ THUYẾT MINH ] VÀ [ VIETSUB ] */}
-      <div style={{
-        display: 'flex',
-        gap: '8px',
-        marginBottom: '18px',
-        borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-        paddingBottom: '2px',
-      }}>
-        {/* Tab Thuyết Minh: Tự động Disable và hiển thị huy hiệu nếu tập phim không có Thuyết Minh */}
-        <button
-          onClick={() => handleModeChange('thuyet-minh')}
-          disabled={!epHasTM}
-          title={epHasTM ? 'Xem bản Thuyết Minh Tiếng Việt' : movieHasTM ? `Tập ${currentEpisodeNumber} chưa có bản Thuyết Minh` : 'Phim này hiện chỉ có bản Vietsub'}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '6px',
-            padding: '8px 18px',
-            fontSize: '14px',
-            fontWeight: 800,
-            color: !epHasTM ? 'rgba(255, 255, 255, 0.25)' : currentMode === 'thuyet-minh' ? '#fff' : 'var(--text-muted)',
-            background: currentMode === 'thuyet-minh' && epHasTM ? '#222838' : 'transparent',
-            borderBottom: currentMode === 'thuyet-minh' && epHasTM ? '2.5px solid #f59e0b' : '2.5px solid transparent',
-            borderTop: 'none',
-            borderLeft: 'none',
-            borderRight: 'none',
-            borderRadius: '6px 6px 0 0',
-            cursor: epHasTM ? 'pointer' : 'not-allowed',
-            opacity: epHasTM ? 1 : 0.45,
-            transition: 'all 0.2s',
-          }}
-        >
-          <span>Thuyết Minh</span>
-          {!epHasTM && (
-            <span style={{
-              fontSize: '10px',
-              fontWeight: 700,
-              background: 'rgba(255, 255, 255, 0.08)',
-              color: 'rgba(255, 255, 255, 0.4)',
-              padding: '1px 5px',
-              borderRadius: '3px',
-            }}>
-              {movieHasTM ? 'Chưa có tập này' : 'Chưa có'}
-            </span>
-          )}
-        </button>
+      {/* 1. CHỌN GIỮA [ THUYẾT MINH ] VÀ [ VIETSUB ] (CHỈ HIỂN THỊ KHI PHIM CÓ BẢN THUYẾT MINH) */}
+      {movieHasTM && (
+        <div style={{
+          display: 'flex',
+          gap: '8px',
+          marginBottom: '18px',
+          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+          paddingBottom: '2px',
+        }}>
+          {/* Tab Thuyết Minh / Lồng Tiếng */}
+          <button
+            onClick={() => handleModeChange('thuyet-minh')}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '8px 18px',
+              fontSize: '14px',
+              fontWeight: 800,
+              color: currentMode === 'thuyet-minh' ? '#fff' : 'var(--text-muted)',
+              background: currentMode === 'thuyet-minh' ? '#222838' : 'transparent',
+              borderBottom: currentMode === 'thuyet-minh' ? '2.5px solid #f59e0b' : '2.5px solid transparent',
+              borderTop: 'none',
+              borderLeft: 'none',
+              borderRight: 'none',
+              borderRadius: '6px 6px 0 0',
+              cursor: 'pointer',
+              transition: 'all 0.2s',
+            }}
+          >
+            <span>Thuyết Minh</span>
+          </button>
 
-        {/* Tab Vietsub */}
-        <button
-          onClick={() => handleModeChange('vietsub')}
-          style={{
-            padding: '8px 18px',
-            fontSize: '14px',
-            fontWeight: 800,
-            color: currentMode === 'vietsub' ? '#fff' : 'var(--text-muted)',
-            background: currentMode === 'vietsub' ? '#222838' : 'transparent',
-            borderBottom: currentMode === 'vietsub' ? '2.5px solid #f59e0b' : '2.5px solid transparent',
-            borderTop: 'none',
-            borderLeft: 'none',
-            borderRight: 'none',
-            borderRadius: '6px 6px 0 0',
-            cursor: 'pointer',
-            transition: 'all 0.2s',
-          }}
-        >
-          Vietsub
-        </button>
-      </div>
+          {/* Tab Vietsub */}
+          <button
+            onClick={() => handleModeChange('vietsub')}
+            style={{
+              padding: '8px 18px',
+              fontSize: '14px',
+              fontWeight: 800,
+              color: currentMode === 'vietsub' ? '#fff' : 'var(--text-muted)',
+              background: currentMode === 'vietsub' ? '#222838' : 'transparent',
+              borderBottom: currentMode === 'vietsub' ? '2.5px solid #f59e0b' : '2.5px solid transparent',
+              borderTop: 'none',
+              borderLeft: 'none',
+              borderRight: 'none',
+              borderRadius: '6px 6px 0 0',
+              cursor: 'pointer',
+              transition: 'all 0.2s',
+            }}
+          >
+            Vietsub
+          </button>
+        </div>
+      )}
 
       {/* Header Danh Sách Tập & Chunks */}
       <div style={{

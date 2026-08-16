@@ -23,8 +23,16 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
   nextEpisode,
 }) => {
   const [isTheaterMode, setIsTheaterMode] = useState(false);
-  const movieHasTM = Boolean(movie.hasThuyetMinh ?? movie.episodes?.some((e) => e.hasThuyetMinh));
-  const epHasTM = Boolean(currentEp?.hasThuyetMinh);
+  const movieHasTM = Boolean(
+    movie.hasThuyetMinh || 
+    movie.hasLongTieng || 
+    movie.episodes?.some((e) => e.hasThuyetMinh || e.hasLongTieng || e.sources?.some(s => s.audioMode === 'thuyet-minh' || s.audioMode === 'long-tieng'))
+  );
+  const epHasTM = Boolean(
+    currentEp?.hasThuyetMinh || 
+    currentEp?.hasLongTieng || 
+    currentEp?.sources?.some(s => s.audioMode === 'thuyet-minh' || s.audioMode === 'long-tieng')
+  );
 
   const [audioMode, setAudioMode] = useState<'thuyet-minh' | 'vietsub'>(() => {
     if (typeof window !== 'undefined') {
@@ -34,7 +42,7 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
     return (movieHasTM && epHasTM) ? 'thuyet-minh' : 'vietsub';
   });
 
-  // Tự động chuyển về Vietsub nếu tập hiện tại không có bản Thuyết Minh
+  // Tự động chuyển về Vietsub nếu tập hiện tại không có bản Thuyết Minh / Lồng Tiếng
   React.useEffect(() => {
     if (audioMode === 'thuyet-minh' && !epHasTM) {
       setAudioMode('vietsub');
@@ -46,8 +54,13 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
   // Lấy danh sách nguồn phát khớp chính xác với chế độ Thuyết Minh / Vietsub đang chọn
   const activeSources = React.useMemo(() => {
     if (!currentEp || !currentEp.sources || currentEp.sources.length === 0) return [];
-    const matched = currentEp.sources.filter((s) => s.audioMode === effectiveAudioMode);
-    if (matched.length > 0) return matched;
+    if (effectiveAudioMode === 'thuyet-minh') {
+      const matched = currentEp.sources.filter((s) => s.audioMode === 'thuyet-minh' || s.audioMode === 'long-tieng');
+      if (matched.length > 0) return matched;
+    } else {
+      const matched = currentEp.sources.filter((s) => s.audioMode === 'vietsub' || !s.audioMode);
+      if (matched.length > 0) return matched;
+    }
     return currentEp.sources;
   }, [currentEp, effectiveAudioMode]);
 
