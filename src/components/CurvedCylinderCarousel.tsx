@@ -98,28 +98,23 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
 
   if (isLoading || total === 0) {
     return (
-      <div style={{
-        position: 'relative',
-        width: '100%',
-        minHeight: '680px',
-        marginTop: 0,
-        paddingTop: '86px',
-        paddingBottom: '24px',
-        overflow: 'hidden',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-        backgroundColor: '#07090e',
-      }}>
-        {/* Background Shimmer */}
-        <div className="skeleton-shimmer" style={{
-          position: 'absolute',
-          inset: 0,
-          opacity: 0.4,
-          pointerEvents: 'none',
-        }} />
-
-        <div className="container" style={{
+      <div 
+        className="carousel-hero-root"
+        style={{
+          position: 'relative',
+          width: '100%',
+          minHeight: '620px',
+          marginTop: 0,
+          paddingTop: '86px',
+          paddingBottom: '24px',
+          overflow: 'hidden',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          background: 'linear-gradient(to bottom, #0d0e14 0%, #07090e 100%)',
+        }}
+      >
+        <div className="container carousel-hero-container" style={{
           width: '100%',
           position: 'relative',
           zIndex: 10,
@@ -127,31 +122,58 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
           flexDirection: 'column',
           justifyContent: 'space-between',
           flex: 1,
-          gap: '28px',
+          gap: '32px',
         }}>
-          {/* Info Skeleton */}
-          <div style={{ maxWidth: '650px', paddingTop: '16px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            {/* Badge */}
-            <div className="skeleton-shimmer" style={{ width: '130px', height: '26px', borderRadius: '5px' }} />
-            {/* Title */}
-            <div className="skeleton-shimmer" style={{ width: '75%', height: '44px', borderRadius: '8px' }} />
-            {/* Meta line */}
-            <div className="skeleton-shimmer" style={{ width: '55%', height: '18px', borderRadius: '4px' }} />
-            {/* Description */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <div className="skeleton-shimmer" style={{ width: '90%', height: '14px', borderRadius: '4px' }} />
-              <div className="skeleton-shimmer" style={{ width: '70%', height: '14px', borderRadius: '4px' }} />
+          {/* Top Row: Info (Left) & 3D Arc Preview Cards (Right on Desktop) */}
+          <div style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: '32px',
+            width: '100%',
+            paddingTop: '12px',
+          }}>
+            {/* Left Info Skeleton */}
+            <div className="carousel-hero-info" style={{ maxWidth: '580px', width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              {/* Badge */}
+              <div className="skeleton-shimmer" style={{ width: '130px', height: '28px', borderRadius: '6px' }} />
+              {/* Headline Title */}
+              <div className="skeleton-shimmer" style={{ width: '85%', height: '44px', borderRadius: '8px' }} />
+              {/* Subtitle / Meta row */}
+              <div style={{ display: 'flex', gap: '10px' }}>
+                <div className="skeleton-shimmer" style={{ width: '70px', height: '22px', borderRadius: '4px' }} />
+                <div className="skeleton-shimmer" style={{ width: '90px', height: '22px', borderRadius: '4px' }} />
+                <div className="skeleton-shimmer" style={{ width: '80px', height: '22px', borderRadius: '4px' }} />
+              </div>
+              {/* Description */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <div className="skeleton-shimmer" style={{ width: '100%', height: '14px', borderRadius: '4px' }} />
+                <div className="skeleton-shimmer" style={{ width: '80%', height: '14px', borderRadius: '4px' }} />
+              </div>
+              {/* Buttons */}
+              <div style={{ display: 'flex', gap: '12px', marginTop: '10px' }}>
+                <div className="skeleton-shimmer" style={{ width: '140px', height: '42px', borderRadius: '999px' }} />
+                <div className="skeleton-shimmer" style={{ width: '120px', height: '42px', borderRadius: '999px' }} />
+              </div>
             </div>
-            {/* Buttons */}
-            <div style={{ display: 'flex', gap: '12px', marginTop: '10px' }}>
-              <div className="skeleton-shimmer" style={{ width: '130px', height: '42px', borderRadius: '999px' }} />
-              <div className="skeleton-shimmer" style={{ width: '110px', height: '42px', borderRadius: '999px' }} />
+
+            {/* Right Side: Desktop 3D Preview Arc Skeleton (Ẩn trên mobile) */}
+            <div className="desktop-only-hero-cards" style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '16px',
+              flexShrink: 0,
+            }}>
+              <div className="skeleton-shimmer" style={{ width: '120px', height: '180px', borderRadius: '12px', opacity: 0.5 }} />
+              <div className="skeleton-shimmer" style={{ width: '150px', height: '220px', borderRadius: '14px', opacity: 0.8 }} />
+              <div className="skeleton-shimmer" style={{ width: '190px', height: '270px', borderRadius: '16px', boxShadow: '0 16px 40px rgba(0,0,0,0.8)' }} />
+              <div className="skeleton-shimmer" style={{ width: '150px', height: '220px', borderRadius: '14px', opacity: 0.8 }} />
             </div>
           </div>
 
-          {/* Cards Row Skeleton */}
-          <div>
-            <div className="skeleton-shimmer" style={{ width: '240px', height: '18px', borderRadius: '4px', marginBottom: '14px' }} />
+          {/* Bottom Cards Row Skeleton */}
+          <div style={{ width: '100%' }}>
+            <div className="skeleton-shimmer" style={{ width: '220px', height: '20px', borderRadius: '4px', marginBottom: '14px' }} />
             <div style={{ display: 'flex', gap: '12px', overflow: 'hidden' }}>
               {[1, 2, 3, 4, 5, 6, 7].map((n) => (
                 <div
@@ -162,7 +184,6 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
                     height: '240px',
                     borderRadius: '10px',
                     flexShrink: 0,
-                    backgroundColor: '#121212',
                   }}
                 />
               ))}
