@@ -151,8 +151,8 @@ export async function fetchRealMoviesList(
       let totalItems = 0;
 
       if (category === 'hh3d') {
-        // Chỉ lấy phim Hoạt hình Trung Quốc (HH3D)
-        const res = await fetch(`${API_BASE_URL}/v1/api/quoc-gia/trung-quoc?page=${page}&limit=${limit}&type=hoat-hinh`, {
+        // Chỉ lấy phim Hoạt hình 3D Trung Quốc (HH3D) từ danh sách Hoạt Hình chuẩn
+        const res = await fetch(`${API_BASE_URL}/v1/api/danh-sach/hoat-hinh?country=trung-quoc&page=${page}&limit=${limit}`, {
           next: { revalidate: 3600 },
         });
         if (res.ok) {
@@ -162,8 +162,8 @@ export async function fetchRealMoviesList(
           if (pg) { totalPages = pg.totalPages || 20; totalItems = pg.totalItems || 0; }
         }
       } else if (category === 'anime') {
-        // Chỉ lấy Anime Nhật Bản
-        const res = await fetch(`${API_BASE_URL}/v1/api/quoc-gia/nhat-ban?page=${page}&limit=${limit}&type=hoat-hinh`, {
+        // Chỉ lấy Anime Nhật Bản từ danh sách Hoạt Hình chuẩn (100% Anime, không chứa phim người đóng)
+        const res = await fetch(`${API_BASE_URL}/v1/api/danh-sach/hoat-hinh?country=nhat-ban&page=${page}&limit=${limit}`, {
           next: { revalidate: 3600 },
         });
         if (res.ok) {
@@ -173,11 +173,11 @@ export async function fetchRealMoviesList(
           if (pg) { totalPages = pg.totalPages || 20; totalItems = pg.totalItems || 0; }
         }
       } else {
-        // Tất cả: Lấy song song 50% HH3D Trung Quốc và 50% Anime Nhật Bản
+        // Tất cả: Lấy song song 50% HH3D Trung Quốc và 50% Anime Nhật Bản từ kho Hoạt Hình chuẩn
         const half = Math.ceil(limit / 2);
         const [hhRes, animeRes] = await Promise.all([
-          fetch(`${API_BASE_URL}/v1/api/quoc-gia/trung-quoc?page=${page}&limit=${half}&type=hoat-hinh`, { next: { revalidate: 3600 } }),
-          fetch(`${API_BASE_URL}/v1/api/quoc-gia/nhat-ban?page=${page}&limit=${half}&type=hoat-hinh`, { next: { revalidate: 3600 } }),
+          fetch(`${API_BASE_URL}/v1/api/danh-sach/hoat-hinh?country=trung-quoc&page=${page}&limit=${half}`, { next: { revalidate: 3600 } }),
+          fetch(`${API_BASE_URL}/v1/api/danh-sach/hoat-hinh?country=nhat-ban&page=${page}&limit=${half}`, { next: { revalidate: 3600 } }),
         ]);
         const [hhData, animeData] = await Promise.all([
           hhRes.ok ? hhRes.json() : { data: { items: [] } },
