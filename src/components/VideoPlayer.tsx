@@ -758,33 +758,29 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           playsInline
         />
 
-        {/* Buffering & Loading Spinner (Khi mạng lag) */}
+        {/* Buffering & Loading Spinner (Chuẩn theo ảnh mẫu: Vòng xoay đỏ ngay giữa khung video, nền trong suốt) */}
         {isBuffering && (
           <div
             style={{
               position: 'absolute',
-              inset: 0,
-              background: 'rgba(0, 0, 0, 0.45)',
-              backdropFilter: 'blur(3px)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
+              top: '50%',
+              left: '50%',
+              transform: 'translate(-50%, -50%)',
               zIndex: 15,
               pointerEvents: 'none',
-              animation: 'fadeIn 0.2s ease-out',
+              animation: 'fadeIn 0.15s ease-out',
             }}
           >
-            {/* Dual Ring Glowing Spinner (Không kèm text) */}
             <div
               style={{
-                width: '50px',
-                height: '50px',
+                width: '56px',
+                height: '56px',
                 borderRadius: '50%',
-                border: '3px solid rgba(245, 158, 11, 0.2)',
-                borderTopColor: '#f59e0b',
-                borderRightColor: '#f59e0b',
+                border: '3.5px solid transparent',
+                borderTopColor: '#ef4444',
+                borderRightColor: '#ef4444',
                 animation: 'spin 0.75s linear infinite',
-                boxShadow: '0 0 25px rgba(245, 158, 11, 0.5)',
+                filter: 'drop-shadow(0 0 10px rgba(239, 68, 68, 0.7))',
               }}
             />
           </div>
@@ -940,140 +936,18 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             </div>
           </div>
 
-          {/* CỤM NÚT TRUNG TÂM: [LÙI 10S] - [PLAY / PAUSE] - [TUA 10S] (CHUẨN ẢNH MẪU) */}
+          {/* Khoảng trống giữa video (Click để ẩn/hiện controls hoặc Play/Pause) */}
           <div 
             onClick={handleContainerTap}
-            className="player-center-controls"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 'clamp(28px, 10vw, 70px)',
-              flex: 1,
-              width: '100%',
-              userSelect: 'none',
-            }}
-          >
-            {/* 1. Nút Lùi 10 Giây */}
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                skipTime(-10);
-              }}
-              className="player-btn-skip"
-              style={{
-                background: 'rgba(0, 0, 0, 0.45)',
-                border: 'none',
-                borderRadius: '50%',
-                width: '54px',
-                height: '54px',
-                color: '#ffffff',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                transition: 'transform 0.15s, background 0.15s',
-                boxShadow: '0 4px 20px rgba(0,0,0,0.6)',
-                backdropFilter: 'blur(6px)',
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.15)')}
-              onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
-              title="Lùi 10 giây (J hoặc ←)"
-            >
-              <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <RotateCcw size={32} color="#ffffff" strokeWidth={2.4} />
-                <span style={{
-                  position: 'absolute',
-                  fontSize: '11px',
-                  fontWeight: 900,
-                  color: '#ffffff',
-                  top: '9px',
-                  fontFamily: 'monospace',
-                }}>
-                  10
-                </span>
-              </div>
-            </button>
+            style={{ flex: 1, width: '100%' }}
+          />
 
-            {/* 2. Nút Play / Pause Lớn ở Trung Tâm */}
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                togglePlay();
-              }}
-              className="player-btn-play"
-              style={{
-                width: '68px',
-                height: '68px',
-                borderRadius: '50%',
-                background: '#ffffff',
-                border: 'none',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow: '0 0 35px rgba(255, 255, 255, 0.5), 0 4px 24px rgba(0, 0, 0, 0.8)',
-                cursor: 'pointer',
-                transition: 'transform 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.12)')}
-              onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
-              title={isPlaying ? 'Tạm dừng (K hoặc Space)' : 'Phát (K hoặc Space)'}
-            >
-              {isPlaying ? (
-                <Pause size={30} fill="#000000" color="#000000" />
-              ) : (
-                <Play size={30} fill="#000000" color="#000000" style={{ marginLeft: '4px' }} />
-              )}
-            </button>
-
-            {/* 3. Nút Tua Tới 10 Giây */}
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                skipTime(10);
-              }}
-              className="player-btn-skip"
-              style={{
-                background: 'rgba(0, 0, 0, 0.45)',
-                border: 'none',
-                borderRadius: '50%',
-                width: '54px',
-                height: '54px',
-                color: '#ffffff',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                transition: 'transform 0.15s, background 0.15s',
-                boxShadow: '0 4px 20px rgba(0,0,0,0.6)',
-                backdropFilter: 'blur(6px)',
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.15)')}
-              onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
-              title="Tua tới 10 giây (L hoặc →)"
-            >
-              <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <RotateCw size={32} color="#ffffff" strokeWidth={2.4} />
-                <span style={{
-                  position: 'absolute',
-                  fontSize: '11px',
-                  fontWeight: 900,
-                  color: '#ffffff',
-                  top: '9px',
-                  fontFamily: 'monospace',
-                }}>
-                  10
-                </span>
-              </div>
-            </button>
-          </div>
-
-          {/* Bottom Bar: Timeline & Controls Tinh Gọn */}
+          {/* Bottom Bar: Timeline & Controls Chuẩn Giao Diện */}
           <div 
             onClick={(e) => e.stopPropagation()}
-            style={{ display: 'flex', flexDirection: 'column', gap: '10px', cursor: 'default' }}
+            style={{ display: 'flex', flexDirection: 'column', gap: '8px', cursor: 'default' }}
           >
-            {/* Progress Slider (Thanh Tiến Trình Trắng Tinh Khôi) */}
+            {/* Progress Slider (Thanh Tiến Trình Đỏ Chuẩn Rạp Phim) */}
             <input
               type="range"
               min={0}
@@ -1085,44 +959,152 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 width: '100%',
                 height: '4px',
                 borderRadius: '2px',
-                background: `linear-gradient(to right, #ffffff 0%, #ffffff ${(currentTime / (duration || 1)) * 100}%, rgba(255,255,255,0.25) ${(currentTime / (duration || 1)) * 100}%, rgba(255,255,255,0.25) 100%)`,
+                appearance: 'none',
+                background: `linear-gradient(to right, #e50914 0%, #e50914 ${(currentTime / (duration || 1)) * 100}%, rgba(255,255,255,0.25) ${(currentTime / (duration || 1)) * 100}%, rgba(255,255,255,0.25) 100%)`,
                 outline: 'none',
+                cursor: 'pointer',
               }}
             />
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              {/* Left Controls: Âm lượng & Thời lượng phát */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                {/* Volume Button */}
+              {/* Left Controls: [Play/Pause] - [Lùi 10s] - [Tua 10s] - [Âm Lượng] - [Thời Gian] (Chuẩn ảnh mẫu) */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                {/* 1. Nút Play / Pause */}
                 <button
-                  onClick={toggleMute}
-                  style={{ background: 'none', border: 'none', color: '#ffffff', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
-                  title={isMuted ? 'Bật âm thanh (M)' : 'Tắt tiếng (M)'}
+                  onClick={togglePlay}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: '#ffffff',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: '4px',
+                    transition: 'transform 0.15s',
+                  }}
+                  onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.15)')}
+                  onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
+                  title={isPlaying ? 'Tạm dừng (K hoặc Space)' : 'Phát (K hoặc Space)'}
                 >
-                  {isMuted || volume === 0 ? <VolumeX size={22} color="#ffffff" /> : <Volume2 size={22} color="#ffffff" />}
+                  {isPlaying ? (
+                    <Pause size={22} fill="#ffffff" color="#ffffff" />
+                  ) : (
+                    <Play size={22} fill="#ffffff" color="#ffffff" />
+                  )}
                 </button>
 
-                {/* Volume Slider on Desktop */}
-                <input
-                  type="range"
-                  min={0}
-                  max={1}
-                  step={0.05}
-                  value={isMuted ? 0 : volume}
-                  onChange={handleVolumeSlider}
-                  className="video-slider desktop-only-icon"
+                {/* 2. Nút Lùi 10 Giây (Icon mũi tên góc vuông số 10 chuẩn ảnh mẫu) */}
+                <button
+                  onClick={() => skipTime(-10)}
                   style={{
-                    width: '60px',
-                    height: '4px',
-                    borderRadius: '2px',
-                    background: `linear-gradient(to right, #ffffff 0%, #ffffff ${(isMuted ? 0 : volume) * 100}%, rgba(255,255,255,0.25) ${(isMuted ? 0 : volume) * 100}%, rgba(255,255,255,0.25) 100%)`,
-                    outline: 'none',
+                    background: 'none',
+                    border: 'none',
+                    color: '#ffffff',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: '4px',
+                    transition: 'transform 0.15s',
                   }}
-                />
+                  onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.15)')}
+                  onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
+                  title="Lùi 10 giây (J hoặc ←)"
+                >
+                  <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', width: '24px', height: '24px' }}>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M9 14L4 9l5-5" />
+                      <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11" />
+                    </svg>
+                    <span style={{
+                      position: 'absolute',
+                      fontSize: '9px',
+                      fontWeight: 900,
+                      color: '#ffffff',
+                      top: '11px',
+                      left: '50%',
+                      transform: 'translateX(-50%)',
+                      fontFamily: 'monospace',
+                      lineHeight: 1,
+                    }}>
+                      10
+                    </span>
+                  </div>
+                </button>
 
-                {/* Timestamp */}
-                <span style={{ fontSize: '13px', color: '#ffffff', fontWeight: 600, letterSpacing: '0.3px' }}>
-                  {formatTime(currentTime)} / {formatTime(duration)}
+                {/* 3. Nút Tua Tới 10 Giây (Icon mũi tên góc vuông số 10 chuẩn ảnh mẫu) */}
+                <button
+                  onClick={() => skipTime(10)}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: '#ffffff',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: '4px',
+                    transition: 'transform 0.15s',
+                  }}
+                  onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.15)')}
+                  onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
+                  title="Tua tới 10 giây (L hoặc →)"
+                >
+                  <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', width: '24px', height: '24px' }}>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M15 14l5-5-5-5" />
+                      <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13" />
+                    </svg>
+                    <span style={{
+                      position: 'absolute',
+                      fontSize: '9px',
+                      fontWeight: 900,
+                      color: '#ffffff',
+                      top: '11px',
+                      left: '50%',
+                      transform: 'translateX(-50%)',
+                      fontFamily: 'monospace',
+                      lineHeight: 1,
+                    }}>
+                      10
+                    </span>
+                  </div>
+                </button>
+
+                {/* 4. Cụm Âm Lượng (Volume) */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <button
+                    onClick={toggleMute}
+                    style={{ background: 'none', border: 'none', color: '#ffffff', cursor: 'pointer', display: 'flex', alignItems: 'center', padding: '4px' }}
+                    title={isMuted ? 'Bật âm thanh (M)' : 'Tắt tiếng (M)'}
+                  >
+                    {isMuted || volume === 0 ? <VolumeX size={22} color="#ef4444" /> : <Volume2 size={22} color="#ffffff" />}
+                  </button>
+
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.05}
+                    value={isMuted ? 0 : volume}
+                    onChange={handleVolumeSlider}
+                    className="video-slider desktop-only-icon"
+                    style={{
+                      width: '60px',
+                      height: '4px',
+                      borderRadius: '2px',
+                      appearance: 'none',
+                      background: `linear-gradient(to right, #e50914 0%, #e50914 ${(isMuted ? 0 : volume) * 100}%, rgba(255,255,255,0.25) ${(isMuted ? 0 : volume) * 100}%, rgba(255,255,255,0.25) 100%)`,
+                      outline: 'none',
+                      cursor: 'pointer',
+                    }}
+                  />
+                </div>
+
+                {/* 5. Thời Lượng Phát (Timestamp) */}
+                <span style={{ fontSize: '13px', color: '#ffffff', fontWeight: 600, letterSpacing: '0.3px', userSelect: 'none', marginLeft: '4px' }}>
+                  {formatTime(currentTime)} <span style={{ color: 'rgba(255,255,255,0.4)', margin: '0 4px' }}>/</span> {formatTime(duration)}
                 </span>
               </div>
 
