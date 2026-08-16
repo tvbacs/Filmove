@@ -134,6 +134,69 @@ function detectCategory(
   return 'anime';
 }
 
+export const TOP_POPULAR_ANIME_SLUGS = [
+  'thanh-guom-diet-quy-phan-4-lang-tho-ren',             // Thanh Gươm Diệt Quỷ (Kimetsu no Yaiba)
+  'thang-cap-mot-minh-phan-2',                           // Solo Leveling (Tôi Thăng Cấp Một Mình)
+  'chu-thuat-hoi-chien-phan-2',                          // Chú Thuật Hồi Chiến (Jujutsu Kaisen)
+  'dai-chien-titan-phan-1',                              // Đại Chiến Titan (Attack on Titan)
+  'ta-muon-tro-thanh-chua-te-bong-toi-phan-2',           // Chúa Tể Bóng Tối (The Eminence in Shadow)
+  'the-gioi-phep-thuat-hac-tam',                         // Black Clover (Thế Giới Phép Thuật)
+  'bleach-huyet-chien-ngan-nam-kiep-nan',                // Bleach: Huyết Chiến Ngàn Năm
+  'duoc-su-tu-su-phan-2',                                // Dược Sư Tự Sự (The Apothecary Diaries)
+  'tho-san-ti-hon',                                      // Thợ Săn Tí Hon (Hunter x Hunter)
+  'frieren-phap-su-tien-tang-phan-1',                    // Pháp Sư Tiễn Táng Frieren
+  'dan-da-dan-phan-1',                                   // Dan Da Dan
+  'dam-phat-chet-luon-phan-1',                           // One Punch Man (Đấm Phát Chết Luôn)
+  'dao-hai-tac',                                         // One Piece (Đảo Hải Tặc)
+  'tho-san-quy-2022',                                    // Chainsaw Man (Thợ Săn Quỷ)
+  'gia-dinh-diep-vien-phan-1',                           // Spy x Family
+  'tien-dao-so-1-phan-1',                                // Blue Lock (Tiền Đạo Số 1)
+  'dragon-ball-daima',                                   // Dragon Ball Daima
+  'bay-vien-ngoc-rong-z-kai-chuong-cuoi',                // Bảy Viên Ngọc Rồng
+  'naruto',                                              // Naruto
+  'cuon-so-tu-than',                                     // Death Note (Cuốn Sổ Tử Thần)
+  'tham-tu-lung-danh-conan',                             // Thám Tử Lừng Danh Conan
+  'quai-vat-so-8-phan-1',                                // Kaiju No. 8
+  'luc-do-toi-da-chuyen-sinh-thanh-slime-phan-4',        // Slime Chuyển Sinh
+  'hoi-phap-su-nhiem-vu-100-nam',                        // Hội Pháp Sư (Fairy Tail)
+  'that-nghiep-chuyen-sinh-phan-2',                      // Thất Nghiệp Chuyển Sinh (Mushoku Tensei)
+  'mashle-ma-thuat-va-co-bap-phan-2',                    // Mashle
+  'hoc-vien-anh-hung-vigilantes-phan-2',                 // Học Viện Anh Hùng (My Hero Academia)
+  'dia-nguc-cuc-lac-phan-2',                             // Địa Ngục Cực Lạc (Jigokuraku)
+  'vua-bong-chuyen-haikyuu-phan-4-2',                    // Haikyuu (Vua Bóng Chuyền)
+  'dua-con-cua-than-tuong-phan-3',                       // Oshi no Ko (Đứa Con Của Thần Tượng)
+  'thien-su-nha-ben-phan-2',                             // Thiên Sứ Nhà Bên
+  'ba-vuong-hoc-duong-phan-2',                           // Wind Breaker
+  'ragna-crimson',                                       // Ragna Crimson
+  'overlord-thanh-quoc',                                 // Overlord
+  'tho-san-game-rac-phan-2',                             // Shangri-La Frontier
+  'hoc-vien-ma-vuong-phan-2',                            // Học Viện Ma Vương
+];
+
+export const TOP_POPULAR_HH3D_SLUGS = [
+  'tien-nghich',                         // #1 Tiên Nghịch
+  'the-gioi-hoan-my',                   // #2 Thế Giới Hoàn Mỹ
+  'pham-nhan-tu-tien',                  // #3 Phàm Nhân Tu Tiên
+  'dau-pha-thuong-khung-phan-5',        // #4 Đấu Phá Thương Khung
+  'muc-than-ky',                        // #5 Mục Thần Ký
+  'than-an-vuong-toa',                  // #6 Thần Ấn Vương Tọa
+  'thon-phe-tinh-khong',                // #7 Thôn Phệ Tinh Không
+  'kiem-lai-phan-1',                    // #8 Kiếm Lai
+  'nhat-niem-vinh-hang',                // #9 Nhất Niệm Vĩnh Hằng
+  'dau-la-dai-luc-2-tuyet-the-duong-mon', // #10 Đấu La Đại Lục 2
+  'gia-thien',                          // #11 Già Thiên
+  'thuong-nguyen-do',                   // #12 Thương Nguyên Đồ
+  'nghich-thien-ta-than',               // #13 Nghịch Thiên Tà Thần
+  'dai-chua-te-3d',                     // #14 Đại Chúa Tể 3D
+  'van-gioi-doc-ton',                   // #15 Vạn Giới Độc Tôn
+  'vu-dong-can-khon',                   // #16 Vũ Động Càn Khôn
+  'tram-than-pham-tran-than-vuc-phan-2', // #17 Trảm Thần
+  'tu-xuyen-phan-2',                    // #18 Tử Xuyên
+  'tinh-than-bien-phan-7',              // #19 Tinh Thần Biến
+  'toan-chuc-phap-su-phan-7',           // #20 Toàn Chức Pháp Sư
+  'tu-la-vo-than-phan-2',               // #21 Tu La Võ Thần
+];
+
 /**
  * Fetch real Hoạt Hình & Anime list from API với Redis / In-Memory Cache
  */
@@ -194,6 +257,40 @@ export async function fetchRealMoviesList(
         items = merged.slice(0, limit);
         const hhPg = hhData?.data?.params?.pagination;
         if (hhPg) { totalPages = hhPg.totalPages || 20; totalItems = (hhPg.totalItems || 0) * 2; }
+      }
+
+      // Khi ở Trang 1: Ưu tiên đưa các siêu phẩm Anime và HH3D kinh điển hot nhất lên đầu
+      if (page === 1) {
+        let curatedSlugs: string[] = [];
+        if (category === 'hh3d') {
+          curatedSlugs = TOP_POPULAR_HH3D_SLUGS;
+        } else if (category === 'anime') {
+          curatedSlugs = TOP_POPULAR_ANIME_SLUGS;
+        } else {
+          curatedSlugs = Array.from(new Set([...TOP_POPULAR_HH3D_SLUGS, ...TOP_POPULAR_ANIME_SLUGS]));
+        }
+
+        const curatedResults = await Promise.allSettled(
+          curatedSlugs.slice(0, limit).map(async (slug) => {
+            try {
+              const res = await fetch(`${API_BASE_URL}/phim/${slug}`, { next: { revalidate: 3600 } });
+              if (!res.ok) return null;
+              const data = await res.json();
+              return data?.movie || null;
+            } catch {
+              return null;
+            }
+          })
+        );
+        const curatedItems: ApiMovieItem[] = curatedResults
+          .filter((r): r is PromiseFulfilledResult<ApiMovieItem> => r.status === 'fulfilled' && r.value !== null)
+          .map((r) => r.value);
+
+        if (curatedItems.length > 0) {
+          const seenSlugs = new Set(curatedItems.map((c) => c.slug));
+          const restItems = items.filter((it) => !seenSlugs.has(it.slug));
+          items = [...curatedItems, ...restItems].slice(0, Math.max(limit, curatedItems.length));
+        }
       }
 
       const mappedMovies: Movie[] = items.map((item) => {

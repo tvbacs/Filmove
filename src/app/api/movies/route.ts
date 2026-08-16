@@ -26,30 +26,50 @@ const FEATURED_HH3D_SLUGS = [
   'dai-chua-te-3d',                     // #14 Đại Chúa Tể 3D
   'van-gioi-doc-ton',                   // #15 Vạn Giới Độc Tôn
   'vu-dong-can-khon',                   // #16 Vũ Động Càn Khôn
+  'tram-than-pham-tran-than-vuc-phan-2', // #17 Trảm Thần
+  'tu-xuyen-phan-2',                    // #18 Tử Xuyên
+  'tinh-than-bien-phan-7',              // #19 Tinh Thần Biến
+  'toan-chuc-phap-su-phan-7',           // #20 Toàn Chức Pháp Sư
+  'tu-la-vo-than-phan-2',               // #21 Tu La Võ Thần
 ];
 
 const FEATURED_ANIME_SLUGS = [
-  'thanh-guom-diet-quy-phan-4-lang-tho-ren', // #1 Thanh Gươm Diệt Quỷ (Kimetsu no Yaiba)
-  'thang-cap-mot-minh-phan-2',               // #2 Solo Leveling Season 2
-  'chu-thuat-hoi-chien-phan-2',              // #3 Chú Thuật Hồi Chiến (Jujutsu Kaisen)
-  'dai-chien-titan-phan-1',                  // #4 Đại Chiến Titan (Attack on Titan)
-  'frieren-phap-su-tien-tang-phan-1',        // #5 Frieren: Pháp Sư Tiễn Táng
-  'dan-da-dan-phan-1',                       // #6 Dan Da Dan
-  'dam-phat-chet-luon-phan-1',               // #7 One Punch Man (Đấm Phát Chết Luôn)
-  'dao-hai-tac',                             // #8 One Piece (Đảo Hải Tặc)
-  'tho-san-quy-2022',                        // #9 Chainsaw Man (Thợ Săn Quỷ)
-  'gia-dinh-diep-vien-phan-1',               // #10 Spy x Family (Gia Đình Điệp Viên)
-  'tien-dao-so-1-phan-1',                    // #11 Blue Lock (Tiền Đạo Số 1)
-  'dragon-ball-daima',                       // #12 Dragon Ball Daima
-  'the-gioi-phep-thuat',                     // #13 Black Clover (Thế Giới Phép Thuật)
-  'quai-vat-so-8-phan-1',                    // #14 Kaiju No. 8
-  'luc-do-toi-da-chuyen-sinh-thanh-slime-phan-4', // #15 Slime Phần 4
-  'bleach-huyet-chien-ngan-nam-kiep-nan',    // #16 Bleach: Huyết Chiến Ngàn Năm
-  'that-nghiep-chuyen-sinh-phan-2',          // #17 Mushoku Tensei
-  'naruto',                                  // #18 Naruto
-  'cuon-so-tu-than',                         // #19 Death Note (Cuốn Sổ Tử Thần)
-  'tham-tu-lung-danh-conan',                 // #20 Thám Tử Lừng Danh Conan
-  'tho-san-ti-hon',                          // #21 Hunter x Hunter
+  'thanh-guom-diet-quy-phan-4-lang-tho-ren',             // Thanh Gươm Diệt Quỷ (Kimetsu no Yaiba)
+  'thang-cap-mot-minh-phan-2',                           // Solo Leveling (Tôi Thăng Cấp Một Mình)
+  'chu-thuat-hoi-chien-phan-2',                          // Chú Thuật Hồi Chiến (Jujutsu Kaisen)
+  'dai-chien-titan-phan-1',                              // Đại Chiến Titan (Attack on Titan)
+  'ta-muon-tro-thanh-chua-te-bong-toi-phan-2',           // Chúa Tể Bóng Tối (The Eminence in Shadow)
+  'the-gioi-phep-thuat-hac-tam',                         // Black Clover (Thế Giới Phép Thuật)
+  'bleach-huyet-chien-ngan-nam-kiep-nan',                // Bleach: Huyết Chiến Ngàn Năm
+  'duoc-su-tu-su-phan-2',                                // Dược Sư Tự Sự (The Apothecary Diaries)
+  'tho-san-ti-hon',                                      // Thợ Săn Tí Hon (Hunter x Hunter)
+  'frieren-phap-su-tien-tang-phan-1',                    // Pháp Sư Tiễn Táng Frieren
+  'dan-da-dan-phan-1',                                   // Dan Da Dan
+  'dam-phat-chet-luon-phan-1',                           // One Punch Man (Đấm Phát Chết Luôn)
+  'dao-hai-tac',                                         // One Piece (Đảo Hải Tặc)
+  'tho-san-quy-2022',                                    // Chainsaw Man (Thợ Săn Quỷ)
+  'gia-dinh-diep-vien-phan-1',                           // Spy x Family
+  'tien-dao-so-1-phan-1',                                // Blue Lock (Tiền Đạo Số 1)
+  'dragon-ball-daima',                                   // Dragon Ball Daima
+  'bay-vien-ngoc-rong-z-kai-chuong-cuoi',                // Bảy Viên Ngọc Rồng
+  'naruto',                                              // Naruto
+  'cuon-so-tu-than',                                     // Death Note (Cuốn Sổ Tử Thần)
+  'tham-tu-lung-danh-conan',                             // Thám Tử Lừng Danh Conan
+  'quai-vat-so-8-phan-1',                                // Kaiju No. 8
+  'luc-do-toi-da-chuyen-sinh-thanh-slime-phan-4',        // Slime Chuyển Sinh
+  'hoi-phap-su-nhiem-vu-100-nam',                        // Hội Pháp Sư (Fairy Tail)
+  'that-nghiep-chuyen-sinh-phan-2',                      // Thất Nghiệp Chuyển Sinh (Mushoku Tensei)
+  'mashle-ma-thuat-va-co-bap-phan-2',                    // Mashle
+  'hoc-vien-anh-hung-vigilantes-phan-2',                 // Học Viện Anh Hùng (My Hero Academia)
+  'dia-nguc-cuc-lac-phan-2',                             // Địa Ngục Cực Lạc (Jigokuraku)
+  'vua-bong-chuyen-haikyuu-phan-4-2',                    // Haikyuu (Vua Bóng Chuyền)
+  'dua-con-cua-than-tuong-phan-3',                       // Oshi no Ko (Đứa Con Của Thần Tượng)
+  'thien-su-nha-ben-phan-2',                             // Thiên Sứ Nhà Bên
+  'ba-vuong-hoc-duong-phan-2',                           // Wind Breaker
+  'ragna-crimson',                                       // Ragna Crimson
+  'overlord-thanh-quoc',                                 // Overlord
+  'tho-san-game-rac-phan-2',                             // Shangri-La Frontier
+  'hoc-vien-ma-vuong-phan-2',                            // Học Viện Ma Vương
 ];
 
 function formatImg(url: string): string {
