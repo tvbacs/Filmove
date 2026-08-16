@@ -135,7 +135,7 @@ export const NewEpisodeNotification: React.FC = () => {
         right: '20px',
         zIndex: 9997,
         background: 'linear-gradient(135deg, rgba(28, 22, 12, 0.96), rgba(14, 12, 10, 0.98))',
-        border: '1px solid rgba(245, 158, 11, 0.55)',
+        border: 'none',
         borderRadius: '14px',
         padding: '12px 14px',
         display: 'flex',

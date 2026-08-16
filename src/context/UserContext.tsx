@@ -10,6 +10,8 @@ import {
   updateUserProfileInDb, 
   saveWatchHistoryToDb, 
   fetchWatchHistoryFromDb, 
+  deleteWatchHistoryFromDb,
+  clearAllWatchHistoryFromDb,
   toggleWatchlistInDb, 
   addCommentToDb 
 } from '@/lib/supabase';
@@ -622,14 +624,14 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const saveWatchProgress = useCallback((item: WatchHistoryItem) => {
     setWatchHistory((prev) => {
-      const now = item.lastWatchedAt || new Date().toISOString();
+      const now = new Date().toISOString();
       const updatedItem = { ...item, lastWatchedAt: now };
+      // Lọc bỏ mục cũ nếu trùng movieSlug và episodeNumber
       const filtered = prev.filter(
         (h) => !(h.movieSlug === updatedItem.movieSlug && h.episodeNumber === updatedItem.episodeNumber)
       );
-      const updated = [updatedItem, ...filtered]
-        .sort((a, b) => new Date(b.lastWatchedAt || 0).getTime() - new Date(a.lastWatchedAt || 0).getTime())
-        .slice(0, 30);
+      // ĐƯA PHIM VỪA XEM LÊN ĐẦU TIÊN (INDEX 0) TUYỆT ĐỐI
+      const updated = [updatedItem, ...filtered].slice(0, 40);
       localStorage.setItem('filmove_watch_history', JSON.stringify(updated));
       if (currentUserId) {
         saveWatchHistoryToDb(currentUserId, updatedItem);
@@ -651,6 +653,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return h.movieSlug !== movieSlug;
       });
       localStorage.setItem('filmove_watch_history', JSON.stringify(updated));
+      if (currentUserId) {
+        deleteWatchHistoryFromDb(currentUserId, movieSlug, episodeNumber);
+      }
       return updated;
     });
     showToast('Đã xóa phim khỏi lịch sử xem');
@@ -662,6 +667,11 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         !itemsToDelete.some((del) => del.movieSlug === h.movieSlug && del.episodeNumber === h.episodeNumber)
       );
       localStorage.setItem('filmove_watch_history', JSON.stringify(updated));
+      if (currentUserId) {
+        itemsToDelete.forEach((del) => {
+          deleteWatchHistoryFromDb(currentUserId, del.movieSlug, del.episodeNumber);
+        });
+      }
       return updated;
     });
     showToast(`Đã xóa ${itemsToDelete.length} phim được chọn khỏi lịch sử`);
@@ -670,6 +680,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const clearAllHistory = () => {
     setWatchHistory([]);
     localStorage.removeItem('filmove_watch_history');
+    if (currentUserId) {
+      clearAllWatchHistoryFromDb(currentUserId);
+    }
     showToast('Đã xóa toàn bộ lịch sử xem phim');
   };
 

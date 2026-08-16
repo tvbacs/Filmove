@@ -101,7 +101,7 @@ export default function WatchlistPage() {
       {/* Hint Box Thông Báo Tập Mới */}
       <div style={{
         background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(245, 158, 11, 0.04))',
-        border: '1px solid rgba(245, 158, 11, 0.3)',
+        border: 'none',
         borderRadius: '12px',
         padding: '12px 18px',
         marginBottom: '28px',
@@ -139,7 +139,7 @@ export default function WatchlistPage() {
           padding: '80px 20px',
           background: 'rgba(255,255,255,0.04)',
           borderRadius: 'var(--radius-xl)',
-          border: '1px dashed rgba(255,255,255,0.1)',
+          border: 'none',
         }}>
           <Bookmark size={48} color="var(--text-muted)" style={{ margin: '0 auto 16px auto', opacity: 0.5 }} />
           <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#fff', marginBottom: '8px' }}>

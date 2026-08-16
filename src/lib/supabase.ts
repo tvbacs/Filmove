@@ -150,8 +150,37 @@ export async function fetchWatchHistoryFromDb(userId: string): Promise<WatchHist
       lastWatchedAt: d.last_watched_at,
     }));
   } catch (err) {
-    console.warn('Lỗi tải lịch sử xem Supabase:', err);
     return [];
+  }
+}
+
+/**
+ * Xóa một hoặc nhiều mục lịch sử xem khỏi Supabase
+ */
+export async function deleteWatchHistoryFromDb(userId: string, movieSlug: string, episodeNumber?: number): Promise<boolean> {
+  if (!supabase) return false;
+  try {
+    let query = supabase.from('watch_history').delete().eq('user_id', userId).eq('movie_slug', movieSlug);
+    if (episodeNumber !== undefined) {
+      query = query.eq('episode_number', episodeNumber);
+    }
+    const { error } = await query;
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Xóa toàn bộ lịch sử xem khỏi Supabase
+ */
+export async function clearAllWatchHistoryFromDb(userId: string): Promise<boolean> {
+  if (!supabase) return false;
+  try {
+    const { error } = await supabase.from('watch_history').delete().eq('user_id', userId);
+    return !error;
+  } catch {
+    return false;
   }
 }
 

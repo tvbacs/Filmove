@@ -31,7 +31,7 @@ export const MovieOverviewBox: React.FC<MovieOverviewBoxProps> = ({ overview, ge
       className="movie-overview-card"
       style={{
         background: 'var(--bg-card)',
-        border: '1px solid var(--border-subtle)',
+        border: 'none',
         borderRadius: 'var(--radius-lg)',
         padding: '24px',
         marginBottom: '28px',

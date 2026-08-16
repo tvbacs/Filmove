@@ -61,7 +61,7 @@ export const ResumeWatchToast: React.FC = () => {
         right: '20px',
         zIndex: 9998,
         background: 'linear-gradient(135deg, rgba(24, 24, 27, 0.95), rgba(12, 12, 12, 0.98))',
-        border: '1px solid rgba(245, 158, 11, 0.45)',
+        border: 'none',
         borderRadius: '14px',
         padding: '12px 14px',
         display: 'flex',

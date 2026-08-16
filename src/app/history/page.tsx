@@ -251,7 +251,7 @@ export default function HistoryPage() {
                   padding: '14px',
                   borderRadius: 'var(--radius-lg)',
                   background: isSelected ? 'rgba(245, 158, 11, 0.12)' : 'rgba(255, 255, 255, 0.05)',
-                  border: isSelected ? '1px solid rgba(245, 158, 11, 0.6)' : '1px solid rgba(255, 255, 255, 0.08)',
+                  border: 'none',
                   boxShadow: '0 4px 16px rgba(0,0,0,0.4)',
                   alignItems: 'center',
                   position: 'relative',
