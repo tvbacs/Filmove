@@ -138,11 +138,6 @@ export const ResumeWatchToast: React.FC = () => {
         }}>
           {resumeToastItem.movieTitle} - Tập {resumeToastItem.episodeNumber}
         </h4>
-
-        <div style={{ fontSize: '11.5px', color: '#cbd5e1', display: 'flex', alignItems: 'center', gap: '4px' }}>
-          <span style={{ color: '#f59e0b', fontWeight: 700 }}>Nhấn để xem tiếp</span>
-          <span>→</span>
-        </div>
       </div>
 
       {/* Actions */}

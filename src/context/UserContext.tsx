@@ -579,7 +579,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const checkInToday = () => {
     requireAuth(() => {
-      const today = new Date().toISOString().split('T')[0];
+      const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
       if (userProfile.dailyCheckinDate === today) {
         showToast('Đạo hữu đã điểm danh hôm nay rồi!');
         return;

@@ -68,7 +68,7 @@ export const Header: React.FC = () => {
 
   const rankInfo = getUserRankInfo(userProfile.cultivationExp, userProfile.selectedSystemId);
   const currentFrame = getAvatarFrame(userProfile.avatarFrameId);
-  const today = isMounted ? new Date().toISOString().split('T')[0] : '';
+  const today = isMounted ? new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date()) : '';
   const isCheckedIn = isMounted && isLoggedIn && userProfile.dailyCheckinDate === today;
 
   useEffect(() => {
