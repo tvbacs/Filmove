@@ -35,6 +35,7 @@ export type UserProfile = {
   selectedSystemId: string;
   dailyCheckinDate: string | null;
   consecutiveCheckinDays: number;
+  systemSwitchCount?: number;
 };
 
 export type CommentItem = {

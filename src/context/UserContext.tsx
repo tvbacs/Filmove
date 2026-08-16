@@ -20,7 +20,7 @@ interface UserContextType {
   activeCategory: 'all' | 'hh3d' | 'anime';
   setActiveCategory: (cat: 'all' | 'hh3d' | 'anime') => void;
   addCultivationExp: (amount: number, reason?: string) => void;
-  setCultivationSystem: (systemId: string) => void;
+  setCultivationSystem: (systemId: string) => boolean;
   setAvatar: (avatarUrl: string) => void;
   setAvatarFrame: (frameId: string) => void;
   checkInToday: () => void;
@@ -470,18 +470,68 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     showToast(`+${amount} Tu Vi EXP! ${reason || ''}`);
   };
 
-  const setCultivationSystem = (systemId: string) => {
+  const setCultivationSystem = (systemId: string): boolean => {
+    let success = false;
     requireAuth(() => {
-      setUserProfile((prev) => {
-        const updated = { ...prev, selectedSystemId: systemId };
-        localStorage.setItem('filmove_user_profile', JSON.stringify(updated));
-        if (currentUserId) {
-          updateUserProfileInDb(currentUserId, { selectedSystemId: systemId });
+      if (userProfile.selectedSystemId === systemId) {
+        showToast('Bạn đang tu luyện hệ thống này rồi!');
+        success = true;
+        return;
+      }
+
+      const switchCount = userProfile.systemSwitchCount || 0;
+      const isFirstTime = switchCount === 0;
+
+      if (!isFirstTime) {
+        const EXP_COST = 1000;
+        if (userProfile.cultivationExp < EXP_COST) {
+          showToast(`Cần tối thiểu ${EXP_COST.toLocaleString()} Tu Vi EXP để chuyển đổi Hệ Thống! (Hiện có: ${userProfile.cultivationExp.toLocaleString()} EXP)`);
+          success = false;
+          return;
         }
-        return updated;
-      });
-      showToast('Đã chuyển đổi con đường tu luyện thành công!');
+
+        setUserProfile((prev) => {
+          const newExp = prev.cultivationExp - EXP_COST;
+          const updated = {
+            ...prev,
+            selectedSystemId: systemId,
+            cultivationExp: newExp,
+            systemSwitchCount: (prev.systemSwitchCount || 0) + 1,
+          };
+          localStorage.setItem('filmove_user_profile', JSON.stringify(updated));
+          if (currentUserId) {
+            updateUserProfileInDb(currentUserId, {
+              selectedSystemId: systemId,
+              cultivationExp: newExp,
+              systemSwitchCount: (prev.systemSwitchCount || 0) + 1,
+            });
+          }
+          return updated;
+        });
+        showToast(`Đã chuyển đổi sang hệ thống mới (-1.000 Tu Vi EXP)!`);
+        success = true;
+      } else {
+        // Lần đầu miễn phí
+        setUserProfile((prev) => {
+          const updated = {
+            ...prev,
+            selectedSystemId: systemId,
+            systemSwitchCount: 1,
+          };
+          localStorage.setItem('filmove_user_profile', JSON.stringify(updated));
+          if (currentUserId) {
+            updateUserProfileInDb(currentUserId, {
+              selectedSystemId: systemId,
+              systemSwitchCount: 1,
+            });
+          }
+          return updated;
+        });
+        showToast('Gia nhập hệ thống tu luyện thành công (Miễn phí lần đầu)!');
+        success = true;
+      }
     }, 'Vui lòng đăng nhập để đổi hệ thống tu luyện!');
+    return success;
   };
 
   const setAvatar = (avatarUrl: string) => {

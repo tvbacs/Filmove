@@ -7,7 +7,7 @@ import {
   X, 
   Check, 
   Lock, 
-  Sparkles, 
+  Square, 
   Upload, 
   Camera 
 } from 'lucide-react';
@@ -107,7 +107,7 @@ export const AvatarFrameModal: React.FC = () => {
               alignItems: 'center',
               justifyContent: 'center',
             }}>
-              <Sparkles size={18} color="#f59e0b" />
+              <Square size={18} color="#f59e0b" />
             </div>
             <div>
               <h3 style={{ fontSize: '17px', fontWeight: 800, color: '#fff' }}>
@@ -287,7 +287,7 @@ export const AvatarFrameModal: React.FC = () => {
               borderRight: 'none',
             }}
           >
-            <Sparkles size={15} />
+            <Square size={15} />
             <span>Khung Viền Tu Vi ({AVATAR_FRAMES.length})</span>
           </button>
         </div>

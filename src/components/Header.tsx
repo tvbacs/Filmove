@@ -25,7 +25,7 @@ import {
   Pencil,
   Check,
   Edit3,
-  Sparkles
+  Square
 } from 'lucide-react';
 
 export const Header: React.FC = () => {
@@ -1066,7 +1066,7 @@ export const Header: React.FC = () => {
                         e.currentTarget.style.background = 'transparent';
                       }}
                     >
-                      <Sparkles size={16} />
+                      <Square size={16} />
                       <span>Đổi Khung</span>
                     </button>
 
