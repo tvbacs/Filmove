@@ -455,7 +455,31 @@ export async function searchRealMovies(keyword: string): Promise<Movie[]> {
       if (!res.ok) throw new Error('Search failed');
 
       const data = await res.json();
-      const items: ApiMovieItem[] = data?.data?.items || [];
+      const rawItems: ApiMovieItem[] = data?.data?.items || [];
+
+      // Lọc nghiêm ngặt: CHỈ giữ lại phim Hoạt Hình, Anime và HH3D (loại bỏ phim người đóng)
+      const items = rawItems.filter((item: any) => {
+        const typeStr = (item.type || '').toLowerCase();
+        const catNames = Array.isArray(item.category)
+          ? item.category.map((c: any) => (c.name || c.slug || '').toLowerCase())
+          : [];
+        const isAnimationType = typeStr === 'hoathinh' || typeStr === 'hoat-hinh';
+        const hasAnimationGenre = catNames.some((c: string) =>
+          c.includes('hoạt hình') || c.includes('anime') || c.includes('donghua')
+        );
+        const nameLower = `${item.name || ''} ${item.origin_name || ''}`.toLowerCase();
+        const hasDonghuaKeywords =
+          nameLower.includes('tu tiên') ||
+          nameLower.includes('đấu phá') ||
+          nameLower.includes('tiên nghịch') ||
+          nameLower.includes('thế giới hoàn mỹ') ||
+          nameLower.includes('vạn giới') ||
+          nameLower.includes('thần ấn') ||
+          nameLower.includes('mục thần') ||
+          nameLower.includes('nhất niệm');
+
+        return isAnimationType || hasAnimationGenre || hasDonghuaKeywords;
+      });
 
       return items.map((item) => {
         const categories = typeof item.category === 'object' ? item.category : [];
