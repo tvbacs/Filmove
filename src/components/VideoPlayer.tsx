@@ -789,10 +789,10 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 height: '56px',
                 borderRadius: '50%',
                 border: '3.5px solid transparent',
-                borderTopColor: '#ef4444',
-                borderRightColor: '#ef4444',
+                borderTopColor: '#f59e0b',
+                borderRightColor: '#f59e0b',
                 animation: 'spin 0.75s linear infinite',
-                filter: 'drop-shadow(0 0 12px rgba(239, 68, 68, 0.8))',
+                filter: 'drop-shadow(0 0 14px rgba(245, 158, 11, 0.9))',
               }}
             />
           </div>

@@ -97,7 +97,7 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
       background: '#121212',
       border: 'none',
       borderRadius: 'var(--radius-lg)',
-      padding: '20px',
+      padding: '16px 18px',
       marginBottom: '24px',
       boxShadow: '0 8px 24px rgba(0,0,0,0.6)',
     }}>
