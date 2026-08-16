@@ -1509,37 +1509,17 @@ export const Header: React.FC = () => {
                   </div>
                 </div>
 
-                {/* 4 Quick Actions Grid */}
+                {/* 2 Quick Actions: Tu Tiên & Điểm Danh */}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '14px' }}>
-                  <button
-                    onClick={() => { setIsMobileMenuOpen(false); setIsAvatarModalOpen(true); }}
-                    style={{
-                      padding: '8px 10px',
-                      borderRadius: '8px',
-                      background: 'rgba(255,255,255,0.06)',
-                      border: 'none',
-                      color: '#ffffff',
-                      fontSize: '11px',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '5px',
-                    }}
-                  >
-                    <ImageIcon size={13} color="#f59e0b" /> Đổi Avatar
-                  </button>
-
                   <button
                     onClick={() => { setIsMobileMenuOpen(false); setIsCultivationModalOpen(true); }}
                     style={{
-                      padding: '8px 10px',
+                      padding: '9px 10px',
                       borderRadius: '8px',
                       background: 'rgba(245,158,11,0.12)',
                       border: 'none',
                       color: '#f59e0b',
-                      fontSize: '11px',
+                      fontSize: '12px',
                       fontWeight: 700,
                       cursor: 'pointer',
                       display: 'flex',
@@ -1548,18 +1528,18 @@ export const Header: React.FC = () => {
                       gap: '5px',
                     }}
                   >
-                    <Swords size={13} /> Tu Tiên
+                    <Swords size={14} /> Tu Tiên
                   </button>
 
                   <button
                     onClick={() => { setIsMobileMenuOpen(false); checkInToday(); }}
                     style={{
-                      padding: '8px 10px',
+                      padding: '9px 10px',
                       borderRadius: '8px',
                       background: isCheckedIn ? 'rgba(255,255,255,0.05)' : 'rgba(16,185,129,0.15)',
                       border: 'none',
                       color: isCheckedIn ? '#64748b' : '#34d399',
-                      fontSize: '11px',
+                      fontSize: '12px',
                       fontWeight: 700,
                       cursor: isCheckedIn ? 'not-allowed' : 'pointer',
                       display: 'flex',
@@ -1568,30 +1548,7 @@ export const Header: React.FC = () => {
                       gap: '5px',
                     }}
                   >
-                    <CalendarCheck size={13} /> {isCheckedIn ? 'Đã Điểm Danh' : 'Điểm Danh'}
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      setTempName(userProfile.username);
-                      setIsEditingName(true);
-                    }}
-                    style={{
-                      padding: '8px 10px',
-                      borderRadius: '8px',
-                      background: 'rgba(255,255,255,0.06)',
-                      border: 'none',
-                      color: '#ffffff',
-                      fontSize: '11px',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '5px',
-                    }}
-                  >
-                    <Edit3 size={13} color="#f59e0b" /> Đổi Đạo Hiệu
+                    <CalendarCheck size={14} /> {isCheckedIn ? 'Đã Điểm Danh' : 'Điểm Danh'}
                   </button>
                 </div>
               </div>
@@ -1621,48 +1578,15 @@ export const Header: React.FC = () => {
               </div>
             ) : null}
 
-            {/* Category Switcher */}
-            <div style={{ padding: '16px 20px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
-              <div style={{ fontSize: '10px', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '10px' }}>
-                Thể Loại
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '6px' }}>
-                {[
-                  { key: 'all', label: 'Tất Cả' },
-                  { key: 'anime', label: 'Anime' },
-                  { key: 'hh3d', label: 'HH3D' },
-                ].map(({ key, label }) => (
-                  <button
-                    key={key}
-                    onClick={() => { handleToggleCategory(key as 'hh3d' | 'anime'); setActiveCategory(key as 'hh3d' | 'anime' | 'all'); setIsMobileMenuOpen(false); }}
-                    style={{
-                      padding: '8px 4px',
-                      borderRadius: '8px',
-                      fontSize: '12px',
-                      fontWeight: 800,
-                      border: 'none',
-                      cursor: 'pointer',
-                      background: activeCategory === key ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'rgba(255,255,255,0.06)',
-                      color: activeCategory === key ? '#000' : '#94a3b8',
-                      transition: 'all 0.2s',
-                      boxShadow: activeCategory === key ? '0 0 12px rgba(245,158,11,0.4)' : 'none',
-                    }}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
             {/* Navigation Links */}
-            <nav style={{ padding: '12px 12px', flex: 1 }}>
-              <div style={{ fontSize: '10px', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '1px', padding: '4px 8px', marginBottom: '6px' }}>
+            <nav style={{ padding: '14px 12px', flex: 1 }}>
+              <div style={{ fontSize: '10px', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '1px', padding: '4px 8px', marginBottom: '8px' }}>
                 Điều Hướng
               </div>
               {[
                 { href: '/', icon: <Flame size={16} />, label: 'Trang Chủ' },
                 { href: '/schedule', icon: <Calendar size={16} />, label: 'Lịch Chiếu Tuần' },
-                { href: '/watchlist', icon: <Bookmark size={16} />, label: `Thư Viện (${isLoggedIn ? watchlist.length : 0})` },
+                { href: '/watchlist', icon: <Bookmark size={16} />, label: `Thư Viện Phim (${isLoggedIn ? watchlist.length : 0})` },
                 { href: '/history', icon: <History size={16} />, label: 'Lịch Sử Xem' },
                 { href: '/ranking', icon: <Swords size={16} />, label: 'Bảng Xếp Hạng Tu Tiên' },
               ].map(({ href, icon, label }) => (
@@ -1674,14 +1598,14 @@ export const Header: React.FC = () => {
                     display: 'flex',
                     alignItems: 'center',
                     gap: '12px',
-                    padding: '11px 8px',
+                    padding: '11px 10px',
                     borderRadius: '10px',
                     color: '#cbd5e1',
                     fontSize: '14px',
                     fontWeight: 700,
                     textDecoration: 'none',
                     transition: 'all 0.15s',
-                    marginBottom: '2px',
+                    marginBottom: '4px',
                   }}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.background = 'rgba(245,158,11,0.1)';
@@ -1696,38 +1620,6 @@ export const Header: React.FC = () => {
                   {label}
                 </Link>
               ))}
-
-              {/* Search */}
-              <button
-                onClick={() => { setIsMobileMenuOpen(false); setIsSearchModalOpen(true); }}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '12px',
-                  width: '100%',
-                  padding: '11px 8px',
-                  borderRadius: '10px',
-                  color: '#cbd5e1',
-                  fontSize: '14px',
-                  fontWeight: 700,
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                  textAlign: 'left',
-                  marginBottom: '2px',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = 'rgba(245,158,11,0.1)';
-                  e.currentTarget.style.color = '#f59e0b';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = 'transparent';
-                  e.currentTarget.style.color = '#cbd5e1';
-                }}
-              >
-                <span style={{ color: '#f59e0b', flexShrink: 0 }}><Search size={16} /></span>
-                Tìm Kiếm Phim
-              </button>
             </nav>
 
             {/* Logout / Footer */}
