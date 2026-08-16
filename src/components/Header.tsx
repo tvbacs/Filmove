@@ -24,7 +24,8 @@ import {
   Camera,
   Pencil,
   Check,
-  Edit3
+  Edit3,
+  Sparkles
 } from 'lucide-react';
 
 export const Header: React.FC = () => {
@@ -1034,42 +1035,7 @@ export const Header: React.FC = () => {
 
                   {/* Action Items List */}
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                    {/* Nút 1: Đổi Đạo Hiệu */}
-                    <button
-                      onClick={() => {
-                        setTempName(userProfile.username);
-                        setIsEditingName(true);
-                      }}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '10px',
-                        width: '100%',
-                        padding: '10px 12px',
-                        borderRadius: '8px',
-                        background: 'transparent',
-                        border: 'none',
-                        color: '#ffffff',
-                        fontSize: '13px',
-                        fontWeight: 700,
-                        textAlign: 'left',
-                        transition: 'all 0.15s ease',
-                        cursor: 'pointer',
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.color = '#f59e0b';
-                        e.currentTarget.style.background = 'rgba(255, 255, 255, 0.06)';
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.color = '#ffffff';
-                        e.currentTarget.style.background = 'transparent';
-                      }}
-                    >
-                      <Edit3 size={16} />
-                      <span>Đổi Đạo Hiệu / Tên Người Dùng</span>
-                    </button>
-
-                    {/* Nút 2: Đổi Avatar & Khung Viền */}
+                    {/* Nút 1: Đổi Khung */}
                     <button
                       onClick={() => {
                         setIsAccountOpen(false);
@@ -1100,8 +1066,8 @@ export const Header: React.FC = () => {
                         e.currentTarget.style.background = 'transparent';
                       }}
                     >
-                      <ImageIcon size={16} />
-                      <span>Đổi Avatar & Khung Viền</span>
+                      <Sparkles size={16} />
+                      <span>Đổi Khung</span>
                     </button>
 
                     {/* Nút 3: Đổi Hệ Thống Tu Luyện */}

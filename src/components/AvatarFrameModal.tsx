@@ -2,18 +2,14 @@
 
 import React, { useState, useRef } from 'react';
 import { useUser } from '@/context/UserContext';
-import { AVATAR_FRAMES, PRESET_AVATARS, getAvatarFrame, getUserRankInfo } from '@/data/cultivation';
+import { AVATAR_FRAMES, getAvatarFrame, getUserRankInfo } from '@/data/cultivation';
 import { 
   X, 
   Check, 
   Lock, 
   Sparkles, 
-  Image as ImageIcon, 
   Upload, 
-  Link as LinkIcon, 
-  ShieldCheck, 
-  Camera, 
-  User 
+  Camera 
 } from 'lucide-react';
 
 export const AvatarFrameModal: React.FC = () => {
@@ -26,29 +22,13 @@ export const AvatarFrameModal: React.FC = () => {
     showToast
   } = useUser();
 
-  const [activeTab, setActiveTab] = useState<'avatar' | 'frame'>('avatar');
-  const [avatarCategory, setAvatarCategory] = useState<'all' | 'hh3d' | 'anime'>('all');
-  const [customUrl, setCustomUrl] = useState('');
+  const [activeTab, setActiveTab] = useState<'avatar' | 'frame'>('frame');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   if (!isAvatarModalOpen) return null;
 
   const currentFrame = getAvatarFrame(userProfile.avatarFrameId);
   const rankInfo = getUserRankInfo(userProfile.cultivationExp, userProfile.selectedSystemId);
-
-  const filteredAvatars = avatarCategory === 'all' 
-    ? PRESET_AVATARS 
-    : PRESET_AVATARS.filter((a) => a.category === avatarCategory);
-
-  const handleApplyCustomUrl = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!customUrl.trim()) {
-      showToast('Vui lòng nhập đường dẫn hình ảnh hợp lệ!');
-      return;
-    }
-    setAvatar(customUrl.trim());
-    setCustomUrl('');
-  };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -64,6 +44,7 @@ export const AvatarFrameModal: React.FC = () => {
       const dataUrl = event.target?.result as string;
       if (dataUrl) {
         setAvatar(dataUrl);
+        showToast('Đã cập nhật ảnh đại diện thành công!');
       }
     };
     reader.readAsDataURL(file);
@@ -126,14 +107,14 @@ export const AvatarFrameModal: React.FC = () => {
               alignItems: 'center',
               justifyContent: 'center',
             }}>
-              <Camera size={18} color="#f59e0b" />
+              <Sparkles size={18} color="#f59e0b" />
             </div>
             <div>
               <h3 style={{ fontSize: '17px', fontWeight: 800, color: '#fff' }}>
-                Đổi Avatar & Khung Viền
+                Đổi Khung
               </h3>
               <p style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                Tùy biến hình ảnh nhân vật và hào quang tu vi của bạn
+                Tùy biến hào quang và khung viền tu vi của bạn
               </p>
             </div>
           </div>
@@ -264,12 +245,12 @@ export const AvatarFrameModal: React.FC = () => {
             onClick={() => setActiveTab('avatar')}
             style={{
               flex: 1,
-              padding: '12px',
+              padding: '14px',
               fontSize: '13px',
               fontWeight: 800,
-              color: activeTab === 'avatar' ? '#ffffff' : '#94a3b8',
-              borderBottom: activeTab === 'avatar' ? '2px solid #ffffff' : '2px solid transparent',
-              background: activeTab === 'avatar' ? 'rgba(255, 255, 255, 0.05)' : 'transparent',
+              color: activeTab === 'avatar' ? '#f59e0b' : '#94a3b8',
+              borderBottom: activeTab === 'avatar' ? '2.5px solid #f59e0b' : '2.5px solid transparent',
+              background: activeTab === 'avatar' ? 'rgba(245, 158, 11, 0.06)' : 'transparent',
               transition: 'all 0.2s',
               display: 'flex',
               alignItems: 'center',
@@ -281,20 +262,20 @@ export const AvatarFrameModal: React.FC = () => {
               borderRight: 'none',
             }}
           >
-            <User size={15} />
-            <span>Chọn Ảnh Avatar ({PRESET_AVATARS.length})</span>
+            <Camera size={15} />
+            <span>Ảnh Đại Diện</span>
           </button>
 
           <button
             onClick={() => setActiveTab('frame')}
             style={{
               flex: 1,
-              padding: '12px',
+              padding: '14px',
               fontSize: '13px',
               fontWeight: 800,
-              color: activeTab === 'frame' ? '#ffffff' : '#94a3b8',
-              borderBottom: activeTab === 'frame' ? '2px solid #ffffff' : '2px solid transparent',
-              background: activeTab === 'frame' ? 'rgba(255, 255, 255, 0.05)' : 'transparent',
+              color: activeTab === 'frame' ? '#f59e0b' : '#94a3b8',
+              borderBottom: activeTab === 'frame' ? '2.5px solid #f59e0b' : '2.5px solid transparent',
+              background: activeTab === 'frame' ? 'rgba(245, 158, 11, 0.06)' : 'transparent',
               transition: 'all 0.2s',
               display: 'flex',
               alignItems: 'center',
@@ -312,172 +293,135 @@ export const AvatarFrameModal: React.FC = () => {
         </div>
 
         {/* Tab Content Body */}
-        <div style={{ padding: '20px 24px', overflowY: 'auto', flex: 1 }}>
+        <div style={{ padding: '24px', overflowY: 'auto', flex: 1 }}>
           {activeTab === 'avatar' ? (
-            /* ================= TAB 1: ĐỔI ẢNH AVATAR ================= */
-            <div>
-              {/* Category Sub-filter (Không Border) */}
-              <div style={{ display: 'flex', gap: '8px', marginBottom: '16px', flexWrap: 'wrap' }}>
-                {[
-                  { id: 'all', label: 'Tất Cả Avatar' },
-                  { id: 'hh3d', label: 'Hoạt Hình 3D' },
-                  { id: 'anime', label: 'Anime Nhật Bản' },
-                ].map((cat) => (
-                  <button
-                    key={cat.id}
-                    onClick={() => setAvatarCategory(cat.id as any)}
-                    style={{
-                      padding: '6px 16px',
-                      borderRadius: '999px',
-                      fontSize: '12px',
-                      fontWeight: 700,
-                      background: avatarCategory === cat.id ? 'linear-gradient(135deg, #f59e0b, #d97706)' : '#1a1a1a',
-                      border: 'none',
-                      color: avatarCategory === cat.id ? '#000000' : '#94a3b8',
-                      cursor: 'pointer',
-                      transition: 'all 0.2s',
-                      boxShadow: avatarCategory === cat.id ? '0 0 12px rgba(245, 158, 11, 0.4)' : 'none',
-                    }}
-                  >
-                    {cat.label}
-                  </button>
-                ))}
+            /* ================= TAB 1: ĐỔI ẢNH AVATAR (CHỈ CHỌN TỪ THIẾT BỊ) ================= */
+            <div style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '24px 16px',
+              textAlign: 'center',
+            }}>
+              {/* Large Avatar Centerpiece */}
+              <div
+                onClick={() => fileInputRef.current?.click()}
+                style={{
+                  position: 'relative',
+                  width: '110px',
+                  height: '110px',
+                  borderRadius: '50%',
+                  backgroundImage: userProfile.avatar ? `url(${userProfile.avatar})` : 'none',
+                  backgroundColor: userProfile.avatar ? 'transparent' : '#27272a',
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                  border: `4px solid ${currentFrame.borderColor}`,
+                  boxShadow: `0 0 24px ${currentFrame.glowColor}`,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#ffffff',
+                  fontWeight: 800,
+                  fontSize: '42px',
+                  cursor: 'pointer',
+                  marginBottom: '20px',
+                  transition: 'transform 0.2s',
+                }}
+                onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.04)')}
+                onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
+                title="Bấm để chọn ảnh mới từ máy"
+              >
+                {!userProfile.avatar && (userProfile.username[0] || 'F').toUpperCase()}
+                
+                <div style={{
+                  position: 'absolute',
+                  bottom: '2px',
+                  right: '2px',
+                  width: '32px',
+                  height: '32px',
+                  borderRadius: '50%',
+                  background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  boxShadow: '0 2px 10px rgba(0, 0, 0, 0.8)',
+                  color: '#000',
+                }}>
+                  <Camera size={16} />
+                </div>
               </div>
 
-              {/* Avatar Grid (Không Border) */}
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))',
-                gap: '12px',
-                marginBottom: '20px',
-              }}>
-                {filteredAvatars.map((avt) => {
-                  const isSelected = userProfile.avatar === avt.url;
+              <h4 style={{ fontSize: '16px', fontWeight: 800, color: '#ffffff', marginBottom: '6px' }}>
+                {userProfile.username}
+              </h4>
+              <p style={{ fontSize: '12px', color: '#94a3b8', maxWidth: '380px', lineHeight: 1.5, marginBottom: '24px' }}>
+                Chọn ảnh chân dung hoặc hình đại diện yêu thích từ thư viện ảnh trên điện thoại hoặc máy tính của bạn.
+              </p>
 
-                  return (
-                    <div
-                      key={avt.id}
-                      onClick={() => setAvatar(avt.url)}
-                      style={{
-                        padding: '12px 8px',
-                        borderRadius: 'var(--radius-md)',
-                        background: isSelected ? '#222222' : '#161616',
-                        border: 'none',
-                        boxShadow: isSelected ? '0 0 16px rgba(245, 158, 11, 0.45)' : 'none',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'center',
-                        gap: '8px',
-                        transition: 'all 0.2s',
-                        position: 'relative',
-                      }}
-                      onMouseEnter={(e) => {
-                        if (!isSelected) e.currentTarget.style.background = '#1e1e1e';
-                      }}
-                      onMouseLeave={(e) => {
-                        if (!isSelected) e.currentTarget.style.background = '#161616';
-                      }}
-                    >
-                      {/* Avatar Image with Active Checkmark */}
-                      <div style={{
-                        width: '54px',
-                        height: '54px',
-                        borderRadius: '50%',
-                        backgroundImage: `url(${avt.url})`,
-                        backgroundSize: 'cover',
-                        backgroundPosition: 'center',
-                        position: 'relative',
-                        boxShadow: isSelected ? '0 0 12px rgba(245, 158, 11, 0.5)' : 'none',
-                      }}>
-                        {isSelected && (
-                          <div style={{
-                            position: 'absolute',
-                            bottom: '-2px',
-                            right: '-2px',
-                            width: '18px',
-                            height: '18px',
-                            borderRadius: '50%',
-                            background: '#f59e0b',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            boxShadow: '0 0 6px rgba(0,0,0,0.8)',
-                          }}>
-                            <Check size={11} color="#000" strokeWidth={3} />
-                          </div>
-                        )}
-                      </div>
-
-                      <div style={{ textAlign: 'center', width: '100%' }}>
-                        <div style={{
-                          fontSize: '12px',
-                          fontWeight: 800,
-                          color: isSelected ? '#f59e0b' : '#fff',
-                          whiteSpace: 'nowrap',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                        }}>
-                          {avt.name}
-                        </div>
-                        <div style={{
-                          fontSize: '10px',
-                          color: 'var(--text-muted)',
-                          whiteSpace: 'nowrap',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                        }}>
-                          {avt.source}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Paste Custom Image URL Form (Không Border) */}
-              <form onSubmit={handleApplyCustomUrl} style={{
-                background: '#161616',
-                border: 'none',
-                borderRadius: 'var(--radius-md)',
-                padding: '12px 16px',
-                display: 'flex',
-                gap: '8px',
-                alignItems: 'center',
-                boxShadow: '0 2px 10px rgba(0,0,0,0.4)',
-              }}>
-                <LinkIcon size={15} color="#94a3b8" />
-                <input
-                  type="url"
-                  placeholder="Hoặc dán URL ảnh trực tiếp (https://...)"
-                  value={customUrl}
-                  onChange={(e) => setCustomUrl(e.target.value)}
-                  style={{
-                    flex: 1,
-                    background: 'transparent',
-                    border: 'none',
-                    outline: 'none',
-                    color: '#fff',
-                    fontSize: '12px',
-                  }}
-                />
+              {/* Action Buttons */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', width: '100%', maxWidth: '320px' }}>
                 <button
-                  type="submit"
+                  onClick={() => fileInputRef.current?.click()}
                   style={{
-                    padding: '7px 16px',
-                    borderRadius: '6px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '8px',
+                    width: '100%',
+                    padding: '13px 20px',
+                    borderRadius: '10px',
                     background: 'linear-gradient(135deg, #f59e0b, #d97706)',
-                    color: '#000',
-                    fontSize: '12px',
+                    color: '#000000',
+                    fontSize: '14px',
                     fontWeight: 800,
                     border: 'none',
                     cursor: 'pointer',
-                    whiteSpace: 'nowrap',
+                    boxShadow: '0 4px 20px rgba(245, 158, 11, 0.4)',
+                    transition: 'all 0.2s',
                   }}
+                  onMouseEnter={(e) => (e.currentTarget.style.transform = 'translateY(-1px)')}
+                  onMouseLeave={(e) => (e.currentTarget.style.transform = 'translateY(0)')}
                 >
-                  Áp Dụng
+                  <Upload size={17} />
+                  <span>Chọn & Tải Ảnh Lên</span>
                 </button>
-              </form>
+
+                {userProfile.avatar && (
+                  <button
+                    onClick={() => {
+                      setAvatar('');
+                      showToast('Đã đặt lại Avatar mặc định!');
+                    }}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '6px',
+                      width: '100%',
+                      padding: '10px 16px',
+                      borderRadius: '10px',
+                      background: 'rgba(255, 255, 255, 0.06)',
+                      color: '#94a3b8',
+                      fontSize: '12px',
+                      fontWeight: 700,
+                      border: 'none',
+                      cursor: 'pointer',
+                      transition: 'all 0.2s',
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.background = 'rgba(255, 255, 255, 0.12)';
+                      e.currentTarget.style.color = '#fff';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.background = 'rgba(255, 255, 255, 0.06)';
+                      e.currentTarget.style.color = '#94a3b8';
+                    }}
+                  >
+                    <span>Dùng Avatar Chữ Mặc Định</span>
+                  </button>
+                )}
+              </div>
             </div>
           ) : (
             /* ================= TAB 2: KHUNG VIỀN TU VI (Không Border) ================= */
