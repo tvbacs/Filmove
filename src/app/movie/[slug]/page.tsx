@@ -9,6 +9,7 @@ import { EpisodeSelector } from '@/components/EpisodeSelector';
 import { MovieDetailActions } from '@/components/MovieDetailActions';
 import { SeasonPartSelector } from '@/components/SeasonPartSelector';
 import { MovieRatingWidget } from '@/components/MovieRatingWidget';
+import { MovieOverviewBox } from '@/components/MovieOverviewBox';
 import { formatViews } from '@/utils/format';
 import { 
   Play, 
@@ -52,7 +53,7 @@ export default async function MovieDetailPage({
   const qualityBadgeText = has4K ? '4K Ultra HD' : 'Full HD 1080p';
 
   return (
-    <div>
+    <div style={{ width: '100%', maxWidth: '100vw', overflowX: 'hidden' }}>
       {/* Hero Backdrop Banner */}
       <section
         className="movie-detail-hero-section"
@@ -321,37 +322,8 @@ export default async function MovieDetailPage({
           
           {/* Left: Synopsis & Episode Selector */}
           <div>
-            {/* Overview Box */}
-            <div style={{
-              background: 'var(--bg-card)',
-              border: '1px solid var(--border-subtle)',
-              borderRadius: 'var(--radius-lg)',
-              padding: '24px',
-              marginBottom: '28px',
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
-                <Info size={18} color="#f59e0b" />
-                <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#fff', textTransform: 'uppercase' }}>
-                  Nội Dung Phim
-                </h3>
-              </div>
-              <p style={{ fontSize: '15px', color: '#cbd5e1', lineHeight: 1.7, marginBottom: '20px' }}>
-                {movie.overview}
-              </p>
-
-              {/* Genres Tag Cloud (Màu Trắng Tinh Tế) */}
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                {movie.genres.map((g) => (
-                  <Link
-                    key={g}
-                    href={`/filter?genre=${encodeURIComponent(g)}`}
-                    className="genre-tag"
-                  >
-                    #{g}
-                  </Link>
-                ))}
-              </div>
-            </div>
+            {/* Overview Box với nút Xem thêm / Thu gọn */}
+            <MovieOverviewBox overview={movie.overview} genres={movie.genres} />
 
             {/* Episode Grid */}
             <EpisodeSelector

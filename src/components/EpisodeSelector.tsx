@@ -93,14 +93,19 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
   const isHH3D = category === 'hh3d';
 
   return (
-    <div style={{
-      background: '#121212',
-      border: 'none',
-      borderRadius: 'var(--radius-lg)',
-      padding: '16px 18px',
-      marginBottom: '24px',
-      boxShadow: '0 8px 24px rgba(0,0,0,0.6)',
-    }}>
+    <div
+      className="episode-selector-card"
+      style={{
+        background: '#121212',
+        border: 'none',
+        borderRadius: 'var(--radius-lg)',
+        padding: '16px 18px',
+        marginBottom: '24px',
+        boxShadow: '0 8px 24px rgba(0,0,0,0.6)',
+        width: '100%',
+        boxSizing: 'border-box',
+      }}
+    >
       {/* 1. CHỌN GIỮA [ THUYẾT MINH ] VÀ [ VIETSUB ] (CHỈ HIỂN THỊ KHI PHIM CÓ BẢN THUYẾT MINH) */}
       {movieHasTM && (
         <div style={{
