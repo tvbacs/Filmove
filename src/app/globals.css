@@ -356,12 +356,14 @@ input, textarea, select {
   }
 }
 
-.resume-watch-toast-container {
+.resume-watch-toast-container,
+.new-episode-toast-container {
   max-width: 420px;
 }
 
 @media (max-width: 768px) {
-  .resume-watch-toast-container {
+  .resume-watch-toast-container,
+  .new-episode-toast-container {
     top: 68px !important;
     left: 12px !important;
     right: 12px !important;
