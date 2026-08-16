@@ -1006,7 +1006,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 height: '4px',
                 borderRadius: '2px',
                 appearance: 'none',
-                background: `linear-gradient(to right, #e50914 0%, #e50914 ${(currentTime / (duration || 1)) * 100}%, rgba(255,255,255,0.25) ${(currentTime / (duration || 1)) * 100}%, rgba(255,255,255,0.25) 100%)`,
+                background: `linear-gradient(to right, #ffffff 0%, #ffffff ${(currentTime / (duration || 1)) * 100}%, rgba(255,255,255,0.25) ${(currentTime / (duration || 1)) * 100}%, rgba(255,255,255,0.25) 100%)`,
                 outline: 'none',
                 cursor: 'pointer',
               }}
@@ -1125,7 +1125,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                       height: '4px',
                       borderRadius: '2px',
                       appearance: 'none',
-                      background: `linear-gradient(to right, #e50914 0%, #e50914 ${(isMuted ? 0 : volume) * 100}%, rgba(255,255,255,0.25) ${(isMuted ? 0 : volume) * 100}%, rgba(255,255,255,0.25) 100%)`,
+                      background: `linear-gradient(to right, #ffffff 0%, #ffffff ${(isMuted ? 0 : volume) * 100}%, rgba(255,255,255,0.25) ${(isMuted ? 0 : volume) * 100}%, rgba(255,255,255,0.25) 100%)`,
                       outline: 'none',
                       cursor: 'pointer',
                     }}
