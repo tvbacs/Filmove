@@ -290,7 +290,9 @@ export async function fetchRealMoviesList(
           status: isFull ? 'completed' : 'ongoing',
           totalEpisodes: totalEp,
           currentEpisode: currentEp > 0 ? currentEp : 1,
-          views: typeof item.view === 'number' ? item.view : 0,
+          views: (typeof item.view === 'number' && item.view > 0) 
+            ? item.view 
+            : getDeterministicViews(item.slug, currentEp, item.year),
           overview: `${item.name} (${item.origin_name}). Bản chiếu chất lượng cao chuẩn ${item.quality || '4K/FHD'} ${item.lang || 'Vietsub'}.`,
           director: 'Đang cập nhật',
           studio: detectedCat === 'hh3d' ? 'Tencent Video / Bilibili' : 'MAPPA / ufotable',

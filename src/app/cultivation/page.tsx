@@ -11,14 +11,11 @@ import {
   Check, 
   Sparkles, 
   ShieldAlert, 
-  Scroll, 
   Coins, 
   Trophy, 
   ArrowLeft,
-  ChevronRight,
-  Shield,
-  Layers,
-  Crown
+  ChevronDown,
+  ChevronUp
 } from 'lucide-react';
 
 export default function CultivationPage() {
@@ -56,7 +53,7 @@ export default function CultivationPage() {
 
     const res = setCultivationSystem(sys.id);
     if (res !== false) {
-      showToast(`Chúc mừng! Bạn đã chuyển sang hệ thống ${sys.name}!`);
+      showToast(`Đã chuyển sang hệ thống ${sys.name}!`);
     }
   };
 
@@ -65,10 +62,10 @@ export default function CultivationPage() {
   };
 
   return (
-    <div className="container" style={{ paddingTop: '32px', paddingBottom: '80px', maxWidth: '1200px' }}>
+    <div className="container" style={{ paddingTop: '28px', paddingBottom: '70px', maxWidth: '1100px' }}>
       
-      {/* Back to Home & Breadcrumb */}
-      <div style={{ marginBottom: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+      {/* Top Navigation */}
+      <div style={{ marginBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
         <Link 
           href="/" 
           style={{ 
@@ -79,12 +76,9 @@ export default function CultivationPage() {
             fontSize: '13px', 
             fontWeight: 700, 
             textDecoration: 'none',
-            transition: 'color 0.2s',
           }}
-          onMouseEnter={(e) => e.currentTarget.style.color = '#f59e0b'}
-          onMouseLeave={(e) => e.currentTarget.style.color = '#94a3b8'}
         >
-          <ArrowLeft size={16} /> Quay lại Trang Chủ
+          <ArrowLeft size={16} /> Trang Chủ
         </Link>
 
         <Link
@@ -94,93 +88,65 @@ export default function CultivationPage() {
             alignItems: 'center',
             gap: '6px',
             background: 'rgba(245, 158, 11, 0.1)',
-            border: 'none',
-            padding: '6px 14px',
+            padding: '5px 12px',
             borderRadius: '999px',
             color: '#f59e0b',
             fontSize: '12px',
-            fontWeight: 800,
+            fontWeight: 700,
             textDecoration: 'none',
           }}
         >
-          <Trophy size={14} /> Xem Bảng Xếp Hạng Tu Tiên
+          <Trophy size={13} /> Bảng Xếp Hạng
         </Link>
       </div>
 
-      {/* Hero Header */}
-      <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-        <div style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '8px',
-          padding: '6px 16px',
-          borderRadius: '999px',
-          background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(217, 119, 6, 0.08))',
-          border: 'none',
-          color: '#f59e0b',
-          fontSize: '13px',
-          fontWeight: 800,
-          marginBottom: '12px',
-          boxShadow: '0 0 20px rgba(245, 158, 11, 0.15)',
-        }}>
-          <Scroll size={16} />
-          <span>VẠN GIỚI TU HÀNH • BÁCH ĐẠO TRANH PHONG</span>
-        </div>
-
+      {/* Header */}
+      <div style={{ marginBottom: '24px' }}>
         <h1 style={{
-          fontSize: 'clamp(24px, 4vw, 36px)',
+          fontSize: '24px',
           fontWeight: 900,
           color: '#ffffff',
-          letterSpacing: '-0.5px',
-          margin: '0 0 8px 0',
+          margin: '0 0 4px 0',
         }}>
-          Hệ Thống Cảnh Giới Tu Luyện
+          Hệ Thống Tu Luyện
         </h1>
-        <p style={{
-          fontSize: '14px',
-          color: '#94a3b8',
-          maxWidth: '680px',
-          margin: '0 auto',
-          lineHeight: 1.5,
-        }}>
-          Lựa chọn con đường tu hành và hệ thống cảnh giới sức mạnh tương ứng theo bộ phim / anime yêu thích của đạo hữu.
+        <p style={{ fontSize: '13px', color: '#94a3b8', margin: 0 }}>
+          Chọn cảnh giới tu vi theo từng bộ phim / anime yêu thích.
         </p>
       </div>
 
-      {/* User Status Card */}
+      {/* User Status Bar */}
       <div style={{
         background: '#141414',
-        border: 'none',
-        borderRadius: '16px',
-        padding: '20px 24px',
-        marginBottom: '32px',
-        boxShadow: '0 12px 36px rgba(0, 0, 0, 0.7)',
+        borderRadius: '12px',
+        padding: '14px 18px',
+        marginBottom: '24px',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
         flexWrap: 'wrap',
-        gap: '16px',
+        gap: '12px',
       }}>
-        {/* Left: Avatar & User details */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', minWidth: 0 }}>
+        {/* Left: User details */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
           <div style={{
-            width: '56px',
-            height: '56px',
-            minWidth: '56px',
-            minHeight: '56px',
+            width: '46px',
+            height: '46px',
+            minWidth: '46px',
+            minHeight: '46px',
             borderRadius: '50%',
             backgroundImage: userProfile.avatar ? `url(${userProfile.avatar})` : 'none',
             backgroundColor: userProfile.avatar ? 'transparent' : '#27272a',
             backgroundSize: 'cover',
             backgroundPosition: 'center',
-            border: `2.5px solid ${userCurrentFrame.borderColor}`,
-            boxShadow: `0 0 16px ${userCurrentFrame.glowColor}`,
+            border: `2px solid ${userCurrentFrame.borderColor}`,
+            boxShadow: `0 0 12px ${userCurrentFrame.glowColor}`,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             color: '#ffffff',
             fontWeight: 800,
-            fontSize: '20px',
+            fontSize: '17px',
             flexShrink: 0,
           }}>
             {!userProfile.avatar && (userProfile.username?.[0] || 'U').toUpperCase()}
@@ -188,112 +154,105 @@ export default function CultivationPage() {
 
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-              <span style={{ fontSize: '17px', fontWeight: 900, color: '#ffffff' }}>
+              <span style={{ fontSize: '15px', fontWeight: 800, color: '#ffffff' }}>
                 {userProfile.username}
               </span>
               <span style={{
                 fontSize: '11px',
-                fontWeight: 800,
-                color: currentRank.currentTier.badgeColor,
-                background: 'rgba(255, 255, 255, 0.08)',
-                padding: '2px 8px',
+                fontWeight: 700,
+                color: '#f59e0b',
+                background: 'rgba(245, 158, 11, 0.12)',
+                padding: '2px 7px',
                 borderRadius: '4px',
               }}>
                 {currentRank.currentTier.name}
               </span>
             </div>
-
-            <div style={{ fontSize: '12px', color: '#94a3b8', marginTop: '4px' }}>
-              Hệ thống đang tu luyện: <strong style={{ color: '#f59e0b' }}>{currentRank.system.name}</strong>
+            <div style={{ fontSize: '11px', color: '#94a3b8', marginTop: '2px' }}>
+              Đang dùng: <strong style={{ color: '#fff' }}>{currentRank.system.name}</strong>
             </div>
           </div>
         </div>
 
         {/* Right: EXP & Fee status */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '20px', flexWrap: 'wrap' }}>
-          <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: '11px', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700 }}>
-              Tu Vi Hiện Có
-            </div>
-            <div style={{ fontSize: '20px', fontWeight: 900, color: '#f59e0b' }}>
-              {userProfile.cultivationExp.toLocaleString()} <span style={{ fontSize: '13px', color: '#cbd5e1' }}>EXP</span>
-            </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
+          <div>
+            <span style={{ fontSize: '11px', color: '#94a3b8', marginRight: '6px' }}>Tu Vi:</span>
+            <strong style={{ fontSize: '15px', color: '#f59e0b' }}>
+              {userProfile.cultivationExp.toLocaleString()} EXP
+            </strong>
           </div>
 
-          <div style={{
+          <span style={{
             display: 'inline-flex',
             alignItems: 'center',
-            gap: '6px',
-            padding: '8px 14px',
-            borderRadius: '10px',
-            fontSize: '12px',
-            fontWeight: 800,
+            gap: '4px',
+            padding: '4px 10px',
+            borderRadius: '999px',
+            fontSize: '11px',
+            fontWeight: 700,
             background: isFirstTime ? 'rgba(16, 185, 129, 0.15)' : 'rgba(245, 158, 11, 0.15)',
             color: isFirstTime ? '#34d399' : '#f59e0b',
           }}>
-            <Coins size={15} />
-            <span>{isFirstTime ? '🎁 Đổi lần đầu: MIỄN PHÍ' : '⚡ Phí chuyển hệ: 1.000 EXP'}</span>
-          </div>
+            <Coins size={12} />
+            {isFirstTime ? 'Đổi lần đầu: Miễn Phí' : 'Phí: 1.000 EXP'}
+          </span>
         </div>
       </div>
 
-      {/* Category Tabs (Hoạt Hình 3D vs Anime) */}
+      {/* Category Tabs */}
       <div style={{
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'center',
-        marginBottom: '28px',
+        marginBottom: '20px',
       }}>
         <div style={{
-          display: 'flex',
+          display: 'inline-flex',
           background: '#161616',
           borderRadius: '999px',
-          padding: '4px',
-          gap: '6px',
-          boxShadow: '0 4px 20px rgba(0, 0, 0, 0.5)',
+          padding: '3px',
+          gap: '4px',
         }}>
           <button
             onClick={() => setActiveTab('hh3d')}
             style={{
-              padding: '10px 24px',
+              padding: '8px 18px',
               borderRadius: '999px',
-              fontSize: '13px',
+              fontSize: '12px',
               fontWeight: 800,
               display: 'flex',
               alignItems: 'center',
-              gap: '8px',
+              gap: '6px',
               color: activeTab === 'hh3d' ? '#000000' : '#94a3b8',
               background: activeTab === 'hh3d' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'transparent',
               border: 'none',
               cursor: 'pointer',
-              transition: 'all 0.25s ease',
-              boxShadow: activeTab === 'hh3d' ? '0 0 16px rgba(245, 158, 11, 0.4)' : 'none',
+              transition: 'all 0.2s',
             }}
           >
-            <Flame size={16} />
-            <span>Hoạt Hình 3D Trung Quốc ({hh3dSystems.length})</span>
+            <Flame size={14} />
+            <span>HH3D ({hh3dSystems.length})</span>
           </button>
 
           <button
             onClick={() => setActiveTab('anime')}
             style={{
-              padding: '10px 24px',
+              padding: '8px 18px',
               borderRadius: '999px',
-              fontSize: '13px',
+              fontSize: '12px',
               fontWeight: 800,
               display: 'flex',
               alignItems: 'center',
-              gap: '8px',
+              gap: '6px',
               color: activeTab === 'anime' ? '#ffffff' : '#94a3b8',
               background: activeTab === 'anime' ? 'linear-gradient(135deg, #6366f1, #3b82f6)' : 'transparent',
               border: 'none',
               cursor: 'pointer',
-              transition: 'all 0.25s ease',
-              boxShadow: activeTab === 'anime' ? '0 0 16px rgba(99, 102, 241, 0.4)' : 'none',
+              transition: 'all 0.2s',
             }}
           >
-            <Zap size={16} />
-            <span>Anime Nhật Bản ({animeSystems.length})</span>
+            <Zap size={14} />
+            <span>Anime ({animeSystems.length})</span>
           </button>
         </div>
       </div>
@@ -301,8 +260,8 @@ export default function CultivationPage() {
       {/* Systems Grid */}
       <div style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))',
-        gap: '20px',
+        gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
+        gap: '14px',
       }}>
         {activeSystems.map((sys) => {
           const isCurrent = userProfile.selectedSystemId === sys.id;
@@ -314,154 +273,95 @@ export default function CultivationPage() {
               key={sys.id}
               style={{
                 background: '#141414',
-                border: 'none',
-                borderRadius: '16px',
-                padding: '22px',
+                borderRadius: '12px',
+                padding: '16px',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',
-                boxShadow: isCurrent 
-                  ? '0 12px 36px rgba(0, 0, 0, 0.8), 0 0 24px rgba(245, 158, 11, 0.2)' 
-                  : '0 8px 24px rgba(0, 0, 0, 0.6)',
-                transition: 'all 0.25s ease',
-                position: 'relative',
-                overflow: 'hidden',
+                boxShadow: isCurrent ? '0 0 16px rgba(245, 158, 11, 0.2)' : 'none',
+                gap: '12px',
               }}
             >
-              {/* Top Row: System Name & Tag */}
+              {/* Top: System Name & Current Rank */}
               <div>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', marginBottom: '8px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <div style={{
-                      width: '36px',
-                      height: '36px',
-                      borderRadius: '10px',
-                      background: sys.category === 'hh3d' ? 'rgba(245, 158, 11, 0.15)' : 'rgba(99, 102, 241, 0.15)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      flexShrink: 0,
-                    }}>
-                      {sys.category === 'hh3d' ? <Flame size={18} color="#f59e0b" /> : <Zap size={18} color="#818cf8" />}
-                    </div>
-                    <h3 style={{ fontSize: '17px', fontWeight: 900, color: '#ffffff', margin: 0, lineHeight: 1.2 }}>
-                      {sys.name}
-                    </h3>
-                  </div>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '8px' }}>
+                  <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#ffffff', margin: 0 }}>
+                    {sys.name}
+                  </h3>
 
                   {isCurrent ? (
                     <span style={{
-                      fontSize: '11px',
+                      fontSize: '10px',
                       fontWeight: 800,
-                      color: '#000000',
-                      background: '#34d399',
-                      padding: '3px 8px',
-                      borderRadius: '6px',
+                      color: '#34d399',
+                      background: 'rgba(16, 185, 129, 0.15)',
+                      padding: '2px 6px',
+                      borderRadius: '4px',
                       display: 'inline-flex',
                       alignItems: 'center',
-                      gap: '4px',
+                      gap: '3px',
                     }}>
-                      <Check size={12} /> Đang Dùng
+                      <Check size={11} /> Đang Dùng
                     </span>
                   ) : (
-                    <span style={{
-                      fontSize: '11px',
-                      fontWeight: 700,
-                      color: '#94a3b8',
-                      background: 'rgba(255, 255, 255, 0.05)',
-                      padding: '3px 8px',
-                      borderRadius: '6px',
-                    }}>
-                      {sys.tiers.length} Cảnh Giới
+                    <span style={{ fontSize: '11px', color: '#64748b', fontWeight: 600 }}>
+                      {sys.tiers.length} cảnh giới
                     </span>
                   )}
                 </div>
 
-                {/* Tagline */}
-                <p style={{
-                  fontSize: '12px',
-                  color: '#94a3b8',
-                  fontStyle: 'italic',
-                  margin: '0 0 16px 0',
-                  lineHeight: 1.4,
-                  minHeight: '34px',
-                }}>
-                  "{sys.tagline}"
-                </p>
-
-                {/* Current Achievement Preview */}
+                {/* Achievement */}
                 <div style={{
                   background: 'rgba(255, 255, 255, 0.03)',
-                  borderRadius: '10px',
-                  padding: '12px 14px',
-                  marginBottom: '16px',
+                  borderRadius: '8px',
+                  padding: '8px 10px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  gap: '8px',
+                  gap: '6px',
+                  fontSize: '12px',
                 }}>
-                  <div>
-                    <div style={{ fontSize: '11px', color: '#94a3b8', fontWeight: 600 }}>
-                      Cảnh giới đạt được:
-                    </div>
-                    <div style={{ fontSize: '14px', fontWeight: 900, color: '#ffffff', marginTop: '2px' }}>
-                      {rankInThisSys.currentTier.name}
-                    </div>
-                  </div>
-
-                  <span style={{
-                    fontSize: '11px',
-                    fontWeight: 800,
-                    color: rankInThisSys.currentTier.badgeColor,
-                    background: 'rgba(255, 255, 255, 0.06)',
-                    padding: '3px 8px',
-                    borderRadius: '6px',
-                  }}>
+                  <span style={{ color: '#94a3b8' }}>
+                    Cảnh giới đạt: <strong style={{ color: '#fff' }}>{rankInThisSys.currentTier.name}</strong>
+                  </span>
+                  <span style={{ color: rankInThisSys.currentTier.badgeColor, fontWeight: 700, fontSize: '11px' }}>
                     {rankInThisSys.currentTier.description}
                   </span>
                 </div>
 
-                {/* Expand / Collapse Tiers Ladder */}
-                <div style={{ marginBottom: '16px' }}>
+                {/* Expand / Collapse Ladder */}
+                <div style={{ marginTop: '8px' }}>
                   <button
                     onClick={() => toggleExpand(sys.id)}
                     style={{
                       width: '100%',
-                      padding: '8px 12px',
-                      borderRadius: '8px',
-                      background: isExpanded ? 'rgba(245, 158, 11, 0.1)' : 'rgba(255, 255, 255, 0.04)',
+                      padding: '6px 8px',
+                      borderRadius: '6px',
+                      background: 'transparent',
                       border: 'none',
-                      color: isExpanded ? '#f59e0b' : '#cbd5e1',
-                      fontSize: '12px',
+                      color: isExpanded ? '#f59e0b' : '#94a3b8',
+                      fontSize: '11px',
                       fontWeight: 700,
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
-                      transition: 'all 0.2s ease',
                     }}
                   >
-                    <span>{isExpanded ? 'Thu gọn danh sách cảnh giới' : `Xem chi tiết ${sys.tiers.length} cảnh giới`}</span>
-                    <ChevronRight 
-                      size={14} 
-                      style={{ 
-                        transform: isExpanded ? 'rotate(90deg)' : 'none', 
-                        transition: 'transform 0.2s ease' 
-                      }} 
-                    />
+                    <span>{isExpanded ? 'Thu gọn bậc cảnh giới' : `Xem toàn bộ ${sys.tiers.length} bậc`}</span>
+                    {isExpanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
                   </button>
 
-                  {/* Expanded Full Ladder */}
                   {isExpanded && (
                     <div style={{
-                      marginTop: '10px',
-                      padding: '12px',
+                      marginTop: '6px',
+                      padding: '8px',
                       background: 'rgba(0, 0, 0, 0.4)',
-                      borderRadius: '8px',
+                      borderRadius: '6px',
                       display: 'flex',
                       flexDirection: 'column',
-                      gap: '6px',
-                      maxHeight: '260px',
+                      gap: '4px',
+                      maxHeight: '220px',
                       overflowY: 'auto',
                     }}>
                       {sys.tiers.map((tier, idx) => {
@@ -475,58 +375,22 @@ export default function CultivationPage() {
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'space-between',
-                              gap: '10px',
-                              padding: '8px 10px',
-                              borderRadius: '6px',
-                              background: isUserCurrentTier ? 'rgba(245, 158, 11, 0.18)' : 'rgba(255, 255, 255, 0.02)',
+                              gap: '6px',
+                              padding: '5px 8px',
+                              borderRadius: '4px',
+                              background: isUserCurrentTier ? 'rgba(245, 158, 11, 0.15)' : 'transparent',
+                              fontSize: '11px',
                             }}
                           >
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
-                              <span style={{
-                                fontSize: '11px',
-                                fontWeight: 800,
-                                color: isUnlocked ? '#f59e0b' : '#64748b',
-                                width: '18px',
-                                flexShrink: 0,
-                              }}>
-                                #{idx + 1}
-                              </span>
-                              <div>
-                                <div style={{
-                                  fontSize: '12px',
-                                  fontWeight: 800,
-                                  color: isUserCurrentTier ? '#f59e0b' : isUnlocked ? '#ffffff' : '#94a3b8',
-                                }}>
-                                  {tier.name}
-                                  {isUserCurrentTier && (
-                                    <span style={{
-                                      fontSize: '9px',
-                                      fontWeight: 800,
-                                      color: '#000',
-                                      background: '#f59e0b',
-                                      padding: '1px 5px',
-                                      borderRadius: '3px',
-                                      marginLeft: '6px',
-                                    }}>
-                                      Hiện tại
-                                    </span>
-                                  )}
-                                </div>
-                                <div style={{ fontSize: '10px', color: '#94a3b8', marginTop: '1px' }}>
-                                  {tier.description}
-                                </div>
-                              </div>
-                            </div>
-
-                            <div style={{
-                              fontSize: '10px',
-                              fontWeight: 700,
-                              color: isUnlocked ? '#34d399' : '#64748b',
-                              whiteSpace: 'nowrap',
-                              flexShrink: 0,
+                            <span style={{
+                              color: isUserCurrentTier ? '#f59e0b' : isUnlocked ? '#ffffff' : '#64748b',
+                              fontWeight: isUserCurrentTier ? 800 : 600,
                             }}>
+                              #{idx + 1} {tier.name} {isUserCurrentTier && '(Hiện tại)'}
+                            </span>
+                            <span style={{ color: isUnlocked ? '#34d399' : '#64748b', fontSize: '10px' }}>
                               {tier.minExp === 0 ? '0 EXP' : `${tier.minExp.toLocaleString()} EXP`}
-                            </div>
+                            </span>
                           </div>
                         );
                       })}
@@ -542,45 +406,44 @@ export default function CultivationPage() {
                   disabled={isCurrent || (!isFirstTime && !canAfford)}
                   style={{
                     width: '100%',
-                    padding: '12px',
-                    borderRadius: '10px',
-                    fontSize: '13px',
+                    padding: '10px',
+                    borderRadius: '8px',
+                    fontSize: '12px',
                     fontWeight: 800,
                     border: 'none',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    gap: '6px',
+                    gap: '5px',
                     cursor: isCurrent || (!isFirstTime && !canAfford) ? 'not-allowed' : 'pointer',
                     background: isCurrent 
-                      ? 'rgba(255, 255, 255, 0.08)' 
+                      ? 'rgba(255, 255, 255, 0.06)' 
                       : !canAfford 
                         ? 'rgba(239, 68, 68, 0.15)' 
                         : 'linear-gradient(135deg, #f59e0b, #d97706)',
-                    color: isCurrent ? '#94a3b8' : !canAfford ? '#ef4444' : '#000000',
-                    boxShadow: isCurrent || !canAfford ? 'none' : '0 4px 16px rgba(245, 158, 11, 0.3)',
-                    transition: 'all 0.2s ease',
+                    color: isCurrent ? '#64748b' : !canAfford ? '#ef4444' : '#000000',
+                    transition: 'all 0.2s',
                   }}
                 >
                   {isCurrent ? (
                     <>
-                      <Check size={16} />
+                      <Check size={14} />
                       <span>Đang Tu Luyện Hệ Này</span>
                     </>
                   ) : isFirstTime ? (
                     <>
-                      <Sparkles size={16} />
-                      <span>Gia Nhập Hệ Này (Miễn Phí)</span>
+                      <Sparkles size={14} />
+                      <span>Gia Nhập (Miễn Phí)</span>
                     </>
                   ) : canAfford ? (
                     <>
-                      <Coins size={16} />
-                      <span>Chuyển Sang Hệ Này (-1.000 EXP)</span>
+                      <Coins size={14} />
+                      <span>Chuyển Hệ (-1.000 EXP)</span>
                     </>
                   ) : (
                     <>
-                      <ShieldAlert size={16} />
-                      <span>Thiếu EXP (Cần 1.000 EXP)</span>
+                      <ShieldAlert size={14} />
+                      <span>Cần 1.000 EXP</span>
                     </>
                   )}
                 </button>
