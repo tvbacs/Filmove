@@ -508,16 +508,21 @@ export const Header: React.FC = () => {
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: '5px',
+                justifyContent: 'center',
+                gap: '4px',
+                height: '38px',
+                minHeight: '38px',
+                maxHeight: '38px',
                 background: 'rgba(255, 255, 255, 0.08)',
-                border: '1px solid rgba(245, 158, 11, 0.35)',
+                border: 'none',
                 color: '#ffffff',
                 fontSize: '12px',
                 fontWeight: 800,
-                padding: '6px 10px',
+                padding: '0 11px',
                 borderRadius: '999px',
                 cursor: 'pointer',
-                boxShadow: '0 2px 8px rgba(0,0,0,0.4)',
+                boxShadow: '0 2px 10px rgba(0, 0, 0, 0.4)',
+                boxSizing: 'border-box',
               }}
             >
               <span style={{ color: '#f59e0b' }}>
@@ -1342,45 +1347,194 @@ export const Header: React.FC = () => {
               <div style={{
                 padding: '18px 20px',
                 borderBottom: '1px solid rgba(255,255,255,0.06)',
-                background: 'linear-gradient(135deg, rgba(245,158,11,0.08), transparent)',
+                background: 'linear-gradient(135deg, rgba(245,158,11,0.1), transparent)',
               }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <div style={{
-                    width: '46px',
-                    height: '46px',
-                    borderRadius: '50%',
-                    backgroundImage: userProfile.avatar ? `url(${userProfile.avatar})` : 'none',
-                    backgroundColor: userProfile.avatar ? 'transparent' : '#27272a',
-                    backgroundSize: 'cover',
-                    backgroundPosition: 'center',
-                    border: `2px solid ${currentFrame.borderColor}`,
-                    boxShadow: `0 0 12px ${currentFrame.glowColor}`,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: '#ffffff',
-                    fontWeight: 800,
-                    fontSize: '18px',
-                    flexShrink: 0,
-                  }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                  {/* Clickable Avatar to Change Avatar / Frame */}
+                  <div 
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      setIsAvatarModalOpen(true);
+                    }}
+                    style={{
+                      width: '52px',
+                      height: '52px',
+                      borderRadius: '50%',
+                      backgroundImage: userProfile.avatar ? `url(${userProfile.avatar})` : 'none',
+                      backgroundColor: userProfile.avatar ? 'transparent' : '#27272a',
+                      backgroundSize: 'cover',
+                      backgroundPosition: 'center',
+                      border: `2.5px solid ${currentFrame.borderColor}`,
+                      boxShadow: `0 0 14px ${currentFrame.glowColor}`,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      color: '#ffffff',
+                      fontWeight: 800,
+                      fontSize: '20px',
+                      flexShrink: 0,
+                      cursor: 'pointer',
+                      position: 'relative',
+                    }}
+                    title="Nhấn để đổi ảnh Avatar"
+                  >
                     {!userProfile.avatar && (userProfile.username[0] || 'F').toUpperCase()}
-                  </div>
-                  <div>
-                    <div style={{ fontSize: '15px', fontWeight: 800, color: '#fff', marginBottom: '2px' }}>
-                      {userProfile.username}
+                    <div style={{
+                      position: 'absolute',
+                      bottom: '-2px',
+                      right: '-2px',
+                      width: '18px',
+                      height: '18px',
+                      borderRadius: '50%',
+                      background: '#f59e0b',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      boxShadow: '0 0 8px rgba(0,0,0,0.8)',
+                    }}>
+                      <Camera size={10} color="#000" />
                     </div>
-                    <div style={{ fontSize: '11px', fontWeight: 700, color: '#f59e0b' }}>
-                      {rankInfo.currentTier.name} · {userProfile.cultivationExp.toLocaleString()} EXP
+                  </div>
+
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    {/* Inline Name Editor */}
+                    {isEditingName ? (
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          updateUsername(tempName);
+                          setIsEditingName(false);
+                        }}
+                        style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}
+                      >
+                        <input
+                          type="text"
+                          value={tempName}
+                          onChange={(e) => setTempName(e.target.value)}
+                          autoFocus
+                          maxLength={25}
+                          placeholder="Nhập tên..."
+                          style={{
+                            flex: 1,
+                            minWidth: 0,
+                            background: '#1e1e1e',
+                            border: '1px solid #f59e0b',
+                            borderRadius: '4px',
+                            padding: '3px 8px',
+                            color: '#ffffff',
+                            fontSize: '13px',
+                            fontWeight: 700,
+                            outline: 'none',
+                          }}
+                        />
+                        <button
+                          type="submit"
+                          style={{
+                            background: '#f59e0b',
+                            border: 'none',
+                            borderRadius: '4px',
+                            width: '24px',
+                            height: '24px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            cursor: 'pointer',
+                            color: '#000',
+                          }}
+                        >
+                          <Check size={13} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setIsEditingName(false)}
+                          style={{
+                            background: 'rgba(255,255,255,0.1)',
+                            border: 'none',
+                            borderRadius: '4px',
+                            width: '24px',
+                            height: '24px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            cursor: 'pointer',
+                            color: '#94a3b8',
+                          }}
+                        >
+                          <X size={13} />
+                        </button>
+                      </form>
+                    ) : (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '2px' }}>
+                        <h4 style={{ fontSize: '15px', fontWeight: 800, color: '#fff', lineHeight: 1.2, margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {userProfile.username}
+                        </h4>
+                        <button
+                          onClick={() => {
+                            setTempName(userProfile.username);
+                            setIsEditingName(true);
+                          }}
+                          style={{
+                            background: 'rgba(255,255,255,0.08)',
+                            border: 'none',
+                            borderRadius: '4px',
+                            padding: '3px 6px',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            cursor: 'pointer',
+                            color: '#f59e0b',
+                          }}
+                          title="Đổi tên"
+                        >
+                          <Pencil size={11} />
+                        </button>
+                      </div>
+                    )}
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <span style={{
+                        fontSize: '11px',
+                        fontWeight: 700,
+                        color: '#f59e0b',
+                        background: 'rgba(245, 158, 11, 0.12)',
+                        padding: '1px 7px',
+                        borderRadius: '4px',
+                      }}>
+                        {rankInfo.currentTier.name}
+                      </span>
+                      <span style={{ fontSize: '11px', color: '#94a3b8', fontWeight: 600 }}>
+                        {userProfile.cultivationExp.toLocaleString()} EXP
+                      </span>
                     </div>
                   </div>
                 </div>
 
-                {/* Quick actions */}
+                {/* 4 Quick Actions Grid */}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '14px' }}>
+                  <button
+                    onClick={() => { setIsMobileMenuOpen(false); setIsAvatarModalOpen(true); }}
+                    style={{
+                      padding: '8px 10px',
+                      borderRadius: '8px',
+                      background: 'rgba(255,255,255,0.06)',
+                      border: 'none',
+                      color: '#ffffff',
+                      fontSize: '11px',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '5px',
+                    }}
+                  >
+                    <ImageIcon size={13} color="#f59e0b" /> Đổi Avatar
+                  </button>
+
                   <button
                     onClick={() => { setIsMobileMenuOpen(false); setIsCultivationModalOpen(true); }}
                     style={{
-                      padding: '8px',
+                      padding: '8px 10px',
                       borderRadius: '8px',
                       background: 'rgba(245,158,11,0.12)',
                       border: 'none',
@@ -1391,29 +1545,53 @@ export const Header: React.FC = () => {
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      gap: '4px',
+                      gap: '5px',
                     }}
                   >
                     <Swords size={13} /> Tu Tiên
                   </button>
+
                   <button
                     onClick={() => { setIsMobileMenuOpen(false); checkInToday(); }}
                     style={{
-                      padding: '8px',
+                      padding: '8px 10px',
                       borderRadius: '8px',
-                      background: isCheckedIn ? 'rgba(255,255,255,0.05)' : 'rgba(16,185,129,0.12)',
+                      background: isCheckedIn ? 'rgba(255,255,255,0.05)' : 'rgba(16,185,129,0.15)',
                       border: 'none',
-                      color: isCheckedIn ? '#64748b' : '#10b981',
+                      color: isCheckedIn ? '#64748b' : '#34d399',
                       fontSize: '11px',
                       fontWeight: 700,
                       cursor: isCheckedIn ? 'not-allowed' : 'pointer',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      gap: '4px',
+                      gap: '5px',
                     }}
                   >
                     <CalendarCheck size={13} /> {isCheckedIn ? 'Đã Điểm Danh' : 'Điểm Danh'}
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      setTempName(userProfile.username);
+                      setIsEditingName(true);
+                    }}
+                    style={{
+                      padding: '8px 10px',
+                      borderRadius: '8px',
+                      background: 'rgba(255,255,255,0.06)',
+                      border: 'none',
+                      color: '#ffffff',
+                      fontSize: '11px',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '5px',
+                    }}
+                  >
+                    <Edit3 size={13} color="#f59e0b" /> Đổi Đạo Hiệu
                   </button>
                 </div>
               </div>
