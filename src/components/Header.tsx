@@ -131,7 +131,7 @@ export const Header: React.FC = () => {
       left: 0,
       right: 0,
       width: '100%',
-      zIndex: 1000,
+      zIndex: 99999,
       backgroundColor: shouldHaveBackground ? 'rgba(8, 11, 18, 0.94)' : 'transparent',
       backdropFilter: shouldHaveBackground ? 'blur(16px)' : 'none',
       WebkitBackdropFilter: shouldHaveBackground ? 'blur(16px)' : 'none',
@@ -1254,39 +1254,44 @@ export const Header: React.FC = () => {
         </div>
 
       </div>
+    </header>
 
-      {/* ===== MOBILE DRAWER (Slide-in từ trái) ===== */}
-      {isMobileMenuOpen && (
-        <>
-          {/* Backdrop */}
-          <div
-            onClick={() => setIsMobileMenuOpen(false)}
-            style={{
-              position: 'fixed',
-              inset: 0,
-              background: 'rgba(0,0,0,0.75)',
-              backdropFilter: 'blur(6px)',
-              zIndex: 9980,
-              animation: 'fadeIn 0.2s ease-out',
-            }}
-          />
-
-          {/* Drawer Panel */}
-          <div style={{
+    {/* ===== MOBILE DRAWER (Slide-in từ trái, độc lập với zIndex 999999) ===== */}
+    {isMobileMenuOpen && (
+      <>
+        {/* Backdrop */}
+        <div
+          onClick={() => setIsMobileMenuOpen(false)}
+          style={{
             position: 'fixed',
-            top: 0,
-            left: 0,
-            bottom: 0,
-            width: '300px',
-            maxWidth: '85vw',
-            backgroundColor: '#0e0e0e',
-            borderRight: '1px solid rgba(255,255,255,0.07)',
-            zIndex: 9990,
-            display: 'flex',
-            flexDirection: 'column',
-            overflowY: 'auto',
-            animation: 'slideInLeft 0.28s cubic-bezier(0.16, 1, 0.3, 1)',
-          }}>
+            inset: 0,
+            width: '100vw',
+            height: '100vh',
+            background: 'rgba(0,0,0,0.8)',
+            backdropFilter: 'blur(8px)',
+            zIndex: 999998,
+            animation: 'fadeIn 0.2s ease-out',
+          }}
+        />
+
+        {/* Drawer Panel */}
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          bottom: 0,
+          height: '100vh',
+          width: '300px',
+          maxWidth: '85vw',
+          backgroundColor: '#0e0e0e',
+          borderRight: '1px solid rgba(255,255,255,0.08)',
+          zIndex: 999999,
+          display: 'flex',
+          flexDirection: 'column',
+          overflowY: 'auto',
+          boxShadow: '8px 0 32px rgba(0,0,0,0.8)',
+          animation: 'slideInLeft 0.28s cubic-bezier(0.16, 1, 0.3, 1)',
+        }}>
 
             {/* Drawer Header */}
             <div style={{
@@ -1616,7 +1621,6 @@ export const Header: React.FC = () => {
           </div>
         </>
       )}
-    </header>
     {pathname !== '/' && (
       <div style={{ height: '64px', width: '100%', flexShrink: 0 }} aria-hidden="true" />
     )}
