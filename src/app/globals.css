@@ -548,20 +548,20 @@ input, textarea, select {
   }
   .carousel-hero-info {
     padding-top: 0 !important;
-    max-width: 70% !important;
-    width: 70% !important;
+    max-width: 100% !important;
+    width: 100% !important;
   }
   .carousel-hero-title {
     font-size: 20px !important;
     line-height: 1.2 !important;
     margin-bottom: 6px !important;
-    max-width: 100% !important;
+    max-width: 70% !important;
   }
   .carousel-hero-meta {
     margin-bottom: 8px !important;
     gap: 6px !important;
     font-size: 11px !important;
-    max-width: 100% !important;
+    max-width: 70% !important;
   }
   .hero-movie-overview {
     display: -webkit-box !important;
@@ -573,10 +573,12 @@ input, textarea, select {
     line-height: 1.45 !important;
     color: #cbd5e1 !important;
     margin-bottom: 12px !important;
-    max-width: 100% !important;
+    max-width: 80% !important;
+    width: 80% !important;
   }
   .carousel-hero-actions {
     gap: 8px !important;
+    max-width: 70% !important;
   }
   .carousel-btn-watch {
     padding: 7px 16px !important;
