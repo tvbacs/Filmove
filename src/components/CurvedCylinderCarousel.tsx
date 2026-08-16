@@ -229,7 +229,7 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
         
         {/* ================= TOP / MIDDLE: ACTIVE MOVIE INFO (BÊN TRÁI NHƯ HÌNH MẪU) ================= */}
         <div style={{
-          maxWidth: '460px',
+          maxWidth: '550px',
           paddingTop: '16px',
         }}>
           {/* Header Badge: PHIM NỔI BẬT (Background Đỏ, Xóa Border) */}
@@ -323,7 +323,7 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
               fontSize: '14px',
               color: '#cbd5e1',
               lineHeight: 1.55,
-              maxWidth: '460px',
+              maxWidth: '550px',
               marginBottom: '20px',
               display: '-webkit-box',
               WebkitLineClamp: 2,

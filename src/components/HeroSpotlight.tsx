@@ -105,7 +105,7 @@ export const HeroSpotlight: React.FC<HeroSpotlightProps> = ({ movies }) => {
           fontSize: '14px',
           color: '#cbd5e1',
           lineHeight: 1.6,
-          maxWidth: '460px',
+          maxWidth: '550px',
           marginBottom: '26px',
           display: '-webkit-box',
           WebkitLineClamp: 2,
