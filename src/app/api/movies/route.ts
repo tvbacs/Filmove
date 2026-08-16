@@ -73,10 +73,14 @@ async function fetchMovieDetail(slug: string): Promise<Movie | null> {
     const catText = categories.join(' ').toLowerCase();
     const nameText = `${m.name} ${m.origin_name || ''}`.toLowerCase();
 
-    const isChinese =
+    const isJapanese =
+      countryText.includes('nhật bản') ||
+      countryText.includes('japan');
+
+    const isChinese = !isJapanese && (
       countryText.includes('trung quốc') ||
       countryText.includes('china') ||
-      catText.includes('hoạt hình') ||
+      countryText.includes('đài loan') ||
       nameText.includes('đấu phá') ||
       nameText.includes('tiên nghịch') ||
       nameText.includes('phàm nhân') ||
@@ -85,7 +89,13 @@ async function fetchMovieDetail(slug: string): Promise<Movie | null> {
       nameText.includes('thôn phệ') ||
       nameText.includes('già thiên') ||
       nameText.includes('kiếm lai') ||
-      nameText.includes('đấu la');
+      nameText.includes('đấu la') ||
+      nameText.includes('vạn giới') ||
+      nameText.includes('mục thần ký') ||
+      nameText.includes('thần ấn') ||
+      nameText.includes('nhất niệm') ||
+      nameText.includes('nghịch thiên')
+    );
 
     return {
       id: m._id || slug,

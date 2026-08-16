@@ -103,9 +103,14 @@ function detectCategory(
 ): 'hh3d' | 'anime' {
   const text = `${name} ${originName} ${JSON.stringify(categories)} ${JSON.stringify(countries)}`.toLowerCase();
   
+  if (text.includes('nhật bản') || text.includes('japan')) {
+    return 'anime';
+  }
+
   if (
     text.includes('trung quốc') ||
     text.includes('china') ||
+    text.includes('đài loan') ||
     text.includes('donghua') ||
     text.includes('tu tiên') ||
     text.includes('huyền huyễn') ||
@@ -114,7 +119,15 @@ function detectCategory(
     text.includes('niên phiên') ||
     text.includes('thế giới hoàn mỹ') ||
     text.includes('đấu phá') ||
-    text.includes('tiên nghịch')
+    text.includes('tiên nghịch') ||
+    text.includes('vạn giới') ||
+    text.includes('thôn phệ') ||
+    text.includes('già thiên') ||
+    text.includes('mục thần ký') ||
+    text.includes('kiếm lai') ||
+    text.includes('thần ấn') ||
+    text.includes('nhất niệm') ||
+    text.includes('nghịch thiên')
   ) {
     return 'hh3d';
   }
@@ -138,7 +151,8 @@ export async function fetchRealMoviesList(
       let totalItems = 0;
 
       if (category === 'hh3d') {
-        const res = await fetch(`${API_BASE_URL}/v1/api/danh-sach/hoat-hinh?page=${page}&limit=${limit}`, {
+        // Chỉ lấy phim Hoạt hình Trung Quốc (HH3D)
+        const res = await fetch(`${API_BASE_URL}/v1/api/quoc-gia/trung-quoc?page=${page}&limit=${limit}&type=hoat-hinh`, {
           next: { revalidate: 3600 },
         });
         if (res.ok) {
@@ -148,7 +162,8 @@ export async function fetchRealMoviesList(
           if (pg) { totalPages = pg.totalPages || 20; totalItems = pg.totalItems || 0; }
         }
       } else if (category === 'anime') {
-        const res = await fetch(`${API_BASE_URL}/v1/api/quoc-gia/nhat-ban?page=${page}&limit=${limit}&type=phim-bo`, {
+        // Chỉ lấy Anime Nhật Bản
+        const res = await fetch(`${API_BASE_URL}/v1/api/quoc-gia/nhat-ban?page=${page}&limit=${limit}&type=hoat-hinh`, {
           next: { revalidate: 3600 },
         });
         if (res.ok) {
@@ -158,10 +173,11 @@ export async function fetchRealMoviesList(
           if (pg) { totalPages = pg.totalPages || 20; totalItems = pg.totalItems || 0; }
         }
       } else {
+        // Tất cả: Lấy song song 50% HH3D Trung Quốc và 50% Anime Nhật Bản
         const half = Math.ceil(limit / 2);
         const [hhRes, animeRes] = await Promise.all([
-          fetch(`${API_BASE_URL}/v1/api/danh-sach/hoat-hinh?page=${page}&limit=${half}`, { next: { revalidate: 3600 } }),
-          fetch(`${API_BASE_URL}/v1/api/quoc-gia/nhat-ban?page=${page}&limit=${half}&type=phim-bo`, { next: { revalidate: 3600 } }),
+          fetch(`${API_BASE_URL}/v1/api/quoc-gia/trung-quoc?page=${page}&limit=${half}&type=hoat-hinh`, { next: { revalidate: 3600 } }),
+          fetch(`${API_BASE_URL}/v1/api/quoc-gia/nhat-ban?page=${page}&limit=${half}&type=hoat-hinh`, { next: { revalidate: 3600 } }),
         ]);
         const [hhData, animeData] = await Promise.all([
           hhRes.ok ? hhRes.json() : { data: { items: [] } },
