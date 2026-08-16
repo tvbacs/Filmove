@@ -28,8 +28,7 @@ export const dynamic = 'force-dynamic';
 
 export default function HomePage() {
   const { activeCategory, watchHistory, isLoggedIn } = useUser();
-  const [isSortedByUser, setIsSortedByUser] = useState(false);
-  const [viewSortOrder, setViewSortOrder] = useState<'desc' | 'asc'>('desc');
+  const [sortMode, setSortMode] = useState<'default' | 'views-desc' | 'views-asc'>('default');
   const [currentPage, setCurrentPage] = useState(1);
   const [popularMovies, setPopularMovies] = useState<Movie[]>([]);
   const [carouselMovies, setCarouselMovies] = useState<Movie[]>([]);
@@ -43,6 +42,7 @@ export default function HomePage() {
   // 1. Reset về trang 1 khi chuyển đổi Thể loại (Tất cả / HH3D / Anime)
   useEffect(() => {
     setCurrentPage(1);
+    setSortMode('default');
   }, [activeCategory]);
 
   // 2. Fetch danh sách Top 10 Siêu Phẩm Hot Nhất cho 3D Carousel
@@ -98,15 +98,14 @@ export default function HomePage() {
     };
   }, [activeCategory, currentPage]);
 
-  const displayedPopularMovies = isSortedByUser
-    ? [...popularMovies].sort((a, b) => {
-        if (viewSortOrder === 'desc') {
+  const displayedPopularMovies = sortMode === 'default'
+    ? popularMovies
+    : [...popularMovies].sort((a, b) => {
+        if (sortMode === 'views-desc') {
           return (b.views || 0) - (a.views || 0);
-        } else {
-          return (a.views || 0) - (b.views || 0);
         }
-      })
-    : popularMovies;
+        return (a.views || 0) - (b.views || 0);
+      });
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
@@ -459,51 +458,78 @@ export default function HomePage() {
               </h2>
             </div>
 
-            {/* Nút Lọc Lượt Xem Bên Phải */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            {/* Bộ Chọn Sắp Xếp / Lọc Lượt Xem Bên Phải */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
               {totalPages > 1 && (
-                <div style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                <div style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '5px', marginRight: '4px' }}>
                   <Layers size={13} color="#f59e0b" />
                   <span>Trang {currentPage}/{totalPages}</span>
                 </div>
               )}
 
-              {/* Nút Lọc Lượt Xem (Không Border) */}
-              <button
-                onClick={() => {
-                  setIsSortedByUser(true);
-                  setViewSortOrder(viewSortOrder === 'desc' ? 'asc' : 'desc');
-                  setCurrentPage(1);
-                }}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  padding: '8px 16px',
-                  borderRadius: '999px',
-                  fontSize: '12px',
-                  fontWeight: 700,
-                  background: '#121212',
-                  border: 'none',
-                  color: '#cbd5e1',
-                  cursor: 'pointer',
-                  boxShadow: '0 2px 10px rgba(0,0,0,0.4)',
-                  transition: 'all 0.2s',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.color = '#ffffff';
-                  e.currentTarget.style.background = '#1a1a1a';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.color = '#cbd5e1';
-                  e.currentTarget.style.background = '#121212';
-                }}
-                title="Nhấn để đổi chiều sắp xếp lượt xem"
-              >
-                <Eye size={13} color="#f59e0b" />
-                <span>Lượt xem: {viewSortOrder === 'desc' ? 'Nhiều Nhất ↓' : 'Ít Nhất ↑'}</span>
-                <ArrowUpDown size={12} color="#f59e0b" />
-              </button>
+              {/* Segmented Filter Buttons */}
+              <div style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                background: '#121212',
+                borderRadius: '999px',
+                padding: '3px',
+                gap: '4px',
+                boxShadow: '0 2px 10px rgba(0,0,0,0.5)',
+              }}>
+                <button
+                  onClick={() => setSortMode('default')}
+                  style={{
+                    padding: '6px 12px',
+                    borderRadius: '999px',
+                    fontSize: '12px',
+                    fontWeight: 700,
+                    background: sortMode === 'default' ? 'rgba(255,255,255,0.12)' : 'transparent',
+                    border: 'none',
+                    color: sortMode === 'default' ? '#ffffff' : '#94a3b8',
+                    cursor: 'pointer',
+                    transition: 'all 0.2s',
+                  }}
+                >
+                  Mặc định
+                </button>
+
+                <button
+                  onClick={() => {
+                    if (sortMode === 'default' || sortMode === 'views-asc') {
+                      setSortMode('views-desc');
+                    } else {
+                      setSortMode('views-asc');
+                    }
+                  }}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    padding: '6px 14px',
+                    borderRadius: '999px',
+                    fontSize: '12px',
+                    fontWeight: 800,
+                    background: sortMode !== 'default' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'transparent',
+                    border: 'none',
+                    color: sortMode !== 'default' ? '#000000' : '#cbd5e1',
+                    cursor: 'pointer',
+                    boxShadow: sortMode !== 'default' ? '0 0 14px rgba(245, 158, 11, 0.4)' : 'none',
+                    transition: 'all 0.2s',
+                  }}
+                  title="Nhấn để chọn và đổi chiều sắp xếp lượt xem"
+                >
+                  <Eye size={13} color={sortMode !== 'default' ? '#000000' : '#f59e0b'} />
+                  <span>
+                    {sortMode === 'views-desc'
+                      ? 'Lượt xem: Nhiều Nhất ↓'
+                      : sortMode === 'views-asc'
+                        ? 'Lượt xem: Ít Nhất ↑'
+                        : 'Lọc Lượt Xem'}
+                  </span>
+                  <ArrowUpDown size={12} color={sortMode !== 'default' ? '#000000' : '#f59e0b'} />
+                </button>
+              </div>
             </div>
           </div>
 

@@ -1071,12 +1071,10 @@ export const Header: React.FC = () => {
                       <span>Đổi Khung</span>
                     </button>
 
-                    {/* Nút 3: Đổi Hệ Thống Tu Luyện */}
-                    <button
-                      onClick={() => {
-                        setIsAccountOpen(false);
-                        setIsCultivationModalOpen(true);
-                      }}
+                    {/* Nút 3: Đổi Hệ Thống Tu Luyện (Chuyển đến trang /cultivation) */}
+                    <Link
+                      href="/cultivation"
+                      onClick={() => setIsAccountOpen(false)}
                       style={{
                         display: 'flex',
                         alignItems: 'center',
@@ -1090,8 +1088,9 @@ export const Header: React.FC = () => {
                         fontSize: '13px',
                         fontWeight: 700,
                         textAlign: 'left',
+                        textDecoration: 'none',
                         transition: 'all 0.15s ease',
-                        cursor: 'pointer',
+                        boxSizing: 'border-box',
                       }}
                       onMouseEnter={(e) => {
                         e.currentTarget.style.color = '#f59e0b';
@@ -1104,7 +1103,7 @@ export const Header: React.FC = () => {
                     >
                       <Swords size={16} />
                       <span>Đổi Hệ Thống Tu Luyện</span>
-                    </button>
+                    </Link>
 
                     {/* Nút 3.5: Bảng Xếp Hạng Tu Tiên */}
                     <Link
@@ -1511,7 +1510,7 @@ export const Header: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Quick Actions: Đổi Khung, Đổi Hệ Thống & Điểm Danh */}
+                {/* Quick Actions: Đổi Khung, Điểm Danh & Đổi Hệ Thống Tu Luyện */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '14px' }}>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
                     <button
@@ -1537,49 +1536,52 @@ export const Header: React.FC = () => {
                     </button>
 
                     <button
-                      onClick={() => { setIsMobileMenuOpen(false); setIsCultivationModalOpen(true); }}
+                      onClick={() => { setIsMobileMenuOpen(false); checkInToday(); }}
                       style={{
                         padding: '8px 10px',
                         borderRadius: '8px',
-                        background: 'rgba(245,158,11,0.12)',
+                        background: isCheckedIn ? 'rgba(255,255,255,0.04)' : 'rgba(16,185,129,0.15)',
                         border: 'none',
-                        color: '#f59e0b',
+                        color: isCheckedIn ? '#64748b' : '#34d399',
                         fontSize: '12px',
                         fontWeight: 700,
-                        cursor: 'pointer',
+                        cursor: isCheckedIn ? 'not-allowed' : 'pointer',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         gap: '6px',
-                        transition: 'background 0.2s',
                       }}
                     >
-                      <Swords size={13} />
-                      <span>Đổi Hệ Thống</span>
+                      <CalendarCheck size={13} /> 
+                      <span>{isCheckedIn ? 'Đã Điểm Danh' : 'Điểm Danh (+100 EXP)'}</span>
                     </button>
                   </div>
 
-                  <button
-                    onClick={() => { setIsMobileMenuOpen(false); checkInToday(); }}
+                  <Link
+                    href="/cultivation"
+                    onClick={() => setIsMobileMenuOpen(false)}
                     style={{
                       width: '100%',
                       padding: '9px 12px',
                       borderRadius: '8px',
-                      background: isCheckedIn ? 'rgba(255,255,255,0.04)' : 'rgba(16,185,129,0.15)',
+                      background: 'rgba(245,158,11,0.12)',
                       border: 'none',
-                      color: isCheckedIn ? '#64748b' : '#34d399',
+                      color: '#f59e0b',
                       fontSize: '12px',
                       fontWeight: 700,
-                      cursor: isCheckedIn ? 'not-allowed' : 'pointer',
+                      cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       gap: '6px',
+                      textDecoration: 'none',
+                      boxSizing: 'border-box',
+                      transition: 'background 0.2s',
                     }}
                   >
-                    <CalendarCheck size={14} /> 
-                    <span>{isCheckedIn ? 'Đã Điểm Danh Hôm Nay' : 'Điểm Danh (+100 EXP)'}</span>
-                  </button>
+                    <Swords size={14} />
+                    <span>Đổi Hệ Thống Tu Luyện</span>
+                  </Link>
                 </div>
               </div>
             ) : isMounted && !isLoggedIn ? (

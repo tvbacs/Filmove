@@ -204,8 +204,8 @@ export default function RankingPage() {
             </div>
           </div>
 
-          <button
-            onClick={() => setIsCultivationModalOpen(true)}
+          <Link
+            href="/cultivation"
             style={{
               padding: '8px 16px',
               borderRadius: '8px',
@@ -215,12 +215,15 @@ export default function RankingPage() {
               fontSize: '12px',
               fontWeight: 800,
               cursor: 'pointer',
+              textDecoration: 'none',
               boxShadow: '0 0 12px rgba(245, 158, 11, 0.35)',
               transition: 'all 0.2s',
+              display: 'inline-flex',
+              alignItems: 'center',
             }}
           >
-            Đổi Hệ
-          </button>
+            Đổi Hệ Thống Tu Luyện
+          </Link>
         </div>
       </div>
 
