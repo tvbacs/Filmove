@@ -849,7 +849,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                     videoRef.current.currentTime = resumePrompt.savedTime;
                     videoRef.current.play().catch(() => {});
                     setIsPlaying(true);
-                    showToast(`⚡ Đang chuyển đến phút ${resumePrompt.formattedTime}...`);
+                    showToast(`Đang chuyển đến phút ${resumePrompt.formattedTime}...`);
                   }
                   setResumePrompt(null);
                 }}

@@ -52,10 +52,12 @@ export const Header: React.FC = () => {
   const [isGenreOpen, setIsGenreOpen] = useState(false);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isMobileCategoryOpen, setIsMobileCategoryOpen] = useState(false);
   const [isEditingName, setIsEditingName] = useState(false);
   const [tempName, setTempName] = useState('');
   const genreRef = useRef<HTMLDivElement>(null);
   const accountRef = useRef<HTMLDivElement>(null);
+  const mobileCategoryRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setIsMounted(true);
@@ -73,6 +75,9 @@ export const Header: React.FC = () => {
       }
       if (accountRef.current && !accountRef.current.contains(event.target as Node)) {
         setIsAccountOpen(false);
+      }
+      if (mobileCategoryRef.current && !mobileCategoryRef.current.contains(event.target as Node)) {
+        setIsMobileCategoryOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -496,6 +501,83 @@ export const Header: React.FC = () => {
 
         {/* ================= RIGHT SECTION ================= */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+          {/* Mobile Category Dropdown Selector (Chỉ hiển thị trên Mobile Header) */}
+          <div className="mobile-only-category-dropdown" ref={mobileCategoryRef} style={{ position: 'relative' }}>
+            <button
+              onClick={() => setIsMobileCategoryOpen(!isMobileCategoryOpen)}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px',
+                background: 'rgba(255, 255, 255, 0.08)',
+                border: '1px solid rgba(245, 158, 11, 0.35)',
+                color: '#ffffff',
+                fontSize: '12px',
+                fontWeight: 800,
+                padding: '6px 10px',
+                borderRadius: '999px',
+                cursor: 'pointer',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.4)',
+              }}
+            >
+              <span style={{ color: '#f59e0b' }}>
+                {activeCategory === 'anime' ? 'Anime' : activeCategory === 'hh3d' ? 'HH3D' : 'Tất Cả'}
+              </span>
+              <ChevronDown size={13} color="#cbd5e1" style={{ transform: isMobileCategoryOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
+            </button>
+
+            {isMobileCategoryOpen && (
+              <div style={{
+                position: 'absolute',
+                top: 'calc(100% + 8px)',
+                right: 0,
+                background: '#121212',
+                border: '1px solid rgba(245, 158, 11, 0.3)',
+                borderRadius: '10px',
+                boxShadow: '0 12px 30px rgba(0,0,0,0.95), 0 0 15px rgba(245,158,11,0.15)',
+                padding: '6px',
+                minWidth: '120px',
+                zIndex: 150,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '2px',
+                backdropFilter: 'blur(16px)',
+              }}>
+                {[
+                  { key: 'all', label: 'Tất Cả' },
+                  { key: 'anime', label: 'Anime' },
+                  { key: 'hh3d', label: 'HH3D' },
+                ].map((cat) => (
+                  <button
+                    key={cat.key}
+                    onClick={() => {
+                      handleToggleCategory(cat.key as 'hh3d' | 'anime');
+                      setActiveCategory(cat.key as 'hh3d' | 'anime' | 'all');
+                      setIsMobileCategoryOpen(false);
+                    }}
+                    style={{
+                      padding: '7px 12px',
+                      borderRadius: '6px',
+                      fontSize: '12px',
+                      fontWeight: activeCategory === cat.key ? 800 : 600,
+                      background: activeCategory === cat.key ? 'rgba(245, 158, 11, 0.15)' : 'transparent',
+                      color: activeCategory === cat.key ? '#f59e0b' : '#cbd5e1',
+                      border: 'none',
+                      textAlign: 'left',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                    }}
+                  >
+                    <span>{cat.label}</span>
+                    {activeCategory === cat.key && <Check size={12} color="#f59e0b" />}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
           {/* Search Icon Button */}
           <button
             onClick={() => setIsSearchModalOpen(true)}
@@ -622,120 +704,121 @@ export const Header: React.FC = () => {
             )}
           </button>
 
-          {/* User Account / Login Button Gated */}
-          {isMounted && (!isLoggedIn || !userProfile.username) ? (
-            /* Khi CHƯA ĐĂNG NHẬP HOẶC CHƯA CÓ PROFILE: Nút Icon Đăng Nhập Tròn Vàng Cam */
-            <button
-              onClick={() => setIsAuthModalOpen(true)}
-              className="header-login-btn"
-              style={{
-                width: '38px',
-                height: '38px',
-                minWidth: '38px',
-                minHeight: '38px',
-                maxWidth: '38px',
-                maxHeight: '38px',
-                borderRadius: '50%',
-                padding: 0,
-                boxSizing: 'border-box',
-                background: 'linear-gradient(135deg, #f59e0b, #d97706)',
-                color: '#000',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow: '0 0 16px rgba(245, 158, 11, 0.45)',
-                cursor: 'pointer',
-                transition: 'all 0.2s',
-                border: 'none',
-                flexShrink: 0,
-              }}
-              title="Đăng nhập tài khoản"
-              onMouseEnter={(e) => {
-                e.currentTarget.style.boxShadow = '0 0 22px rgba(245, 158, 11, 0.7)';
-                e.currentTarget.style.transform = 'translateY(-1px)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.boxShadow = '0 0 16px rgba(245, 158, 11, 0.45)';
-                e.currentTarget.style.transform = 'translateY(0)';
-              }}
-            >
-              <LogIn size={18} color="#000" style={{ flexShrink: 0 }} />
-            </button>
-          ) : isMounted && isLoggedIn && userProfile.username ? (
-            /* Khi ĐÃ ĐĂNG NHẬP: Profile Avatar + Rank + EXP */
-            <div 
-              ref={accountRef}
-              style={{ position: 'relative' }}
-            >
-              <div
-                onClick={() => setIsAccountOpen(!isAccountOpen)}
+          {/* User Account / Login Button Gated (Ẩn trên Mobile, chỉ hiện trên Desktop) */}
+          <div className="desktop-only-user">
+            {isMounted && (!isLoggedIn || !userProfile.username) ? (
+              /* Khi CHƯA ĐĂNG NHẬP HOẶC CHƯA CÓ PROFILE: Nút Icon Đăng Nhập Tròn Vàng Cam */
+              <button
+                onClick={() => setIsAuthModalOpen(true)}
+                className="header-login-btn"
                 style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  background: 'rgba(255, 255, 255, 0.08)',
-                  backdropFilter: 'blur(10px)',
-                  border: 'none',
-                  boxShadow: '0 2px 10px rgba(0, 0, 0, 0.4)',
-                  borderRadius: '999px',
-                  padding: '4px 14px 4px 5px',
-                  cursor: 'pointer',
-                  userSelect: 'none',
-                  transition: 'all 0.2s',
-                }}
-                className="user-header-pill"
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = 'translateY(-1px)';
-                  e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)';
-                  e.currentTarget.style.boxShadow = '0 4px 14px rgba(0, 0, 0, 0.6)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = 'translateY(0)';
-                  e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
-                  e.currentTarget.style.boxShadow = '0 2px 10px rgba(0, 0, 0, 0.4)';
-                }}
-              >
-                {/* Avatar with Frame */}
-                <div style={{
-                  width: '32px',
-                  height: '32px',
+                  width: '38px',
+                  height: '38px',
+                  minWidth: '38px',
+                  minHeight: '38px',
+                  maxWidth: '38px',
+                  maxHeight: '38px',
                   borderRadius: '50%',
-                  backgroundImage: userProfile.avatar ? `url(${userProfile.avatar})` : 'none',
-                  backgroundColor: userProfile.avatar ? 'transparent' : '#27272a',
-                  backgroundSize: 'cover',
-                  backgroundPosition: 'center',
-                  border: `2px solid ${currentFrame.borderColor}`,
-                  boxShadow: `0 0 8px ${currentFrame.glowColor}`,
+                  padding: 0,
+                  boxSizing: 'border-box',
+                  background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+                  color: '#000',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: '#f4f4f5',
-                  fontWeight: 800,
-                  fontSize: '13px',
+                  boxShadow: '0 0 16px rgba(245, 158, 11, 0.45)',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s',
+                  border: 'none',
                   flexShrink: 0,
-                }}>
-                  {!userProfile.avatar && (userProfile.username[0] || 'F').toUpperCase()}
-                </div>
-
-                {/* Username (trên) & EXP (dưới) */}
-                <div className="user-header-text" style={{ display: 'flex', flexDirection: 'column', gap: '0px' }}>
-                  <span style={{
-                    fontSize: '12px',
+                }}
+                title="Đăng nhập tài khoản"
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.boxShadow = '0 0 22px rgba(245, 158, 11, 0.7)';
+                  e.currentTarget.style.transform = 'translateY(-1px)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.boxShadow = '0 0 16px rgba(245, 158, 11, 0.45)';
+                  e.currentTarget.style.transform = 'translateY(0)';
+                }}
+              >
+                <LogIn size={18} color="#000" style={{ flexShrink: 0 }} />
+              </button>
+            ) : isMounted && isLoggedIn && userProfile.username ? (
+              /* Khi ĐÃ ĐĂNG NHẬP: Profile Avatar + Rank + EXP */
+              <div 
+                ref={accountRef}
+                style={{ position: 'relative' }}
+              >
+                <div
+                  onClick={() => setIsAccountOpen(!isAccountOpen)}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    background: 'rgba(255, 255, 255, 0.08)',
+                    backdropFilter: 'blur(10px)',
+                    border: 'none',
+                    boxShadow: '0 2px 10px rgba(0, 0, 0, 0.4)',
+                    borderRadius: '999px',
+                    padding: '4px 14px 4px 5px',
+                    cursor: 'pointer',
+                    userSelect: 'none',
+                    transition: 'all 0.2s',
+                  }}
+                  className="user-header-pill"
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.transform = 'translateY(-1px)';
+                    e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)';
+                    e.currentTarget.style.boxShadow = '0 4px 14px rgba(0, 0, 0, 0.6)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.transform = 'translateY(0)';
+                    e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
+                    e.currentTarget.style.boxShadow = '0 2px 10px rgba(0, 0, 0, 0.4)';
+                  }}
+                >
+                  {/* Avatar with Frame */}
+                  <div style={{
+                    width: '32px',
+                    height: '32px',
+                    borderRadius: '50%',
+                    backgroundImage: userProfile.avatar ? `url(${userProfile.avatar})` : 'none',
+                    backgroundColor: userProfile.avatar ? 'transparent' : '#27272a',
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center',
+                    border: `2px solid ${currentFrame.borderColor}`,
+                    boxShadow: `0 0 8px ${currentFrame.glowColor}`,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: '#f4f4f5',
                     fontWeight: 800,
-                    color: '#ffffff',
-                    lineHeight: 1.2,
-                    maxWidth: '120px',
-                    whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
+                    fontSize: '13px',
+                    flexShrink: 0,
                   }}>
-                    {userProfile.username}
-                  </span>
-                  <span style={{ fontSize: '10px', color: '#f59e0b', fontWeight: 700, lineHeight: 1.2 }}>
-                    {userProfile.cultivationExp.toLocaleString()} EXP
-                  </span>
+                    {!userProfile.avatar && (userProfile.username[0] || 'F').toUpperCase()}
+                  </div>
+
+                  {/* Username (trên) & EXP (dưới) */}
+                  <div className="user-header-text" style={{ display: 'flex', flexDirection: 'column', gap: '0px' }}>
+                    <span style={{
+                      fontSize: '12px',
+                      fontWeight: 800,
+                      color: '#ffffff',
+                      lineHeight: 1.2,
+                      maxWidth: '120px',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                    }}>
+                      {userProfile.username}
+                    </span>
+                    <span style={{ fontSize: '10px', color: '#f59e0b', fontWeight: 700, lineHeight: 1.2 }}>
+                      {userProfile.cultivationExp.toLocaleString()} EXP
+                    </span>
+                  </div>
                 </div>
-              </div>
 
               {/* Account Dropdown Modal Popover */}
               {isAccountOpen && (
@@ -1179,6 +1262,7 @@ export const Header: React.FC = () => {
               )}
             </div>
           ) : null}
+          </div>
 
           {/* Mobile Menu Toggle */}
           <button

@@ -503,8 +503,53 @@ input, textarea, select {
 }
 
 
+/* Header Responsive Classes */
+.mobile-only-category-dropdown {
+  display: none;
+}
+
+.desktop-left-nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.desktop-only-user {
+  display: block;
+}
+
+.desktop-only-icon {
+  display: flex;
+}
+
 /* -------- MOBILE (< 768px) -------- */
 @media (max-width: 768px) {
+
+  .mobile-only-category-dropdown {
+    display: block !important;
+  }
+
+  .desktop-left-nav {
+    display: none !important;
+  }
+
+  .desktop-only-user {
+    display: none !important;
+  }
+
+  .desktop-only-icon {
+    display: none !important;
+  }
+
+  .mobile-toggle-btn {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: none !important;
+    border-radius: 50% !important;
+    cursor: pointer !important;
+  }
 
   /* Movie grid: 2 cột */
   .movie-grid-auto {
