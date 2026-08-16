@@ -178,33 +178,16 @@ export default async function MovieDetailPage({
                 {movie.title}
               </h1>
 
-              <div style={{ fontSize: '13px', color: '#94a3b8', fontWeight: 500, marginBottom: '14px', lineHeight: 1.4 }}>
-                {movie.originalTitle} • {movie.releaseYear} • {movie.genres.join(' • ')}
+              <div style={{ fontSize: '13px', color: '#94a3b8', fontWeight: 500, marginBottom: '12px', lineHeight: 1.4 }}>
+                {movie.originalTitle} • {movie.genres.join(' • ')}
               </div>
 
-              {/* Thông Tin Thời Lượng & Lượt Xem */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '12px', flexWrap: 'wrap' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '13px', color: '#f59e0b' }}>
+              {/* Thông Tin Thời Lượng */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '13px', color: '#f59e0b', fontWeight: 600 }}>
                   <Clock size={15} />
                   <span>{movie.durationPerEp || '22 phút/tập'}</span>
                 </div>
-
-                <span style={{ color: 'var(--text-muted)' }}>•</span>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '13px', color: '#94a3b8' }}>
-                  <Eye size={15} />
-                  <span>{formatViews(movie.views)}</span>
-                </div>
-
-                {isOngoing && (
-                  <>
-                    <span style={{ color: 'var(--text-muted)' }}>•</span>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '13px', color: '#f59e0b' }}>
-                      <Calendar size={15} />
-                      <span>Lịch chiếu: <strong>{scheduleInfo.displaySchedule}</strong></span>
-                    </div>
-                  </>
-                )}
               </div>
 
               {/* ROW RIÊNG: ĐÁNH GIÁ TỪ 0 ĐẾN 5 SAO */}

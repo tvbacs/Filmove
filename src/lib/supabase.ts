@@ -62,6 +62,7 @@ export async function updateUserProfileInDb(userId: string, updates: Partial<Use
   if (!supabase) return false;
   try {
     const payload: Record<string, any> = {
+      id: userId,
       updated_at: new Date().toISOString(),
     };
     if (updates.username !== undefined) payload.username = updates.username;
@@ -75,10 +76,13 @@ export async function updateUserProfileInDb(userId: string, updates: Partial<Use
 
     const { error } = await supabase
       .from('profiles')
-      .update(payload)
-      .eq('id', userId);
+      .upsert(payload, { onConflict: 'id' });
 
-    return !error;
+    if (error) {
+      console.warn('Lỗi upsert profile Supabase:', error);
+      return false;
+    }
+    return true;
   } catch (err) {
     console.warn('Lỗi cập nhật profile Supabase:', err);
     return false;

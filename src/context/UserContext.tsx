@@ -172,31 +172,57 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
                             user.email?.split('@')[0] || 
                             'Tân_Đạo_Hữu';
 
-        let profile = await fetchUserProfileFromDb(user.id);
-        if (!profile || !profile.username || profile.username === 'filmove_user') {
-          profile = {
-            username: defaultName,
-            nickname: defaultName,
-            avatar: user.user_metadata?.avatar_url || '',
-            avatarFrameId: 'default',
-            cultivationExp: profile?.cultivationExp || 100,
-            selectedSystemId: profile?.selectedSystemId || 'dau-pha',
-            dailyCheckinDate: profile?.dailyCheckinDate || null,
-            consecutiveCheckinDays: profile?.consecutiveCheckinDays || 0,
-          };
-          updateUserProfileInDb(user.id, profile).catch(console.error);
+        // Lấy profile từ DB và profile từ localStorage để merge thông minh
+        const dbProfile = await fetchUserProfileFromDb(user.id);
+        const savedUserStr = localStorage.getItem('filmove_user_profile');
+        let localProfile: UserProfile | null = null;
+        if (savedUserStr) {
+          try {
+            const parsed = JSON.parse(savedUserStr);
+            if (parsed && parsed.username && parsed.username !== 'filmove_user') {
+              localProfile = parsed;
+            }
+          } catch (e) {
+            console.error(e);
+          }
         }
+
+        const mergedExp = Math.max(
+          dbProfile?.cultivationExp || 0,
+          localProfile?.cultivationExp || 0,
+          100
+        );
+
+        // Lấy ngày điểm danh gần nhất (hôm nay hoặc từ trước)
+        const mergedCheckinDate = localProfile?.dailyCheckinDate || dbProfile?.dailyCheckinDate || null;
+        const mergedConsecutive = Math.max(
+          dbProfile?.consecutiveCheckinDays || 0,
+          localProfile?.consecutiveCheckinDays || 0
+        );
+
+        let profile: UserProfile = {
+          username: dbProfile?.username || localProfile?.username || defaultName,
+          nickname: dbProfile?.nickname || localProfile?.nickname || defaultName,
+          avatar: dbProfile?.avatar || localProfile?.avatar || user.user_metadata?.avatar_url || '',
+          avatarFrameId: dbProfile?.avatarFrameId || localProfile?.avatarFrameId || 'default',
+          cultivationExp: mergedExp,
+          selectedSystemId: dbProfile?.selectedSystemId || localProfile?.selectedSystemId || 'dau-pha',
+          dailyCheckinDate: mergedCheckinDate,
+          consecutiveCheckinDays: mergedConsecutive,
+        };
 
         const frame = getAvatarFrame(profile.avatarFrameId || 'default');
         if ((profile.cultivationExp || 0) < frame.requiredExp) {
           profile.avatarFrameId = 'default';
         }
 
+        // Cập nhật DB và lưu localStorage
+        updateUserProfileInDb(user.id, profile).catch(console.error);
         setUserProfile(profile);
         localStorage.setItem('filmove_user_profile', JSON.stringify(profile));
 
         const hist = await fetchWatchHistoryFromDb(user.id);
-        if (hist) {
+        if (hist && hist.length > 0) {
           setWatchHistory(hist);
           localStorage.setItem('filmove_watch_history', JSON.stringify(hist));
         }
