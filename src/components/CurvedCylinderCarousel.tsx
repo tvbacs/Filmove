@@ -229,7 +229,7 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
         
         {/* ================= TOP / MIDDLE: ACTIVE MOVIE INFO (BÊN TRÁI NHƯ HÌNH MẪU) ================= */}
         <div style={{
-          maxWidth: '650px',
+          maxWidth: '460px',
           paddingTop: '16px',
         }}>
           {/* Header Badge: PHIM NỔI BẬT (Background Đỏ, Xóa Border) */}
@@ -281,7 +281,7 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
             {activeMovie.title}
           </h1>
 
-          {/* Meta Information: Original Title, Stars, Rating, Genres, Episode, Views */}
+          {/* Meta Information: Stars, Rating, Genres (Đã xóa Tập & Lượt xem theo yêu cầu) */}
           <div style={{
             display: 'flex',
             alignItems: 'center',
@@ -306,33 +306,24 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
               </span>
             </div>
 
-            <span style={{ color: 'rgba(255,255,255,0.3)' }}>•</span>
-            <span style={{ color: '#34d399', fontWeight: 700 }}>
-              Tập {activeMovie.currentEpisode}
-            </span>
-
-            <span style={{ color: 'rgba(255,255,255,0.3)' }}>•</span>
-            <span style={{ color: '#94a3b8' }}>
-              {activeMovie.genres.slice(0, 3).join(', ')}
-            </span>
-
-            {activeMovie.views > 0 && (
+            {activeMovie.genres && activeMovie.genres.length > 0 && (
               <>
                 <span style={{ color: 'rgba(255,255,255,0.3)' }}>•</span>
-                <span style={{ color: '#f59e0b', fontWeight: 700 }}>
-                  {formatViews(activeMovie.views)}
+                <span style={{ color: '#94a3b8' }}>
+                  {activeMovie.genres.slice(0, 3).join(', ')}
                 </span>
               </>
             )}
           </div>
 
-          {/* 2 Lines Overview (Tối đa đúng 2 dòng, ẩn trên mobile) */}
+          {/* 2 Lines Overview (Tối đa đúng 2 dòng, thụt vào gọn gàng, lọc sạch html) */}
           <p 
             className="hero-movie-overview"
             style={{
               fontSize: '14px',
               color: '#cbd5e1',
               lineHeight: 1.55,
+              maxWidth: '460px',
               marginBottom: '20px',
               display: '-webkit-box',
               WebkitLineClamp: 2,
@@ -342,7 +333,7 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
               textShadow: '0 2px 8px rgba(0,0,0,0.8)',
             }}
           >
-            {activeMovie.overview}
+            {activeMovie.overview ? activeMovie.overview.replace(/&nbsp;/gi, ' ').replace(/<[^>]*>/g, '').trim() : ''}
           </p>
 
           {/* Action Buttons (Không Border) */}
