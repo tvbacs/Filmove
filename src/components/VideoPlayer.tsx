@@ -1272,8 +1272,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       {/* KHỐI ĐỔI SERVER / CHẤT LƯỢNG (CHUẨN GIAO DIỆN HH3D: 1080P V1, 1080P V2, 4K V1,...) */}
       {availableSources && availableSources.length > 1 && (
         <div style={{
-          marginTop: '20px',
-          padding: '8px 12px',
+          marginTop: '32px',
+          padding: '10px 14px',
           background: '#121212',
           borderRadius: '8px',
           border: 'none',
