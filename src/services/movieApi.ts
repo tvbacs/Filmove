@@ -457,28 +457,45 @@ export async function searchRealMovies(keyword: string): Promise<Movie[]> {
       const data = await res.json();
       const items: ApiMovieItem[] = data?.data?.items || [];
 
-      return items.map((item) => ({
-        id: item._id || `api-${item.slug}`,
-        title: item.name,
-        originalTitle: item.origin_name || item.name,
-        slug: item.slug,
-        category: detectCategory(item.name, item.origin_name, [], []),
-        genres: ['Hoạt Hình', 'Anime'],
-        posterUrl: formatImageUrl(item.poster_url || item.thumb_url),
-        backdropUrl: formatImageUrl(item.thumb_url || item.poster_url),
-        rating: 8.5,
-        ratingCount: 100,
-        releaseYear: item.year || 2024,
-        status: 'ongoing',
-        totalEpisodes: 24,
-        currentEpisode: 1,
-        views: 200000,
-        overview: item.name,
-        director: 'Đang cập nhật',
-        studio: 'Studio',
-        trailerUrl: '',
-        episodes: [],
-      }));
+      return items.map((item) => {
+        const categories = typeof item.category === 'object' ? item.category : [];
+        const countries = typeof item.country === 'object' ? item.country : [];
+        const detectedCat = detectCategory(
+          item.name,
+          item.origin_name,
+          Array.isArray(categories) ? categories : [],
+          Array.isArray(countries) ? countries : []
+        );
+
+        const epCurrentStr = item.episode_current || '';
+        const epNums = epCurrentStr.match(/\d+/g);
+        const currentEp = epNums ? parseInt(epNums[epNums.length - 1], 10) : 0;
+
+        return {
+          id: item._id || `api-${item.slug}`,
+          title: item.name,
+          originalTitle: item.origin_name || item.name,
+          slug: item.slug,
+          category: detectedCat,
+          genres: Array.isArray(categories) && categories.length > 0
+            ? categories.map((c: any) => c.name)
+            : ['Hoạt Hình'],
+          posterUrl: formatImageUrl(item.poster_url || item.thumb_url),
+          backdropUrl: formatImageUrl(item.thumb_url || item.poster_url),
+          rating: item.tmdb?.vote_average ? Number(item.tmdb.vote_average.toFixed(1)) : 8.5,
+          ratingCount: item.tmdb?.vote_count || 100,
+          releaseYear: item.year || 2024,
+          status: epCurrentStr.toLowerCase().includes('full') || epCurrentStr.includes('hoàn') ? 'completed' : 'ongoing',
+          totalEpisodes: 0,
+          currentEpisode: currentEp,
+          views: typeof item.view === 'number' ? item.view : 0,
+          overview: item.name,
+          director: 'Đang cập nhật',
+          studio: detectedCat === 'hh3d' ? 'Tencent Video / Bilibili' : 'MAPPA / ufotable',
+          trailerUrl: '',
+          episodes: [],
+        };
+      });
     } catch (error) {
       console.warn('Real search error, fallback local:', error);
       return MOVIES_DATABASE.filter((m) =>

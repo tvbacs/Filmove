@@ -91,7 +91,7 @@ export const SearchModal: React.FC = () => {
           overflow: 'hidden',
           display: 'flex',
           flexDirection: 'column',
-          maxHeight: 'calc(100dvh - 90px)',
+          maxHeight: 'min(65vh, 480px)',
           boxSizing: 'border-box',
         }}
       >

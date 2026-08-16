@@ -620,21 +620,23 @@ input, textarea, select {
     padding-right: 12px !important;
   }
 
-  /* Search Modal trên Mobile: Cố định maxHeight, không kéo dài tràn màn hình */
+  /* Search Modal trên Mobile: Cố định maxHeight nhỏ gọn, không kéo dài tràn màn hình */
   .search-modal-overlay {
-    padding-top: 50px !important;
+    padding-top: 36px !important;
     padding-left: 12px !important;
     padding-right: 12px !important;
-    padding-bottom: 20px !important;
+    padding-bottom: 40px !important;
+    align-items: flex-start !important;
   }
   .search-modal-dialog {
-    max-height: calc(100dvh - 80px) !important;
-    max-height: calc(100vh - 80px) !important;
+    max-height: min(54vh, 410px) !important;
     border-radius: 14px !important;
+    margin: 0 auto !important;
   }
   .search-modal-results {
-    max-height: calc(100dvh - 150px) !important;
-    max-height: calc(100vh - 150px) !important;
+    max-height: calc(min(54vh, 410px) - 64px) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
   }
 
   /* Video player: đảm bảo aspect ratio */
