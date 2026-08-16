@@ -177,7 +177,7 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
   const isSaved = watchlist.includes(activeMovie.id);
 
   return (
-    <div style={{
+    <div className="carousel-hero-root" style={{
       position: 'relative',
       width: '100%',
       minHeight: '680px',
@@ -216,7 +216,7 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
       }} />
 
       {/* ================= 2. MAIN CONTAINER ================= */}
-      <div className="container" style={{
+      <div className="container carousel-hero-container" style={{
         width: '100%',
         position: 'relative',
         zIndex: 10,
@@ -228,7 +228,7 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
       }}>
         
         {/* ================= TOP / MIDDLE: ACTIVE MOVIE INFO (BÊN TRÁI NHƯ HÌNH MẪU) ================= */}
-        <div style={{
+        <div className="carousel-hero-info" style={{
           maxWidth: '550px',
           paddingTop: '16px',
         }}>
@@ -265,7 +265,7 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
           </div>
 
           {/* Large Movie Title (1 dòng) */}
-          <h1 style={{
+          <h1 className="carousel-hero-title" style={{
             fontSize: 'clamp(26px, 4vw, 44px)',
             fontWeight: 900,
             color: '#ffffff',
@@ -282,7 +282,7 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
           </h1>
 
           {/* Meta Information: Stars, Rating, Genres (Đã xóa Tập & Lượt xem theo yêu cầu) */}
-          <div style={{
+          <div className="carousel-hero-meta" style={{
             display: 'flex',
             alignItems: 'center',
             gap: '10px',
@@ -337,9 +337,10 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
           </p>
 
           {/* Action Buttons (Không Border) */}
-          <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
+          <div className="carousel-hero-actions" style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
             <Link
               href={`/watch/${activeMovie.slug}/tap-${activeMovie.currentEpisode}`}
+              className="carousel-btn-watch"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -362,6 +363,7 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
 
             <Link
               href={`/movie/${activeMovie.slug}`}
+              className="carousel-btn-detail"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -393,6 +395,7 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
 
             <button
               onClick={() => toggleWatchlist(activeMovie.id)}
+              className="carousel-btn-bookmark"
               style={{
                 width: '42px',
                 height: '42px',

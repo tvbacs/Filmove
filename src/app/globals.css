@@ -537,12 +537,77 @@ input, textarea, select {
     position: static !important;
   }
 
-  /* Hero minHeight nhỏ hơn & ẩn mô tả */
-  .hero-section {
-    min-height: 420px !important;
+  /* Carousel Hero trên Mobile: Tối ưu chiều cao, khoảng cách và nút bấm */
+  .carousel-hero-root {
+    min-height: auto !important;
+    padding-top: 68px !important;
+    padding-bottom: 16px !important;
+  }
+  .carousel-hero-container {
+    gap: 12px !important;
+  }
+  .carousel-hero-info {
+    padding-top: 0 !important;
+    max-width: 100% !important;
+  }
+  .carousel-hero-title {
+    font-size: 20px !important;
+    line-height: 1.2 !important;
+    margin-bottom: 6px !important;
+  }
+  .carousel-hero-meta {
+    margin-bottom: 8px !important;
+    gap: 6px !important;
+    font-size: 11px !important;
   }
   .hero-movie-overview {
-    display: none !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    font-size: 12px !important;
+    line-height: 1.45 !important;
+    color: #cbd5e1 !important;
+    margin-bottom: 12px !important;
+    max-width: 100% !important;
+  }
+  .carousel-hero-actions {
+    gap: 8px !important;
+  }
+  .carousel-btn-watch {
+    padding: 7px 16px !important;
+    font-size: 12px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+    gap: 5px !important;
+  }
+  .carousel-btn-watch svg {
+    width: 13px !important;
+    height: 13px !important;
+  }
+  .carousel-btn-detail {
+    padding: 7px 14px !important;
+    font-size: 12px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+    gap: 4px !important;
+  }
+  .carousel-btn-detail svg {
+    width: 13px !important;
+    height: 13px !important;
+  }
+  .carousel-btn-bookmark {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    min-height: 34px !important;
+    max-width: 34px !important;
+    max-height: 34px !important;
+  }
+  .carousel-btn-bookmark svg {
+    width: 14px !important;
+    height: 14px !important;
   }
 
   /* Video player: đảm bảo aspect ratio */
