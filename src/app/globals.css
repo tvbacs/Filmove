@@ -425,8 +425,8 @@ input, textarea, select {
   width: 13px !important;
   height: 13px !important;
   border-radius: 50% !important;
-  background: #e50914 !important;
-  box-shadow: 0 0 10px rgba(229, 9, 20, 0.85) !important;
+  background: #ffffff !important;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.9) !important;
   cursor: pointer !important;
   border: none !important;
   transition: transform 0.15s ease, box-shadow 0.15s ease !important;
@@ -434,16 +434,16 @@ input, textarea, select {
 
 .video-slider::-webkit-slider-thumb:hover {
   transform: scale(1.35) !important;
-  box-shadow: 0 0 14px #e50914 !important;
+  box-shadow: 0 0 14px #ffffff !important;
 }
 
 .video-slider::-moz-range-thumb {
   width: 13px !important;
   height: 13px !important;
   border-radius: 50% !important;
-  background: #e50914 !important;
+  background: #ffffff !important;
   border: none !important;
-  box-shadow: 0 0 10px rgba(229, 9, 20, 0.85) !important;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.9) !important;
   cursor: pointer !important;
 }
 

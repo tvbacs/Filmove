@@ -95,6 +95,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const [isBuffering, setIsBuffering] = useState(false);
   const [showControls, setShowControls] = useState(true);
   const [playbackSpeed, setPlaybackSpeed] = useState(1);
+  const [isMobile, setIsMobile] = useState(false);
   const [hasAwardedExp, setHasAwardedExp] = useState(false);
   const [qualities, setQualities] = useState<{ label: string; height: number; levelIndex: number }[]>([
     { label: 'Tự động (Auto)', height: 0, levelIndex: -1 },
@@ -402,6 +403,14 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isPlaying, volume, isMuted, theaterActive, isLightsOff]);
+
+  // Detect mobile screen
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   // Click outside to close settings menu
   useEffect(() => {
@@ -939,11 +948,45 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             </div>
           </div>
 
-          {/* Khoảng trống giữa video (Click để ẩn/hiện controls hoặc Play/Pause) */}
+          {/* Khoảng trống giữa video + Center Controls cho Mobile */}
           <div 
             onClick={handleContainerTap}
-            style={{ flex: 1, width: '100%' }}
-          />
+            style={{ flex: 1, width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '24px' }}
+          >
+            {isMobile && (
+              <>
+                {/* Mobile Center: Lùi 10s */}
+                <button
+                  onClick={(e) => { e.stopPropagation(); skipTime(-10); }}
+                  style={{ background: 'none', border: 'none', color: '#ffffff', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px', padding: '8px', filter: 'drop-shadow(0 2px 8px rgba(0,0,0,0.8))' }}
+                >
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M9 14L4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11" />
+                  </svg>
+                  <span style={{ fontSize: '10px', fontWeight: 800, color: '#fff', fontFamily: 'monospace', lineHeight: 1 }}>10</span>
+                </button>
+
+                {/* Mobile Center: Play / Pause */}
+                <button
+                  onClick={(e) => { e.stopPropagation(); togglePlay(); }}
+                  style={{ background: 'rgba(255,255,255,0.15)', border: 'none', color: '#ffffff', cursor: 'pointer', width: '56px', height: '56px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', backdropFilter: 'blur(8px)', filter: 'drop-shadow(0 4px 16px rgba(0,0,0,0.8))' }}
+                >
+                  {isPlaying ? <Pause size={26} fill="#ffffff" color="#ffffff" /> : <Play size={26} fill="#ffffff" color="#ffffff" />}
+                </button>
+
+                {/* Mobile Center: Tua 10s */}
+                <button
+                  onClick={(e) => { e.stopPropagation(); skipTime(10); }}
+                  style={{ background: 'none', border: 'none', color: '#ffffff', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px', padding: '8px', filter: 'drop-shadow(0 2px 8px rgba(0,0,0,0.8))' }}
+                >
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M15 14l5-5-5-5" /><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13" />
+                  </svg>
+                  <span style={{ fontSize: '10px', fontWeight: 800, color: '#fff', fontFamily: 'monospace', lineHeight: 1 }}>10</span>
+                </button>
+              </>
+            )}
+          </div>
 
           {/* Bottom Bar: Timeline & Controls Chuẩn Giao Diện */}
           <div 
@@ -972,7 +1015,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               {/* Left Controls: [Play/Pause] - [Lùi 10s] - [Tua 10s] - [Âm Lượng] - [Thời Gian] (Chuẩn ảnh mẫu) */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                {/* 1. Nút Play / Pause */}
+                {/* 1. Nút Play / Pause (ẩn trên mobile vì đã có ở giữa) */}
+                {!isMobile && (
                 <button
                   onClick={togglePlay}
                   style={{
@@ -996,10 +1040,13 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                     <Play size={22} fill="#ffffff" color="#ffffff" />
                   )}
                 </button>
+                )}
 
-                {/* 2. Nút Lùi 10 Giây (Icon mũi tên góc vuông số 10 chuẩn ảnh mẫu) */}
+                {/* 2. Nút Lùi 10 Giây (ẩn trên mobile) */}
+                {!isMobile && (
                 <button
                   onClick={() => skipTime(-10)}
+                  className="desktop-only-icon"
                   style={{
                     background: 'none',
                     border: 'none',
@@ -1015,30 +1062,21 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
                   title="Lùi 10 giây (J hoặc ←)"
                 >
-                  <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', width: '24px', height: '24px' }}>
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <div style={{ position: 'relative', display: 'inline-flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', width: '26px', height: '26px' }}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M9 14L4 9l5-5" />
                       <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11" />
                     </svg>
-                    <span style={{
-                      position: 'absolute',
-                      fontSize: '9px',
-                      fontWeight: 900,
-                      color: '#ffffff',
-                      top: '11px',
-                      left: '50%',
-                      transform: 'translateX(-50%)',
-                      fontFamily: 'monospace',
-                      lineHeight: 1,
-                    }}>
-                      10
-                    </span>
+                    <span style={{ fontSize: '8px', fontWeight: 900, color: '#ffffff', fontFamily: 'monospace', lineHeight: 1, marginTop: '1px' }}>10</span>
                   </div>
                 </button>
+                )}
 
-                {/* 3. Nút Tua Tới 10 Giây (Icon mũi tên góc vuông số 10 chuẩn ảnh mẫu) */}
+                {/* 3. Nút Tua Tới 10 Giây (ẩn trên mobile) */}
+                {!isMobile && (
                 <button
                   onClick={() => skipTime(10)}
+                  className="desktop-only-icon"
                   style={{
                     background: 'none',
                     border: 'none',
@@ -1054,26 +1092,15 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
                   title="Tua tới 10 giây (L hoặc →)"
                 >
-                  <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', width: '24px', height: '24px' }}>
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <div style={{ position: 'relative', display: 'inline-flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', width: '26px', height: '26px' }}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M15 14l5-5-5-5" />
                       <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13" />
                     </svg>
-                    <span style={{
-                      position: 'absolute',
-                      fontSize: '9px',
-                      fontWeight: 900,
-                      color: '#ffffff',
-                      top: '11px',
-                      left: '50%',
-                      transform: 'translateX(-50%)',
-                      fontFamily: 'monospace',
-                      lineHeight: 1,
-                    }}>
-                      10
-                    </span>
+                    <span style={{ fontSize: '8px', fontWeight: 900, color: '#ffffff', fontFamily: 'monospace', lineHeight: 1, marginTop: '1px' }}>10</span>
                   </div>
                 </button>
+                )}
 
                 {/* 4. Cụm Âm Lượng (Volume) */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>

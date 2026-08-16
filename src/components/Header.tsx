@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useUser } from '@/context/UserContext';
@@ -1290,7 +1291,7 @@ export const Header: React.FC = () => {
       </div>
 
     </header>
-      {isMobileMenuOpen && (
+      {isMounted && isMobileMenuOpen && createPortal(
         <>
           {/* Backdrop */}
           <div
@@ -1681,7 +1682,7 @@ export const Header: React.FC = () => {
             )}
           </div>
         </>
-      )}
+      , document.body)}
       {pathname !== '/' && (
         <div style={{ height: '64px', width: '100%', flexShrink: 0 }} aria-hidden="true" />
       )}
