@@ -178,8 +178,16 @@ export default async function MovieDetailPage({
                 {movie.title}
               </h1>
 
-              <div style={{ fontSize: '13px', color: '#94a3b8', fontWeight: 500, marginBottom: '12px', lineHeight: 1.4 }}>
-                {movie.originalTitle} • {movie.genres.join(' • ')}
+              {/* Tên Phụ / Tên Gốc */}
+              {movie.originalTitle && (
+                <div style={{ fontSize: '13px', color: '#94a3b8', fontWeight: 500, marginBottom: '6px', lineHeight: 1.4 }}>
+                  {movie.originalTitle}
+                </div>
+              )}
+
+              {/* Thể Loại (Xuống hàng riêng) */}
+              <div style={{ fontSize: '13px', color: '#cbd5e1', fontWeight: 600, marginBottom: '12px', lineHeight: 1.4 }}>
+                {movie.genres.join(' • ')}
               </div>
 
               {/* Thông Tin Thời Lượng */}
@@ -289,12 +297,6 @@ export default async function MovieDetailPage({
                 <span style={{ color: '#fff', fontWeight: 600, textAlign: 'right', maxWidth: '160px' }}>
                   {movie.studio && !movie.studio.includes('Đang cập nhật') ? movie.studio : (scheduleInfo.studio || 'Đang cập nhật')}
                 </span>
-              </div>
-
-              {/* Thời lượng */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '9px' }}>
-                <span style={{ color: '#94a3b8' }}>Thời lượng</span>
-                <span style={{ color: '#fff', fontWeight: 600 }}>{movie.durationPerEp || '22 phút/tập'}</span>
               </div>
 
               {/* Tổng Lượt Xem */}
