@@ -229,7 +229,7 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
         
         {/* ================= TOP / MIDDLE: ACTIVE MOVIE INFO (BÊN TRÁI NHƯ HÌNH MẪU) ================= */}
         <div className="carousel-hero-info" style={{
-          maxWidth: '550px',
+          maxWidth: '580px',
           paddingTop: '16px',
         }}>
           {/* Header Badge: PHIM NỔI BẬT (Background Đỏ, Xóa Border) */}
@@ -323,7 +323,7 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
               fontSize: '14px',
               color: '#cbd5e1',
               lineHeight: 1.55,
-              maxWidth: '550px',
+              maxWidth: '580px',
               marginBottom: '20px',
               display: '-webkit-box',
               WebkitLineClamp: 2,
@@ -545,6 +545,7 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
             {/* Cards Scroll Track */}
             <div
               ref={scrollContainerRef}
+              className="carousel-scroll-track"
               onMouseDown={handleTouchStart}
               onMouseMove={handleTouchMove}
               onMouseUp={handleTouchEnd}
@@ -554,7 +555,7 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
               onTouchEnd={handleTouchEnd}
               style={{
                 display: 'flex',
-                gap: '14px',
+                gap: '10px',
                 overflowX: 'auto',
                 scrollbarWidth: 'none',
                 padding: '8px 20px 14px 20px',
