@@ -257,9 +257,6 @@ export const SearchModal: React.FC = () => {
                       <span className={movie.category === 'hh3d' ? 'badge-hh3d' : 'badge-anime'} style={{ fontSize: '10px', padding: '2px 6px', fontWeight: 800 }}>
                         {movie.category === 'hh3d' ? 'HH3D' : 'ANIME'}
                       </span>
-                      <span style={{ fontSize: '11px', color: '#34d399', fontWeight: 700 }}>
-                        {movie.currentEpisode > 0 ? `Tập ${movie.currentEpisode}/${movie.totalEpisodes || '?'}` : 'Trọn bộ'}
-                      </span>
                     </div>
 
                     <div style={{
