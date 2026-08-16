@@ -30,7 +30,12 @@ export default async function MovieDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const movie = await fetchRealMovieDetail(slug);
+  
+  // Fetch song song chi tiết phim và danh sách liên quan để tốc độ load siêu nhanh
+  const [movie, relatedData] = await Promise.all([
+    fetchRealMovieDetail(slug),
+    fetchRealMoviesList('all', 1, 12).catch(() => ({ movies: [], totalPages: 1, totalItems: 0 })),
+  ]);
 
   if (!movie) {
     notFound();
@@ -38,10 +43,7 @@ export default async function MovieDetailPage({
 
   const isOngoing = movie.status === 'ongoing';
   const scheduleInfo = getMovieScheduleInfo(movie.slug, movie.category as 'hh3d' | 'anime', movie.title);
-
-  // Fetch phim cùng thể loại từ API thật
-  const relatedData = await fetchRealMoviesList(movie.category as 'hh3d' | 'anime', 1, 12);
-  const relatedMovies = relatedData.movies.filter((m) => m.slug !== movie.slug).slice(0, 6);
+  const relatedMovies = (relatedData?.movies || []).filter((m) => m.slug !== movie.slug).slice(0, 6);
 
   // Nhận diện chất lượng thực tế của phim (Không hiển thị cứng 4K nếu phim không có)
   const has4K = movie.episodes?.some((ep) => 

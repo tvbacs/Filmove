@@ -827,5 +827,23 @@ input, textarea, select {
   color: #f59e0b !important;
 }
 
+/* Skeleton Shimmer Loading Animation */
+@keyframes shimmerAnim {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
 
-
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 25%,
+    rgba(255, 255, 255, 0.09) 50%,
+    rgba(255, 255, 255, 0.04) 75%
+  ) !important;
+  background-size: 200% 100% !important;
+  animation: shimmerAnim 1.4s ease-in-out infinite !important;
+}
