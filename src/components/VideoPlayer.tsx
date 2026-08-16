@@ -718,8 +718,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           overflow: 'hidden',
           border: 'none',
           boxShadow: isLightsOff 
-            ? '0 0 100px rgba(0, 0, 0, 1), 0 0 50px rgba(245, 158, 11, 0.35)' 
-            : '0 24px 64px -12px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(255, 255, 255, 0.08)',
+            ? '0 0 100px rgba(0, 0, 0, 1)' 
+            : 'none',
           aspectRatio: theaterActive ? '21/9' : '16/9',
           maxHeight: theaterActive ? 'calc(100vh - 180px)' : 'none',
           minHeight: theaterActive ? '440px' : 'auto',
