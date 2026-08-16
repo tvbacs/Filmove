@@ -98,6 +98,35 @@ export default function WatchlistPage() {
         </div>
       </div>
 
+      {/* Hint Box Thông Báo Tập Mới */}
+      <div style={{
+        background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(245, 158, 11, 0.04))',
+        border: '1px solid rgba(245, 158, 11, 0.3)',
+        borderRadius: '12px',
+        padding: '12px 18px',
+        marginBottom: '28px',
+        display: 'flex',
+        alignItems: 'center',
+        gap: '12px',
+        boxShadow: '0 4px 20px rgba(0, 0, 0, 0.4)',
+      }}>
+        <div style={{
+          width: '32px',
+          height: '32px',
+          borderRadius: '8px',
+          background: 'rgba(245, 158, 11, 0.2)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          flexShrink: 0,
+        }}>
+          <Bookmark size={17} color="#f59e0b" fill="#f59e0b" />
+        </div>
+        <div style={{ flex: 1, fontSize: '13px', color: '#e2e8f0', lineHeight: 1.45 }}>
+          <strong style={{ color: '#f59e0b' }}>Mẹo:</strong> Lưu phim vào Thư Viện để hệ thống tự động theo dõi và đẩy thông báo ngay khi phim ra mắt tập mới nhất!
+        </div>
+      </div>
+
       {/* Content */}
       {isLoading ? (
         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '80px 0', gap: '12px' }}>
@@ -116,8 +145,8 @@ export default function WatchlistPage() {
           <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#fff', marginBottom: '8px' }}>
             Thư viện của bạn đang trống
           </h3>
-          <p style={{ fontSize: '14px', color: 'var(--text-muted)', marginBottom: '20px', maxWidth: '380px', margin: '0 auto 20px' }}>
-            Nhấn vào biểu tượng <Bookmark size={14} style={{ display: 'inline', verticalAlign: 'middle' }} /> trên poster để lưu lại những bộ phim yêu thích!
+          <p style={{ fontSize: '14px', color: 'var(--text-muted)', marginBottom: '20px', maxWidth: '420px', margin: '0 auto 20px', lineHeight: 1.5 }}>
+            Nhấn vào biểu tượng <Bookmark size={14} color="#f59e0b" fill="#f59e0b" style={{ display: 'inline', verticalAlign: 'middle', margin: '0 2px' }} /> trên phim để lưu và nhận thông báo ngay khi có tập mới!
           </p>
           <Link
             href="/"
