@@ -263,20 +263,47 @@ export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> 
     const localMovie = getMovieBySlug(slug);
 
     try {
-      const res = await fetch(`${API_BASE_URL}/phim/${slug}`, {
-        next: { revalidate: 1800 },
-      });
+      // Gọi song song PhimAPI và OPhim để đảm bảo luôn có nguồn phim chất lượng cao nhất
+      const [phimApiRes, ophimRes] = await Promise.allSettled([
+        fetch(`${API_BASE_URL}/phim/${slug}`, { next: { revalidate: 1800 } }),
+        fetch(`https://ophim1.com/phim/${slug}`, { next: { revalidate: 1800 } }),
+      ]);
 
-      if (!res.ok) {
-        if (localMovie) return localMovie;
-        return null;
+      let data: any = null;
+      let ophimData: any = null;
+
+      if (phimApiRes.status === 'fulfilled' && phimApiRes.value.ok) {
+        try {
+          data = await phimApiRes.value.json();
+        } catch {}
       }
 
-      const data: ApiMovieDetailResponse = await res.json();
-      const movieData = data?.movie;
+      if (ophimRes.status === 'fulfilled' && ophimRes.value.ok) {
+        try {
+          ophimData = await ophimRes.value.json();
+        } catch {}
+      }
+
+      const movieData = data?.movie || ophimData?.movie;
       if (!movieData) return localMovie || null;
 
-      const episodesGroup: ApiEpisodeItem[] = data?.episodes || [];
+      // Gom tất cả các server từ cả 2 nguồn PhimAPI và OPhim
+      const episodesGroup: ApiEpisodeItem[] = [];
+      if (data?.episodes && Array.isArray(data.episodes)) {
+        episodesGroup.push(...data.episodes);
+      }
+      if (ophimData?.episodes && Array.isArray(ophimData.episodes)) {
+        ophimData.episodes.forEach((opServer: any) => {
+          const opServerName = opServer.server_name?.includes('OPhim')
+            ? opServer.server_name
+            : `VIP (OPhim CDN) - ${opServer.server_name || '1080p'}`;
+          episodesGroup.push({
+            server_name: opServerName,
+            server_data: opServer.server_data || [],
+          });
+        });
+      }
+
       const detectedCat = detectCategory(
         movieData.name,
         movieData.origin_name,
@@ -409,7 +436,7 @@ export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> 
         slug: movieData.slug,
         category: detectedCat,
         genres: Array.isArray(movieData.category)
-          ? movieData.category.map((c) => c.name)
+          ? movieData.category.map((c: any) => c.name || c)
           : ['Hành Động', 'Hoạt Hình 3D'],
         posterUrl: formatImageUrl(movieData.poster_url || movieData.thumb_url),
         backdropUrl: formatImageUrl(movieData.thumb_url || movieData.poster_url),
