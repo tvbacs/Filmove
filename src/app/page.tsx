@@ -78,7 +78,7 @@ export default function HomePage() {
     let isSubscribed = true;
     setIsLoading(true);
 
-    fetch(`/api/movies?category=${activeCategory}&page=${currentPage}&limit=25`)
+    fetch(`/api/movies?category=${activeCategory}&page=${currentPage}&limit=30`)
       .then((res) => res.json())
       .then((json) => {
         if (isSubscribed && json.success && Array.isArray(json.movies)) {
@@ -506,7 +506,7 @@ export default function HomePage() {
           {/* Movie Grid */}
           <div className="movie-grid-auto" style={{ display: 'grid' }}>
             {isLoading ? (
-              Array.from({ length: 25 }).map((_, idx) => (
+              Array.from({ length: 30 }).map((_, idx) => (
                 <SkeletonMovieCard key={`skeleton-load-${idx}`} />
               ))
             ) : displayedPopularMovies.length > 0 ? (

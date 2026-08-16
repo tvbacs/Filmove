@@ -224,18 +224,18 @@ export const Header: React.FC = () => {
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
                         {[
-                          { name: 'Tu Tiên', query: 'Tu Tiên' },
-                          { name: 'Huyền Huyễn', query: 'Huyền Huyễn' },
-                          { name: 'Kiếm Hiệp', query: 'Kiếm Hiệp' },
-                          { name: 'Trùng Sinh', query: 'Trùng Sinh' },
-                          { name: 'Cổ Trang', query: 'Cổ Trang' },
-                          { name: 'Võ Thuật', query: 'Võ Thuật' },
-                          { name: 'Niên Phiên', query: 'Niên Phiên' },
-                          { name: 'Khoa Huyễn', query: 'Khoa Huyễn' },
+                          { name: 'Võ Thuật (Tu Tiên)', slug: 'vo-thuat' },
+                          { name: 'Viễn Tưởng (Huyền Huyễn)', slug: 'vien-tuong' },
+                          { name: 'Kiếm Hiệp', slug: 'vo-thuat' },
+                          { name: 'Cổ Trang', slug: 'co-trang' },
+                          { name: 'Hành Động', slug: 'hanh-dong' },
+                          { name: 'Phiêu Lưu', slug: 'phieu-luu' },
+                          { name: 'Hài Hước', slug: 'hai-huoc' },
+                          { name: 'Thần Thoại', slug: 'than-thoai' },
                         ].map((g) => (
                           <Link
                             key={g.name}
-                            href={`/filter?category=hh3d&genre=${encodeURIComponent(g.query)}`}
+                            href={`/filter?category=hh3d&genre=${g.slug}`}
                             onClick={() => setIsGenreOpen(false)}
                             style={{
                               padding: '5px 8px',
@@ -280,18 +280,18 @@ export const Header: React.FC = () => {
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
                         {[
-                          { name: 'Chuyển Sinh (Isekai)', query: 'Chuyển Sinh' },
-                          { name: 'Phép Thuật', query: 'Phép Thuật' },
-                          { name: 'Hành Động (Shounen)', query: 'Hành Động' },
-                          { name: 'Học Đường', query: 'Học Đường' },
-                          { name: 'Hài Hước', query: 'Hài Hước' },
-                          { name: 'Tình Cảm (Romance)', query: 'Tình Cảm' },
-                          { name: 'Trinh Thám / Bí Ẩn', query: 'Trinh Thám' },
-                          { name: 'Đời Thường', query: 'Đời Thường' },
+                          { name: 'Hành Động (Shounen)', slug: 'hanh-dong' },
+                          { name: 'Chuyển Sinh (Isekai)', slug: 'vien-tuong' },
+                          { name: 'Tâm Lý / Phép Thuật', slug: 'tam-ly' },
+                          { name: 'Học Đường', slug: 'hoc-duong' },
+                          { name: 'Hài Hước', slug: 'hai-huoc' },
+                          { name: 'Tình Cảm (Romance)', slug: 'tinh-cam' },
+                          { name: 'Kinh Dị', slug: 'kinh-di' },
+                          { name: 'Bí Ẩn / Trinh Thám', slug: 'bi-an' },
                         ].map((g) => (
                           <Link
                             key={g.name}
-                            href={`/filter?category=anime&genre=${encodeURIComponent(g.query)}`}
+                            href={`/filter?category=anime&genre=${g.slug}`}
                             onClick={() => setIsGenreOpen(false)}
                             style={{
                               padding: '5px 8px',
@@ -336,18 +336,18 @@ export const Header: React.FC = () => {
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
                         {[
-                          { name: 'Phiêu Lưu', query: 'Phiêu Lưu' },
-                          { name: 'Khoa Học', query: 'Khoa Học' },
-                          { name: 'Viễn Tưởng', query: 'Viễn Tưởng' },
-                          { name: 'Tâm Lý', query: 'Tâm Lý' },
-                          { name: 'Chính Kịch', query: 'Chính Kịch' },
-                          { name: 'Kinh Dị', query: 'Kinh Dị' },
-                          { name: 'Gia Đình', query: 'Gia Đình' },
-                          { name: 'Thể Thao', query: 'Thể Thao' },
+                          { name: 'Phiêu Lưu', slug: 'phieu-luu' },
+                          { name: 'Khoa Học / Viễn Tưởng', slug: 'khoa-hoc' },
+                          { name: 'Viễn Tưởng', slug: 'vien-tuong' },
+                          { name: 'Tâm Lý', slug: 'tam-ly' },
+                          { name: 'Chính Kịch', slug: 'chinh-kich' },
+                          { name: 'Kinh Dị', slug: 'kinh-di' },
+                          { name: 'Gia Đình', slug: 'gia-dinh' },
+                          { name: 'Thể Thao', slug: 'the-thao' },
                         ].map((g) => (
                           <Link
                             key={g.name}
-                            href={`/filter?genre=${encodeURIComponent(g.query)}`}
+                            href={`/filter?genre=${g.slug}`}
                             onClick={() => setIsGenreOpen(false)}
                             style={{
                               padding: '5px 8px',

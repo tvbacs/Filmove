@@ -446,10 +446,10 @@ input, textarea, select {
    Small Mobile: < 480px
    ============================================================ */
 
-/* -------- DESKTOP DEFAULT: 5 cột -------- */
+/* -------- DESKTOP DEFAULT: 6 cột -------- */
 .movie-grid-auto {
-  grid-template-columns: repeat(5, 1fr);
-  gap: 18px;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 16px;
 }
 
 .upcoming-grid {
