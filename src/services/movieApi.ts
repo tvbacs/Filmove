@@ -349,14 +349,14 @@ export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> 
           }
 
           let cleanServerLabel = '';
+          const qUpper = realQuality.toUpperCase();
+          const vNum = sIdx + 1;
           if (isThuyetMinh) {
-            cleanServerLabel = `Server Thuyết Minh ${sIdx > 0 ? `#${sIdx + 1}` : ''}`;
+            cleanServerLabel = `TM ${qUpper} V${vNum}`;
           } else if (isLongTieng) {
-            cleanServerLabel = `Server Lồng Tiếng ${sIdx > 0 ? `#${sIdx + 1}` : ''}`;
-          } else if (server.server_name?.includes('OPhim')) {
-            cleanServerLabel = `Server VIP 1 (OPhim)`;
+            cleanServerLabel = `LT ${qUpper} V${vNum}`;
           } else {
-            cleanServerLabel = `Server VIP ${sIdx + 1} (${realQuality.toUpperCase()})`;
+            cleanServerLabel = `${qUpper} V${vNum}`;
           }
 
           const prefix = audioMode === 'thuyet-minh' ? 'tm' : audioMode === 'long-tieng' ? 'lt' : 'vs';
