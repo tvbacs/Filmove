@@ -2,54 +2,496 @@ import { CultivationSystem, AvatarFrame } from '@/types/cultivation';
 
 export const AVATAR_FRAMES: AvatarFrame[] = [
   {
-    id: 'default',
-    name: 'Khung Cơ Bản (Thanh Đồng)',
+    id: 'none',
+    name: 'Không dùng khung',
     requiredExp: 0,
-    borderColor: '#64748b',
-    glowColor: 'rgba(100, 116, 139, 0.4)',
-    description: 'Khung mặc định dành cho tu sĩ mới bước chân vào tu đạo.',
+    borderColor: '#475569',
+    glowColor: 'transparent',
+    description: 'Ảnh đại diện nguyên bản, không sử dụng khung viền trang trí.',
+    category: 'default',
+    iconNumber: 0,
+    svgArt: '',
   },
   {
-    id: 'di-hoa',
-    name: 'Khung Dị Hỏa Đấu Đế',
+    id: 'frame-1',
+    name: 'Tinh Thần Vương Miện',
+    requiredExp: 200,
+    borderColor: '#c084fc',
+    glowColor: 'rgba(192, 132, 252, 0.65)',
+    description: 'Vương miện tím ngân hà kết hợp đôi cánh thiên sứ và ngôi sao lấp lánh.',
+    category: 'rare',
+    iconNumber: 1,
+    svgArt: `
+      <svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ec4899"/>
+            <stop offset="50%" stop-color="#a855f7"/>
+            <stop offset="100%" stop-color="#6366f1"/>
+          </linearGradient>
+          <filter id="f1" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="2" result="blur"/>
+            <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+          </filter>
+        </defs>
+        <!-- Main Circular Ring with gradient -->
+        <circle cx="60" cy="60" r="46" stroke="url(#g1)" stroke-width="4.5" filter="url(#f1)"/>
+        <circle cx="60" cy="60" r="49" stroke="#f472b6" stroke-width="1.5" stroke-dasharray="4 8" opacity="0.8"/>
+        <!-- Top Crown & Stars -->
+        <path d="M60 8 L65 20 L76 14 L70 24 L82 28 L60 22 L38 28 L50 24 L44 14 L55 20 Z" fill="#e879f9" stroke="#fff" stroke-width="1.2"/>
+        <circle cx="60" cy="9" r="3.5" fill="#ffd700" stroke="#fff" stroke-width="1"/>
+        <polygon points="60,2 62,6 66,6 63,9 64,13 60,10 56,13 57,9 54,6 58,6" fill="#fff"/>
+        <!-- Side Wing Accents -->
+        <path d="M12 52 C18 45 24 55 20 66 C14 62 10 58 12 52 Z" fill="#c084fc" opacity="0.9"/>
+        <path d="M108 52 C102 45 96 55 100 66 C106 62 110 58 108 52 Z" fill="#c084fc" opacity="0.9"/>
+        <!-- Bottom Nameplate / Ribbon -->
+        <rect x="42" y="98" width="36" height="15" rx="7.5" fill="url(#g1)" stroke="#ffffff" stroke-width="1.5"/>
+        <circle cx="60" cy="105.5" r="3" fill="#ffffff"/>
+        <!-- Floating Sparkles -->
+        <circle cx="28" cy="28" r="2.5" fill="#f472b6"/>
+        <circle cx="92" cy="28" r="2.5" fill="#38bdf8"/>
+        <circle cx="24" cy="85" r="2" fill="#c084fc"/>
+        <circle cx="96" cy="85" r="2" fill="#e879f9"/>
+      </svg>
+    `,
+  },
+  {
+    id: 'frame-2',
+    name: 'Lục Giác Ma Pháp Sách',
+    requiredExp: 500,
+    borderColor: '#38bdf8',
+    glowColor: 'rgba(56, 189, 248, 0.7)',
+    description: 'Vòng ma pháp 6 cánh kết hợp sách cổ ngữ huyền bí phát sáng.',
+    category: 'rare',
+    iconNumber: 2,
+    svgArt: `
+      <svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="g2" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="50%" stop-color="#ec4899"/>
+            <stop offset="100%" stop-color="#eab308"/>
+          </linearGradient>
+        </defs>
+        <!-- Hexagon Star Rune -->
+        <polygon points="60,12 101,36 101,84 60,108 19,84 19,36" stroke="url(#g2)" stroke-width="2.5" stroke-dasharray="6 4" opacity="0.85"/>
+        <polygon points="60,108 101,84 101,36 60,12 19,36 19,84" stroke="#f472b6" stroke-width="1.5" opacity="0.6"/>
+        <!-- Circular Rings -->
+        <circle cx="60" cy="60" r="46" stroke="url(#g2)" stroke-width="3.5"/>
+        <circle cx="60" cy="60" r="42" stroke="#38bdf8" stroke-width="1" opacity="0.7"/>
+        <!-- Top Magic Gem -->
+        <polygon points="60,6 65,14 60,22 55,14" fill="#38bdf8" stroke="#fff" stroke-width="1"/>
+        <circle cx="60" cy="14" r="2.5" fill="#fff"/>
+        <!-- Corner Magic Runes -->
+        <circle cx="95" cy="40" r="4" fill="#ec4899" stroke="#fff" stroke-width="1"/>
+        <circle cx="25" cy="40" r="4" fill="#ec4899" stroke="#fff" stroke-width="1"/>
+        <circle cx="95" cy="80" r="3.5" fill="#38bdf8" stroke="#fff" stroke-width="1"/>
+        <circle cx="25" cy="80" r="3.5" fill="#38bdf8" stroke="#fff" stroke-width="1"/>
+        <!-- Bottom Magic Book -->
+        <path d="M42 96 C48 94 56 94 60 98 C64 94 72 94 78 96 L78 112 C72 109 64 109 60 112 C56 109 48 109 42 112 Z" fill="#c084fc" stroke="#fff" stroke-width="1.5"/>
+        <line x1="60" y1="98" x2="60" y2="112" stroke="#ffd700" stroke-width="1.5"/>
+      </svg>
+    `,
+  },
+  {
+    id: 'frame-3',
+    name: 'Phong Linh Thần Thú',
     requiredExp: 1000,
+    borderColor: '#34d399',
+    glowColor: 'rgba(52, 211, 153, 0.7)',
+    description: 'Cú thần phong lôi và xoáy ngọc bích thiên nhiên tươi mát.',
+    category: 'epic',
+    iconNumber: 3,
+    svgArt: `
+      <svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="g3" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="50%" stop-color="#34d399"/>
+            <stop offset="100%" stop-color="#fbbf24"/>
+          </linearGradient>
+        </defs>
+        <!-- Nature Swirls -->
+        <circle cx="60" cy="60" r="46" stroke="url(#g3)" stroke-width="4.5"/>
+        <path d="M30 20 C45 10 75 12 90 24" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+        <!-- Top Right Spirit Bird/Owl -->
+        <circle cx="92" cy="24" r="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+        <circle cx="89" cy="22" r="2.5" fill="#38bdf8"/>
+        <circle cx="95" cy="22" r="2.5" fill="#38bdf8"/>
+        <polygon points="92,25 90,28 94,28" fill="#fbbf24"/>
+        <!-- Bottom Left Leaves & Fruit -->
+        <path d="M14 85 C10 65 30 75 35 95 C20 100 15 95 14 85 Z" fill="#22c55e" opacity="0.9"/>
+        <circle cx="34" cy="98" r="7" fill="#f97316" stroke="#fbbf24" stroke-width="1.5"/>
+        <circle cx="46" cy="103" r="6" fill="#f59e0b" stroke="#fbbf24" stroke-width="1.5"/>
+        <circle cx="22" cy="92" r="5" fill="#10b981"/>
+      </svg>
+    `,
+  },
+  {
+    id: 'frame-4',
+    name: 'Bát Hoang Hỏa Long',
+    requiredExp: 2000,
     borderColor: '#f97316',
-    glowColor: 'rgba(249, 115, 22, 0.6)',
-    description: 'Viền lửa rực cháy hấp thụ từ 23 loại Dị Hỏa thiên hạ.',
+    glowColor: 'rgba(249, 115, 22, 0.85)',
+    description: 'Thần long xích hỏa cuộn trào bùng cháy uy áp vô song.',
+    category: 'legendary',
+    iconNumber: 4,
+    svgArt: `
+      <svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="g4" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ef4444"/>
+            <stop offset="40%" stop-color="#f97316"/>
+            <stop offset="80%" stop-color="#eab308"/>
+            <stop offset="100%" stop-color="#ffffff"/>
+          </linearGradient>
+          <filter id="f4" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="2.5" result="blur"/>
+            <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+          </filter>
+        </defs>
+        <!-- Outer Fire Circle -->
+        <circle cx="60" cy="60" r="47" stroke="url(#g4)" stroke-width="5.5" filter="url(#f4)"/>
+        <!-- Dragon Body Coils & Flames -->
+        <path d="M18 50 C12 35 25 18 45 14 C65 10 95 15 105 35 C115 55 105 85 90 98 C75 110 40 112 25 98 C12 85 24 65 18 50 Z" stroke="#ef4444" stroke-width="3" stroke-dasharray="8 6"/>
+        <!-- Dragon Head at Top Right -->
+        <path d="M86 16 C92 8 106 12 110 24 C104 32 94 28 86 16 Z" fill="#ef4444" stroke="#ffd700" stroke-width="1.5"/>
+        <polygon points="98,14 108,12 104,18" fill="#ffd700"/>
+        <polygon points="106,20 114,22 108,26" fill="#ffd700"/>
+        <circle cx="98" cy="20" r="2.5" fill="#ffffff"/>
+        <!-- Flame Wisps around Perimeter -->
+        <path d="M12 60 C4 55 6 45 15 48 C8 40 16 32 24 38" stroke="#f97316" stroke-width="3" stroke-linecap="round"/>
+        <path d="M108 60 C116 65 114 75 105 72 C112 80 104 88 96 82" stroke="#eab308" stroke-width="3" stroke-linecap="round"/>
+        <path d="M60 110 C50 118 40 114 45 105 C35 108 30 100 38 95" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    `,
   },
   {
-    id: 'kim-dan',
-    name: 'Khung Kim Đan Hào Quang',
-    requiredExp: 2500,
-    borderColor: '#ffd700',
-    glowColor: 'rgba(255, 215, 0, 0.7)',
-    description: 'Hào quang hoàng kim chói lọi của bậc chân nhân đắc đạo.',
+    id: 'frame-5',
+    name: 'Thánh Quang Hoa Cỏ',
+    requiredExp: 3500,
+    borderColor: '#a3e635',
+    glowColor: 'rgba(163, 230, 53, 0.75)',
+    description: 'Vòng sáng xanh ngọc bích điểm hoa cỏ thần tiên và hộp quà hồng.',
+    category: 'epic',
+    iconNumber: 5,
+    svgArt: `
+      <svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="g5" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#4ade80"/>
+            <stop offset="50%" stop-color="#a3e635"/>
+            <stop offset="100%" stop-color="#fef08a"/>
+          </linearGradient>
+        </defs>
+        <!-- Luminous Green Glow Aura -->
+        <circle cx="60" cy="60" r="46" stroke="url(#g5)" stroke-width="4.5"/>
+        <circle cx="60" cy="60" r="49" stroke="#bbf7d0" stroke-width="1.5" stroke-dasharray="3 5"/>
+        <!-- Bottom Flower Cluster & Pink Gift Box -->
+        <rect x="22" y="86" width="16" height="16" rx="3" fill="#f43f5e" stroke="#fff" stroke-width="1.5"/>
+        <line x1="30" y1="86" x2="30" y2="102" stroke="#ffd700" stroke-width="2"/>
+        <line x1="22" y1="94" x2="38" y2="94" stroke="#ffd700" stroke-width="2"/>
+        <!-- Flowers -->
+        <circle cx="46" cy="98" r="5" fill="#f472b6" stroke="#fff" stroke-width="1"/>
+        <circle cx="58" cy="102" r="6" fill="#fbbf24" stroke="#fff" stroke-width="1"/>
+        <circle cx="70" cy="98" r="5" fill="#38bdf8" stroke="#fff" stroke-width="1"/>
+        <circle cx="82" cy="94" r="5.5" fill="#ec4899" stroke="#fff" stroke-width="1"/>
+        <!-- Little Sparkles -->
+        <circle cx="20" cy="35" r="3" fill="#fef08a"/>
+        <circle cx="100" cy="40" r="3" fill="#4ade80"/>
+      </svg>
+    `,
   },
   {
-    id: 'shadow-monarch',
-    name: 'Khung Bóng Tối Quân Vương (Arise)',
+    id: 'frame-6',
+    name: 'Hoa Anh Đào Mộng Ảo',
     requiredExp: 5000,
-    borderColor: '#8b5cf6',
-    glowColor: 'rgba(139, 92, 246, 0.8)',
-    description: 'Hắc ám hắc lôi bao quanh ma ảnh của Sung Jin-Woo.',
+    borderColor: '#f472b6',
+    glowColor: 'rgba(244, 114, 182, 0.8)',
+    description: 'Dải lụa hồng phấn, cánh hoa anh đào và tiểu tiên nữ mộng mị.',
+    category: 'legendary',
+    iconNumber: 6,
+    svgArt: `
+      <svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="g6" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fda4af"/>
+            <stop offset="50%" stop-color="#f472b6"/>
+            <stop offset="100%" stop-color="#c084fc"/>
+          </linearGradient>
+        </defs>
+        <!-- Soft Pink Sakura Ring -->
+        <circle cx="60" cy="60" r="46" stroke="url(#g6)" stroke-width="4"/>
+        <!-- Petals and Feathers flowing -->
+        <path d="M16 85 C8 70 20 60 30 75 C35 85 24 95 16 85 Z" fill="#fda4af" opacity="0.9"/>
+        <path d="M30 100 C20 105 35 118 45 108 Z" fill="#f472b6"/>
+        <!-- Right Fairy Silhouette & Clouds -->
+        <ellipse cx="100" cy="75" rx="12" ry="16" fill="#fbcfe8" opacity="0.85"/>
+        <circle cx="98" cy="64" r="6" fill="#f472b6"/>
+        <!-- Top Floating Star Charms -->
+        <circle cx="45" cy="14" r="3" fill="#fff"/>
+        <circle cx="60" cy="10" r="4" fill="#fb7185"/>
+        <circle cx="75" cy="14" r="3" fill="#fff"/>
+        <!-- Little Petals -->
+        <circle cx="25" cy="30" r="2.5" fill="#fda4af"/>
+        <circle cx="85" cy="25" r="3" fill="#fda4af"/>
+      </svg>
+    `,
   },
   {
-    id: 'vu-tru',
-    name: 'Khung Tinh Không Vũ Trụ',
-    requiredExp: 10000,
+    id: 'frame-7',
+    name: 'Hải Thần Ba Đào',
+    requiredExp: 7500,
     borderColor: '#06b6d4',
     glowColor: 'rgba(6, 182, 212, 0.8)',
-    description: 'Tinh vân và dải ngân hà huyền bí của Thôn Phệ Tinh Không.',
+    description: 'Sóng biển đại dương xanh biếc, tiên cá và dải ngân hà huyền ảo.',
+    category: 'legendary',
+    iconNumber: 7,
+    svgArt: `
+      <svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="g7" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#0284c7"/>
+            <stop offset="50%" stop-color="#06b6d4"/>
+            <stop offset="100%" stop-color="#67e8f9"/>
+          </linearGradient>
+        </defs>
+        <!-- Ocean Waves Ring -->
+        <circle cx="60" cy="60" r="46" stroke="url(#g7)" stroke-width="4.5"/>
+        <circle cx="60" cy="60" r="50" stroke="#bae6fd" stroke-width="1.5" stroke-dasharray="5 7"/>
+        <!-- Top Right Stars & Moon -->
+        <polygon points="100,16 103,24 111,24 105,29 107,37 100,32 93,37 95,29 89,24 97,24" fill="#38bdf8" stroke="#fff" stroke-width="1"/>
+        <!-- Bottom Water Swirls & Mermaid Tail -->
+        <path d="M35 100 C50 115 80 110 95 95 C85 92 70 102 55 98 Z" fill="#0284c7" opacity="0.9"/>
+        <path d="M85 85 C95 75 108 80 112 90 C100 95 90 92 85 85 Z" fill="#38bdf8"/>
+        <!-- Bubbles -->
+        <circle cx="20" cy="70" r="4" stroke="#67e8f9" stroke-width="1.5" fill="rgba(103,232,249,0.3)"/>
+        <circle cx="26" cy="55" r="2.5" stroke="#67e8f9" stroke-width="1" fill="rgba(103,232,249,0.3)"/>
+      </svg>
+    `,
   },
   {
-    id: 'doc-doan-van-co',
-    name: 'Khung Chí Tôn Hoang Cổ',
+    id: 'frame-8',
+    name: 'Sakura Dạ Điệp',
+    requiredExp: 10000,
+    borderColor: '#fb7185',
+    glowColor: 'rgba(251, 113, 133, 0.8)',
+    description: 'Vòng cành hoa anh đào rực nở cùng bướm đêm dạ quang huyền bí.',
+    category: 'epic',
+    iconNumber: 8,
+    svgArt: `
+      <svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="g8" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#475569"/>
+            <stop offset="50%" stop-color="#fb7185"/>
+            <stop offset="100%" stop-color="#fda4af"/>
+          </linearGradient>
+        </defs>
+        <!-- Branch Ring -->
+        <circle cx="60" cy="60" r="46" stroke="#573a2e" stroke-width="4"/>
+        <!-- Sakura Flowers Around Perimeter -->
+        <circle cx="28" cy="30" r="5.5" fill="#fda4af" stroke="#fff" stroke-width="1"/>
+        <circle cx="48" cy="16" r="6" fill="#fb7185" stroke="#fff" stroke-width="1"/>
+        <circle cx="72" cy="16" r="5" fill="#fda4af" stroke="#fff" stroke-width="1"/>
+        <circle cx="92" cy="30" r="6.5" fill="#fb7185" stroke="#fff" stroke-width="1"/>
+        <circle cx="106" cy="55" r="5.5" fill="#fda4af" stroke="#fff" stroke-width="1"/>
+        <circle cx="100" cy="80" r="6" fill="#fb7185" stroke="#fff" stroke-width="1"/>
+        <circle cx="78" cy="100" r="5.5" fill="#fda4af" stroke="#fff" stroke-width="1"/>
+        <circle cx="45" cy="104" r="6" fill="#fb7185" stroke="#fff" stroke-width="1"/>
+        <circle cx="22" cy="85" r="5" fill="#fda4af" stroke="#fff" stroke-width="1"/>
+        <!-- Golden Butterfly at Top Left -->
+        <path d="M18 28 C10 18 25 12 28 22 C32 12 45 18 36 28 Z" fill="#fbbf24" stroke="#fff" stroke-width="1"/>
+      </svg>
+    `,
+  },
+  {
+    id: 'frame-9',
+    name: 'Băng Tinh Tuyết Sương',
+    requiredExp: 15000,
+    borderColor: '#67e8f9',
+    glowColor: 'rgba(103, 232, 249, 0.85)',
+    description: 'Pha lê băng tuyết kim cương bắc cực sắc lạnh và lấp lánh.',
+    category: 'legendary',
+    iconNumber: 9,
+    svgArt: `
+      <svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="g9" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#e0f2fe"/>
+            <stop offset="50%" stop-color="#38bdf8"/>
+            <stop offset="100%" stop-color="#0284c7"/>
+          </linearGradient>
+        </defs>
+        <!-- Ice Spikes Crown at Top -->
+        <polygon points="60,2 66,20 60,16 54,20" fill="#bae6fd" stroke="#fff" stroke-width="1"/>
+        <polygon points="46,6 52,22 46,18 40,22" fill="#7dd3fc" stroke="#fff" stroke-width="1"/>
+        <polygon points="74,6 80,22 74,18 68,22" fill="#7dd3fc" stroke="#fff" stroke-width="1"/>
+        <polygon points="34,14 40,26 34,23 28,26" fill="#38bdf8" stroke="#fff" stroke-width="1"/>
+        <polygon points="86,14 92,26 86,23 80,26" fill="#38bdf8" stroke="#fff" stroke-width="1"/>
+        <!-- Main Diamond Ring -->
+        <circle cx="60" cy="60" r="46" stroke="url(#g9)" stroke-width="4.5"/>
+        <!-- Bottom Ice Spikes & Crystals -->
+        <polygon points="60,118 66,100 60,104 54,100" fill="#bae6fd" stroke="#fff" stroke-width="1"/>
+        <polygon points="44,112 50,98 44,101 38,98" fill="#7dd3fc" stroke="#fff" stroke-width="1"/>
+        <polygon points="76,112 82,98 76,101 70,98" fill="#7dd3fc" stroke="#fff" stroke-width="1"/>
+        <!-- Frost Diamonds -->
+        <polygon points="12,60 18,54 24,60 18,66" fill="#bae6fd" stroke="#fff" stroke-width="1"/>
+        <polygon points="108,60 102,54 96,60 102,66" fill="#bae6fd" stroke="#fff" stroke-width="1"/>
+      </svg>
+    `,
+  },
+  {
+    id: 'frame-10',
+    name: 'Chí Tôn Thần Thánh',
     requiredExp: 20000,
+    borderColor: '#e2e8f0',
+    glowColor: 'rgba(226, 232, 240, 0.9)',
+    description: 'Đôi cánh thiên sứ ngọc trai bạc hoàng gia cao quý thuần khiết.',
+    category: 'legendary',
+    iconNumber: 10,
+    svgArt: `
+      <svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="g10" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="50%" stop-color="#cbd5e1"/>
+            <stop offset="100%" stop-color="#94a3b8"/>
+          </linearGradient>
+        </defs>
+        <!-- Angel Wing Ring -->
+        <circle cx="60" cy="60" r="46" stroke="url(#g10)" stroke-width="4"/>
+        <!-- Left Angel Wings -->
+        <path d="M16 35 C6 48 8 72 20 85 C14 70 12 50 22 40 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+        <path d="M10 50 C2 60 5 75 14 82 Z" fill="#f1f5f9"/>
+        <!-- Right Angel Wings -->
+        <path d="M104 35 C114 48 112 72 100 85 C106 70 108 50 98 40 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+        <path d="M110 50 C118 60 115 75 106 82 Z" fill="#f1f5f9"/>
+        <!-- Top Holy Tiara -->
+        <path d="M45 18 C55 8 65 8 75 18 L60 10 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+        <circle cx="60" cy="18" r="3.5" fill="#f8fafc" stroke="#38bdf8" stroke-width="1"/>
+        <!-- Bottom Wing Feathers -->
+        <path d="M40 102 C50 112 70 112 80 102 C70 106 50 106 40 102 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+      </svg>
+    `,
+  },
+  {
+    id: 'frame-11',
+    name: 'Phong Diệp Thu Phong',
+    requiredExp: 25000,
+    borderColor: '#ea580c',
+    glowColor: 'rgba(234, 88, 12, 0.8)',
+    description: 'Lá phong mùa thu đỏ vàng rực rỡ và lồng đèn truyền thống.',
+    category: 'special',
+    iconNumber: 11,
+    svgArt: `
+      <svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="60" cy="60" r="46" stroke="#c2410c" stroke-width="4"/>
+        <circle cx="60" cy="60" r="49" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 6"/>
+        <!-- Maple Leaves -->
+        <path d="M18 78 C12 70 20 62 25 70 C28 62 38 68 32 76 C40 80 34 90 26 84 C22 92 14 86 18 78 Z" fill="#ea580c" stroke="#fed7aa" stroke-width="1"/>
+        <circle cx="34" cy="88" r="4" fill="#f97316"/>
+        <circle cx="42" cy="94" r="3.5" fill="#eab308"/>
+      </svg>
+    `,
+  },
+  {
+    id: 'frame-12',
+    name: 'Vòng Nguyệt Quế Noel',
+    requiredExp: 30000,
+    borderColor: '#22c55e',
+    glowColor: 'rgba(34, 197, 94, 0.8)',
+    description: 'Vòng lá thông giáng sinh, nơ đỏ chuông vàng rực rỡ lễ hội.',
+    category: 'special',
+    iconNumber: 12,
+    svgArt: `
+      <svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="60" cy="60" r="46" stroke="#15803d" stroke-width="5" stroke-dasharray="8 4"/>
+        <!-- Top Pine & Bell -->
+        <polygon points="60,8 65,16 55,16" fill="#ffd700"/>
+        <circle cx="56" cy="18" r="4" fill="#ef4444"/>
+        <circle cx="64" cy="18" r="4" fill="#ef4444"/>
+        <!-- Bottom Bow & Santa Bell -->
+        <path d="M50 96 C42 88 42 108 50 102 L60 98 L70 102 C78 108 78 88 70 96 Z" fill="#ef4444" stroke="#ffd700" stroke-width="1"/>
+        <circle cx="60" cy="100" r="4.5" fill="#ffd700"/>
+      </svg>
+    `,
+  },
+  {
+    id: 'frame-13',
+    name: 'Người Tuyết Mùa Đông',
+    requiredExp: 35000,
+    borderColor: '#38bdf8',
+    glowColor: 'rgba(56, 189, 248, 0.85)',
+    description: 'Khung băng giá phủ tuyết trắng và người tuyết nhỏ đáng yêu.',
+    category: 'special',
+    iconNumber: 13,
+    svgArt: `
+      <svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="60" cy="60" r="46" stroke="#0284c7" stroke-width="4.5"/>
+        <path d="M20 50 C24 35 45 16 60 16 C75 16 96 35 100 50" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+        <!-- Snowman at bottom left -->
+        <circle cx="25" cy="85" r="8" fill="#ffffff" stroke="#38bdf8" stroke-width="1.5"/>
+        <circle cx="25" cy="73" r="6" fill="#ffffff" stroke="#38bdf8" stroke-width="1.5"/>
+        <rect x="21" y="65" width="8" height="3" fill="#ef4444"/>
+        <rect x="23" y="60" width="4" height="5" fill="#ef4444"/>
+        <!-- Snowflakes -->
+        <circle cx="95" cy="80" r="5" fill="#ffffff"/>
+      </svg>
+    `,
+  },
+  {
+    id: 'frame-14',
+    name: 'Giáng Sinh Thánh Ca',
+    requiredExp: 45000,
     borderColor: '#ef4444',
     glowColor: 'rgba(239, 68, 68, 0.9)',
-    description: 'Khí tức vô địch độc đoán vạn cổ của Hoang Thiên Đế.',
+    description: 'Vòng nguyệt quế noel sum vầy cùng ông già Noel phát quà.',
+    category: 'special',
+    iconNumber: 14,
+    svgArt: `
+      <svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="60" cy="60" r="46" stroke="#166534" stroke-width="6"/>
+        <!-- Top Golden Bells -->
+        <path d="M52 14 C48 10 56 6 60 10 L62 18 L48 18 Z" fill="#ffd700" stroke="#fff" stroke-width="1"/>
+        <path d="M68 14 C72 10 64 6 60 10 L58 18 L72 18 Z" fill="#ffd700" stroke="#fff" stroke-width="1"/>
+        <!-- Bottom Santa Claus Mini -->
+        <circle cx="85" cy="90" r="9" fill="#ef4444"/>
+        <circle cx="85" cy="87" r="5" fill="#fed7aa"/>
+        <ellipse cx="85" cy="92" rx="6" ry="4" fill="#ffffff"/>
+        <!-- Red Bow Bottom Left -->
+        <rect x="25" y="85" width="10" height="10" fill="#ef4444" stroke="#ffd700" stroke-width="1"/>
+      </svg>
+    `,
+  },
+  {
+    id: 'frame-15',
+    name: 'Tuần Lộc Giáng Sinh',
+    requiredExp: 60000,
+    borderColor: '#f59e0b',
+    glowColor: 'rgba(245, 158, 11, 0.95)',
+    description: 'Cặp sừng tuần lộc noel đáng yêu, kẹo que kẹo gậy và tất quà rực rỡ.',
+    category: 'legendary',
+    iconNumber: 15,
+    svgArt: `
+      <svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Candy Cane Ring Striped -->
+        <circle cx="60" cy="60" r="46" stroke="#ef4444" stroke-width="5"/>
+        <circle cx="60" cy="60" r="46" stroke="#ffffff" stroke-width="5" stroke-dasharray="8 8"/>
+        <!-- Top Reindeer Antlers -->
+        <path d="M35 24 C28 12 18 16 16 10 M22 14 C16 12 18 6 12 6" stroke="#b45309" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M85 24 C92 12 102 16 104 10 M98 14 C104 12 102 6 108 6" stroke="#b45309" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- Candy and Stocking at Bottom Left -->
+        <rect x="18" y="78" width="8" height="14" rx="3" fill="#ef4444" stroke="#fff" stroke-width="1"/>
+        <rect x="16" y="76" width="12" height="4" rx="2" fill="#ffffff"/>
+        <!-- Little Snowman at Bottom Right -->
+        <circle cx="95" cy="85" r="6.5" fill="#ffffff" stroke="#ef4444" stroke-width="1"/>
+        <circle cx="95" cy="76" r="4.5" fill="#ffffff"/>
+      </svg>
+    `,
   },
 ];
+
 
 export const CULTIVATION_SYSTEMS: CultivationSystem[] = [
   // ==================== HOẠT HÌNH 3D TRUNG QUỐC ====================

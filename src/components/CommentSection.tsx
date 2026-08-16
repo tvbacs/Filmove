@@ -3,6 +3,7 @@
 import React, { useState, useRef } from 'react';
 import { useUser } from '@/context/UserContext';
 import { getUserRankInfo, getAvatarFrame } from '@/data/cultivation';
+import { UserAvatar } from '@/components/UserAvatar';
 import { 
   MessageSquare, 
   Heart, 
@@ -244,26 +245,13 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
             padding: '14px',
           }}>
             {/* User Avatar with Cultivation Frame */}
-            <div style={{
-              width: '42px',
-              height: '42px',
-              borderRadius: '50%',
-              backgroundImage: userProfile.avatar ? `url(${userProfile.avatar})` : 'none',
-              backgroundColor: userProfile.avatar ? 'transparent' : '#27272a',
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
-              border: `2px solid ${currentFrame.borderColor}`,
-              boxShadow: `0 0 10px ${currentFrame.glowColor}`,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#ffffff',
-              fontWeight: 800,
-              fontSize: '16px',
-              flexShrink: 0,
-            }}>
-              {!userProfile.avatar && (userProfile.username[0] || 'F').toUpperCase()}
-            </div>
+            <UserAvatar
+              avatarUrl={userProfile.avatar}
+              username={userProfile.username}
+              frameId={userProfile.avatarFrameId}
+              size={38}
+              showGlow={true}
+            />
 
             {/* Input & Action */}
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -359,26 +347,13 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
                 }}
               >
                 {/* Cultivator Avatar */}
-                <div style={{
-                  width: '42px',
-                  height: '42px',
-                  borderRadius: '50%',
-                  backgroundImage: c.avatar ? `url(${c.avatar})` : 'none',
-                  backgroundColor: c.avatar ? 'transparent' : '#27272a',
-                  backgroundSize: 'cover',
-                  backgroundPosition: 'center',
-                  border: `2px solid ${frame.borderColor}`,
-                  boxShadow: `0 0 8px ${frame.glowColor}`,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#ffffff',
-                  fontWeight: 800,
-                  fontSize: '16px',
-                  flexShrink: 0,
-                }}>
-                  {!c.avatar && (c.username?.[0] || 'U').toUpperCase()}
-                </div>
+                <UserAvatar
+                  avatarUrl={c.avatar}
+                  username={c.username}
+                  frameId={c.avatarFrameId}
+                  size={38}
+                  showGlow={true}
+                />
 
                 {/* Comment Body */}
                 <div style={{ flex: 1 }}>

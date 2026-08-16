@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useUser } from '@/context/UserContext';
 import { getUserRankInfo, getAvatarFrame, getCultivationSystem } from '@/data/cultivation';
+import { UserAvatar } from '@/components/UserAvatar';
 import { fetchLeaderboardFromDb } from '@/lib/supabase';
 import { Trophy, Crown, Sparkles, Scroll, UserCheck, ShieldCheck, Flame } from 'lucide-react';
 
@@ -138,28 +139,13 @@ export default function RankingPage() {
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
           {/* Avatar User */}
-          <div style={{
-            width: '54px',
-            height: '54px',
-            minWidth: '54px',
-            minHeight: '54px',
-            borderRadius: '50%',
-            backgroundImage: userProfile.avatar ? `url(${userProfile.avatar})` : 'none',
-            backgroundColor: userProfile.avatar ? 'transparent' : '#27272a',
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            border: `2.5px solid ${userCurrentFrame.borderColor}`,
-            boxShadow: `0 0 14px ${userCurrentFrame.glowColor}`,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: '#ffffff',
-            fontWeight: 800,
-            fontSize: '20px',
-            flexShrink: 0,
-          }}>
-            {!userProfile.avatar && (userProfile.username?.[0] || 'U').toUpperCase()}
-          </div>
+          <UserAvatar
+            avatarUrl={userProfile.avatar}
+            username={userProfile.username}
+            frameId={userProfile.avatarFrameId}
+            size={48}
+            showGlow={true}
+          />
 
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -307,28 +293,13 @@ export default function RankingPage() {
                     </div>
 
                     {/* Avatar with Frame */}
-                    <div style={{
-                      width: '42px',
-                      height: '42px',
-                      minWidth: '42px',
-                      minHeight: '42px',
-                      borderRadius: '50%',
-                      backgroundImage: user.avatar ? `url(${user.avatar})` : 'none',
-                      backgroundColor: user.avatar ? 'transparent' : '#27272a',
-                      backgroundSize: 'cover',
-                      backgroundPosition: 'center',
-                      border: `2px solid ${frame.borderColor}`,
-                      boxShadow: `0 0 10px ${frame.glowColor}`,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      color: '#ffffff',
-                      fontWeight: 800,
-                      fontSize: '16px',
-                      flexShrink: 0,
-                    }}>
-                      {!user.avatar && (user.username?.[0] || 'U').toUpperCase()}
-                    </div>
+                    <UserAvatar
+                      avatarUrl={user.avatar}
+                      username={user.username}
+                      frameId={user.avatarFrameId}
+                      size={38}
+                      showGlow={true}
+                    />
 
                     {/* Name & System Tier */}
                     <div style={{ minWidth: 0, flex: 1 }}>

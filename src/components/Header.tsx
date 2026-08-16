@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useUser } from '@/context/UserContext';
 import { getUserRankInfo, getAvatarFrame } from '@/data/cultivation';
+import { UserAvatar } from '@/components/UserAvatar';
 import { 
   Flame, 
   Search, 
@@ -787,26 +788,13 @@ export const Header: React.FC = () => {
                   }}
                 >
                   {/* Avatar with Frame */}
-                  <div style={{
-                    width: '32px',
-                    height: '32px',
-                    borderRadius: '50%',
-                    backgroundImage: userProfile.avatar ? `url(${userProfile.avatar})` : 'none',
-                    backgroundColor: userProfile.avatar ? 'transparent' : '#27272a',
-                    backgroundSize: 'cover',
-                    backgroundPosition: 'center',
-                    border: `2px solid ${currentFrame.borderColor}`,
-                    boxShadow: `0 0 8px ${currentFrame.glowColor}`,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: '#f4f4f5',
-                    fontWeight: 800,
-                    fontSize: '13px',
-                    flexShrink: 0,
-                  }}>
-                    {!userProfile.avatar && (userProfile.username[0] || 'F').toUpperCase()}
-                  </div>
+                  <UserAvatar
+                    avatarUrl={userProfile.avatar}
+                    username={userProfile.username}
+                    frameId={userProfile.avatarFrameId}
+                    size={30}
+                    showGlow={false}
+                  />
 
                   {/* Username (trên) & EXP (dưới) */}
                   <div className="user-header-text" style={{ display: 'flex', flexDirection: 'column', gap: '0px' }}>
@@ -858,28 +846,22 @@ export const Header: React.FC = () => {
                         setIsAvatarModalOpen(true);
                       }}
                       style={{
-                        width: '50px',
-                        height: '50px',
-                        borderRadius: '50%',
-                        backgroundImage: userProfile.avatar ? `url(${userProfile.avatar})` : 'none',
-                        backgroundColor: userProfile.avatar ? 'transparent' : '#27272a',
-                        backgroundSize: 'cover',
-                        backgroundPosition: 'center',
-                        border: `3px solid ${currentFrame.borderColor}`,
-                        boxShadow: `0 0 14px ${currentFrame.glowColor}`,
+                        cursor: 'pointer',
+                        position: 'relative',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        color: '#ffffff',
-                        fontWeight: 800,
-                        fontSize: '20px',
                         flexShrink: 0,
-                        cursor: 'pointer',
-                        position: 'relative',
                       }}
-                      title="Nhấn để đổi ảnh Avatar"
+                      title="Nhấn để đổi ảnh & khung Avatar"
                     >
-                      {!userProfile.avatar && (userProfile.username[0] || 'F').toUpperCase()}
+                      <UserAvatar
+                        avatarUrl={userProfile.avatar}
+                        username={userProfile.username}
+                        frameId={userProfile.avatarFrameId}
+                        size={48}
+                        showGlow={true}
+                      />
                       <div style={{
                         position: 'absolute',
                         bottom: '-2px',
@@ -891,7 +873,8 @@ export const Header: React.FC = () => {
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        boxShadow: '0 0 6px rgba(0,0,0,0.8)',
+                        boxShadow: '0 0 8px rgba(0,0,0,0.8)',
+                        zIndex: 10,
                       }}>
                         <Camera size={10} color="#000" />
                       </div>
@@ -1352,35 +1335,28 @@ export const Header: React.FC = () => {
                 background: 'linear-gradient(135deg, rgba(245,158,11,0.1), transparent)',
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                  {/* Clickable Avatar to Change Avatar / Frame */}
                   <div 
                     onClick={() => {
                       setIsMobileMenuOpen(false);
                       setIsAvatarModalOpen(true);
                     }}
                     style={{
-                      width: '52px',
-                      height: '52px',
-                      borderRadius: '50%',
-                      backgroundImage: userProfile.avatar ? `url(${userProfile.avatar})` : 'none',
-                      backgroundColor: userProfile.avatar ? 'transparent' : '#27272a',
-                      backgroundSize: 'cover',
-                      backgroundPosition: 'center',
-                      border: `2.5px solid ${currentFrame.borderColor}`,
-                      boxShadow: `0 0 14px ${currentFrame.glowColor}`,
+                      cursor: 'pointer',
+                      position: 'relative',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      color: '#ffffff',
-                      fontWeight: 800,
-                      fontSize: '20px',
                       flexShrink: 0,
-                      cursor: 'pointer',
-                      position: 'relative',
                     }}
-                    title="Nhấn để đổi ảnh Avatar"
+                    title="Nhấn để đổi ảnh & khung Avatar"
                   >
-                    {!userProfile.avatar && (userProfile.username[0] || 'F').toUpperCase()}
+                    <UserAvatar
+                      avatarUrl={userProfile.avatar}
+                      username={userProfile.username}
+                      frameId={userProfile.avatarFrameId}
+                      size={48}
+                      showGlow={true}
+                    />
                     <div style={{
                       position: 'absolute',
                       bottom: '-2px',
@@ -1393,6 +1369,7 @@ export const Header: React.FC = () => {
                       alignItems: 'center',
                       justifyContent: 'center',
                       boxShadow: '0 0 8px rgba(0,0,0,0.8)',
+                      zIndex: 10,
                     }}>
                       <Camera size={10} color="#000" />
                     </div>

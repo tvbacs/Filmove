@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useUser } from '@/context/UserContext';
 import { CULTIVATION_SYSTEMS, getUserRankInfo, getAvatarFrame } from '@/data/cultivation';
+import { UserAvatar } from '@/components/UserAvatar';
 import { CultivationSystem } from '@/types/cultivation';
 import { 
   Flame, 
@@ -128,29 +129,14 @@ export default function CultivationPage() {
         gap: '12px',
       }}>
         {/* Left: User details */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
-          <div style={{
-            width: '46px',
-            height: '46px',
-            minWidth: '46px',
-            minHeight: '46px',
-            borderRadius: '50%',
-            backgroundImage: userProfile.avatar ? `url(${userProfile.avatar})` : 'none',
-            backgroundColor: userProfile.avatar ? 'transparent' : '#27272a',
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            border: `2px solid ${userCurrentFrame.borderColor}`,
-            boxShadow: `0 0 12px ${userCurrentFrame.glowColor}`,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: '#ffffff',
-            fontWeight: 800,
-            fontSize: '17px',
-            flexShrink: 0,
-          }}>
-            {!userProfile.avatar && (userProfile.username?.[0] || 'U').toUpperCase()}
-          </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px', minWidth: 0 }}>
+          <UserAvatar
+            avatarUrl={userProfile.avatar}
+            username={userProfile.username}
+            frameId={userProfile.avatarFrameId}
+            size={46}
+            showGlow={true}
+          />
 
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>

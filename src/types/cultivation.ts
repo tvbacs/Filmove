@@ -24,6 +24,9 @@ export type AvatarFrame = {
   borderColor: string;
   glowColor: string;
   description: string;
+  category?: 'legendary' | 'epic' | 'rare' | 'special' | 'default';
+  svgArt?: string;
+  iconNumber?: number;
 };
 
 export type UserProfile = {
