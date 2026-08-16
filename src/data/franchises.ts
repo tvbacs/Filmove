@@ -216,13 +216,26 @@ export const FRANCHISE_GROUPS: FranchiseGroup[] = [
     ],
   },
 
-  // 18. Tiên Nghịch
+  // 18. Tiên Nghịch (Renegade Immortal)
   {
     id: 'franchise-tn',
     name: 'Tiên Nghịch',
-    keywords: ['tien-nghich', 'tien nghich', 'vuong lam'],
+    keywords: ['tien-nghich', 'tien nghich', 'vuong lam', 'renegade immortal', 'than lam chi chien'],
     parts: [
-      { id: 'tn-s1', name: 'Niên Phiên', slug: 'tien-nghich', releaseYear: 2023 },
+      { id: 'tn-s1', name: 'Niên Phiên (Tập 1-150+)', slug: 'tien-nghich', releaseYear: 2023 },
+      { id: 'tn-movie1', name: 'Movie: Thần Lâm Chi Chiến', slug: 'tien-nghich-than-lam-chi-chien', releaseYear: 2024 },
+    ],
+  },
+
+  // 19. Thế Giới Hoàn Mỹ (Perfect World)
+  {
+    id: 'franchise-tghm',
+    name: 'Thế Giới Hoàn Mỹ',
+    keywords: ['the-gioi-hoan-my', 'the gioi hoan my', 'thach hao', 'perfect world'],
+    parts: [
+      { id: 'tghm-series', name: 'Niên Phiên (Tập 1-280+)', slug: 'the-gioi-hoan-my', releaseYear: 2021 },
+      { id: 'tghm-movie1', name: 'Movie: Cửu Kiếp Phần Thiên', slug: 'the-gioi-hoan-my-movie-cuu-kiep-phan-thien', releaseYear: 2024 },
+      { id: 'tghm-movie2', name: 'Movie: Hoả Chi Hôi Tẫn', slug: 'the-gioi-hoan-my-hoa-chi-hoi-tan', releaseYear: 2024 },
     ],
   },
 ];
