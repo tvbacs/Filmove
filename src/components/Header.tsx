@@ -25,7 +25,8 @@ import {
   Pencil,
   Check,
   Edit3,
-  Square
+  Square,
+  Trophy
 } from 'lucide-react';
 
 export const Header: React.FC = () => {
@@ -439,26 +440,6 @@ export const Header: React.FC = () => {
             >
               <Calendar size={14} />
               <span>Lịch Chiếu</span>
-            </Link>
-
-            {/* Bảng Xếp Hạng Tu Tiên (Hiện trên Desktop) */}
-            <Link
-              href="/ranking"
-              className="nav-link-item"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '5px',
-                fontSize: '14px',
-                fontWeight: pathname === '/ranking' ? 800 : 600,
-                color: pathname === '/ranking' ? '#f59e0b' : 'var(--text-secondary)',
-                padding: '6px 10px',
-                borderRadius: '6px',
-                transition: 'color 0.2s',
-              }}
-            >
-              <Swords size={14} />
-              <span>Xếp Hạng</span>
             </Link>
 
             {/* Anime | HH3D Toggle Switcher Button (Đứng sau Lịch Chiếu - Active chỉ chữ cam, không background) */}
@@ -1125,6 +1106,40 @@ export const Header: React.FC = () => {
                       <span>Đổi Hệ Thống Tu Luyện</span>
                     </button>
 
+                    {/* Nút 3.5: Bảng Xếp Hạng Tu Tiên */}
+                    <Link
+                      href="/ranking"
+                      onClick={() => setIsAccountOpen(false)}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '10px',
+                        width: '100%',
+                        padding: '10px 12px',
+                        borderRadius: '8px',
+                        background: 'transparent',
+                        border: 'none',
+                        color: '#ffffff',
+                        fontSize: '13px',
+                        fontWeight: 700,
+                        textAlign: 'left',
+                        textDecoration: 'none',
+                        transition: 'all 0.15s ease',
+                        boxSizing: 'border-box',
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.color = '#f59e0b';
+                        e.currentTarget.style.background = 'rgba(255, 255, 255, 0.06)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.color = '#ffffff';
+                        e.currentTarget.style.background = 'transparent';
+                      }}
+                    >
+                      <Trophy size={16} />
+                      <span>Bảng Xếp Hạng Tu Tiên</span>
+                    </Link>
+
                     {/* Nút 4: Lịch Sử & Tiến Độ Xem */}
                     <Link
                       href="/history"
@@ -1274,44 +1289,39 @@ export const Header: React.FC = () => {
         </div>
 
       </div>
-    </header>
 
-    {/* ===== MOBILE DRAWER (Slide-in từ trái, độc lập với zIndex 999999) ===== */}
-    {isMobileMenuOpen && (
-      <>
-        {/* Backdrop */}
-        <div
-          onClick={() => setIsMobileMenuOpen(false)}
-          style={{
+      {/* ===== MOBILE DRAWER (Slide-in từ trái) ===== */}
+      {isMobileMenuOpen && (
+        <>
+          {/* Backdrop */}
+          <div
+            onClick={() => setIsMobileMenuOpen(false)}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              background: 'rgba(0,0,0,0.75)',
+              backdropFilter: 'blur(6px)',
+              zIndex: 9980,
+              animation: 'fadeIn 0.2s ease-out',
+            }}
+          />
+
+          {/* Drawer Panel */}
+          <div style={{
             position: 'fixed',
-            inset: 0,
-            width: '100vw',
-            height: '100vh',
-            background: 'rgba(0,0,0,0.8)',
-            backdropFilter: 'blur(8px)',
-            zIndex: 999998,
-            animation: 'fadeIn 0.2s ease-out',
-          }}
-        />
-
-        {/* Drawer Panel */}
-        <div style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          bottom: 0,
-          height: '100vh',
-          width: '300px',
-          maxWidth: '85vw',
-          backgroundColor: '#0e0e0e',
-          borderRight: '1px solid rgba(255,255,255,0.08)',
-          zIndex: 999999,
-          display: 'flex',
-          flexDirection: 'column',
-          overflowY: 'auto',
-          boxShadow: '8px 0 32px rgba(0,0,0,0.8)',
-          animation: 'slideInLeft 0.28s cubic-bezier(0.16, 1, 0.3, 1)',
-        }}>
+            top: 0,
+            left: 0,
+            bottom: 0,
+            width: '300px',
+            maxWidth: '85vw',
+            backgroundColor: '#0e0e0e',
+            borderRight: '1px solid rgba(255,255,255,0.07)',
+            zIndex: 9990,
+            display: 'flex',
+            flexDirection: 'column',
+            overflowY: 'auto',
+            animation: 'slideInLeft 0.28s cubic-bezier(0.16, 1, 0.3, 1)',
+          }}>
 
             {/* Drawer Header */}
             <div style={{
@@ -1500,34 +1510,61 @@ export const Header: React.FC = () => {
                   </div>
                 </div>
 
-                {/* 2 Quick Actions: Tu Tiên & Điểm Danh */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '14px' }}>
-                  <button
-                    onClick={() => { setIsMobileMenuOpen(false); setIsCultivationModalOpen(true); }}
-                    style={{
-                      padding: '9px 10px',
-                      borderRadius: '8px',
-                      background: 'rgba(245,158,11,0.12)',
-                      border: 'none',
-                      color: '#f59e0b',
-                      fontSize: '12px',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '5px',
-                    }}
-                  >
-                    <Swords size={14} /> Tu Tiên
-                  </button>
+                {/* Quick Actions: Đổi Khung, Đổi Hệ Thống & Điểm Danh */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '14px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
+                    <button
+                      onClick={() => { setIsMobileMenuOpen(false); setIsAvatarModalOpen(true); }}
+                      style={{
+                        padding: '8px 10px',
+                        borderRadius: '8px',
+                        background: 'rgba(255,255,255,0.06)',
+                        border: 'none',
+                        color: '#ffffff',
+                        fontSize: '12px',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '6px',
+                        transition: 'background 0.2s',
+                      }}
+                    >
+                      <Square size={13} color="#f59e0b" />
+                      <span>Đổi Khung</span>
+                    </button>
+
+                    <button
+                      onClick={() => { setIsMobileMenuOpen(false); setIsCultivationModalOpen(true); }}
+                      style={{
+                        padding: '8px 10px',
+                        borderRadius: '8px',
+                        background: 'rgba(245,158,11,0.12)',
+                        border: 'none',
+                        color: '#f59e0b',
+                        fontSize: '12px',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '6px',
+                        transition: 'background 0.2s',
+                      }}
+                    >
+                      <Swords size={13} />
+                      <span>Đổi Hệ Thống</span>
+                    </button>
+                  </div>
 
                   <button
                     onClick={() => { setIsMobileMenuOpen(false); checkInToday(); }}
                     style={{
-                      padding: '9px 10px',
+                      width: '100%',
+                      padding: '9px 12px',
                       borderRadius: '8px',
-                      background: isCheckedIn ? 'rgba(255,255,255,0.05)' : 'rgba(16,185,129,0.15)',
+                      background: isCheckedIn ? 'rgba(255,255,255,0.04)' : 'rgba(16,185,129,0.15)',
                       border: 'none',
                       color: isCheckedIn ? '#64748b' : '#34d399',
                       fontSize: '12px',
@@ -1536,10 +1573,11 @@ export const Header: React.FC = () => {
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      gap: '5px',
+                      gap: '6px',
                     }}
                   >
-                    <CalendarCheck size={14} /> {isCheckedIn ? 'Đã Điểm Danh' : 'Điểm Danh'}
+                    <CalendarCheck size={14} /> 
+                    <span>{isCheckedIn ? 'Đã Điểm Danh Hôm Nay' : 'Điểm Danh (+100 EXP)'}</span>
                   </button>
                 </div>
               </div>
@@ -1641,6 +1679,7 @@ export const Header: React.FC = () => {
           </div>
         </>
       )}
+    </header>
     {pathname !== '/' && (
       <div style={{ height: '64px', width: '100%', flexShrink: 0 }} aria-hidden="true" />
     )}
