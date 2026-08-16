@@ -296,7 +296,7 @@ export async function fetchRealMoviesList(
           overview: `${item.name} (${item.origin_name}). Bản chiếu chất lượng cao chuẩn ${item.quality || '4K/FHD'} ${item.lang || 'Vietsub'}.`,
           director: 'Đang cập nhật',
           studio: detectedCat === 'hh3d' ? 'Tencent Video / Bilibili' : 'MAPPA / ufotable',
-          trailerUrl: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
+          trailerUrl: '',
           episodes: [],
         };
       });
@@ -546,7 +546,7 @@ export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> 
         overview: cleanHtml(movieData.content) || `${movieData.name} - Xem phim hoạt hình và anime chất lượng cao trên Filmove.`,
         director: movieData.director?.join(', ') || 'Đang cập nhật',
         studio: detectedCat === 'hh3d' ? 'Tencent Video / Bilibili / Xuanji' : 'ufotable / MAPPA / Toei Animation',
-        trailerUrl: formattedEpisodes[0]?.videoUrl || 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
+        trailerUrl: formattedEpisodes[0]?.videoUrl || '',
         seasons: getSeasonsForMovie(movieData.slug, movieData.name),
         hasThuyetMinh: hasAnyThuyetMinh,
         hasVietsub: hasAnyVietsub,

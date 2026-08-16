@@ -40,11 +40,7 @@ interface VideoPlayerProps {
   onToggleTheaterMode?: () => void;
 }
 
-const DEFAULT_SOURCES: EpisodeSource[] = [
-  { serverId: 'sv-1080', serverName: 'Full HD 1080p', type: 'hls', quality: '1080p', streamUrl: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8' },
-  { serverId: 'sv-720', serverName: 'HD 720p', type: 'hls', quality: '720p', streamUrl: 'https://bitdash-a.akamaihd.net/content/MI201109210084_1/m3u8s/f08e80da-bf1d-4e3d-8899-f0f6155f6efa.m3u8' },
-  { serverId: 'sv-backup', serverName: 'Dự Phòng', type: 'hls', quality: '1080p', streamUrl: 'https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8' },
-];
+const DEFAULT_SOURCES: EpisodeSource[] = [];
 
 export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   movieSlug = '',
@@ -64,22 +60,30 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
   const { saveWatchProgress, addCultivationExp, showToast, watchHistory } = useUser();
 
-  // Nguồn phát thực tế của tập phim (Không hardcode 4K nếu phim không có)
+  // Nguồn phát thực tế của tập phim từ API
   const availableSources: EpisodeSource[] = (sources && sources.length > 0)
     ? sources
     : (episode?.sources && episode.sources.length > 0)
       ? episode.sources
-      : [
-          {
-            serverId: 'sv-main',
-            serverName: 'Server Chuẩn (Full HD)',
-            type: 'hls',
-            quality: '1080p',
-            streamUrl: episode?.videoUrl || 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
-          },
-        ];
+      : episode?.videoUrl
+        ? [
+            {
+              serverId: 'sv-main',
+              serverName: 'Server VIP (Full HD)',
+              type: 'hls',
+              quality: '1080p',
+              streamUrl: episode.videoUrl,
+            },
+          ]
+        : [];
 
-  const [selectedSource, setSelectedSource] = useState<EpisodeSource>(availableSources[0]);
+  const [selectedSource, setSelectedSource] = useState<EpisodeSource>(availableSources[0] || {
+    serverId: 'sv-main',
+    serverName: 'Server VIP (Full HD)',
+    type: 'hls',
+    quality: '1080p',
+    streamUrl: episode?.videoUrl || '',
+  });
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);

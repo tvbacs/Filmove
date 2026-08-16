@@ -1,7 +1,7 @@
 import { UpcomingMovie } from '@/types/movie';
 
-const TRAILER_STREAM_1 = 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';
-const TRAILER_STREAM_2 = 'https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8';
+const TRAILER_STREAM_1 = '';
+const TRAILER_STREAM_2 = '';
 
 export const UPCOMING_MOVIES_DATABASE: UpcomingMovie[] = [
   // ==================== HOẠT HÌNH 3D (HH3D) SẮP CHIẾU ====================

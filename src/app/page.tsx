@@ -7,10 +7,8 @@ import { CurvedCylinderCarousel } from '@/components/CurvedCylinderCarousel';
 import { MovieCard, SkeletonMovieCard } from '@/components/MovieCard';
 import { UpcomingMoviesSection } from '@/components/UpcomingMoviesSection';
 import { Movie } from '@/types/movie';
-import { 
-  getTopViewsMovies, 
-  getMoviesByCategory 
-} from '@/data/movies';
+import { getMoviesByCategory } from '@/data/movies';
+
 import { 
   Flame, 
   History, 
