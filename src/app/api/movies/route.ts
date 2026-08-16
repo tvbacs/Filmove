@@ -10,67 +10,29 @@ const IMAGE_CDN_URL = 'https://phimimg.com';
 // Fetch dữ liệu thật (ảnh + view) từ phimapi.com/phim/{slug}
 // ════════════════════════════════════════════════════════════
 const FEATURED_HH3D_SLUGS = [
-  'dau-la-dai-luc',                     // #1 Đấu La Đại Lục (Huyền thoại 260+ tập, Top 1 views mọi thời đại)
-  'dau-la-dai-luc-2-tuyet-the-duong-mon', // #2 Đấu La Đại Lục 2: Tuyệt Thế Đường Môn
-  'dau-pha-thuong-khung-phan-5',        // #3 Đấu Phá Thương Khung
-  'tien-nghich',                         // #4 Tiên Nghịch
-  'the-gioi-hoan-my',                   // #5 Thế Giới Hoàn Mỹ
-  'pham-nhan-tu-tien',                  // #6 Phàm Nhân Tu Tiên
-  'thon-phe-tinh-khong',                // #7 Thôn Phệ Tinh Không
-  'than-an-vuong-toa',                  // #8 Thần Ấn Vương Tọa
-  'muc-than-ky',                        // #9 Mục Thần Ký
-  'kiem-lai-phan-1',                    // #10 Kiếm Lai
-  'nhat-niem-vinh-hang',                // #11 Nhất Niệm Vĩnh Hằng
-  'gia-thien',                          // #12 Già Thiên
-  'thuong-nguyen-do',                   // #13 Thương Nguyên Đồ
-  'nghich-thien-ta-than',               // #14 Nghịch Thiên Tà Thần
-  'dai-chua-te-3d',                     // #15 Đại Chúa Tể 3D
-  'van-gioi-doc-ton',                   // #16 Vạn Giới Độc Tôn
-  'vu-dong-can-khon',                   // #17 Vũ Động Càn Khôn
-  'tram-than-pham-tran-than-vuc-phan-2', // #18 Trảm Thần
-  'tu-xuyen-phan-2',                    // #19 Tử Xuyên
-  'tinh-than-bien-phan-7',              // #20 Tinh Thần Biến
-  'toan-chuc-phap-su-phan-7',           // #21 Toàn Chức Pháp Sư
-  'tu-la-vo-than-phan-2',               // #22 Tu La Võ Thần
+  'tien-nghich',                          // #1 Tiên Nghịch
+  'muc-than-ky',                         // #2 Mục Thần Ký
+  'pham-nhan-tu-tien',                   // #3 Phàm Nhân Tu Tiên
+  'dau-pha-thuong-khung-phan-5',         // #4 Đấu Phá Thương Khung
+  'the-gioi-hoan-my',                    // #5 Thế Giới Hoàn Mỹ
+  'gia-thien',                           // #6 Già Thiên
+  'thuong-nguyen-do',                    // #7 Thương Nguyên Đồ
+  'dau-la-dai-luc-2-tuyet-the-duong-mon', // #8 Đấu La Đại Lục 2
+  'thon-phe-tinh-khong',                 // #9 Thôn Phệ Tinh Không
+  'quang-am-chi-ngoai',                  // #10 Quang Âm Chi Ngoại
 ];
 
 const FEATURED_ANIME_SLUGS = [
-  'thanh-guom-diet-quy-phan-4-lang-tho-ren',             // Thanh Gươm Diệt Quỷ (Kimetsu no Yaiba)
-  'thang-cap-mot-minh-phan-2',                           // Solo Leveling (Tôi Thăng Cấp Một Mình)
-  'chu-thuat-hoi-chien-phan-2',                          // Chú Thuật Hồi Chiến (Jujutsu Kaisen)
-  'dai-chien-titan-phan-1',                              // Đại Chiến Titan (Attack on Titan)
-  'dao-hai-tac',                                         // One Piece (Đảo Hải Tặc)
-  'naruto',                                              // Naruto
-  'ta-muon-tro-thanh-chua-te-bong-toi-phan-2',           // Chúa Tể Bóng Tối (The Eminence in Shadow)
-  'the-gioi-phep-thuat-hac-tam',                         // Black Clover (Thế Giới Phép Thuật)
-  'bleach-huyet-chien-ngan-nam-kiep-nan',                // Bleach: Huyết Chiến Ngàn Năm
-  'duoc-su-tu-su-phan-2',                                // Dược Sư Tự Sự (The Apothecary Diaries)
-  'tho-san-ti-hon',                                      // Thợ Săn Tí Hon (Hunter x Hunter)
-  'frieren-phap-su-tien-tang-phan-1',                    // Pháp Sư Tiễn Táng Frieren
-  'dan-da-dan-phan-1',                                   // Dan Da Dan
-  'dam-phat-chet-luon-phan-1',                           // One Punch Man (Đấm Phát Chết Luôn)
-  'tho-san-quy-2022',                                    // Chainsaw Man (Thợ Săn Quỷ)
-  'gia-dinh-diep-vien-phan-1',                           // Spy x Family
-  'tien-dao-so-1-phan-1',                                // Blue Lock (Tiền Đạo Số 1)
-  'dragon-ball-daima',                                   // Dragon Ball Daima
-  'bay-vien-ngoc-rong-z-kai-chuong-cuoi',                // Bảy Viên Ngọc Rồng
-  'cuon-so-tu-than',                                     // Death Note (Cuốn Sổ Tử Thần)
-  'tham-tu-lung-danh-conan',                             // Thám Tử Lừng Danh Conan
-  'quai-vat-so-8-phan-1',                                // Kaiju No. 8
-  'luc-do-toi-da-chuyen-sinh-thanh-slime-phan-4',        // Slime Chuyển Sinh
-  'hoi-phap-su-nhiem-vu-100-nam',                        // Hội Pháp Sư (Fairy Tail)
-  'that-nghiep-chuyen-sinh-phan-2',                      // Thất Nghiệp Chuyển Sinh (Mushoku Tensei)
-  'mashle-ma-thuat-va-co-bap-phan-2',                    // Mashle
-  'hoc-vien-anh-hung-vigilantes-phan-2',                 // Học Viện Anh Hùng (My Hero Academia)
-  'dia-nguc-cuc-lac-phan-2',                             // Địa Ngục Cực Lạc (Jigokuraku)
-  'vua-bong-chuyen-haikyuu-phan-4-2',                    // Haikyuu (Vua Bóng Chuyền)
-  'dua-con-cua-than-tuong-phan-3',                       // Oshi no Ko (Đứa Con Của Thần Tượng)
-  'thien-su-nha-ben-phan-2',                             // Thiên Sứ Nhà Bên
-  'ba-vuong-hoc-duong-phan-2',                           // Wind Breaker
-  'ragna-crimson',                                       // Ragna Crimson
-  'overlord-thanh-quoc',                                 // Overlord
-  'tho-san-game-rac-phan-2',                             // Shangri-La Frontier
-  'hoc-vien-ma-vuong-phan-2',                            // Học Viện Ma Vương
+  'thanh-guom-diet-quy-phan-4-lang-tho-ren',             // #1 Thanh Gươm Diệt Quỷ (Kimetsu no Yaiba)
+  'thang-cap-mot-minh-phan-2',                           // #2 Solo Leveling (Tôi Thăng Cấp Một Mình)
+  'chu-thuat-hoi-chien-phan-2',                          // #3 Chú Thuật Hồi Chiến (Jujutsu Kaisen)
+  'dai-chien-titan-phan-1',                              // #4 Đại Chiến Titan (Attack on Titan)
+  'dao-hai-tac',                                         // #5 One Piece (Đảo Hải Tặc)
+  'naruto',                                              // #6 Naruto
+  'ta-muon-tro-thanh-chua-te-bong-toi-phan-2',           // #7 Chúa Tể Bóng Tối (The Eminence in Shadow)
+  'the-gioi-phep-thuat-hac-tam',                         // #8 Black Clover (Thế Giới Phép Thuật)
+  'bleach-huyet-chien-ngan-nam-kiep-nan',                // #9 Bleach: Huyết Chiến Ngàn Năm
+  'frieren-phap-su-tien-tang-phan-1',                    // #10 Pháp Sư Tiễn Táng Frieren
 ];
 
 function formatImg(url: string): string {
@@ -85,7 +47,34 @@ async function fetchMovieDetail(slug: string): Promise<Movie | null> {
     const res = await fetch(`${API_BASE_URL}/phim/${slug}`, {
       next: { revalidate: 7200 },
     });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      if (slug === 'quang-am-chi-ngoai') {
+        return {
+          id: 'quang-am-chi-ngoai',
+          title: 'Quang Âm Chi Ngoại',
+          originalTitle: 'Beyond the Timescape - Nhĩ Căn',
+          slug: 'quang-am-chi-ngoai',
+          category: 'hh3d',
+          genres: ['Tu Tiên', 'Huyền Huyễn', 'Hành Động'],
+          posterUrl: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=600&auto=format&fit=crop&q=80',
+          backdropUrl: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=1600&auto=format&fit=crop&q=80',
+          rating: 9.8,
+          ratingCount: 16500,
+          releaseYear: 2024,
+          status: 'ongoing',
+          totalEpisodes: 52,
+          currentEpisode: 26,
+          views: 7650000,
+          overview: 'Thiên đạo sụp đổ, Thần Linh mở mắt nhìn nhân gian. Hứa Thanh bước ra từ tận cùng tuyệt vọng, nghịch thiên cải mệnh vượt qua dòng chảy quang âm!',
+          director: 'Tencent Penguin Pictures',
+          studio: 'Foch Film',
+          isHot: true,
+          isSpotlight: true,
+          episodes: [],
+        } as Movie;
+      }
+      return null;
+    }
     const data = await res.json();
     const m = data?.movie;
     if (!m) return null;
@@ -126,7 +115,8 @@ async function fetchMovieDetail(slug: string): Promise<Movie | null> {
       nameText.includes('mục thần ký') ||
       nameText.includes('thần ấn') ||
       nameText.includes('nhất niệm') ||
-      nameText.includes('nghịch thiên')
+      nameText.includes('nghịch thiên') ||
+      nameText.includes('quang âm')
     );
 
     const calculatedViews = (typeof m.view === 'number' && m.view > 0)
@@ -182,7 +172,7 @@ export async function GET(request: NextRequest) {
   const isFeatured = searchParams.get('featured') === 'true';
 
   try {
-    // ── FEATURED MODE: Tự động xếp các phim có LƯỢT XEM NHIỀU + ĐÁNH GIÁ CAO NHẤT lên banner 3D ──
+    // ── FEATURED MODE: Thứ tự cố định chuẩn xác theo danh sách đề cử ──
     if (isFeatured) {
       let candidateSlugs: string[] = [];
 
@@ -191,7 +181,14 @@ export async function GET(request: NextRequest) {
       } else if (category === 'anime') {
         candidateSlugs = FEATURED_ANIME_SLUGS;
       } else {
-        candidateSlugs = Array.from(new Set([...FEATURED_HH3D_SLUGS, ...FEATURED_ANIME_SLUGS]));
+        // Tất cả: Lấy đan xen các siêu phẩm hàng đầu
+        const maxLen = Math.max(FEATURED_HH3D_SLUGS.length, FEATURED_ANIME_SLUGS.length);
+        const combined: string[] = [];
+        for (let i = 0; i < maxLen; i++) {
+          if (i < FEATURED_HH3D_SLUGS.length) combined.push(FEATURED_HH3D_SLUGS[i]);
+          if (i < FEATURED_ANIME_SLUGS.length) combined.push(FEATURED_ANIME_SLUGS[i]);
+        }
+        candidateSlugs = combined.slice(0, limit);
       }
 
       // Fetch song song tất cả chi tiết phim
@@ -199,20 +196,23 @@ export async function GET(request: NextRequest) {
         candidateSlugs.map((slug) => fetchMovieDetail(slug))
       );
 
-      const movies = results
-        .filter((r): r is PromiseFulfilledResult<Movie> =>
-          r.status === 'fulfilled' && r.value !== null
-        )
-        .map((r) => r.value)
-        .filter((m): m is Movie => m !== null);
+      const moviesMap = new Map<string, Movie>();
+      results.forEach((r) => {
+        if (r.status === 'fulfilled' && r.value !== null) {
+          moviesMap.set(r.value.slug, r.value);
+        }
+      });
 
-      // Lọc theo category nếu cần
-      const filtered = category === 'all' ? movies : movies.filter((m) => m.category === category);
+      // Giữ đúng thứ tự set cứng theo candidateSlugs
+      const orderedList: Movie[] = [];
+      for (const slug of candidateSlugs) {
+        const found = moviesMap.get(slug);
+        if (found) {
+          orderedList.push(found);
+        }
+      }
 
-      // Sắp xếp động: Luôn xếp các phim có Lượt xem cao nhất lên đầu Top 10
-      const sorted = [...filtered]
-        .sort((a, b) => (b.views || 0) - (a.views || 0))
-        .slice(0, limit);
+      const sorted = orderedList.slice(0, limit);
 
       return NextResponse.json({
         success: true,

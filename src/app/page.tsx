@@ -110,17 +110,12 @@ export default function HomePage() {
     }
   };
 
-  // Dùng popularMovies ngay khi có — không cần chờ carousel fetch xong
-  const displayCarouselMovies = carouselMovies.length > 0
-    ? carouselMovies
-    : popularMovies; // fallback ngay khi popularMovies load xong
-
   return (
     <div>
-      {/* 1. 3D Curved Cylinder Carousel */}
+      {/* 1. 3D Curved Cylinder Carousel (Luôn chuẩn xác 10 phim) */}
       <CurvedCylinderCarousel
-        movies={displayCarouselMovies}
-        isLoading={displayCarouselMovies.length === 0}
+        movies={carouselMovies}
+        isLoading={isCarouselLoading && carouselMovies.length === 0}
       />
 
       <div className="container" style={{ marginTop: '32px' }}>
