@@ -73,7 +73,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfile>(DEFAULT_USER);
-  const [activeCategory, setActiveCategory] = useState<'all' | 'hh3d' | 'anime'>('anime');
+  const [activeCategory, setActiveCategory] = useState<'all' | 'hh3d' | 'anime'>('hh3d');
   const [watchlist, setWatchlist] = useState<string[]>([]);
   const [watchHistory, setWatchHistory] = useState<WatchHistoryItem[]>([]);
   const [comments, setComments] = useState<Record<string, CommentItem[]>>(INITIAL_COMMENTS);
@@ -145,7 +145,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (savedCategory) {
         setActiveCategory(savedCategory);
       } else {
-        setActiveCategory('anime');
+        setActiveCategory('hh3d');
       }
     } catch (e) {
       console.error('Error loading data from localStorage', e);
