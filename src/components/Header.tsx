@@ -1289,7 +1289,7 @@ export const Header: React.FC = () => {
 
       </div>
 
-      {/* ===== MOBILE DRAWER (Slide-in từ trái) ===== */}
+    </header>
       {isMobileMenuOpen && (
         <>
           {/* Backdrop */}
@@ -1682,10 +1682,9 @@ export const Header: React.FC = () => {
           </div>
         </>
       )}
-    </header>
-    {pathname !== '/' && (
-      <div style={{ height: '64px', width: '100%', flexShrink: 0 }} aria-hidden="true" />
-    )}
-  </>
+      {pathname !== '/' && (
+        <div style={{ height: '64px', width: '100%', flexShrink: 0 }} aria-hidden="true" />
+      )}
+    </>
 );
 };
