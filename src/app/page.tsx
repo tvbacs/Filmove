@@ -43,7 +43,11 @@ export default function HomePage() {
       if ('scrollRestoration' in window.history) {
         window.history.scrollRestoration = 'manual';
       }
-      if (window.scrollY < 120) {
+      // Chỉ scroll lên đỉnh nếu không phải đang redirect từ OAuth (Google login)
+      const isOAuthCallback = window.location.hash.includes('access_token') ||
+        window.location.search.includes('code=') ||
+        window.location.search.includes('error=');
+      if (!isOAuthCallback && window.scrollY < 80) {
         window.scrollTo(0, 0);
       }
     }
@@ -132,8 +136,10 @@ export default function HomePage() {
       <div className="container home-main-container" style={{ marginTop: '24px' }}>
         
         {/* ================= KHỐI HOAN NGHÊNH ================= */}
-        {isMounted && (
-          <section className="welcome-banner-section" style={{ marginBottom: '28px', width: '100%' }}>
+        <section
+          className="welcome-banner-section"
+          style={{ marginBottom: '28px', width: '100%', visibility: isMounted ? 'visible' : 'hidden' }}
+        >
             <div style={{
               display: 'flex',
               alignItems: 'center',
@@ -221,7 +227,6 @@ export default function HomePage() {
               </div>
             </div>
           </section>
-        )}
 
         {/* ================= KHỐI TIẾP TỤC XEM (HIỂN THỊ KHI CÓ LỊCH SỬ XEM DÙ ĐÃ HOẶC CHƯA ĐĂNG NHẬP) ================= */}
         {isMounted && watchHistory.length > 0 && (
