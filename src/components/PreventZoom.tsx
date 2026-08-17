@@ -4,16 +4,16 @@ import { useEffect } from 'react';
 
 export const PreventZoom: React.FC = () => {
   useEffect(() => {
-    // Chặn Ctrl + scroll wheel zoom
+    // Chỉ chặn phóng to bằng Ctrl + scroll lên (zoom in)
     const handleWheel = (e: WheelEvent) => {
-      if (e.ctrlKey) {
+      if (e.ctrlKey && e.deltaY < 0) {
         e.preventDefault();
       }
     };
 
-    // Chặn Ctrl + +, Ctrl + -, Ctrl + 0
+    // Chỉ chặn Ctrl + và Ctrl = (phóng to), vẫn cho phép Ctrl - (thu nhỏ) và Ctrl 0 (reset 100%)
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.ctrlKey && (e.key === '+' || e.key === '-' || e.key === '=' || e.key === '0')) {
+      if (e.ctrlKey && (e.key === '+' || e.key === '=')) {
         e.preventDefault();
       }
     };
