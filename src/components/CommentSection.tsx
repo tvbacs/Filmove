@@ -27,7 +27,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
   episodeNumber = 0,
   isWholeMovie = false,
 }) => {
-  const { isLoggedIn, setIsAuthModalOpen, userProfile, comments, addComment, likeComment } = useUser();
+  const { isLoggedIn, setIsAuthModalOpen, userProfile, comments, addComment, likeComment, loadCommentsForEpisode } = useUser();
   const [content, setContent] = useState('');
   const [sortOrder, setSortOrder] = useState<'newest' | 'top'>('newest');
   const [currentPage, setCurrentPage] = useState(1);
@@ -37,6 +37,11 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
   const effectiveEpisodeNumber = isWhole ? 0 : episodeNumber;
   const key = `${movieSlug}-${effectiveEpisodeNumber}`;
   const commentList = comments?.[key] || [];
+
+  // Tải bình luận thật từ Supabase Database cho tập phim hoặc toàn bộ phim
+  useEffect(() => {
+    loadCommentsForEpisode(movieSlug, effectiveEpisodeNumber);
+  }, [movieSlug, effectiveEpisodeNumber, loadCommentsForEpisode]);
 
   const rankInfo = getUserRankInfo(userProfile.cultivationExp, userProfile.selectedSystemId);
   const currentFrame = getAvatarFrame(userProfile.avatarFrameId);

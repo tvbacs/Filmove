@@ -13,7 +13,8 @@ import {
   deleteWatchHistoryFromDb,
   clearAllWatchHistoryFromDb,
   toggleWatchlistInDb, 
-  addCommentToDb 
+  addCommentToDb,
+  fetchCommentsFromDb 
 } from '@/lib/supabase';
 
 interface UserContextType {
@@ -31,6 +32,7 @@ interface UserContextType {
   watchHistory: WatchHistoryItem[];
   saveWatchProgress: (item: WatchHistoryItem) => void;
   comments: Record<string, CommentItem[]>;
+  loadCommentsForEpisode: (movieSlug: string, episodeNumber: number) => Promise<void>;
   addComment: (movieSlug: string, episodeNumber: number, content: string) => boolean;
   likeComment: (movieSlug: string, episodeNumber: number, commentId: string) => void;
   isCultivationModalOpen: boolean;
@@ -743,6 +745,28 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return true;
   };
 
+  const loadCommentsForEpisode = useCallback(async (movieSlug: string, episodeNumber: number) => {
+    const key = `${movieSlug}-${episodeNumber}`;
+    try {
+      const dbComments = await fetchCommentsFromDb(movieSlug, episodeNumber);
+      if (dbComments && dbComments.length > 0) {
+        setComments((prev) => {
+          const localList = prev[key] || [];
+          // Merge không trùng ID
+          const merged = [...dbComments];
+          localList.forEach((lc) => {
+            if (!merged.some((mc) => mc.id === lc.id)) {
+              merged.push(lc);
+            }
+          });
+          return { ...prev, [key]: merged };
+        });
+      }
+    } catch (e) {
+      console.warn('Lỗi tải bình luận tập từ DB:', e);
+    }
+  }, []);
+
   const likeComment = (movieSlug: string, episodeNumber: number, commentId: string) => {
     requireAuth(() => {
       const key = `${movieSlug}-${episodeNumber}`;
@@ -786,6 +810,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         removeMultipleHistoryItems,
         clearAllHistory,
         comments,
+        loadCommentsForEpisode,
         addComment,
         likeComment,
         isCultivationModalOpen,
