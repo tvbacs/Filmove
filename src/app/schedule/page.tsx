@@ -120,7 +120,7 @@ export default function SchedulePage() {
         </button>
       </div>
 
-      {/* 7 Days Tabs (Responsive: Desktop hiện Thứ Hai / MON, Mobile hiện T2 / M) */}
+      {/* 7 Days Tabs (Responsive: Desktop hiện Thứ Hai / MON, Mobile cuộn ngang T2 / M) */}
       <div className="schedule-days-grid">
         {DAYS.map(({ day, label, shortLabel, eng, shortEng }) => {
           const isSelected = selectedDay === day;
@@ -131,24 +131,30 @@ export default function SchedulePage() {
             <button
               key={day}
               onClick={() => setSelectedDay(day)}
-              className="schedule-day-btn"
-              style={{
-                background: isSelected 
-                  ? 'linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(217, 119, 6, 0.35))' 
-                  : 'rgba(255, 255, 255, 0.06)',
-                border: isSelected ? '1px solid rgba(245, 158, 11, 0.5)' : 'none',
-                boxShadow: isSelected ? '0 8px 20px rgba(0, 0, 0, 0.6), 0 0 15px rgba(245, 158, 11, 0.2)' : 'none',
-              }}
+              className={`schedule-day-btn ${isSelected ? 'active' : ''}`}
             >
               {/* Dòng Trên: Thứ Tiếng Việt (Desktop: Thứ Hai, Mobile: T2) */}
               <span style={{
                 fontSize: '13px',
                 fontWeight: isSelected || isToday ? 800 : 600,
-                color: isSelected ? '#f59e0b' : isToday ? '#fff' : 'var(--text-secondary)',
+                color: isSelected ? '#000' : isToday ? '#f59e0b' : '#cbd5e1',
                 whiteSpace: 'nowrap',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px',
               }}>
                 <span className="schedule-day-label-desktop">{label}</span>
                 <span className="schedule-day-label-mobile">{shortLabel}</span>
+                {isToday && !isSelected && (
+                  <span style={{
+                    width: '6px',
+                    height: '6px',
+                    borderRadius: '50%',
+                    background: '#34d399',
+                    display: 'inline-block',
+                    flexShrink: 0,
+                  }} />
+                )}
               </span>
 
               {/* Dòng Dưới: Viết tắt Tiếng Anh & Số lượng phim (Desktop: MON (3), Mobile: M (3)) */}
@@ -156,7 +162,7 @@ export default function SchedulePage() {
                 fontSize: '11px',
                 fontWeight: 800,
                 letterSpacing: '0.3px',
-                color: isToday ? '#34d399' : isSelected ? '#cbd5e1' : 'var(--text-muted)',
+                color: isSelected ? 'rgba(0, 0, 0, 0.75)' : isToday ? '#34d399' : 'var(--text-muted)',
                 whiteSpace: 'nowrap',
               }}>
                 <span className="schedule-day-eng-desktop">
@@ -208,9 +214,9 @@ export default function SchedulePage() {
                 padding: '14px',
                 borderRadius: 'var(--radius-lg)',
                 background: '#161616',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                border: 'none',
                 alignItems: 'center',
-                boxShadow: '0 8px 24px rgba(0,0,0,0.6)',
+                boxShadow: '0 8px 24px rgba(0,0,0,0.5)',
                 transition: 'all 0.2s',
               }}
               className="upcoming-card"
@@ -247,11 +253,12 @@ export default function SchedulePage() {
                   left: '4px',
                   fontSize: '9px',
                   fontWeight: 900,
-                  padding: '2px 5px',
-                  borderRadius: '3px',
+                  padding: '2px 6px',
+                  borderRadius: '4px',
+                  border: 'none',
                   background: movie.category === 'hh3d' 
                     ? 'linear-gradient(135deg, #f59e0b, #d97706)' 
-                    : 'linear-gradient(135deg, #6366f1, #4f46e5)',
+                    : 'linear-gradient(135deg, #0284c7, #0369a1)',
                   color: '#fff',
                 }}>
                   {movie.category === 'hh3d' ? 'HH3D' : 'ANIME'}
