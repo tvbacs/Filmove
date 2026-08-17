@@ -133,7 +133,7 @@ export default function HomePage() {
         
         {/* ================= KHỐI HOAN NGHÊNH ================= */}
         {isMounted && (
-          <section style={{ marginBottom: '28px', width: '100%' }}>
+          <section className="welcome-banner-section" style={{ marginBottom: '28px', width: '100%' }}>
             <div style={{
               display: 'flex',
               alignItems: 'center',

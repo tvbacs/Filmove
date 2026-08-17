@@ -947,6 +947,10 @@ input, textarea, select {
     margin-top: 8px !important;
   }
 
+  .welcome-banner-section {
+    margin-top: 32px !important;
+  }
+
   /* Continue Watching (History) Scroll Card Responsive */
   .history-scroll-card {
     width: 240px !important;
@@ -1049,7 +1053,7 @@ input, textarea, select {
     background-position: center top !important;
   }
   .movie-detail-hero-container {
-    padding-top: 64px !important;
+    padding-top: 32px !important;
     padding-left: 16px !important;
     padding-right: 16px !important;
     max-width: 100% !important;
