@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useUser } from '@/context/UserContext';
 import { getUserRankInfo, getAvatarFrame } from '@/data/cultivation';
 import { UserAvatar } from '@/components/UserAvatar';
