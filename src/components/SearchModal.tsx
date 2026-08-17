@@ -94,23 +94,26 @@ export const SearchModal: React.FC = () => {
         }}
       />
 
-      {/* 2. KHỐI TÌM KIẾM TRÊN MOBILE: DÍNH NGAY DƯỚI HEADER (top: 64px) Chuẩn ảnh mẫu */}
+      {/* 2. KHỐI TÌM KIẾM TRÊN MOBILE: HỘP NỔI BO GÓC TRÒN VÀ CHỪA KHOẢNG CÁCH 2 BÊN */}
       {isMobile ? (
         <div
           onClick={(e) => e.stopPropagation()}
           style={{
             position: 'fixed',
-            top: '64px',
-            left: 0,
-            right: 0,
-            width: '100vw',
+            top: '68px',
+            left: '12px',
+            right: '12px',
+            width: 'calc(100% - 24px)',
+            maxWidth: '480px',
+            margin: '0 auto',
             zIndex: 9999999,
-            background: '#121216',
+            background: '#151518',
             border: 'none',
-            borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
-            boxShadow: '0 20px 48px rgba(0, 0, 0, 0.98)',
+            borderRadius: '16px',
+            boxShadow: '0 20px 50px rgba(0, 0, 0, 0.95), 0 0 20px rgba(0, 0, 0, 0.6)',
             display: 'flex',
             flexDirection: 'column',
+            overflow: 'hidden',
             animation: 'fadeIn 0.2s ease-out',
             boxSizing: 'border-box',
           }}
@@ -120,8 +123,8 @@ export const SearchModal: React.FC = () => {
             display: 'flex',
             alignItems: 'center',
             gap: '8px',
-            padding: '10px 12px',
-            borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
+            padding: '12px 14px',
+            borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
             boxSizing: 'border-box',
           }}>
             {/* Nút Bộ Lọc (Icon Phễu) */}
