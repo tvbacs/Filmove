@@ -176,7 +176,7 @@ export const SearchModal: React.FC = () => {
                   border: 'none',
                   outline: 'none',
                   color: '#0f172a',
-                  fontSize: '14px',
+                  fontSize: '16px',
                   fontWeight: 600,
                   width: '100%',
                 }}

@@ -734,6 +734,11 @@ input, textarea, select {
     max-width: 100% !important;
   }
 
+  /* Chống iOS Safari tự động Zoom màn hình khi focus vào ô nhập */
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+
   .movie-action-play-btn,
   .movie-action-save-btn {
     width: 100% !important;

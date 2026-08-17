@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { UserProvider } from '@/context/UserContext';
 import { Header } from '@/components/Header';
@@ -10,6 +10,13 @@ import { AuthModal } from '@/components/AuthModal';
 import { ToastNotifier } from '@/components/ToastNotifier';
 import { ResumeWatchToast } from '@/components/ResumeWatchToast';
 import { NewEpisodeNotification } from '@/components/NewEpisodeNotification';
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://filmove.vercel.app'),
