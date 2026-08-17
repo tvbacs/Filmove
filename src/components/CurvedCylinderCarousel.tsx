@@ -38,29 +38,30 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
 
   const total = effectiveMovies.length;
 
+  const hasInteracted = useRef(false);
+
   const nextSlide = useCallback(() => {
     if (total === 0) return;
+    hasInteracted.current = true;
     setActiveIndex((prev) => (prev + 1) % total);
   }, [total]);
 
   const prevSlide = useCallback(() => {
     if (total === 0) return;
+    hasInteracted.current = true;
     setActiveIndex((prev) => (prev - 1 + total) % total);
   }, [total]);
 
-  const isInitialMount = useRef(true);
-
-  // Cuộn thẻ đang active vào giữa thanh cuộn NGANG (tránh scroll lúc vừa mount/reload trang)
+  // Chỉ cuộn dải thẻ ngang khi có chuyển slide chủ động, TUYỆT ĐỐI không chạy khi vừa load/reload trang
   useEffect(() => {
-    if (isInitialMount.current) {
-      isInitialMount.current = false;
-      return;
-    }
+    if (!hasInteracted.current) return;
     if (scrollContainerRef.current && scrollContainerRef.current.children[activeIndex]) {
       const container = scrollContainerRef.current;
       const activeEl = container.children[activeIndex] as HTMLElement;
-      const targetScrollLeft = activeEl.offsetLeft - (container.clientWidth / 2) + (activeEl.clientWidth / 2);
-      container.scrollTo({ left: Math.max(0, targetScrollLeft), behavior: 'smooth' });
+      if (activeEl) {
+        const targetScrollLeft = activeEl.offsetLeft - (container.clientWidth / 2) + (activeEl.clientWidth / 2);
+        container.scrollTo({ left: Math.max(0, targetScrollLeft), behavior: 'smooth' });
+      }
     }
   }, [activeIndex]);
 
@@ -152,7 +153,7 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
           {/* Bottom Cards Row Skeleton */}
           <div style={{ width: '100%', marginTop: '6px' }}>
             <div className="skeleton-shimmer" style={{ width: '180px', height: '16px', borderRadius: '4px', marginBottom: '10px' }} />
-            <div style={{ display: 'flex', gap: '16px', overflow: 'hidden', padding: '14px 0' }}>
+            <div className="carousel-scroll-track" style={{ display: 'flex', gap: '16px', overflow: 'hidden', padding: '14px 0' }}>
               {[1, 2, 3, 4, 5, 6, 7].map((n) => (
                 <div
                   key={n}
@@ -541,7 +542,6 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
                 padding: '30px 20px 36px 20px',
                 userSelect: 'none',
                 cursor: isDragging ? 'grabbing' : 'grab',
-                scrollBehavior: 'smooth',
                 boxSizing: 'border-box',
               }}
             >
@@ -687,20 +687,26 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
           </div>
 
           {/* Indicator Dots Căn Giữa Hoàn Hảo */}
-          <div style={{
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            gap: '8px',
-            width: '100%',
-            marginTop: '8px',
-            marginBottom: '0px',
-          }}>
+          <div 
+            className="carousel-dots-wrapper"
+            style={{
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              gap: '8px',
+              width: '100%',
+              marginTop: '8px',
+              marginBottom: '0px',
+            }}
+          >
             {effectiveMovies.map((_, i) => (
               <button
                 key={i}
                 type="button"
-                onClick={() => setActiveIndex(i)}
+                onClick={() => {
+                  hasInteracted.current = true;
+                  setActiveIndex(i);
+                }}
                 style={{
                   width: activeIndex === i ? '24px' : '8px',
                   height: '8px',

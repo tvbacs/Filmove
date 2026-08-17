@@ -53,6 +53,7 @@ html, body {
   overflow-x: hidden;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  overflow-anchor: none;
 }
 
 a {
@@ -898,12 +899,17 @@ input, textarea, select {
     width: 14px !important;
     height: 14px !important;
   }
+
+  .carousel-hero-container {
+    gap: 8px !important;
+  }
+
   .carousel-scroll-track {
     gap: 10px !important;
     padding-left: 16px !important;
     padding-right: 16px !important;
-    padding-top: 14px !important;
-    padding-bottom: 14px !important;
+    padding-top: 24px !important;
+    padding-bottom: 24px !important;
   }
 
   .carousel-card-item {
@@ -913,7 +919,7 @@ input, textarea, select {
   }
 
   .carousel-card-item.active-card {
-    transform: scale(1.02) translateY(-2px) !important;
+    transform: scale(1.04) translateY(-2px) !important;
   }
 
   .carousel-card-rank-number {
@@ -929,11 +935,16 @@ input, textarea, select {
   .carousel-hero-root {
     min-height: auto !important;
     padding-top: 74px !important;
-    padding-bottom: 6px !important;
+    padding-bottom: 0px !important;
+  }
+
+  .carousel-dots-wrapper {
+    margin-top: 6px !important;
+    margin-bottom: 0px !important;
   }
 
   .home-main-container {
-    margin-top: 12px !important;
+    margin-top: 16px !important;
   }
 
   /* Continue Watching (History) Scroll Card Responsive */
@@ -1032,13 +1043,15 @@ input, textarea, select {
   /* Movie Detail Hero: Hiển thị card poster căn giữa, thu nhỏ kích thước trên mobile */
   .movie-detail-hero-section {
     min-height: auto !important;
-    padding-top: 72px !important;
+    padding-top: 0px !important;
     padding-bottom: 20px !important;
     background-size: cover !important;
     background-position: center top !important;
   }
   .movie-detail-hero-container {
-    padding: 0 16px !important;
+    padding-top: 42px !important;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
     max-width: 100% !important;
     width: 100% !important;
   }

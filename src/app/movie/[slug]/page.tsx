@@ -64,11 +64,11 @@ export default async function MovieDetailPage({
           width: '100%',
           display: 'flex',
           alignItems: 'flex-start',
-          paddingTop: '74px',
+          paddingTop: '0px',
           paddingBottom: '28px',
           backgroundImage: `url(${movie.backdropUrl})`,
           backgroundSize: 'cover',
-          backgroundPosition: 'center 20%',
+          backgroundPosition: 'center top',
         }}
       >
         {/* Gradients */}
@@ -76,14 +76,13 @@ export default async function MovieDetailPage({
           position: 'absolute',
           inset: 0,
           background: `
-            linear-gradient(to right, rgba(5, 5, 5, 0.92) 0%, rgba(5, 5, 5, 0.65) 45%, rgba(5, 5, 5, 0.2) 100%),
-            linear-gradient(to top, rgba(5, 5, 5, 0.95) 0%, rgba(5, 5, 5, 0.5) 45%, transparent 100%),
-            linear-gradient(to bottom, rgba(5, 5, 5, 0.5) 0%, transparent 30%)
+            linear-gradient(to right, rgba(5, 5, 5, 0.92) 0%, rgba(5, 5, 5, 0.6) 50%, rgba(5, 5, 5, 0.15) 100%),
+            linear-gradient(to top, rgba(5, 5, 5, 0.98) 0%, rgba(5, 5, 5, 0.4) 45%, transparent 100%)
           `,
           zIndex: 1,
         }} />
 
-        <div className="container movie-detail-hero-container" style={{ position: 'relative', zIndex: 2, width: '100%' }}>
+        <div className="container movie-detail-hero-container" style={{ position: 'relative', zIndex: 2, width: '100%', paddingTop: '54px' }}>
           <div className="movie-detail-hero-row" style={{
             display: 'flex',
             gap: '32px',

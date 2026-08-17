@@ -25,7 +25,7 @@ import {
 export const dynamic = 'force-dynamic';
 
 export default function HomePage() {
-  const { activeCategory, watchHistory, isLoggedIn } = useUser();
+  const { activeCategory, watchHistory, isLoggedIn, userProfile } = useUser();
   const [currentPage, setCurrentPage] = useState(1);
   const [popularMovies, setPopularMovies] = useState<Movie[]>([]);
   const [carouselMovies, setCarouselMovies] = useState<Movie[]>([]);
@@ -33,8 +33,21 @@ export default function HomePage() {
   const [totalItems, setTotalItems] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [isCarouselLoading, setIsCarouselLoading] = useState(true);
+  const [isMounted, setIsMounted] = useState(false);
   const popularSectionRef = useRef<HTMLDivElement>(null);
   const historyScrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setIsMounted(true);
+    if (typeof window !== 'undefined') {
+      if ('scrollRestoration' in window.history) {
+        window.history.scrollRestoration = 'manual';
+      }
+      if (window.scrollY < 120) {
+        window.scrollTo(0, 0);
+      }
+    }
+  }, []);
 
   // 1. Reset về trang 1 khi chuyển đổi Thể loại (Tất cả / HH3D / Anime)
   useEffect(() => {
@@ -118,8 +131,8 @@ export default function HomePage() {
 
       <div className="container home-main-container" style={{ marginTop: '24px' }}>
         
-        {/* ================= KHỐI HOAN NGHÊNH ĐẠO HỮU ================= */}
-        {!isLoggedIn && (
+        {/* ================= KHỐI HOAN NGHÊNH ================= */}
+        {isMounted && (
           <section style={{ marginBottom: '28px', width: '100%' }}>
             <div style={{
               display: 'flex',
@@ -158,38 +171,60 @@ export default function HomePage() {
 
               {/* Nội dung chào */}
               <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{
-                  fontSize: 'clamp(13px, 3vw, 15px)',
-                  fontWeight: 800,
-                  color: '#f59e0b',
-                  marginBottom: '4px',
-                  fontFamily: 'var(--font-display)',
-                  letterSpacing: '0.2px',
-                }}>
-                  Chào Mừng Bạn Đến Với Filmove!
-                </p>
-                <p style={{
-                  fontSize: 'clamp(11px, 2.5vw, 13px)',
-                  color: '#94a3b8',
-                  lineHeight: 1.5,
-                }}>
-                  {' '}
-                  <Link href="/auth/login" style={{ color: '#34d399', fontWeight: 700, textDecoration: 'none' }}>
-                    Đăng Nhập
-                  </Link>
-                  {' '}để lưu phim yêu thích, theo dõi lịch sử xem và trải nghiệm đầy đủ tính năng.
-                  {' '}Chưa có tài khoản?{' '}
-                  <Link href="/auth/register" style={{ color: '#f59e0b', fontWeight: 700, textDecoration: 'none' }}>
-                    Đăng Ký Miễn Phí
-                  </Link>
-                </p>
+                {isLoggedIn ? (
+                  <>
+                    <p style={{
+                      fontSize: 'clamp(13px, 3vw, 15px)',
+                      fontWeight: 800,
+                      color: '#f59e0b',
+                      marginBottom: '4px',
+                      fontFamily: 'var(--font-display)',
+                      letterSpacing: '0.2px',
+                    }}>
+                      Chào Mừng Trở Lại, {userProfile.nickname || userProfile.username || 'Đạo Hữu'}!
+                    </p>
+                    <p style={{
+                      fontSize: 'clamp(11px, 2.5vw, 13px)',
+                      color: '#94a3b8',
+                      lineHeight: 1.5,
+                    }}>
+                      Chúc bạn có những giây phút xem phim thư giãn và vui vẻ! Đừng quên điểm danh nhận Tu Vi EXP mỗi ngày nhé.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p style={{
+                      fontSize: 'clamp(13px, 3vw, 15px)',
+                      fontWeight: 800,
+                      color: '#f59e0b',
+                      marginBottom: '4px',
+                      fontFamily: 'var(--font-display)',
+                      letterSpacing: '0.2px',
+                    }}>
+                      Chào Mừng Bạn Đến Với Filmove!
+                    </p>
+                    <p style={{
+                      fontSize: 'clamp(11px, 2.5vw, 13px)',
+                      color: '#94a3b8',
+                      lineHeight: 1.5,
+                    }}>
+                      <Link href="/auth/login" style={{ color: '#34d399', fontWeight: 700, textDecoration: 'none' }}>
+                        Đăng Nhập
+                      </Link>
+                      {' '}để lưu phim yêu thích, theo dõi lịch sử xem và trải nghiệm đầy đủ tính năng. Chưa có tài khoản?{' '}
+                      <Link href="/auth/register" style={{ color: '#f59e0b', fontWeight: 700, textDecoration: 'none' }}>
+                        Đăng Ký Miễn Phí
+                      </Link>
+                    </p>
+                  </>
+                )}
               </div>
             </div>
           </section>
         )}
 
         {/* ================= KHỐI TIẾP TỤC XEM (HIỂN THỊ KHI CÓ LỊCH SỬ XEM DÙ ĐÃ HOẶC CHƯA ĐĂNG NHẬP) ================= */}
-        {watchHistory.length > 0 && (
+        {isMounted && watchHistory.length > 0 && (
           <section style={{ marginBottom: '44px', width: '100%' }}>
             <div style={{
               display: 'flex',
