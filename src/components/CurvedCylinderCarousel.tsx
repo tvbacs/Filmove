@@ -567,7 +567,7 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
                       backgroundSize: 'cover',
                       backgroundPosition: 'center',
                       transition: 'all 0.3s cubic-bezier(0.2, 0.9, 0.3, 1)',
-                      transform: isActive ? 'scale(1.07) translateY(-6px)' : 'scale(1)',
+                      transform: isActive ? 'scale(1.04) translateY(-3px)' : 'scale(1)',
                       transformOrigin: 'center center',
                       border: isActive 
                         ? '2px solid #f59e0b' 
@@ -692,8 +692,8 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
             alignItems: 'center',
             gap: '8px',
             width: '100%',
-            marginTop: '14px',
-            marginBottom: '4px',
+            marginTop: '8px',
+            marginBottom: '0px',
           }}>
             {effectiveMovies.map((_, i) => (
               <button

@@ -116,7 +116,7 @@ export default function HomePage() {
         isLoading={isCarouselLoading && carouselMovies.length === 0}
       />
 
-      <div className="container" style={{ marginTop: '32px' }}>
+      <div className="container home-main-container" style={{ marginTop: '24px' }}>
         
         {/* ================= KHỐI HOAN NGHÊNH ĐẠO HỮU ================= */}
         {!isLoggedIn && (

@@ -900,16 +900,20 @@ input, textarea, select {
   }
   .carousel-scroll-track {
     gap: 10px !important;
-    padding-left: 14px !important;
-    padding-right: 14px !important;
-    padding-top: 10px !important;
-    padding-bottom: 16px !important;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+    padding-top: 14px !important;
+    padding-bottom: 14px !important;
   }
 
   .carousel-card-item {
     flex: 0 0 135px !important;
     height: 195px !important;
     border-radius: 10px !important;
+  }
+
+  .carousel-card-item.active-card {
+    transform: scale(1.02) translateY(-2px) !important;
   }
 
   .carousel-card-rank-number {
@@ -923,7 +927,13 @@ input, textarea, select {
   }
 
   .carousel-hero-root {
-    min-height: 600px !important;
+    min-height: auto !important;
+    padding-top: 74px !important;
+    padding-bottom: 6px !important;
+  }
+
+  .home-main-container {
+    margin-top: 12px !important;
   }
 
   /* Continue Watching (History) Scroll Card Responsive */
