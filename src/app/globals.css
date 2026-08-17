@@ -1032,8 +1032,8 @@ input, textarea, select {
   /* Movie Detail Hero: Hiển thị card poster căn giữa, thu nhỏ kích thước trên mobile */
   .movie-detail-hero-section {
     min-height: auto !important;
-    padding-top: 84px !important;
-    padding-bottom: 28px !important;
+    padding-top: 72px !important;
+    padding-bottom: 20px !important;
     background-size: cover !important;
     background-position: center top !important;
   }
