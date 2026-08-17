@@ -260,8 +260,9 @@ export default function HomePage() {
                 const secs = item.currentTimeSeconds % 60;
 
                 return (
-                  <div
+                  <Link
                     key={`${item.movieId}-${item.episodeNumber}`}
+                    href={`/watch/${item.movieSlug}/tap-${item.episodeNumber}`}
                     className="history-scroll-card"
                     style={{
                       flexShrink: 0,
@@ -276,6 +277,8 @@ export default function HomePage() {
                       boxShadow: '0 8px 24px rgba(0, 0, 0, 0.7)',
                       transition: 'transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease',
                       boxSizing: 'border-box',
+                      textDecoration: 'none',
+                      cursor: 'pointer',
                     }}
                     onMouseEnter={(e) => {
                       e.currentTarget.style.transform = 'translateY(-4px)';
@@ -312,8 +315,7 @@ export default function HomePage() {
                           transition: 'transform 0.3s ease',
                         }}
                       />
-                      <Link
-                        href={`/watch/${item.movieSlug}/tap-${item.episodeNumber}`}
+                      <div
                         style={{
                           position: 'absolute',
                           inset: 0,
@@ -321,7 +323,6 @@ export default function HomePage() {
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          transition: 'background 0.2s',
                         }}
                       >
                         <div
@@ -335,18 +336,16 @@ export default function HomePage() {
                             alignItems: 'center',
                             justifyContent: 'center',
                             boxShadow: '0 0 14px rgba(245, 158, 11, 0.8), 0 2px 8px rgba(0,0,0,0.8)',
-                            transition: 'transform 0.2s ease',
                           }}
                         >
                           <Play size={12} fill="#000" color="#000" style={{ marginLeft: '1px' }} />
                         </div>
-                      </Link>
+                      </div>
                     </div>
 
                     {/* Movie Info & Progress (Gọn gàng, thông tin gắn kết sát nhau) */}
                     <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-                      <Link
-                        href={`/watch/${item.movieSlug}/tap-${item.episodeNumber}`}
+                      <h4
                         className="history-scroll-title"
                         style={{
                           fontSize: '13.5px',
@@ -358,15 +357,12 @@ export default function HomePage() {
                           whiteSpace: 'nowrap',
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
-                          textDecoration: 'none',
-                          transition: 'color 0.2s',
+                          margin: 0,
                         }}
                         title={item.movieTitle}
-                        onMouseEnter={(e) => (e.currentTarget.style.color = '#f59e0b')}
-                        onMouseLeave={(e) => (e.currentTarget.style.color = '#ffffff')}
                       >
                         {item.movieTitle}
-                      </Link>
+                      </h4>
 
                       <div
                         className="history-scroll-meta"
@@ -375,6 +371,7 @@ export default function HomePage() {
                           alignItems: 'center',
                           justifyContent: 'space-between',
                           fontSize: '11px',
+                          marginTop: '4px',
                           marginBottom: '5px',
                           gap: '6px',
                         }}
@@ -417,7 +414,7 @@ export default function HomePage() {
                         }} />
                       </div>
 
-                      {/* Bottom Row: Đã xem % & Nút Xem Tiếp */}
+                      {/* Bottom Row: Đã xem % (Bỏ nút Xem tiếp thừa thãi, nhấn thẳng vào card) */}
                       <div
                         className="history-scroll-action"
                         style={{
@@ -431,37 +428,9 @@ export default function HomePage() {
                         <span style={{ fontSize: '11px', color: '#94a3b8', fontWeight: 600 }}>
                           Đã xem {percent}%
                         </span>
-                        <Link
-                          href={`/watch/${item.movieSlug}/tap-${item.episodeNumber}`}
-                          style={{
-                            fontSize: '10.5px',
-                            fontWeight: 800,
-                            color: '#f59e0b',
-                            background: 'rgba(245, 158, 11, 0.14)',
-                            padding: '2px 8px',
-                            borderRadius: '999px',
-                            textDecoration: 'none',
-                            whiteSpace: 'nowrap',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '3px',
-                            transition: 'all 0.2s',
-                          }}
-                          onMouseEnter={(e) => {
-                            e.currentTarget.style.background = '#f59e0b';
-                            e.currentTarget.style.color = '#000000';
-                          }}
-                          onMouseLeave={(e) => {
-                            e.currentTarget.style.background = 'rgba(245, 158, 11, 0.14)';
-                            e.currentTarget.style.color = '#f59e0b';
-                          }}
-                        >
-                          <Play size={9} fill="currentColor" />
-                          <span>Xem tiếp</span>
-                        </Link>
                       </div>
                     </div>
-                  </div>
+                  </Link>
                 );
               })}
             </div>

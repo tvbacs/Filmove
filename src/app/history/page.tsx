@@ -2,12 +2,14 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useUser } from '@/context/UserContext';
 import { History, Play, Trash2, ArrowRight, CheckSquare, Square, Check, X } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 
 export default function HistoryPage() {
+  const router = useRouter();
   const { watchHistory, removeHistoryItem, removeMultipleHistoryItems, clearAllHistory } = useUser();
   const [isSelectMode, setIsSelectMode] = useState(false);
   const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
@@ -243,20 +245,36 @@ export default function HistoryPage() {
               <div
                 key={itemKey}
                 onClick={() => {
-                  if (isSelectMode) toggleSelectItem(itemKey);
+                  if (isSelectMode) {
+                    toggleSelectItem(itemKey);
+                  } else {
+                    router.push(`/watch/${item.movieSlug}/tap-${item.episodeNumber}`);
+                  }
                 }}
                 style={{
                   display: 'flex',
                   gap: '14px',
                   padding: '14px',
                   borderRadius: 'var(--radius-lg)',
-                  background: isSelected ? 'rgba(245, 158, 11, 0.12)' : 'rgba(255, 255, 255, 0.05)',
+                  background: isSelected ? 'rgba(245, 158, 11, 0.12)' : '#161616',
                   border: 'none',
                   boxShadow: '0 4px 16px rgba(0,0,0,0.4)',
                   alignItems: 'center',
                   position: 'relative',
-                  cursor: isSelectMode ? 'pointer' : 'default',
+                  cursor: 'pointer',
                   transition: 'all 0.2s',
+                }}
+                onMouseEnter={(e) => {
+                  if (!isSelectMode) {
+                    e.currentTarget.style.transform = 'translateY(-3px)';
+                    e.currentTarget.style.boxShadow = '0 12px 30px rgba(0,0,0,0.8), 0 0 16px rgba(245, 158, 11, 0.15)';
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (!isSelectMode) {
+                    e.currentTarget.style.transform = 'translateY(0)';
+                    e.currentTarget.style.boxShadow = '0 4px 16px rgba(0,0,0,0.4)';
+                  }
                 }}
               >
                 {/* Selection Checkbox (khi ở chế độ chọn nhiều) */}
@@ -290,12 +308,11 @@ export default function HistoryPage() {
                   overflow: 'hidden',
                 }}>
                   {!isSelectMode && (
-                    <Link
-                      href={`/watch/${item.movieSlug}/tap-${item.episodeNumber}`}
+                    <div
                       style={{
                         position: 'absolute',
                         inset: 0,
-                        background: 'rgba(0,0,0,0.45)',
+                        background: 'rgba(0,0,0,0.35)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -303,8 +320,19 @@ export default function HistoryPage() {
                         transition: 'background 0.2s',
                       }}
                     >
-                      <Play size={20} fill="#fff" color="#fff" />
-                    </Link>
+                      <div style={{
+                        width: '32px',
+                        height: '32px',
+                        borderRadius: '50%',
+                        background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        boxShadow: '0 0 12px rgba(245, 158, 11, 0.7)',
+                      }}>
+                        <Play size={14} fill="#000" color="#000" style={{ marginLeft: '1px' }} />
+                      </div>
+                    </div>
                   )}
                 </div>
 
@@ -358,35 +386,19 @@ export default function HistoryPage() {
                     )}
                   </div>
 
-                  <div style={{ fontSize: '12px', color: '#06b6d4', fontWeight: 700, marginBottom: '6px' }}>
+                  <div style={{ fontSize: '12px', color: '#f59e0b', fontWeight: 700, marginBottom: '6px' }}>
                     Tập {item.episodeNumber} • Đã xem {Math.floor(item.currentTimeSeconds / 60)} phút
                   </div>
 
                   {/* Progress Bar */}
-                  <div style={{ width: '100%', height: '5px', background: 'rgba(255,255,255,0.1)', borderRadius: '3px', overflow: 'hidden', marginBottom: '10px' }}>
+                  <div style={{ width: '100%', height: '5px', background: 'rgba(255,255,255,0.08)', borderRadius: '3px', overflow: 'hidden' }}>
                     <div style={{
                       width: `${Math.min(100, Math.round((item.currentTimeSeconds / (item.durationSeconds || 1)) * 100))}%`,
                       height: '100%',
-                      background: 'linear-gradient(to right, #06b6d4, #3b82f6)',
+                      background: 'linear-gradient(to right, #f59e0b, #fbbf24)',
+                      boxShadow: '0 0 8px rgba(245, 158, 11, 0.6)',
                     }} />
                   </div>
-
-                  {!isSelectMode && (
-                    <Link
-                      href={`/watch/${item.movieSlug}/tap-${item.episodeNumber}`}
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '4px',
-                        fontSize: '12px',
-                        fontWeight: 800,
-                        color: '#38bdf8',
-                        textDecoration: 'none',
-                      }}
-                    >
-                      Xem Tiếp <ArrowRight size={12} />
-                    </Link>
-                  )}
                 </div>
               </div>
             );
