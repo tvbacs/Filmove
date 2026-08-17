@@ -240,7 +240,7 @@ export const NewEpisodeNotification: React.FC = () => {
           <span>Xem Ngay</span>
         </button>
 
-        {/* Nút Đóng */}
+        {/* Nút Đóng (Không bị méo trên mobile) */}
         <button
           onClick={handleDismiss}
           style={{
@@ -250,6 +250,14 @@ export const NewEpisodeNotification: React.FC = () => {
             borderRadius: '50%',
             width: '26px',
             height: '26px',
+            minWidth: '26px',
+            minHeight: '26px',
+            maxWidth: '26px',
+            maxHeight: '26px',
+            aspectRatio: '1 / 1',
+            padding: 0,
+            boxSizing: 'border-box',
+            flexShrink: 0,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -266,7 +274,7 @@ export const NewEpisodeNotification: React.FC = () => {
           }}
           title="Đóng thông báo"
         >
-          <X size={14} />
+          <X size={14} style={{ flexShrink: 0 }} />
         </button>
       </div>
     </div>

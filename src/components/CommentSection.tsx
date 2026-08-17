@@ -85,12 +85,15 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
   return (
     <div 
       ref={commentSectionRef}
+      className="comment-section-card"
       style={{
-        background: '#121212',
+        background: '#161616',
         border: 'none',
         borderRadius: 'var(--radius-lg)',
-        padding: '24px',
-        boxShadow: '0 8px 24px rgba(0,0,0,0.5)',
+        padding: '22px 24px',
+        boxShadow: '0 8px 24px rgba(0, 0, 0, 0.5)',
+        display: 'flex',
+        flexDirection: 'column',
       }}
     >
       {/* Header với Bộ Lọc & EXP Badge */}
@@ -171,7 +174,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
           borderRadius: '999px',
           border: 'none',
         }}>
-          <span>+15 Tu Vi EXP / Bình luận</span>
+          <span>+15 EXP / Bình luận</span>
         </div>
       </div>
 
@@ -205,10 +208,10 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
             </div>
             <div>
               <h4 style={{ fontSize: '14px', fontWeight: 800, color: '#fff', marginBottom: '2px' }}>
-                Đăng nhập để đàm đạo tu tiên
+                Đăng nhập để tham gia bình luận
               </h4>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                Bình luận cùng các đạo hữu khác và nhận ngay +15 Tu Vi EXP
+                Bình luận chia sẻ cảm nghĩ về tập phim và nhận ngay +15 EXP!
               </p>
             </div>
           </div>
@@ -273,7 +276,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
               </div>
 
               <textarea
-                placeholder="Để lại lời đàm đạo tu tiên, bàn luận tập phim (+15 Tu Vi EXP)..."
+                placeholder="Viết bình luận, chia sẻ cảm nhận về tập phim (+15 EXP)..."
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
                 rows={2}
@@ -319,15 +322,21 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
       )}
 
       {/* Comments List (6 bình luận / trang) */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '14px',
+        flex: 1,
+        justifyContent: commentList.length === 0 ? 'center' : 'flex-start',
+      }}>
         {commentList.length === 0 ? (
           <div style={{
             textAlign: 'center',
-            padding: '36px 20px',
+            padding: '28px 20px',
             color: 'var(--text-muted)',
             fontSize: '13px',
           }}>
-            Chưa có đạo hữu nào đàm luận tập này. Hãy là người đầu tiên khai mở đạo tịch!
+            Chưa có bình luận nào cho tập này. Hãy là người đầu tiên chia sẻ cảm nghĩ nhé!
           </div>
         ) : (
           displayedComments.map((c) => {

@@ -128,20 +128,23 @@ export const Header: React.FC = () => {
 
   return (
     <>
-      <header style={{
-      position: 'fixed',
-      top: 0,
-      left: 0,
-      right: 0,
-      width: '100%',
-      zIndex: isMobileMenuOpen ? 999999 : 1000,
-      backgroundColor: shouldHaveBackground ? 'rgba(8, 11, 18, 0.94)' : 'transparent',
-      backdropFilter: shouldHaveBackground ? 'blur(16px)' : 'none',
-      WebkitBackdropFilter: shouldHaveBackground ? 'blur(16px)' : 'none',
-      borderBottom: shouldHaveBackground ? '1px solid rgba(255, 255, 255, 0.08)' : 'none',
-      boxShadow: shouldHaveBackground ? '0 4px 20px rgba(0, 0, 0, 0.6)' : 'none',
-      transition: 'background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), backdrop-filter 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease',
-    }}>
+      <header
+        suppressHydrationWarning
+        style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          width: '100%',
+          zIndex: isMobileMenuOpen ? 999999 : 1000,
+          backgroundColor: isScrolled ? 'rgba(8, 10, 15, 0.92)' : 'transparent',
+          backdropFilter: isScrolled ? 'blur(16px)' : 'none',
+          WebkitBackdropFilter: isScrolled ? 'blur(16px)' : 'none',
+          borderBottom: 'none',
+          boxShadow: isScrolled ? '0 8px 30px rgba(0, 0, 0, 0.65)' : 'none',
+          transition: 'background-color 0.3s ease, backdrop-filter 0.3s ease, -webkit-backdrop-filter 0.3s ease, box-shadow 0.3s ease',
+        }}
+      >
       <div className="container" style={{
         display: 'flex',
         alignItems: 'center',

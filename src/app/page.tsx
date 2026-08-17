@@ -118,8 +118,8 @@ export default function HomePage() {
 
       <div className="container" style={{ marginTop: '32px' }}>
         
-        {/* ================= KHỐI TIẾP TỤC XEM (CHỈ HIỆN KHI ĐÃ ĐĂNG NHẬP) ================= */}
-        {isLoggedIn && watchHistory.length > 0 && (
+        {/* ================= KHỐI TIẾP TỤC XEM (HIỂN THỊ KHI CÓ LỊCH SỬ XEM DÙ ĐÃ HOẶC CHƯA ĐĂNG NHẬP) ================= */}
+        {watchHistory.length > 0 && (
           <section style={{ marginBottom: '44px', width: '100%' }}>
             <div style={{
               display: 'flex',
@@ -246,10 +246,10 @@ export default function HomePage() {
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: '12px',
+                gap: '16px',
                 overflowX: 'auto',
-                paddingTop: '2px',
-                paddingBottom: '10px',
+                paddingTop: '6px',
+                paddingBottom: '14px',
                 scrollbarWidth: 'none',
               }}
             >
@@ -257,35 +257,50 @@ export default function HomePage() {
                 const percent = Math.min(100, Math.round((item.currentTimeSeconds / (item.durationSeconds || 1)) * 100));
                 const currentMinutes = Math.floor(item.currentTimeSeconds / 60);
                 const totalMinutes = Math.floor((item.durationSeconds || 0) / 60);
+                const secs = item.currentTimeSeconds % 60;
 
                 return (
                   <div
                     key={`${item.movieId}-${item.episodeNumber}`}
+                    className="history-scroll-card"
                     style={{
                       flexShrink: 0,
-                      width: '250px',
-                      background: '#121212',
+                      width: '300px',
+                      background: 'linear-gradient(135deg, rgba(22, 22, 28, 0.95), rgba(12, 12, 16, 0.98))',
                       border: 'none',
-                      borderRadius: '10px',
-                      padding: '8px 10px',
+                      borderRadius: '12px',
+                      padding: '10px 12px',
                       display: 'flex',
-                      gap: '10px',
+                      gap: '12px',
                       alignItems: 'center',
-                      boxShadow: '0 4px 14px rgba(0,0,0,0.5)',
-                      transition: 'all 0.2s',
+                      boxShadow: '0 8px 24px rgba(0, 0, 0, 0.7)',
+                      transition: 'transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease',
+                      boxSizing: 'border-box',
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.transform = 'translateY(-4px)';
+                      e.currentTarget.style.boxShadow = '0 16px 36px rgba(0, 0, 0, 0.95), 0 0 20px rgba(245, 158, 11, 0.18)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.transform = 'translateY(0)';
+                      e.currentTarget.style.boxShadow = '0 8px 24px rgba(0, 0, 0, 0.7)';
                     }}
                   >
-                    {/* Thumbnail Poster */}
-                    <div style={{
-                      width: '56px',
-                      height: '76px',
-                      borderRadius: '6px',
-                      flexShrink: 0,
-                      position: 'relative',
-                      overflow: 'hidden',
-                      border: 'none',
-                      background: '#1e1e1e',
-                    }}>
+                    {/* Thumbnail Poster Nhỏ Gọn & Sắc Nét */}
+                    <div
+                      className="history-scroll-thumb"
+                      style={{
+                        width: '64px',
+                        height: '88px',
+                        borderRadius: '8px',
+                        flexShrink: 0,
+                        position: 'relative',
+                        overflow: 'hidden',
+                        border: 'none',
+                        backgroundColor: '#181818',
+                        boxShadow: '0 4px 14px rgba(0, 0, 0, 0.6)',
+                      }}
+                    >
                       <img
                         src={item.posterUrl}
                         alt={item.movieTitle}
@@ -294,6 +309,7 @@ export default function HomePage() {
                           height: '100%',
                           objectFit: 'cover',
                           display: 'block',
+                          transition: 'transform 0.3s ease',
                         }}
                       />
                       <Link
@@ -301,104 +317,147 @@ export default function HomePage() {
                         style={{
                           position: 'absolute',
                           inset: 0,
-                          background: 'rgba(0,0,0,0.35)',
+                          background: 'linear-gradient(to top, rgba(0,0,0,0.65) 0%, rgba(0,0,0,0.2) 60%, transparent 100%)',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
                           transition: 'background 0.2s',
                         }}
                       >
-                        <div style={{
-                          width: '24px',
-                          height: '24px',
-                          borderRadius: '50%',
-                          background: 'linear-gradient(135deg, #f59e0b, #d97706)',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          boxShadow: '0 0 8px rgba(245, 158, 11, 0.6)',
-                        }}>
-                          <Play size={11} fill="#000" color="#000" style={{ marginLeft: '1px' }} />
+                        <div
+                          className="history-scroll-play-btn"
+                          style={{
+                            width: '28px',
+                            height: '28px',
+                            borderRadius: '50%',
+                            background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            boxShadow: '0 0 14px rgba(245, 158, 11, 0.8), 0 2px 8px rgba(0,0,0,0.8)',
+                            transition: 'transform 0.2s ease',
+                          }}
+                        >
+                          <Play size={12} fill="#000" color="#000" style={{ marginLeft: '1px' }} />
                         </div>
                       </Link>
                     </div>
 
-                    {/* Movie Info & Progress */}
+                    {/* Movie Info & Progress (Gọn gàng, thông tin gắn kết sát nhau) */}
                     <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
                       <Link
                         href={`/watch/${item.movieSlug}/tap-${item.episodeNumber}`}
+                        className="history-scroll-title"
                         style={{
-                          fontSize: '13px',
+                          fontSize: '13.5px',
                           fontWeight: 800,
-                          color: '#fff',
-                          lineHeight: 1.3,
+                          color: '#ffffff',
+                          lineHeight: 1.25,
                           marginBottom: '4px',
                           display: 'block',
                           whiteSpace: 'nowrap',
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
                           textDecoration: 'none',
+                          transition: 'color 0.2s',
                         }}
                         title={item.movieTitle}
+                        onMouseEnter={(e) => (e.currentTarget.style.color = '#f59e0b')}
+                        onMouseLeave={(e) => (e.currentTarget.style.color = '#ffffff')}
                       >
                         {item.movieTitle}
                       </Link>
 
-                      <div style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        fontSize: '11px',
-                        marginBottom: '4px',
-                      }}>
-                        <span style={{ color: '#f59e0b', fontWeight: 800 }}>
+                      <div
+                        className="history-scroll-meta"
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          fontSize: '11px',
+                          marginBottom: '5px',
+                          gap: '6px',
+                        }}
+                      >
+                        <span style={{
+                          background: 'rgba(245, 158, 11, 0.16)',
+                          color: '#f59e0b',
+                          padding: '1px 6px',
+                          borderRadius: '4px',
+                          fontWeight: 800,
+                          fontSize: '10.5px',
+                          lineHeight: 1.2,
+                        }}>
                           Tập {item.episodeNumber}
                         </span>
-                        <span style={{ color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '2px', fontSize: '10px' }}>
-                          <Clock size={10} />
-                          {currentMinutes}:{item.currentTimeSeconds % 60 < 10 ? '0' : ''}{item.currentTimeSeconds % 60}/{totalMinutes}p
+                        <span style={{ color: '#94a3b8', display: 'flex', alignItems: 'center', gap: '3px', fontSize: '10.5px', fontWeight: 600 }}>
+                          <Clock size={10} color="#64748b" />
+                          {currentMinutes}:{secs < 10 ? '0' : ''}{secs} / {totalMinutes}p
                         </span>
                       </div>
 
-                      {/* Golden Progress Bar */}
-                      <div style={{
-                        width: '100%',
-                        height: '4px',
-                        background: 'rgba(255,255,255,0.1)',
-                        borderRadius: '2px',
-                        overflow: 'hidden',
-                        marginBottom: '4px',
-                      }}>
+                      {/* Glowing Golden Progress Bar */}
+                      <div
+                        className="history-scroll-bar"
+                        style={{
+                          width: '100%',
+                          height: '4px',
+                          background: 'rgba(255, 255, 255, 0.08)',
+                          borderRadius: '999px',
+                          overflow: 'hidden',
+                          marginBottom: '6px',
+                        }}
+                      >
                         <div style={{
                           width: `${percent}%`,
                           height: '100%',
                           background: 'linear-gradient(90deg, #f59e0b, #fbbf24)',
-                          boxShadow: '0 0 6px rgba(245, 158, 11, 0.6)',
+                          boxShadow: '0 0 8px rgba(245, 158, 11, 0.7)',
+                          borderRadius: '999px',
                         }} />
                       </div>
 
-                      {/* Bottom Row: Đã xem % & Xem tiếp trên cùng 1 hàng */}
-                      <div style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        width: '100%',
-                        lineHeight: 1,
-                      }}>
-                        <span style={{ fontSize: '11px', color: '#94a3b8', whiteSpace: 'nowrap' }}>
+                      {/* Bottom Row: Đã xem % & Nút Xem Tiếp */}
+                      <div
+                        className="history-scroll-action"
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          width: '100%',
+                          lineHeight: 1,
+                        }}
+                      >
+                        <span style={{ fontSize: '11px', color: '#94a3b8', fontWeight: 600 }}>
                           Đã xem {percent}%
                         </span>
                         <Link
                           href={`/watch/${item.movieSlug}/tap-${item.episodeNumber}`}
                           style={{
-                            fontSize: '11px',
-                            fontWeight: 700,
+                            fontSize: '10.5px',
+                            fontWeight: 800,
                             color: '#f59e0b',
+                            background: 'rgba(245, 158, 11, 0.14)',
+                            padding: '2px 8px',
+                            borderRadius: '999px',
                             textDecoration: 'none',
                             whiteSpace: 'nowrap',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '3px',
+                            transition: 'all 0.2s',
+                          }}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.background = '#f59e0b';
+                            e.currentTarget.style.color = '#000000';
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.background = 'rgba(245, 158, 11, 0.14)';
+                            e.currentTarget.style.color = '#f59e0b';
                           }}
                         >
-                          Xem tiếp
+                          <Play size={9} fill="currentColor" />
+                          <span>Xem tiếp</span>
                         </Link>
                       </div>
                     </div>

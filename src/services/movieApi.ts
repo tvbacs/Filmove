@@ -321,7 +321,7 @@ const SLUG_ALIASES: Record<string, string> = {
  */
 export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> {
   const targetSlug = SLUG_ALIASES[slug] || slug;
-  const cacheKey = `movie_detail:${targetSlug}`;
+  const cacheKey = `movie_detail_v3:${targetSlug}`;
 
   return cacheOrFetch(cacheKey, async () => {
     const localMovie = getMovieBySlug(targetSlug) || getMovieBySlug(slug);
@@ -481,8 +481,8 @@ export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> 
               durationSeconds: 1380,
               thumbnailUrl: formatImageUrl(movieData.poster_url || movieData.thumb_url),
               sources: sourcesList,
-              skipIntroSeconds: 85,
-              skipOutroSeconds: 90,
+              skipIntroSeconds: (ep as any).skip_intro ? Number((ep as any).skip_intro) : ((ep as any).skipIntroSeconds ? Number((ep as any).skipIntroSeconds) : undefined),
+              skipOutroSeconds: (ep as any).skip_outro ? Number((ep as any).skip_outro) : ((ep as any).skipOutroSeconds ? Number((ep as any).skipOutroSeconds) : undefined),
               hasThuyetMinh: isThuyetMinh,
               hasVietsub: !isThuyetMinh && !isLongTieng,
               hasLongTieng: isLongTieng,

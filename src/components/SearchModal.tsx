@@ -5,13 +5,14 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useUser } from '@/context/UserContext';
 import { Movie } from '@/types/movie';
-import { Search, X, Star, Play, Flame, Zap, ArrowRight } from 'lucide-react';
+import { Search, X, Star, Play, Flame, Filter, SlidersHorizontal, ArrowRight } from 'lucide-react';
 
 export const SearchModal: React.FC = () => {
   const { isSearchModalOpen, setIsSearchModalOpen } = useUser();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Movie[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
 
@@ -26,13 +27,32 @@ export const SearchModal: React.FC = () => {
   ];
 
   useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  useEffect(() => {
     if (isSearchModalOpen) {
-      setTimeout(() => inputRef.current?.focus(), 50);
+      setTimeout(() => inputRef.current?.focus(), 60);
     } else {
       setQuery('');
       setResults([]);
     }
   }, [isSearchModalOpen]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isSearchModalOpen) {
+        setIsSearchModalOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isSearchModalOpen, setIsSearchModalOpen]);
 
   useEffect(() => {
     if (!query.trim()) {
@@ -59,250 +79,549 @@ export const SearchModal: React.FC = () => {
   if (!isSearchModalOpen) return null;
 
   return (
-    <div
-      onClick={() => setIsSearchModalOpen(false)}
-      className="search-modal-overlay"
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.88)',
-        backdropFilter: 'blur(16px)',
-        zIndex: 99999,
-        display: 'flex',
-        alignItems: 'flex-start',
-        justifyContent: 'center',
-        paddingTop: '80px',
-        paddingLeft: '16px',
-        paddingRight: '16px',
-        paddingBottom: '20px',
-        boxSizing: 'border-box',
-      }}
-    >
+    <>
+      {/* 1. Backdrop Overlay nhẹ (Click outside để đóng) */}
       <div
-        onClick={(e) => e.stopPropagation()}
-        className="search-modal-dialog"
+        onClick={() => setIsSearchModalOpen(false)}
         style={{
-          width: '100%',
-          maxWidth: '640px',
-          background: '#121212',
-          border: 'none',
-          borderRadius: 'var(--radius-xl)',
-          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.95), 0 0 30px rgba(245, 158, 11, 0.15)',
-          overflow: 'hidden',
-          display: 'flex',
-          flexDirection: 'column',
-          maxHeight: 'min(75vh, 560px)',
-          boxSizing: 'border-box',
+          position: 'fixed',
+          inset: 0,
+          backgroundColor: isMobile ? 'rgba(0, 0, 0, 0.7)' : 'rgba(0, 0, 0, 0.45)',
+          backdropFilter: isMobile ? 'blur(6px)' : 'blur(3px)',
+          WebkitBackdropFilter: isMobile ? 'blur(6px)' : 'blur(3px)',
+          zIndex: 9999998,
+          transition: 'opacity 0.2s ease',
         }}
-      >
-        {/* Search Input Bar */}
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '12px',
-          padding: '16px 20px',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-          background: '#181818',
-          flexShrink: 0,
-        }}>
-          <Search size={20} color="#f59e0b" />
-          <input
-            ref={inputRef}
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Tìm kiếm phim, anime, hoạt hình 3D..."
-            style={{
-              flex: 1,
-              background: 'none',
-              border: 'none',
-              outline: 'none',
-              color: '#fff',
-              fontSize: '16px',
-              fontWeight: 500,
-            }}
-          />
-          {query && (
-            <button onClick={() => setQuery('')} style={{ color: 'var(--text-muted)' }}>
-              <X size={18} />
-            </button>
-          )}
-        </div>
+      />
 
-        {/* Hot Keywords Bar (If no query) */}
-        {!query && (
-          <div style={{ padding: '20px', overflowY: 'auto' }}>
+      {/* 2. KHỐI TÌM KIẾM TRÊN MOBILE: DÍNH NGAY DƯỚI HEADER (top: 64px) Chuẩn ảnh mẫu */}
+      {isMobile ? (
+        <div
+          onClick={(e) => e.stopPropagation()}
+          style={{
+            position: 'fixed',
+            top: '64px',
+            left: 0,
+            right: 0,
+            width: '100vw',
+            zIndex: 9999999,
+            background: '#121216',
+            border: 'none',
+            borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+            boxShadow: '0 20px 48px rgba(0, 0, 0, 0.98)',
+            display: 'flex',
+            flexDirection: 'column',
+            animation: 'fadeIn 0.2s ease-out',
+            boxSizing: 'border-box',
+          }}
+        >
+          {/* Thanh Input Hàng Đầu (Icon Lọc + Ô Tìm Kiếm + Nút Đóng) */}
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            padding: '10px 12px',
+            borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
+            boxSizing: 'border-box',
+          }}>
+            {/* Nút Bộ Lọc (Icon Phễu) */}
+            <button
+              onClick={() => {
+                setIsSearchModalOpen(false);
+                router.push('/filter');
+              }}
+              style={{
+                width: '38px',
+                height: '38px',
+                borderRadius: '8px',
+                background: 'rgba(255, 255, 255, 0.1)',
+                border: 'none',
+                color: '#f59e0b',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                flexShrink: 0,
+                transition: 'background 0.2s',
+              }}
+              title="Bộ lọc phim"
+            >
+              <Filter size={18} />
+            </button>
+
+            {/* Ô Nhập Tìm Kiếm (Khung Trắng Tinh / Sáng màu như ảnh mẫu) */}
             <div style={{
-              fontSize: '12px',
-              fontWeight: 700,
-              color: 'var(--text-muted)',
-              textTransform: 'uppercase',
-              marginBottom: '10px',
+              flex: 1,
               display: 'flex',
               alignItems: 'center',
+              background: '#ffffff',
+              borderRadius: '8px',
+              padding: '0 10px',
+              height: '38px',
               gap: '6px',
+              boxSizing: 'border-box',
             }}>
-              <Flame size={14} color="#f59e0b" />
-              Tìm kiếm thịnh hành
-            </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-              {hotKeywords.map((kw) => (
+              <input
+                ref={inputRef}
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Tìm kiếm phim..."
+                style={{
+                  flex: 1,
+                  background: 'none',
+                  border: 'none',
+                  outline: 'none',
+                  color: '#0f172a',
+                  fontSize: '14px',
+                  fontWeight: 600,
+                  width: '100%',
+                }}
+              />
+              {query ? (
                 <button
-                  key={kw}
-                  onClick={() => setQuery(kw)}
+                  onClick={() => setQuery('')}
                   style={{
-                    padding: '7px 14px',
-                    borderRadius: '999px',
-                    background: 'rgba(255, 255, 255, 0.08)',
+                    background: 'none',
                     border: 'none',
-                    color: '#cbd5e1',
-                    fontSize: '12px',
-                    fontWeight: 600,
+                    color: '#64748b',
                     cursor: 'pointer',
-                    transition: 'all 0.2s',
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.color = '#f59e0b';
-                    e.currentTarget.style.background = 'rgba(245, 158, 11, 0.15)';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.color = '#cbd5e1';
-                    e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
+                    padding: '2px',
+                    display: 'flex',
+                    alignItems: 'center',
                   }}
                 >
-                  {kw}
+                  <X size={16} />
                 </button>
-              ))}
+              ) : null}
+              <Search size={17} color="#0f172a" />
             </div>
-          </div>
-        )}
 
-        {/* Results List */}
-        {query && (
-          <div
-            className="search-modal-results"
-            style={{
-              padding: '12px',
-              overflowY: 'auto',
-              flex: 1,
-              minHeight: 0,
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '10px',
-              WebkitOverflowScrolling: 'touch',
-            }}
-          >
-            {isLoading ? (
-              <div style={{ padding: '30px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '14px' }}>
-                Đang tìm kiếm...
-              </div>
-            ) : results.length === 0 ? (
-              <div style={{ padding: '30px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '14px' }}>
-                Không tìm thấy phim phù hợp với từ khóa &ldquo;{query}&rdquo;
+            {/* Nút Đóng [X] */}
+            <button
+              onClick={() => setIsSearchModalOpen(false)}
+              style={{
+                width: '36px',
+                height: '36px',
+                minWidth: '36px',
+                minHeight: '36px',
+                maxWidth: '36px',
+                maxHeight: '36px',
+                aspectRatio: '1 / 1',
+                padding: 0,
+                boxSizing: 'border-box',
+                borderRadius: '50%',
+                background: 'transparent',
+                border: 'none',
+                color: '#94a3b8',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                flexShrink: 0,
+              }}
+            >
+              <X size={20} style={{ flexShrink: 0 }} />
+            </button>
+          </div>
+
+          {/* Nội dung gợi ý từ khóa hoặc Kết quả tìm kiếm dưới Mobile */}
+          <div style={{
+            maxHeight: 'min(70vh, 440px)',
+            overflowY: 'auto',
+            padding: '12px',
+            boxSizing: 'border-box',
+            WebkitOverflowScrolling: 'touch',
+          }}>
+            {!query ? (
+              <div>
+                <div style={{
+                  fontSize: '11px',
+                  fontWeight: 800,
+                  color: '#f59e0b',
+                  textTransform: 'uppercase',
+                  marginBottom: '8px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  letterSpacing: '0.4px',
+                }}>
+                  <Flame size={13} /> Tìm kiếm thịnh hành
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                  {hotKeywords.map((kw) => (
+                    <button
+                      key={kw}
+                      onClick={() => setQuery(kw)}
+                      style={{
+                        padding: '6px 12px',
+                        borderRadius: '999px',
+                        background: 'rgba(255, 255, 255, 0.08)',
+                        border: 'none',
+                        color: '#cbd5e1',
+                        fontSize: '12px',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {kw}
+                    </button>
+                  ))}
+                </div>
               </div>
             ) : (
-              results.map((movie) => (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                {isLoading ? (
+                  <div style={{ padding: '24px', textAlign: 'center', color: '#94a3b8', fontSize: '13px' }}>
+                    Đang tìm kiếm phim...
+                  </div>
+                ) : results.length === 0 ? (
+                  <div style={{ padding: '24px', textAlign: 'center', color: '#94a3b8', fontSize: '13px' }}>
+                    Không tìm thấy phim với từ khóa &ldquo;{query}&rdquo;
+                  </div>
+                ) : (
+                  results.map((movie) => (
+                    <Link
+                      key={movie.id}
+                      href={`/movie/${movie.slug}`}
+                      onClick={() => setIsSearchModalOpen(false)}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '10px',
+                        padding: '8px 10px',
+                        borderRadius: '8px',
+                        background: '#18181c',
+                        border: 'none',
+                        textDecoration: 'none',
+                      }}
+                    >
+                      <div style={{
+                        width: '40px',
+                        height: '54px',
+                        borderRadius: '6px',
+                        backgroundImage: `url(${movie.posterUrl})`,
+                        backgroundSize: 'cover',
+                        backgroundPosition: 'center',
+                        backgroundColor: '#27272a',
+                        flexShrink: 0,
+                      }} />
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '2px' }}>
+                          <span className={movie.category === 'hh3d' ? 'badge-hh3d' : 'badge-anime'} style={{ fontSize: '9px', padding: '1px 5px', fontWeight: 800 }}>
+                            {movie.category === 'hh3d' ? 'HH3D' : 'ANIME'}
+                          </span>
+                          <span style={{ fontSize: '11px', color: '#94a3b8' }}>
+                            {movie.episodes?.length ? `${movie.episodes.length} tập` : 'Đang phát sóng'}
+                          </span>
+                        </div>
+                        <h4 style={{ fontSize: '13px', fontWeight: 800, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', margin: 0 }}>
+                          {movie.title}
+                        </h4>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '3px', color: '#f59e0b', fontSize: '12px', fontWeight: 800, flexShrink: 0 }}>
+                        <Star size={12} fill="#f59e0b" />
+                        <span>{movie.rating ? Number(movie.rating).toFixed(1) : '9.0'}</span>
+                      </div>
+                    </Link>
+                  ))
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      ) : (
+        /* 3. KHỐI TÌM KIẾM TRÊN PC (POPOVER THẢ XUỐNG DƯỚI ICON SEARCH TRÊN HEADER, KHÔNG BORDER, MAX-HEIGHT CỐ ĐỊNH 480PX) */
+        <div
+          onClick={(e) => e.stopPropagation()}
+          style={{
+            position: 'fixed',
+            top: '68px',
+            right: '24px',
+            width: '440px',
+            maxWidth: 'calc(100vw - 32px)',
+            zIndex: 9999999,
+            background: '#141418',
+            border: 'none',
+            borderRadius: '16px',
+            boxShadow: '0 24px 60px rgba(0, 0, 0, 0.98), 0 8px 30px rgba(0, 0, 0, 0.8)',
+            overflow: 'hidden',
+            display: 'flex',
+            flexDirection: 'column',
+            maxHeight: 'min(75vh, 480px)',
+            animation: 'scaleUp 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+            boxSizing: 'border-box',
+            backdropFilter: 'blur(20px)',
+          }}
+        >
+          {/* Header Popover: Search Input */}
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '10px',
+            padding: '14px 18px',
+            borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+            background: '#1a1a20',
+            flexShrink: 0,
+          }}>
+            <Search size={18} color="#f59e0b" />
+            <input
+              ref={inputRef}
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Tìm kiếm phim, anime, hoạt hình 3D..."
+              style={{
+                flex: 1,
+                background: 'none',
+                border: 'none',
+                outline: 'none',
+                color: '#fff',
+                fontSize: '14.5px',
+                fontWeight: 600,
+              }}
+            />
+            {query && (
+              <button
+                onClick={() => setQuery('')}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: '#94a3b8',
+                  cursor: 'pointer',
+                  padding: '2px',
+                  display: 'flex',
+                  alignItems: 'center',
+                }}
+              >
+                <X size={16} />
+              </button>
+            )}
+            <button
+              onClick={() => setIsSearchModalOpen(false)}
+              style={{
+                background: 'rgba(255, 255, 255, 0.08)',
+                border: 'none',
+                borderRadius: '50%',
+                width: '26px',
+                height: '26px',
+                minWidth: '26px',
+                minHeight: '26px',
+                maxWidth: '26px',
+                maxHeight: '26px',
+                aspectRatio: '1 / 1',
+                padding: 0,
+                boxSizing: 'border-box',
+                color: '#94a3b8',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                marginLeft: '4px',
+                flexShrink: 0,
+              }}
+              title="Đóng tìm kiếm (Esc)"
+            >
+              <X size={14} style={{ flexShrink: 0 }} />
+            </button>
+          </div>
+
+          {/* Hot Keywords Bar (Khi chưa nhập gì) */}
+          {!query && (
+            <div style={{ padding: '16px 18px', overflowY: 'auto', maxHeight: '280px' }}>
+              <div style={{
+                fontSize: '11.5px',
+                fontWeight: 800,
+                color: '#f59e0b',
+                textTransform: 'uppercase',
+                marginBottom: '10px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px',
+                letterSpacing: '0.4px',
+              }}>
+                <Flame size={14} /> Tìm kiếm thịnh hành
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                {hotKeywords.map((kw) => (
+                  <button
+                    key={kw}
+                    onClick={() => setQuery(kw)}
+                    style={{
+                      padding: '6px 14px',
+                      borderRadius: '999px',
+                      background: 'rgba(255, 255, 255, 0.08)',
+                      border: 'none',
+                      color: '#cbd5e1',
+                      fontSize: '12px',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      transition: 'all 0.2s',
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.color = '#f59e0b';
+                      e.currentTarget.style.background = 'rgba(245, 158, 11, 0.15)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.color = '#cbd5e1';
+                      e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
+                    }}
+                  >
+                    {kw}
+                  </button>
+                ))}
+              </div>
+
+              {/* Quick Link to Filter */}
+              <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
                 <Link
-                  key={movie.id}
-                  href={`/movie/${movie.slug}`}
+                  href="/filter"
                   onClick={() => setIsSearchModalOpen(false)}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '12px',
-                    padding: '12px 14px',
-                    borderRadius: '12px',
-                    background: '#161616',
-                    border: '1px solid rgba(255, 255, 255, 0.05)',
-                    transition: 'all 0.2s',
-                    flexShrink: 0,
-                    width: '100%',
-                    boxSizing: 'border-box',
+                    justifyContent: 'space-between',
+                    fontSize: '12.5px',
+                    fontWeight: 700,
+                    color: '#38bdf8',
                     textDecoration: 'none',
                   }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.backgroundColor = '#222222';
-                    e.currentTarget.style.borderColor = 'rgba(245, 158, 11, 0.3)';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.backgroundColor = '#161616';
-                    e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.05)';
-                  }}
                 >
-                  {/* Poster thumbnail */}
-                  <div style={{
-                    width: '48px',
-                    height: '64px',
-                    minWidth: '48px',
-                    minHeight: '64px',
-                    maxWidth: '48px',
-                    maxHeight: '64px',
-                    borderRadius: '6px',
-                    backgroundImage: `url(${movie.posterUrl})`,
-                    backgroundColor: '#27272a',
-                    backgroundSize: 'cover',
-                    backgroundPosition: 'center',
-                    flexShrink: 0,
-                  }} />
-
-                  {/* Title and metadata */}
-                  <div style={{
-                    flex: 1,
-                    minWidth: 0,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '4px',
-                  }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                      <span className={movie.category === 'hh3d' ? 'badge-hh3d' : 'badge-anime'} style={{ fontSize: '10px', padding: '2px 6px', fontWeight: 800 }}>
-                        {movie.category === 'hh3d' ? 'HH3D' : 'ANIME'}
-                      </span>
-                    </div>
-
-                    <div style={{
-                      fontSize: '14.5px',
-                      fontWeight: 700,
-                      color: '#ffffff',
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      lineHeight: 1.3,
-                    }}>
-                      {movie.title}
-                    </div>
-
-                    <div style={{
-                      fontSize: '11.5px',
-                      color: '#94a3b8',
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      lineHeight: 1.3,
-                    }}>
-                      {movie.originalTitle || movie.genres.slice(0, 2).join(', ')}
-                    </div>
-                  </div>
-
-                  {/* Rating */}
-                  <div style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                    color: '#f59e0b',
-                    fontSize: '13px',
-                    fontWeight: 800,
-                    flexShrink: 0,
-                    paddingLeft: '6px',
-                  }}>
-                    <Star size={14} fill="#f59e0b" color="#f59e0b" />
-                    <span>{movie.rating ? Number(movie.rating).toFixed(1) : '9.0'}</span>
-                  </div>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <Filter size={13} /> Mở bộ lọc nâng cao (3.500+ Phim)
+                  </span>
+                  <ArrowRight size={13} />
                 </Link>
-              ))
-            )}
-          </div>
-        )}
-      </div>
-    </div>
+              </div>
+            </div>
+          )}
+
+          {/* Results List */}
+          {query && (
+            <div
+              style={{
+                padding: '10px',
+                overflowY: 'auto',
+                flex: 1,
+                maxHeight: '380px',
+                minHeight: 0,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '8px',
+                WebkitOverflowScrolling: 'touch',
+              }}
+            >
+              {isLoading ? (
+                <div style={{ padding: '30px', textAlign: 'center', color: '#94a3b8', fontSize: '13px' }}>
+                  Đang tìm kiếm phim...
+                </div>
+              ) : results.length === 0 ? (
+                <div style={{ padding: '30px', textAlign: 'center', color: '#94a3b8', fontSize: '13px' }}>
+                  Không tìm thấy phim phù hợp với từ khóa &ldquo;{query}&rdquo;
+                </div>
+              ) : (
+                results.map((movie) => (
+                  <Link
+                    key={movie.id}
+                    href={`/movie/${movie.slug}`}
+                    onClick={() => setIsSearchModalOpen(false)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '12px',
+                      padding: '10px 12px',
+                      borderRadius: '10px',
+                      background: '#1a1a20',
+                      border: '1px solid rgba(255, 255, 255, 0.05)',
+                      transition: 'all 0.15s ease',
+                      flexShrink: 0,
+                      width: '100%',
+                      boxSizing: 'border-box',
+                      textDecoration: 'none',
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = '#23232c';
+                      e.currentTarget.style.borderColor = 'rgba(245, 158, 11, 0.35)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = '#1a1a20';
+                      e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.05)';
+                    }}
+                  >
+                    {/* Poster thumbnail */}
+                    <div style={{
+                      width: '42px',
+                      height: '58px',
+                      minWidth: '42px',
+                      minHeight: '58px',
+                      borderRadius: '6px',
+                      backgroundImage: `url(${movie.posterUrl})`,
+                      backgroundColor: '#27272a',
+                      backgroundSize: 'cover',
+                      backgroundPosition: 'center',
+                      flexShrink: 0,
+                    }} />
+
+                    {/* Title & Metadata */}
+                    <div style={{
+                      flex: 1,
+                      minWidth: 0,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '3px',
+                    }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <span className={movie.category === 'hh3d' ? 'badge-hh3d' : 'badge-anime'} style={{ fontSize: '9.5px', padding: '1px 5px', fontWeight: 800 }}>
+                          {movie.category === 'hh3d' ? 'HH3D' : 'ANIME'}
+                        </span>
+                        <span style={{ fontSize: '11px', color: '#94a3b8' }}>
+                          {movie.episodes?.length ? `${movie.episodes.length} tập` : 'Đang phát'}
+                        </span>
+                      </div>
+
+                      <div style={{
+                        fontSize: '13.5px',
+                        fontWeight: 700,
+                        color: '#ffffff',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        lineHeight: 1.3,
+                      }}>
+                        {movie.title}
+                      </div>
+
+                      <div style={{
+                        fontSize: '11px',
+                        color: '#94a3b8',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}>
+                        {movie.originalTitle || movie.genres.slice(0, 2).join(', ')}
+                      </div>
+                    </div>
+
+                    {/* Rating */}
+                    <div style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '3px',
+                      color: '#f59e0b',
+                      fontSize: '12.5px',
+                      fontWeight: 800,
+                      flexShrink: 0,
+                    }}>
+                      <Star size={13} fill="#f59e0b" color="#f59e0b" />
+                      <span>{movie.rating ? Number(movie.rating).toFixed(1) : '9.0'}</span>
+                    </div>
+                  </Link>
+                ))
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </>
   );
 };

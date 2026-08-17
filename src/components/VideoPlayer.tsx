@@ -31,6 +31,7 @@ interface VideoPlayerProps {
   movieSlug?: string;
   movieTitle?: string;
   posterUrl?: string;
+  backdropUrl?: string;
   episode?: Episode;
   sources?: EpisodeSource[];
   episodeTitle?: string;
@@ -46,6 +47,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   movieSlug = '',
   movieTitle = '',
   posterUrl = '',
+  backdropUrl = '',
   episode,
   sources,
   episodeTitle,
@@ -85,6 +87,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     streamUrl: episode?.videoUrl || '',
   });
   const [isPlaying, setIsPlaying] = useState(false);
+  const [hasStartedPlayback, setHasStartedPlayback] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useState(0.8);
@@ -104,6 +107,16 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const [isSettingsMenuOpen, setIsSettingsMenuOpen] = useState(false);
   const settingsMenuRef = useRef<HTMLDivElement>(null);
   const [fitMode, setFitMode] = useState<'contain' | 'cover'>('contain');
+  const [clickFeedback, setClickFeedback] = useState<{ type: 'play' | 'pause'; id: number } | null>(null);
+
+  useEffect(() => {
+    if (clickFeedback) {
+      const timer = setTimeout(() => {
+        setClickFeedback(null);
+      }, 550);
+      return () => clearTimeout(timer);
+    }
+  }, [clickFeedback]);
 
   const handleQualityChange = (levelIndex: number, label: string) => {
     setSelectedQualityIndex(levelIndex);
@@ -214,13 +227,22 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   }, [movieSlug, episode?.episodeNumber]);
 
   // Theo dõi phiên xem phim để lưu và đẩy thông báo Resume Toast khi người dùng thoát ra ngoài
-  const watchSessionRef = useRef({
+  const watchSessionRef = useRef<{
+    movieSlug: string;
+    movieTitle: string;
+    posterUrl: string;
+    episodeNumber: number;
+    currentTime: number;
+    duration: number;
+    skipOutroSeconds?: number;
+  }>({
     movieSlug,
     movieTitle,
     posterUrl,
     episodeNumber: episode?.episodeNumber || 1,
     currentTime: 0,
     duration: 0,
+    skipOutroSeconds: episode?.skipOutroSeconds,
   });
 
   const saveWatchProgressRef = useRef(saveWatchProgress);
@@ -239,14 +261,15 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       episodeNumber: episode?.episodeNumber || 1,
       currentTime,
       duration,
+      skipOutroSeconds: episode?.skipOutroSeconds,
     };
-  }, [movieSlug, movieTitle, posterUrl, episode?.episodeNumber, currentTime, duration]);
+  }, [movieSlug, movieTitle, posterUrl, episode?.episodeNumber, episode?.skipOutroSeconds, currentTime, duration]);
 
   // CHỈ CHẠY 1 LẦN DUY NHẤT KHI COMPONENT THỰC SỰ UNMOUNT (Người dùng thoát trang)
   useEffect(() => {
     return () => {
       const s = watchSessionRef.current;
-      if (s.movieSlug && s.episodeNumber && s.currentTime > 8 && (!s.duration || s.currentTime < s.duration - 15)) {
+      if (s.movieSlug && s.episodeNumber && s.currentTime > 8) {
         const item = {
           movieId: s.movieSlug,
           movieSlug: s.movieSlug,
@@ -255,6 +278,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           episodeNumber: s.episodeNumber,
           currentTimeSeconds: Math.floor(s.currentTime),
           durationSeconds: Math.floor(s.duration),
+          skipOutroSeconds: s.skipOutroSeconds,
           lastWatchedAt: new Date().toISOString(),
         };
         saveWatchProgressRef.current(item);
@@ -497,6 +521,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         episodeNumber: episode.episodeNumber,
         currentTimeSeconds: currentSec,
         durationSeconds: Math.floor(video.duration || episode.durationSeconds || 0),
+        skipOutroSeconds: episode.skipOutroSeconds,
         lastWatchedAt: new Date().toISOString(),
       });
     }
@@ -515,11 +540,20 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     }
   };
 
+  const handleSkipIntro = () => {
+    const video = videoRef.current;
+    if (video && episode?.skipIntroSeconds) {
+      video.currentTime = episode.skipIntroSeconds;
+      showToast(`Đã bỏ qua đoạn mở đầu (+${formatTime(episode.skipIntroSeconds)})`);
+    }
+  };
+
   const togglePlay = () => {
     const video = videoRef.current;
     if (!video) return;
 
     if (video.paused) {
+      setHasStartedPlayback(true);
       video.play().then(() => setIsPlaying(true)).catch(console.error);
     } else {
       video.pause();
@@ -681,8 +715,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     }
   };
 
-  // Xử lý chạm/nhấp vào bất kỳ khoảng trống nào để ẩn/hiện điều khiển
-  const handleContainerTap = (e: React.MouseEvent | React.TouchEvent) => {
+  // Xử lý chạm/nhấp vào bất kỳ khoảng trống nào của video player
+  const handleContainerClick = (e: React.MouseEvent) => {
     const target = e.target as HTMLElement;
     if (
       target.closest('button') ||
@@ -693,16 +727,43 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       return;
     }
 
-    setShowControls((prev) => {
-      const next = !prev;
+    if (isMobile) {
+      // Trên thiết bị cảm ứng: Chạm vào màn hình để ẩn/hiện điều khiển
+      setShowControls((prev) => {
+        const next = !prev;
+        if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
+        if (next && isPlaying) {
+          controlsTimeoutRef.current = setTimeout(() => {
+            if (isPlaying) setShowControls(false);
+          }, 3500);
+        }
+        return next;
+      });
+    } else {
+      // Trên máy tính (PC): Click trực tiếp vào màn hình để Tạm dừng / Tiếp tục phát (Play / Pause)
+      togglePlay();
+      setClickFeedback({ type: isPlaying ? 'pause' : 'play', id: Date.now() });
+      setShowControls(true);
       if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
-      if (next && isPlaying) {
-        controlsTimeoutRef.current = setTimeout(() => {
-          if (isPlaying) setShowControls(false);
-        }, 3500);
-      }
-      return next;
-    });
+      controlsTimeoutRef.current = setTimeout(() => {
+        if (!isPlaying) setShowControls(false);
+      }, 3000);
+    }
+  };
+
+  const handleContainerDoubleClick = (e: React.MouseEvent) => {
+    const target = e.target as HTMLElement;
+    if (
+      target.closest('button') ||
+      target.closest('input') ||
+      target.closest('a') ||
+      target.closest('.settings-popover')
+    ) {
+      return;
+    }
+    if (!isMobile) {
+      toggleFullscreen();
+    }
   };
 
   const handleSpeedChange = (speed: number) => {
@@ -795,11 +856,19 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         {/* Video Element */}
         <video
           ref={videoRef}
-          onClick={handleContainerTap}
+          onPlay={() => {
+            setHasStartedPlayback(true);
+            setIsPlaying(true);
+          }}
+          onPlaying={() => {
+            setHasStartedPlayback(true);
+            setIsPlaying(true);
+            setIsBuffering(false);
+          }}
+          onPause={() => setIsPlaying(false)}
           onTimeUpdate={handleTimeUpdate}
           onLoadedMetadata={handleLoadedMetadata}
           onWaiting={() => setIsBuffering(true)}
-          onPlaying={() => setIsBuffering(false)}
           onCanPlay={() => setIsBuffering(false)}
           onSeeking={() => setIsBuffering(true)}
           onSeeked={() => setIsBuffering(false)}
@@ -814,13 +883,143 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             width: '100%',
             height: '100%',
             objectFit: fitMode,
-            cursor: 'pointer',
             transition: 'object-fit 0.2s ease',
           }}
           playsInline
         />
 
-        {/* Buffering & Loading Spinner (Khi loading làm tối nhẹ nền video để nổi bật vòng xoay đỏ ở giữa) */}
+        {/* Initial Play Overlay (Che toàn bộ màn hình khung xem bằng nút Play lớn & Overlay khi lần đầu bấm vào) */}
+        {!hasStartedPlayback && (
+          <div
+            onClick={(e) => {
+              e.stopPropagation();
+              setHasStartedPlayback(true);
+              const video = videoRef.current;
+              if (video) {
+                video.play().then(() => setIsPlaying(true)).catch(console.error);
+              }
+            }}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              zIndex: 60,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              background: (backdropUrl || episode?.thumbnailUrl || posterUrl)
+                ? `linear-gradient(rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0.85)), url(${backdropUrl || episode?.thumbnailUrl || posterUrl}) center/cover no-repeat`
+                : 'linear-gradient(135deg, rgba(16, 16, 20, 0.95), rgba(8, 8, 10, 0.98))',
+              backdropFilter: 'blur(8px)',
+              userSelect: 'none',
+              padding: '24px',
+              gap: '16px',
+              animation: 'fadeIn 0.25s ease-out',
+            }}
+          >
+            {/* Large Glowing Play Button */}
+            <div
+              style={{
+                width: '76px',
+                height: '76px',
+                borderRadius: '50%',
+                background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxShadow: '0 0 45px rgba(245, 158, 11, 0.65), 0 8px 24px rgba(0, 0, 0, 0.8)',
+                transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
+                transform: 'scale(1)',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'scale(1.12)';
+                e.currentTarget.style.boxShadow = '0 0 60px rgba(245, 158, 11, 0.9), 0 12px 32px rgba(0, 0, 0, 0.9)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'scale(1)';
+                e.currentTarget.style.boxShadow = '0 0 45px rgba(245, 158, 11, 0.65), 0 8px 24px rgba(0, 0, 0, 0.8)';
+              }}
+            >
+              <Play size={34} fill="#000000" color="#000000" style={{ transform: 'translateX(3px)' }} />
+            </div>
+
+            {/* Title & Prompt */}
+            <div style={{ textAlign: 'center', maxWidth: '85%' }}>
+              <h3 style={{
+                fontSize: '17px',
+                fontWeight: 800,
+                color: '#ffffff',
+                marginBottom: '6px',
+                textShadow: '0 2px 10px rgba(0,0,0,0.9)',
+                lineHeight: 1.3,
+              }}>
+                {movieTitle} {episode ? `- Tập ${episode.episodeNumber}` : ''}
+              </h3>
+              <p style={{
+                fontSize: '13px',
+                color: '#cbd5e1',
+                fontWeight: 600,
+                textShadow: '0 2px 8px rgba(0,0,0,0.8)',
+              }}>
+                Nhấn vào màn hình để bắt đầu xem
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* 1. Full-Screen Transparent Click Interceptor Layer (Luôn bắt click 100% thời gian trên PC) */}
+        <div
+          onClick={handleContainerClick}
+          onDoubleClick={handleContainerDoubleClick}
+          style={{
+            position: 'absolute',
+            inset: 0,
+            zIndex: 5,
+            cursor: 'pointer',
+            pointerEvents: 'auto',
+          }}
+        />
+
+        {/* 2. Desktop Click Play/Pause Exact Center Feedback Ripple (Chuẩn tâm 100%) */}
+        {clickFeedback && (
+          <div
+            key={clickFeedback.id}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              zIndex: 25,
+              pointerEvents: 'none',
+            }}
+          >
+            <div
+              style={{
+                width: '78px',
+                height: '78px',
+                borderRadius: '50%',
+                background: 'rgba(0, 0, 0, 0.72)',
+                backdropFilter: 'blur(12px)',
+                border: '2px solid rgba(245, 158, 11, 0.75)',
+                boxShadow: '0 0 32px rgba(245, 158, 11, 0.5)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                animation: 'scaleUp 0.45s ease-out forwards',
+              }}
+            >
+              {clickFeedback.type === 'play' ? (
+                <Play size={36} fill="#f59e0b" color="#f59e0b" style={{ transform: 'translateX(2.5px)' }} />
+              ) : (
+                <Pause size={36} fill="#f59e0b" color="#f59e0b" />
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Buffering & Loading Spinner */}
         {isBuffering && (
           <div
             style={{
@@ -830,7 +1029,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              zIndex: 15,
+              zIndex: 20,
               pointerEvents: 'none',
               animation: 'fadeIn 0.15s ease-out',
               transition: 'all 0.2s ease',
@@ -858,38 +1057,63 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
               position: 'absolute',
               bottom: '85px',
               left: '20px',
-              background: 'rgba(15, 15, 15, 0.95)',
-              border: '1px solid rgba(245, 158, 11, 0.5)',
-              boxShadow: '0 8px 30px rgba(0,0,0,0.85), 0 0 15px rgba(245,158,11,0.2)',
+              background: 'rgba(15, 15, 18, 0.96)',
+              border: '1px solid rgba(245, 158, 11, 0.4)',
+              boxShadow: '0 8px 30px rgba(0,0,0,0.9), 0 0 15px rgba(245,158,11,0.2)',
               borderRadius: '10px',
-              padding: '12px 18px',
+              padding: '10px 14px',
               zIndex: 35,
               display: 'flex',
-              alignItems: 'center',
-              gap: '14px',
-              backdropFilter: 'blur(12px)',
+              flexDirection: 'column',
+              gap: '8px',
+              backdropFilter: 'blur(16px)',
               animation: 'fadeIn 0.3s ease-out',
-              flexWrap: 'wrap',
+              maxWidth: '300px',
+              pointerEvents: 'auto',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <div style={{
-                width: '30px',
-                height: '30px',
-                borderRadius: '8px',
-                background: 'rgba(245, 158, 11, 0.15)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}>
-                <History size={16} color="#f59e0b" />
+            {/* Top row: Info & Close */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <div style={{
+                  width: '24px',
+                  height: '24px',
+                  borderRadius: '6px',
+                  background: 'rgba(245, 158, 11, 0.18)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}>
+                  <History size={13} color="#f59e0b" />
+                </div>
+                <div style={{ fontSize: '12px', color: '#ffffff', fontWeight: 600 }}>
+                  Đã xem đến <span style={{ color: '#f59e0b', fontWeight: 800 }}>{resumePrompt.formattedTime}</span>
+                </div>
               </div>
-              <div style={{ fontSize: '13px', color: '#ffffff', fontWeight: 600 }}>
-                Bạn đã xem đến <span style={{ color: '#f59e0b', fontWeight: 800 }}>{resumePrompt.formattedTime}</span>
-              </div>
+
+              <button
+                onClick={() => setResumePrompt(null)}
+                style={{
+                  background: 'transparent',
+                  color: '#94a3b8',
+                  border: 'none',
+                  padding: '2px',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderRadius: '4px',
+                }}
+                onMouseEnter={(e) => (e.currentTarget.style.color = '#ffffff')}
+                onMouseLeave={(e) => (e.currentTarget.style.color = '#94a3b8')}
+                title="Đóng"
+              >
+                <X size={14} />
+              </button>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            {/* Bottom row: Compact action buttons */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <button
                 onClick={() => {
                   if (videoRef.current) {
@@ -902,21 +1126,23 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   setResumePrompt(null);
                 }}
                 style={{
+                  flex: 1,
                   background: 'linear-gradient(135deg, #f59e0b, #d97706)',
                   color: '#000',
                   border: 'none',
-                  padding: '7px 14px',
+                  padding: '5px 10px',
                   borderRadius: '6px',
-                  fontSize: '12px',
+                  fontSize: '11.5px',
                   fontWeight: 800,
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '5px',
-                  boxShadow: '0 2px 10px rgba(245, 158, 11, 0.4)',
+                  justifyContent: 'center',
+                  gap: '4px',
+                  boxShadow: '0 2px 8px rgba(245, 158, 11, 0.35)',
                 }}
               >
-                <Play size={13} fill="#000" color="#000" />
+                <Play size={11} fill="#000" color="#000" />
                 <span>Xem Tiếp</span>
               </button>
 
@@ -932,48 +1158,74 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   setResumePrompt(null);
                 }}
                 style={{
-                  background: 'rgba(255, 255, 255, 0.12)',
+                  background: 'rgba(255, 255, 255, 0.1)',
                   color: '#ffffff',
                   border: 'none',
-                  padding: '7px 12px',
+                  padding: '5px 8px',
                   borderRadius: '6px',
-                  fontSize: '12px',
-                  fontWeight: 700,
+                  fontSize: '11px',
+                  fontWeight: 600,
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '5px',
+                  gap: '3px',
                 }}
               >
-                <RotateCcw size={13} />
-                <span>Xem Từ Đầu</span>
-              </button>
-
-              <button
-                onClick={() => setResumePrompt(null)}
-                style={{
-                  background: 'transparent',
-                  color: '#94a3b8',
-                  border: 'none',
-                  padding: '4px',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-                title="Đóng"
-              >
-                <X size={16} />
+                <RotateCcw size={11} />
+                <span>Từ Đầu</span>
               </button>
             </div>
           </div>
         )}
 
+        {/* Nút Bỏ Qua Mở Đầu (Skip Intro) - Chỉ hiện khi tập phim có cấu hình skipIntroSeconds và đang trong đoạn intro */}
+        {Boolean(episode?.skipIntroSeconds && episode.skipIntroSeconds > 0 && currentTime < episode.skipIntroSeconds && currentTime >= 0) && (
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              handleSkipIntro();
+            }}
+            style={{
+              position: 'absolute',
+              bottom: isMobile ? '70px' : '85px',
+              right: '20px',
+              background: 'rgba(15, 15, 18, 0.94)',
+              border: '1px solid rgba(245, 158, 11, 0.5)',
+              color: '#ffffff',
+              padding: '7px 14px',
+              borderRadius: '8px',
+              fontSize: '12px',
+              fontWeight: 800,
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              cursor: 'pointer',
+              zIndex: 35,
+              boxShadow: '0 8px 24px rgba(0, 0, 0, 0.85), 0 0 14px rgba(245, 158, 11, 0.25)',
+              backdropFilter: 'blur(14px)',
+              animation: 'fadeIn 0.25s ease-out',
+              transition: 'all 0.15s ease',
+              pointerEvents: 'auto',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = 'linear-gradient(135deg, #f59e0b, #d97706)';
+              e.currentTarget.style.color = '#000000';
+              e.currentTarget.style.transform = 'scale(1.04)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'rgba(15, 15, 18, 0.94)';
+              e.currentTarget.style.color = '#ffffff';
+              e.currentTarget.style.transform = 'scale(1)';
+            }}
+            title="Bỏ qua đoạn mở đầu"
+          >
+            <FastForward size={14} />
+            <span>Bỏ qua mở đầu</span>
+          </button>
+        )}
 
-
-        {/* Controls Overlay (Click nền trống để ẩn/hiện điều khiển) */}
+        {/* 3. Controls Overlay (Các thanh điều khiển trên & dưới, vùng trống trong suốt cho click) */}
         <div 
-          onClick={handleContainerTap}
           style={{
             position: 'absolute',
             inset: 0,
@@ -984,15 +1236,14 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             padding: '16px',
             opacity: showControls || !isPlaying ? 1 : 0,
             transition: 'opacity 0.3s ease',
-            pointerEvents: showControls || !isPlaying ? 'auto' : 'none',
+            pointerEvents: 'none', // Cho phép click xuyên qua lớp trống vào Click Interceptor Layer
             zIndex: 10,
-            cursor: 'pointer',
           }}
         >
           {/* Top Bar: Movie Title */}
           <div 
             onClick={(e) => e.stopPropagation()}
-            style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+            style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pointerEvents: 'auto' }}
           >
             <div>
               <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#ffffff', textShadow: '0 2px 8px rgba(0,0,0,0.9)' }}>
@@ -1001,65 +1252,86 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             </div>
           </div>
 
-          {/* Khoảng trống giữa video + Center Controls cho Mobile */}
-          <div 
-            onClick={handleContainerTap}
-            style={{ flex: 1, width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '24px' }}
-          >
-            {isMobile && (
-              <>
-                {/* Mobile Center: Lùi 10s */}
-                <button
-                  onClick={(e) => { e.stopPropagation(); skipTime(-10); }}
-                  style={{ background: 'none', border: 'none', color: '#ffffff', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px', padding: '8px', filter: 'drop-shadow(0 2px 8px rgba(0,0,0,0.8))' }}
-                >
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M9 14L4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11" />
-                  </svg>
-                  <span style={{ fontSize: '10px', fontWeight: 800, color: '#fff', fontFamily: 'monospace', lineHeight: 1 }}>10</span>
-                </button>
+          {/* Khoảng trống giữa video */}
+          <div style={{ flex: 1 }} />
 
-                {/* Mobile Center: Play / Pause */}
-                <button
-                  onClick={(e) => { e.stopPropagation(); togglePlay(); }}
-                  style={{ background: 'rgba(255,255,255,0.15)', border: 'none', color: '#ffffff', cursor: 'pointer', width: '56px', height: '56px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', backdropFilter: 'blur(8px)', filter: 'drop-shadow(0 4px 16px rgba(0,0,0,0.8))' }}
-                >
-                  {isPlaying ? <Pause size={26} fill="#ffffff" color="#ffffff" /> : <Play size={26} fill="#ffffff" color="#ffffff" />}
-                </button>
+          {/* Mobile Center Controls (Căn chính giữa tuyệt đối 100%) */}
+          {isMobile && (showControls || !isPlaying) && (
+            <div
+              style={{
+                position: 'absolute',
+                top: '50%',
+                left: '50%',
+                transform: 'translate(-50%, -50%)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '24px',
+                pointerEvents: 'auto',
+                zIndex: 12,
+              }}
+            >
+              {/* Mobile Center: Lùi 10s */}
+              <button
+                onClick={(e) => { e.stopPropagation(); skipTime(-10); }}
+                style={{ background: 'none', border: 'none', color: '#ffffff', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px', padding: '8px', filter: 'drop-shadow(0 2px 8px rgba(0,0,0,0.8))' }}
+              >
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M9 14L4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11" />
+                </svg>
+                <span style={{ fontSize: '10px', fontWeight: 800, color: '#fff', fontFamily: 'monospace', lineHeight: 1 }}>10</span>
+              </button>
 
-                {/* Mobile Center: Tua 10s */}
-                <button
-                  onClick={(e) => { e.stopPropagation(); skipTime(10); }}
-                  style={{ background: 'none', border: 'none', color: '#ffffff', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px', padding: '8px', filter: 'drop-shadow(0 2px 8px rgba(0,0,0,0.8))' }}
-                >
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M15 14l5-5-5-5" /><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13" />
-                  </svg>
-                  <span style={{ fontSize: '10px', fontWeight: 800, color: '#fff', fontFamily: 'monospace', lineHeight: 1 }}>10</span>
-                </button>
-              </>
-            )}
-          </div>
+              {/* Mobile Center: Play / Pause */}
+              <button
+                onClick={(e) => { e.stopPropagation(); togglePlay(); }}
+                style={{ background: 'rgba(255,255,255,0.18)', border: 'none', color: '#ffffff', cursor: 'pointer', width: '58px', height: '58px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', backdropFilter: 'blur(8px)', filter: 'drop-shadow(0 4px 16px rgba(0,0,0,0.8))' }}
+              >
+                {isPlaying ? <Pause size={28} fill="#ffffff" color="#ffffff" /> : <Play size={28} fill="#ffffff" color="#ffffff" style={{ transform: 'translateX(2px)' }} />}
+              </button>
+
+              {/* Mobile Center: Tua 10s */}
+              <button
+                onClick={(e) => { e.stopPropagation(); skipTime(10); }}
+                style={{ background: 'none', border: 'none', color: '#ffffff', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px', padding: '8px', filter: 'drop-shadow(0 2px 8px rgba(0,0,0,0.8))' }}
+              >
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M15 14l5-5-5-5" /><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13" />
+                </svg>
+                <span style={{ fontSize: '10px', fontWeight: 800, color: '#fff', fontFamily: 'monospace', lineHeight: 1 }}>10</span>
+              </button>
+            </div>
+          )}
 
           {/* Bottom Bar: Timeline & Controls Chuẩn Giao Diện */}
           <div 
             onClick={(e) => e.stopPropagation()}
-            style={{ display: 'flex', flexDirection: 'column', gap: '8px', cursor: 'default' }}
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '10px',
+              cursor: 'default',
+              pointerEvents: 'auto',
+              position: 'relative',
+              zIndex: 15,
+            }}
           >
-            {/* Progress Slider (Thanh Tiến Trình Đỏ Chuẩn Rạp Phim) */}
+            {/* Progress Slider (Thanh Tiến Trình Màu Cam Rực Rỡ Căn Chuẩn Tâm) */}
             <input
               type="range"
               min={0}
               max={duration || 100}
               value={currentTime}
               onChange={handleSeek}
-              className="video-slider"
+              className="timeline-slider"
               style={{
                 width: '100%',
-                height: '4px',
-                borderRadius: '2px',
+                height: '5px',
+                borderRadius: '3px',
                 appearance: 'none',
-                background: `linear-gradient(to right, #ffffff 0%, #ffffff ${(currentTime / (duration || 1)) * 100}%, rgba(255,255,255,0.25) ${(currentTime / (duration || 1)) * 100}%, rgba(255,255,255,0.25) 100%)`,
+                WebkitAppearance: 'none',
+                background: `linear-gradient(to right, #ff5722 0%, #ff7a00 ${(currentTime / (duration || 1)) * 100}%, rgba(255, 255, 255, 0.22) ${(currentTime / (duration || 1)) * 100}%, rgba(255, 255, 255, 0.22) 100%)`,
+                accentColor: '#ff5722',
                 outline: 'none',
                 cursor: 'pointer',
               }}
@@ -1088,14 +1360,14 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   title={isPlaying ? 'Tạm dừng (K hoặc Space)' : 'Phát (K hoặc Space)'}
                 >
                   {isPlaying ? (
-                    <Pause size={22} fill="#ffffff" color="#ffffff" />
+                    <Pause size={24} fill="#ffffff" color="#ffffff" />
                   ) : (
-                    <Play size={22} fill="#ffffff" color="#ffffff" />
+                    <Play size={24} fill="#ffffff" color="#ffffff" />
                   )}
                 </button>
                 )}
 
-                {/* 2. Nút Lùi 10 Giây (ẩn trên mobile) */}
+                {/* 2. Nút Lùi 10 Giây trên PC (Tăng Size Lớn) */}
                 {!isMobile && (
                 <button
                   onClick={() => skipTime(-10)}
@@ -1108,24 +1380,31 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    padding: '4px',
-                    transition: 'transform 0.15s',
+                    padding: '6px',
+                    borderRadius: '8px',
+                    transition: 'all 0.15s ease',
                   }}
-                  onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.15)')}
-                  onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.transform = 'scale(1.2)';
+                    e.currentTarget.style.color = '#ff7a00';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.transform = 'scale(1)';
+                    e.currentTarget.style.color = '#ffffff';
+                  }}
                   title="Lùi 10 giây (J hoặc ←)"
                 >
-                  <div style={{ position: 'relative', display: 'inline-flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', width: '26px', height: '26px' }}>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <div style={{ position: 'relative', display: 'inline-flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', width: '32px', height: '32px' }}>
+                    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M9 14L4 9l5-5" />
                       <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11" />
                     </svg>
-                    <span style={{ fontSize: '8px', fontWeight: 900, color: '#ffffff', fontFamily: 'monospace', lineHeight: 1, marginTop: '1px' }}>10</span>
+                    <span style={{ fontSize: '10px', fontWeight: 900, color: 'currentColor', fontFamily: 'system-ui, -apple-system, sans-serif', lineHeight: 1, marginTop: '1px' }}>10</span>
                   </div>
                 </button>
                 )}
 
-                {/* 3. Nút Tua Tới 10 Giây (ẩn trên mobile) */}
+                {/* 3. Nút Tua Tới 10 Giây trên PC (Tăng Size Lớn) */}
                 {!isMobile && (
                 <button
                   onClick={() => skipTime(10)}
@@ -1138,19 +1417,26 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    padding: '4px',
-                    transition: 'transform 0.15s',
+                    padding: '6px',
+                    borderRadius: '8px',
+                    transition: 'all 0.15s ease',
                   }}
-                  onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.15)')}
-                  onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.transform = 'scale(1.2)';
+                    e.currentTarget.style.color = '#ff7a00';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.transform = 'scale(1)';
+                    e.currentTarget.style.color = '#ffffff';
+                  }}
                   title="Tua tới 10 giây (L hoặc →)"
                 >
-                  <div style={{ position: 'relative', display: 'inline-flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', width: '26px', height: '26px' }}>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <div style={{ position: 'relative', display: 'inline-flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', width: '32px', height: '32px' }}>
+                    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M15 14l5-5-5-5" />
                       <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13" />
                     </svg>
-                    <span style={{ fontSize: '8px', fontWeight: 900, color: '#ffffff', fontFamily: 'monospace', lineHeight: 1, marginTop: '1px' }}>10</span>
+                    <span style={{ fontSize: '10px', fontWeight: 900, color: 'currentColor', fontFamily: 'system-ui, -apple-system, sans-serif', lineHeight: 1, marginTop: '1px' }}>10</span>
                   </div>
                 </button>
                 )}
@@ -1172,12 +1458,13 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                     step={0.05}
                     value={isMuted ? 0 : volume}
                     onChange={handleVolumeSlider}
-                    className="video-slider desktop-only-icon"
+                    className="volume-slider desktop-only-icon"
                     style={{
                       width: '60px',
                       height: '4px',
                       borderRadius: '2px',
                       appearance: 'none',
+                      WebkitAppearance: 'none',
                       background: `linear-gradient(to right, #ffffff 0%, #ffffff ${(isMuted ? 0 : volume) * 100}%, rgba(255,255,255,0.25) ${(isMuted ? 0 : volume) * 100}%, rgba(255,255,255,0.25) 100%)`,
                       outline: 'none',
                       cursor: 'pointer',
@@ -1349,21 +1636,23 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         </div>
       </div>
 
-      {/* KHỐI ĐỔI SERVER / CHẤT LƯỢNG (CHUẨN GIAO DIỆN HH3D: 1080P V1, 1080P V2, 4K V1,...) */}
+      {/* KHỐI ĐỔI SERVER / CHẤT LƯỢNG (BỎ BACKGROUND, CĂN GIỮA NÚT CHỌN SERVER) */}
       {availableSources && availableSources.length > 1 && (
         <div style={{
-          marginTop: '32px',
-          padding: '10px 14px',
-          background: '#121212',
-          borderRadius: '8px',
+          marginTop: '18px',
+          padding: '0',
+          background: 'transparent',
+          borderRadius: '0',
           border: 'none',
-          boxShadow: '0 4px 16px rgba(0, 0, 0, 0.4)',
+          boxShadow: 'none',
           display: 'flex',
+          justifyContent: 'center',
           alignItems: 'center',
           gap: '10px',
           flexWrap: 'wrap',
+          width: '100%',
         }}>
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center' }}>
             {availableSources.map((src, idx) => {
               const isSelected = selectedSource?.serverId === src.serverId || selectedSource?.streamUrl === src.streamUrl;
               return (
@@ -1376,14 +1665,14 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   style={{
                     height: '34px',
                     padding: '0 16px',
-                    borderRadius: '4px',
+                    borderRadius: '6px',
                     fontSize: '13px',
-                    fontWeight: 700,
+                    fontWeight: 800,
                     letterSpacing: '0.4px',
-                    background: isSelected ? 'linear-gradient(135deg, #f59e0b, #d97706)' : '#1d3b58',
-                    color: isSelected ? '#000000' : '#ffffff',
+                    background: isSelected ? 'linear-gradient(135deg, #f59e0b, #d97706)' : '#1a222d',
+                    color: isSelected ? '#000000' : '#cbd5e1',
                     border: 'none',
-                    boxShadow: isSelected ? '0 2px 12px rgba(245, 158, 11, 0.55)' : '0 2px 6px rgba(0, 0, 0, 0.35)',
+                    boxShadow: isSelected ? '0 0 14px rgba(245, 158, 11, 0.45)' : 'none',
                     cursor: 'pointer',
                     transition: 'all 0.15s ease',
                     display: 'inline-flex',
@@ -1393,12 +1682,14 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   }}
                   onMouseEnter={(e) => {
                     if (!isSelected) {
-                      e.currentTarget.style.background = '#274e74';
+                      e.currentTarget.style.background = '#283546';
+                      e.currentTarget.style.color = '#ffffff';
                     }
                   }}
                   onMouseLeave={(e) => {
                     if (!isSelected) {
-                      e.currentTarget.style.background = '#1d3b58';
+                      e.currentTarget.style.background = '#1a222d';
+                      e.currentTarget.style.color = '#cbd5e1';
                     }
                   }}
                 >

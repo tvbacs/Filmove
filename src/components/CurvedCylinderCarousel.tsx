@@ -178,7 +178,7 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
     <div className="carousel-hero-root" style={{
       position: 'relative',
       width: '100%',
-      minHeight: '680px',
+      minHeight: '760px',
       marginTop: 0,
       paddingTop: '86px',
       paddingBottom: '24px',
@@ -553,13 +553,15 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
               onTouchEnd={handleTouchEnd}
               style={{
                 display: 'flex',
-                gap: '10px',
+                alignItems: 'center',
+                gap: '16px',
                 overflowX: 'auto',
                 scrollbarWidth: 'none',
-                padding: '8px 20px 14px 20px',
+                padding: '30px 20px 36px 20px',
                 userSelect: 'none',
                 cursor: isDragging ? 'grabbing' : 'grab',
                 scrollBehavior: 'smooth',
+                boxSizing: 'border-box',
               }}
             >
               {effectiveMovies.map((movie, idx) => {
@@ -568,7 +570,7 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
                 return (
                   <div
                     key={`${movie.id}-${idx}`}
-                    className="carousel-card-item"
+                    className={`carousel-card-item ${isActive ? 'active-card' : ''}`}
                     onClick={(e) => {
                       if (Math.abs(dragOffset) > 8) return;
                       router.push(`/movie/${movie.slug}`);
@@ -576,89 +578,123 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
                     title={`Xem chi tiết: ${movie.title}`}
                     style={{
                       position: 'relative',
-                      flex: '0 0 165px',
-                      height: '235px',
-                      borderRadius: '12px',
+                      flex: '0 0 220px',
+                      height: '310px',
+                      borderRadius: '14px',
                       overflow: 'hidden',
                       cursor: 'pointer',
                       backgroundImage: `url(${movie.posterUrl})`,
                       backgroundSize: 'cover',
                       backgroundPosition: 'center',
                       transition: 'all 0.3s cubic-bezier(0.2, 0.9, 0.3, 1)',
-                      transform: isActive ? 'scale(1.03) translateY(-4px)' : 'scale(0.96)',
+                      transform: isActive ? 'scale(1.07) translateY(-6px)' : 'scale(1)',
+                      transformOrigin: 'center center',
                       border: isActive 
-                        ? '3px solid #f59e0b' 
-                        : '1px solid rgba(255, 255, 255, 0.12)',
+                        ? '2px solid #f59e0b' 
+                        : '1px solid rgba(255, 255, 255, 0.08)',
                       boxShadow: isActive 
-                        ? '0 12px 30px rgba(0, 0, 0, 0.9), 0 0 20px rgba(245, 158, 11, 0.5)' 
-                        : '0 6px 16px rgba(0, 0, 0, 0.6)',
+                        ? '0 10px 26px rgba(0, 0, 0, 0.8), 0 0 16px rgba(245, 158, 11, 0.35)' 
+                        : '0 4px 14px rgba(0, 0, 0, 0.55)',
                       zIndex: isActive ? 10 : 2,
                       opacity: isActive ? 1 : 0.82,
                     }}
                   >
-                    {/* Top Rank Giant Number */}
+                    {/* Top Rank Giant 3D Number */}
                     <div style={{
                       position: 'absolute',
-                      top: '-2px',
-                      left: '4px',
+                      top: '0px',
+                      left: '6px',
                       zIndex: 7,
                       pointerEvents: 'none',
                       userSelect: 'none',
                     }}>
-                      <span style={{
-                        fontSize: '54px',
-                        fontWeight: 900,
-                        color: '#000000',
-                        WebkitTextStroke: '2px #ffffff',
-                        lineHeight: 1,
-                        fontFamily: 'var(--font-display)',
-                        fontStyle: 'italic',
-                        display: 'inline-block',
-                        letterSpacing: '-2px',
-                        filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.98))',
-                      }}>
+                      <span
+                        className="carousel-card-rank-number"
+                        style={{
+                          fontSize: '62px',
+                          fontWeight: 900,
+                          color: '#000000',
+                          WebkitTextStroke: '2.5px #ffffff',
+                          lineHeight: 1,
+                          fontFamily: 'var(--font-display)',
+                          fontStyle: 'italic',
+                          display: 'inline-block',
+                          letterSpacing: '-2px',
+                          filter: 'drop-shadow(0 6px 14px rgba(0,0,0,0.98))',
+                        }}
+                      >
                         {idx + 1}
                       </span>
                     </div>
 
-                    {/* Gradient Shadow Overlay */}
+                    {/* Top Right Category Pill */}
+                    <div style={{
+                      position: 'absolute',
+                      top: '8px',
+                      right: '8px',
+                      zIndex: 7,
+                      pointerEvents: 'none',
+                    }}>
+                      <span style={{
+                        background: 'rgba(0, 0, 0, 0.72)',
+                        backdropFilter: 'blur(8px)',
+                        color: '#f59e0b',
+                        border: '1px solid rgba(245, 158, 11, 0.3)',
+                        fontSize: '10px',
+                        fontWeight: 800,
+                        padding: '2px 7px',
+                        borderRadius: '4px',
+                        letterSpacing: '0.4px',
+                      }}>
+                        {movie.category === 'hh3d' ? 'HH3D' : 'ANIME'}
+                      </span>
+                    </div>
+
+                    {/* Cinema Scrim Gradient (Độ chuyển mờ tự nhiên chuẩn rạp phim, không tạo vệt/hộp ngang) */}
                     <div style={{
                       position: 'absolute',
                       inset: 0,
-                      background: isActive 
-                        ? 'linear-gradient(to top, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.25) 50%, transparent 100%)'
-                        : 'linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.2) 60%, transparent 100%)',
+                      background: 'linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.02) 40%, rgba(0, 0, 0, 0.18) 60%, rgba(0, 0, 0, 0.55) 80%, rgba(0, 0, 0, 0.9) 100%)',
                       display: 'flex',
                       flexDirection: 'column',
                       justifyContent: 'flex-end',
-                      padding: '12px',
+                      padding: '14px 12px',
                       zIndex: 3,
                     }}>
                       <h4
                         className="carousel-card-title"
                         style={{
-                          fontSize: '13px',
-                          fontWeight: 800,
-                          color: '#fff',
+                          fontFamily: 'var(--font-display)',
+                          fontSize: '14.5px',
+                          fontWeight: 900,
+                          color: '#ffffff',
+                          letterSpacing: '-0.3px',
                           lineHeight: 1.3,
                           display: '-webkit-box',
                           WebkitLineClamp: 2,
                           WebkitBoxOrient: 'vertical',
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
-                          textShadow: '0 2px 8px rgba(0,0,0,0.95)',
-                          marginBottom: '4px',
-                          minHeight: '34px',
+                          textShadow: '0 2px 8px rgba(0, 0, 0, 1), 0 1px 3px #000000, 0 0 14px rgba(0, 0, 0, 0.9)',
+                          marginBottom: '6px',
+                          minHeight: '38px',
                           transition: 'color 0.2s ease',
                         }}
                       >
                         {movie.title}
                       </h4>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span style={{ fontSize: '11px', color: '#34d399', fontWeight: 700 }}>
+                        <span style={{
+                          fontSize: '11px',
+                          color: '#34d399',
+                          fontWeight: 800,
+                          background: 'rgba(52, 211, 153, 0.16)',
+                          padding: '1px 6px',
+                          borderRadius: '4px',
+                        }}>
                           Tập {movie.currentEpisode}
                         </span>
-                        <span style={{ fontSize: '11px', color: '#f59e0b', fontWeight: 700 }}>
+                        <span style={{ fontSize: '11.5px', color: '#f59e0b', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '3px' }}>
                           ⭐ {movie.rating || '9.8'}
                         </span>
                       </div>

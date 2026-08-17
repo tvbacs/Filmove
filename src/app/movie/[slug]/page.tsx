@@ -209,12 +209,80 @@ export default async function MovieDetailPage({
                 initialRatingCount={movie.ratingCount}
               />
 
-              {/* Season / Multi-part Selector (Dành cho anime / phim nhiều phần) */}
-              <SeasonPartSelector 
-                currentSlug={movie.slug} 
-                seasons={getSeasonsForMovie(movie.slug, movie.title) || movie.seasons} 
-                mode="movie" 
-              />
+              {/* Season / Multi-part Selector (Nếu có từ 2 phần trở lên) */}
+              {(() => {
+                const seasonsList = getSeasonsForMovie(movie.slug, movie.title) || movie.seasons;
+                const hasMultiSeasons = seasonsList && seasonsList.length > 1;
+
+                if (hasMultiSeasons) {
+                  return (
+                    <SeasonPartSelector 
+                      currentSlug={movie.slug} 
+                      seasons={seasonsList} 
+                      mode="movie" 
+                    />
+                  );
+                }
+
+                return (
+                  /* Row thông tin cân bằng chiều cao bằng ảnh poster bên trái khi phim không có nhiều phần */
+                  <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '10px',
+                    marginTop: '12px',
+                    marginBottom: '16px',
+                    flexWrap: 'wrap',
+                  }}>
+                    {movie.releaseSchedule ? (
+                      <div style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        padding: '8px 14px',
+                        borderRadius: '8px',
+                        background: 'rgba(245, 158, 11, 0.12)',
+                        fontSize: '13px',
+                        color: '#cbd5e1',
+                        fontWeight: 600,
+                      }}>
+                        <Calendar size={14} color="#f59e0b" />
+                        <span>Lịch chiếu: <strong style={{ color: '#f59e0b' }}>{movie.releaseSchedule.dayName}</strong> lúc <strong style={{ color: '#ffffff' }}>{movie.releaseSchedule.time}</strong></span>
+                      </div>
+                    ) : (
+                      <div style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        padding: '8px 14px',
+                        borderRadius: '8px',
+                        background: 'rgba(255, 255, 255, 0.06)',
+                        fontSize: '13px',
+                        color: '#cbd5e1',
+                        fontWeight: 600,
+                      }}>
+                        <Calendar size={14} color="#f59e0b" />
+                        <span>Năm phát hành: <strong style={{ color: '#ffffff' }}>{movie.releaseYear || '2024'}</strong></span>
+                      </div>
+                    )}
+
+                    <div style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      padding: '8px 14px',
+                      borderRadius: '8px',
+                      background: 'rgba(255, 255, 255, 0.06)',
+                      fontSize: '13px',
+                      color: '#cbd5e1',
+                      fontWeight: 600,
+                    }}>
+                      <Tv size={14} color="#34d399" />
+                      <span>Bản dịch: <strong style={{ color: movie.hasThuyetMinh ? '#34d399' : '#f59e0b' }}>{movie.hasThuyetMinh ? 'Vietsub + Thuyết Minh' : 'Vietsub Chuẩn'}</strong></span>
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* Action Buttons */}
               <MovieDetailActions movie={movie} />

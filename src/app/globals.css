@@ -107,7 +107,7 @@ input, textarea, select {
 
 /* Layout Utilities */
 .container {
-  max-width: 1380px;
+  max-width: 1520px;
   margin: 0 auto;
   padding: 0 24px;
 }
@@ -201,7 +201,7 @@ input, textarea, select {
   grid-template-areas:
     "player episodes"
     "comments episodes";
-  gap: 28px;
+  gap: 20px;
   align-items: start;
 }
 .watch-player-area {
@@ -218,52 +218,57 @@ input, textarea, select {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 380px;
   grid-template-areas: "comments episodes";
-  gap: 28px;
+  gap: 20px;
   align-items: start;
 }
 
 /* Base Components & Badges */
 .badge-hh3d {
   background: linear-gradient(135deg, #f59e0b, #d97706);
-  color: #000;
+  color: #000000;
   font-weight: 800;
   font-size: 11px;
   padding: 3px 8px;
   border-radius: 4px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  box-shadow: 0 0 12px rgba(245, 158, 11, 0.4);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6), 0 0 12px rgba(245, 158, 11, 0.4);
+  display: inline-block;
+  line-height: 1.2;
 }
 
 .badge-anime {
-  background: rgba(245, 158, 11, 0.18);
-  color: #f59e0b;
-  border: 1px solid rgba(245, 158, 11, 0.4);
+  background: linear-gradient(135deg, #0284c7, #0369a1);
+  color: #ffffff;
   font-weight: 800;
   font-size: 11px;
   padding: 3px 8px;
   border-radius: 4px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
+  border: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6), 0 0 10px rgba(2, 132, 199, 0.35);
+  display: inline-block;
+  line-height: 1.2;
 }
 
 .badge-quality {
-  background: rgba(0, 0, 0, 0.75);
+  background: rgba(0, 0, 0, 0.85);
   backdrop-filter: blur(8px);
   color: #f59e0b;
-  border: 1px solid rgba(245, 158, 11, 0.3);
+  border: none;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   padding: 2px 7px;
   border-radius: 4px;
 }
 
 .badge-episode {
-  background: rgba(16, 185, 129, 0.15);
+  background: rgba(16, 185, 129, 0.2);
   color: #34d399;
-  border: 1px solid rgba(52, 211, 153, 0.3);
+  border: none;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   padding: 2px 7px;
   border-radius: 4px;
 }
@@ -277,7 +282,7 @@ input, textarea, select {
   font-weight: 700;
   padding: 3px 10px;
   border-radius: 999px;
-  border: 1px solid;
+  border: none;
   transition: all 0.3s ease;
   white-space: nowrap;
 }
@@ -299,6 +304,15 @@ input, textarea, select {
 .movie-card:hover {
   transform: translateY(-6px);
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.95);
+}
+
+.movie-poster-img {
+  image-rendering: auto;
+  image-rendering: -webkit-optimize-contrast;
+  transform: translate3d(0, 0, 0);
+  -webkit-transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 /* Modal Overlay Animation (Căn Giữa Tuyệt Đối) */
@@ -353,6 +367,39 @@ input, textarea, select {
   to {
     transform: translateX(0);
     opacity: 1;
+  }
+}
+
+@keyframes slideOutRight {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(110%);
+    opacity: 0;
+  }
+}
+
+@keyframes toastSlideIn {
+  0% {
+    transform: translateY(30px) scale(0.92);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes toastSlideOut {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(30px) scale(0.92);
+    opacity: 0;
   }
 }
 
@@ -438,38 +485,43 @@ input, textarea, select {
 }
 
 /* Video Player Custom White Sliders & Thumbs */
-.video-slider {
+.video-slider,
+.volume-slider {
   -webkit-appearance: none !important;
   appearance: none !important;
   outline: none !important;
   cursor: pointer !important;
+  accent-color: #ffffff !important;
 }
 
-.video-slider::-webkit-slider-thumb {
+.video-slider::-webkit-slider-thumb,
+.volume-slider::-webkit-slider-thumb {
   -webkit-appearance: none !important;
   appearance: none !important;
-  width: 13px !important;
-  height: 13px !important;
+  width: 12px !important;
+  height: 12px !important;
   border-radius: 50% !important;
   background: #ffffff !important;
-  box-shadow: 0 0 10px rgba(255, 255, 255, 0.9) !important;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.6) !important;
   cursor: pointer !important;
   border: none !important;
-  transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+  transition: transform 0.15s ease, background 0.15s ease !important;
 }
 
-.video-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.35) !important;
-  box-shadow: 0 0 14px #ffffff !important;
+.video-slider::-webkit-slider-thumb:hover,
+.volume-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.3) !important;
+  background: #f59e0b !important;
 }
 
-.video-slider::-moz-range-thumb {
-  width: 13px !important;
-  height: 13px !important;
+.video-slider::-moz-range-thumb,
+.volume-slider::-moz-range-thumb {
+  width: 12px !important;
+  height: 12px !important;
   border-radius: 50% !important;
   background: #ffffff !important;
   border: none !important;
-  box-shadow: 0 0 10px rgba(255, 255, 255, 0.9) !important;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.6) !important;
   cursor: pointer !important;
 }
 
@@ -566,6 +618,50 @@ input, textarea, select {
   display: flex;
 }
 
+/* Khối thông tin phim chỉ hiện trên PC */
+.desktop-only-watch-info {
+  display: flex !important;
+}
+
+/* Khối bình luận: 415px trên PC để cân bằng với cột phải, auto trên Mobile */
+.comment-section-card {
+  min-height: 415px;
+}
+
+/* Movie Detail Action Buttons Responsive */
+.movie-detail-actions-container {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  max-width: 580px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.movie-action-play-btn {
+  flex: 1 1 auto;
+  min-width: 150px;
+}
+
+.movie-action-save-btn {
+  flex-shrink: 0;
+}
+
+/* Schedule Day Tabs Responsive Classes */
+.schedule-day-label-desktop {
+  display: inline !important;
+}
+.schedule-day-label-mobile {
+  display: none !important;
+}
+.schedule-day-eng-desktop {
+  display: inline !important;
+}
+.schedule-day-eng-mobile {
+  display: none !important;
+}
+
 @media (max-width: 768px) {
 
   .mobile-only-category-dropdown {
@@ -582,6 +678,47 @@ input, textarea, select {
 
   .desktop-only-icon {
     display: none !important;
+  }
+
+  /* Ẩn thông tin phim trên Mobile */
+  .desktop-only-watch-info {
+    display: none !important;
+  }
+
+  /* Khối bình luận trên Mobile: tự động co giãn theo nội dung, không bị kéo dài thừa */
+  .comment-section-card {
+    min-height: auto !important;
+    padding: 16px !important;
+  }
+
+  /* Cụm nút xem phim trên Mobile: mỗi nút xuống 1 hàng riêng 100% full width */
+  .movie-detail-actions-container {
+    flex-direction: column !important;
+    gap: 10px !important;
+    max-width: 100% !important;
+  }
+
+  .movie-action-play-btn,
+  .movie-action-save-btn {
+    width: 100% !important;
+    min-width: 100% !important;
+    box-sizing: border-box !important;
+    justify-content: center !important;
+    padding: 12px 18px !important;
+  }
+
+  /* Schedule Tabs trên Mobile */
+  .schedule-day-label-desktop {
+    display: none !important;
+  }
+  .schedule-day-label-mobile {
+    display: inline !important;
+  }
+  .schedule-day-eng-desktop {
+    display: none !important;
+  }
+  .schedule-day-eng-mobile {
+    display: inline !important;
   }
 
   .mobile-toggle-btn {
@@ -703,9 +840,67 @@ input, textarea, select {
     height: 14px !important;
   }
   .carousel-scroll-track {
-    gap: 8px !important;
-    padding-left: 12px !important;
-    padding-right: 12px !important;
+    gap: 10px !important;
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+    padding-top: 10px !important;
+    padding-bottom: 16px !important;
+  }
+
+  .carousel-card-item {
+    flex: 0 0 135px !important;
+    height: 195px !important;
+    border-radius: 10px !important;
+  }
+
+  .carousel-card-rank-number {
+    font-size: 40px !important;
+    -webkit-text-stroke: 1.5px #ffffff !important;
+  }
+
+  .carousel-card-title {
+    font-size: 11.5px !important;
+    min-height: 28px !important;
+  }
+
+  .carousel-hero-root {
+    min-height: 600px !important;
+  }
+
+  /* Continue Watching (History) Scroll Card Responsive */
+  .history-scroll-card {
+    width: 240px !important;
+    padding: 8px 10px !important;
+    gap: 10px !important;
+    border-radius: 10px !important;
+  }
+  .history-scroll-thumb {
+    width: 56px !important;
+    height: 78px !important;
+    border-radius: 8px !important;
+  }
+  .history-scroll-play-btn {
+    width: 24px !important;
+    height: 24px !important;
+  }
+  .history-scroll-play-btn svg {
+    width: 10px !important;
+    height: 10px !important;
+  }
+  .history-scroll-title {
+    font-size: 12.5px !important;
+    margin-bottom: 3px !important;
+  }
+  .history-scroll-meta {
+    font-size: 10.5px !important;
+    margin-bottom: 4px !important;
+  }
+  .history-scroll-bar {
+    height: 3.5px !important;
+    margin-bottom: 4px !important;
+  }
+  .history-scroll-action {
+    font-size: 10.5px !important;
   }
 
   /* Search Modal trên Mobile: Cố định maxHeight nhỏ gọn, không kéo dài tràn màn hình */
@@ -904,10 +1099,18 @@ input, textarea, select {
 }
 
 .carousel-card-item:hover {
-  border-color: rgba(245, 158, 11, 0.45) !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85) !important;
   opacity: 1 !important;
   z-index: 12 !important;
+}
+
+.carousel-card-item:not(.active-card):hover {
+  border-color: rgba(245, 158, 11, 0.5) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85), 0 0 12px rgba(245, 158, 11, 0.2) !important;
+}
+
+.carousel-card-item.active-card:hover {
+  border-color: #f59e0b !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.85), 0 0 20px rgba(245, 158, 11, 0.45) !important;
 }
 
 .carousel-card-item:hover .carousel-card-title {

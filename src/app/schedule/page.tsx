@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useUser } from '@/context/UserContext';
 import { Movie } from '@/types/movie';
 import { Calendar, Clock, Play, Sparkles, Tv, Flame, Star, Eye } from 'lucide-react';
 import { formatViewsShort } from '@/utils/format';
@@ -10,28 +9,28 @@ import { formatViewsShort } from '@/utils/format';
 export const dynamic = 'force-dynamic';
 
 const DAYS = [
-  { day: 1, label: 'Thứ Hai', eng: 'MON' },
-  { day: 2, label: 'Thứ Ba', eng: 'TUE' },
-  { day: 3, label: 'Thứ Tư', eng: 'WED' },
-  { day: 4, label: 'Thứ Năm', eng: 'THU' },
-  { day: 5, label: 'Thứ Sáu', eng: 'FRI' },
-  { day: 6, label: 'Thứ Bảy', eng: 'SAT' },
-  { day: 0, label: 'Chủ Nhật', eng: 'SUN' },
+  { day: 1, label: 'Thứ Hai', shortLabel: 'T2', eng: 'MON', shortEng: 'M' },
+  { day: 2, label: 'Thứ Ba', shortLabel: 'T3', eng: 'TUE', shortEng: 'T' },
+  { day: 3, label: 'Thứ Tư', shortLabel: 'T4', eng: 'WED', shortEng: 'W' },
+  { day: 4, label: 'Thứ Năm', shortLabel: 'T5', eng: 'THU', shortEng: 'T' },
+  { day: 5, label: 'Thứ Sáu', shortLabel: 'T6', eng: 'FRI', shortEng: 'F' },
+  { day: 6, label: 'Thứ Bảy', shortLabel: 'T7', eng: 'SAT', shortEng: 'S' },
+  { day: 0, label: 'Chủ Nhật', shortLabel: 'CN', eng: 'SUN', shortEng: 'S' },
 ];
 
 export default function SchedulePage() {
-  const { activeCategory, setActiveCategory } = useUser();
   const currentDayOfWeek = new Date().getDay();
   const [selectedDay, setSelectedDay] = useState<number>(currentDayOfWeek);
+  const [scheduleCategory, setScheduleCategory] = useState<'all' | 'hh3d' | 'anime'>('all');
   const [weekSchedule, setWeekSchedule] = useState<Record<number, Movie[]>>({});
   const [isLoading, setIsLoading] = useState(true);
 
-  // Fetch danh sách phim đang chiếu thật 100% từ API
+  // Fetch danh sách phim đang chiếu thật 100% từ API theo danh mục cục bộ của trang Lịch chiếu
   useEffect(() => {
     let isSubscribed = true;
     setIsLoading(true);
 
-    fetch(`/api/schedule?category=${activeCategory}`)
+    fetch(`/api/schedule?category=${scheduleCategory}`)
       .then((res) => res.json())
       .then((json) => {
         if (isSubscribed && json.success && json.data) {
@@ -46,7 +45,7 @@ export default function SchedulePage() {
     return () => {
       isSubscribed = false;
     };
-  }, [activeCategory]);
+  }, [scheduleCategory]);
 
   const scheduledMovies = weekSchedule[selectedDay] || [];
 
@@ -62,72 +61,68 @@ export default function SchedulePage() {
         </p>
       </div>
 
-      {/* Category Filter Pills (Không Border) */}
+      {/* Category Filter Pills (Cục bộ trang Lịch chiếu, không đổi Header) */}
       <div style={{ display: 'flex', justifyContent: 'center', gap: '8px', marginBottom: '28px', flexWrap: 'wrap' }}>
         <button
-          onClick={() => setActiveCategory('all')}
+          onClick={() => setScheduleCategory('all')}
           style={{
-            padding: '8px 20px',
+            padding: '8px 18px',
             borderRadius: '999px',
             fontSize: '13px',
             fontWeight: 700,
-            background: activeCategory === 'all' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'rgba(255, 255, 255, 0.08)',
-            color: activeCategory === 'all' ? '#000' : '#cbd5e1',
+            background: scheduleCategory === 'all' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'rgba(255, 255, 255, 0.08)',
+            color: scheduleCategory === 'all' ? '#000' : '#cbd5e1',
             border: 'none',
-            boxShadow: activeCategory === 'all' ? '0 0 14px rgba(245, 158, 11, 0.45)' : 'none',
+            boxShadow: scheduleCategory === 'all' ? '0 0 14px rgba(245, 158, 11, 0.45)' : 'none',
             cursor: 'pointer',
             transition: 'all 0.2s',
           }}
         >
-          Tất Cả Danh Mục
+          Tất Cả
         </button>
 
         <button
-          onClick={() => setActiveCategory('anime')}
+          onClick={() => setScheduleCategory('hh3d')}
           style={{
-            padding: '8px 20px',
+            padding: '8px 18px',
             borderRadius: '999px',
             fontSize: '13px',
             fontWeight: 700,
-            background: activeCategory === 'anime' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'rgba(255, 255, 255, 0.08)',
-            color: activeCategory === 'anime' ? '#000' : '#cbd5e1',
+            background: scheduleCategory === 'hh3d' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'rgba(255, 255, 255, 0.08)',
+            color: scheduleCategory === 'hh3d' ? '#000' : '#cbd5e1',
             border: 'none',
-            boxShadow: activeCategory === 'anime' ? '0 0 14px rgba(245, 158, 11, 0.45)' : 'none',
+            boxShadow: scheduleCategory === 'hh3d' ? '0 0 14px rgba(245, 158, 11, 0.45)' : 'none',
             cursor: 'pointer',
             transition: 'all 0.2s',
           }}
         >
-          Anime Nhật Bản
+          <span className="schedule-day-label-desktop">Hoạt Hình 3D Trung (HH3D)</span>
+          <span className="schedule-day-label-mobile">HH3D</span>
         </button>
 
         <button
-          onClick={() => setActiveCategory('hh3d')}
+          onClick={() => setScheduleCategory('anime')}
           style={{
-            padding: '8px 20px',
+            padding: '8px 18px',
             borderRadius: '999px',
             fontSize: '13px',
             fontWeight: 700,
-            background: activeCategory === 'hh3d' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'rgba(255, 255, 255, 0.08)',
-            color: activeCategory === 'hh3d' ? '#000' : '#cbd5e1',
+            background: scheduleCategory === 'anime' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'rgba(255, 255, 255, 0.08)',
+            color: scheduleCategory === 'anime' ? '#000' : '#cbd5e1',
             border: 'none',
-            boxShadow: activeCategory === 'hh3d' ? '0 0 14px rgba(245, 158, 11, 0.45)' : 'none',
+            boxShadow: scheduleCategory === 'anime' ? '0 0 14px rgba(245, 158, 11, 0.45)' : 'none',
             cursor: 'pointer',
             transition: 'all 0.2s',
           }}
         >
-          Hoạt Hình 3D Trung (HH3D)
+          <span className="schedule-day-label-desktop">Anime Nhật Bản</span>
+          <span className="schedule-day-label-mobile">Anime</span>
         </button>
       </div>
 
-      {/* 7 Days Tabs */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(7, 1fr)',
-        gap: '10px',
-        marginBottom: '36px',
-        overflowX: 'auto',
-      }}>
-        {DAYS.map(({ day, label, eng }) => {
+      {/* 7 Days Tabs (Responsive: Desktop hiện Thứ Hai / MON, Mobile hiện T2 / M) */}
+      <div className="schedule-days-grid">
+        {DAYS.map(({ day, label, shortLabel, eng, shortEng }) => {
           const isSelected = selectedDay === day;
           const isToday = currentDayOfWeek === day;
           const count = weekSchedule[day]?.length || 0;
@@ -136,40 +131,40 @@ export default function SchedulePage() {
             <button
               key={day}
               onClick={() => setSelectedDay(day)}
+              className="schedule-day-btn"
               style={{
-                padding: '14px 8px',
-                borderRadius: 'var(--radius-md)',
                 background: isSelected 
                   ? 'linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(217, 119, 6, 0.35))' 
                   : 'rgba(255, 255, 255, 0.06)',
                 border: isSelected ? '1px solid rgba(245, 158, 11, 0.5)' : 'none',
                 boxShadow: isSelected ? '0 8px 20px rgba(0, 0, 0, 0.6), 0 0 15px rgba(245, 158, 11, 0.2)' : 'none',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: '4px',
-                cursor: 'pointer',
-                transition: 'all 0.2s',
-                position: 'relative',
               }}
             >
-              {/* Dòng Trên: Thứ Tiếng Việt */}
+              {/* Dòng Trên: Thứ Tiếng Việt (Desktop: Thứ Hai, Mobile: T2) */}
               <span style={{
-                fontSize: '14px',
+                fontSize: '13px',
                 fontWeight: isSelected || isToday ? 800 : 600,
                 color: isSelected ? '#f59e0b' : isToday ? '#fff' : 'var(--text-secondary)',
+                whiteSpace: 'nowrap',
               }}>
-                {label}
+                <span className="schedule-day-label-desktop">{label}</span>
+                <span className="schedule-day-label-mobile">{shortLabel}</span>
               </span>
 
-              {/* Dòng Dưới: Viết tắt Tiếng Anh & Số lượng phim */}
+              {/* Dòng Dưới: Viết tắt Tiếng Anh & Số lượng phim (Desktop: MON (3), Mobile: M (3)) */}
               <span style={{
                 fontSize: '11px',
                 fontWeight: 800,
-                letterSpacing: '0.5px',
+                letterSpacing: '0.3px',
                 color: isToday ? '#34d399' : isSelected ? '#cbd5e1' : 'var(--text-muted)',
+                whiteSpace: 'nowrap',
               }}>
-                {eng} {!isLoading && count > 0 ? `(${count})` : ''}
+                <span className="schedule-day-eng-desktop">
+                  {eng} {!isLoading && count > 0 ? `(${count})` : ''}
+                </span>
+                <span className="schedule-day-eng-mobile">
+                  {shortEng}{!isLoading && count > 0 ? `(${count})` : ''}
+                </span>
               </span>
             </button>
           );

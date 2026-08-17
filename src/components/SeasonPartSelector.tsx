@@ -40,11 +40,24 @@ export const SeasonPartSelector: React.FC<SeasonPartSelectorProps> = ({
     }
   }, []);
 
+  // Tự động cuộn phần đang chọn vào giữa màn hình
   useEffect(() => {
-    updateScrollState();
-    window.addEventListener('resize', updateScrollState);
-    return () => window.removeEventListener('resize', updateScrollState);
-  }, [updateScrollState, seasons]);
+    if (scrollRef.current) {
+      const activeEl = scrollRef.current.querySelector('.active-season-pill') as HTMLElement;
+      if (activeEl) {
+        activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      }
+    }
+  }, [currentSlug]);
+
+  // Hỗ trợ cuộn chuột giữa sang ngang tự nhiên
+  const handleWheel = (e: React.WheelEvent) => {
+    if (scrollRef.current && canScroll) {
+      if (Math.abs(e.deltaY) > 0 && Math.abs(e.deltaX) === 0) {
+        scrollRef.current.scrollLeft += e.deltaY;
+      }
+    }
+  };
 
   return (
     <div style={{
@@ -53,10 +66,11 @@ export const SeasonPartSelector: React.FC<SeasonPartSelectorProps> = ({
       marginBottom: '16px',
       position: 'relative',
     }}>
-      {/* Scrollable Horizontal Pills List (Xóa border ở các nút không active theo yêu cầu) */}
+      {/* Scrollable Horizontal Pills List */}
       <div
         ref={scrollRef}
         onScroll={updateScrollState}
+        onWheel={handleWheel}
         style={{
           display: 'flex',
           gap: '8px',
@@ -64,6 +78,7 @@ export const SeasonPartSelector: React.FC<SeasonPartSelectorProps> = ({
           paddingBottom: canScroll ? '8px' : '2px',
           scrollbarWidth: 'none',
           WebkitOverflowScrolling: 'touch',
+          scrollBehavior: 'smooth',
         }}
       >
         {seasons.map((season) => {
@@ -76,6 +91,7 @@ export const SeasonPartSelector: React.FC<SeasonPartSelectorProps> = ({
             <Link
               key={season.id || season.slug}
               href={href}
+              className={isCurrent ? 'active-season-pill' : ''}
               style={{
                 flexShrink: 0,
                 padding: '9px 18px',

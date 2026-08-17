@@ -98,5 +98,6 @@ export type WatchHistoryItem = {
   episodeNumber: number;
   currentTimeSeconds: number;
   durationSeconds: number;
+  skipOutroSeconds?: number;
   lastWatchedAt: string;
 };

@@ -7,6 +7,7 @@ import { VideoPlayer } from '@/components/VideoPlayer';
 import { EpisodeSelector } from '@/components/EpisodeSelector';
 import { CommentSection } from '@/components/CommentSection';
 import { SeasonPartSelector } from '@/components/SeasonPartSelector';
+import { WatchMovieInfoCard } from '@/components/WatchMovieInfoCard';
 import { getSeasonsForMovie } from '@/data/franchises';
 
 interface WatchPageContentProps {
@@ -131,6 +132,7 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
               movieSlug={movie.slug}
               movieTitle={movie.title}
               posterUrl={movie.posterUrl}
+              backdropUrl={movie.backdropUrl || currentEp.thumbnailUrl || movie.posterUrl}
               episode={currentEp}
               sources={activeSources}
               hasNextEpisode={!!nextEpisode}
@@ -139,10 +141,10 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
             />
           </div>
 
-          {/* Bottom Row: Comments & Episode Selector */}
+          {/* Bottom Row: Comments & Episode Selector + Info Card */}
           <div className="theater-bottom-grid">
             <div className="watch-episodes-area">
-              <div className="episode-sticky" style={{ position: 'sticky', top: '80px' }}>
+              <div className="episode-sticky" style={{ position: 'sticky', top: '80px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
                 <EpisodeSelector
                   movieSlug={movie.slug}
                   episodes={movie.episodes}
@@ -153,6 +155,9 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
                   activeMode={audioMode}
                   onModeChange={setAudioMode}
                 />
+
+                {/* Khối Thông Tin Phim */}
+                <WatchMovieInfoCard movie={movie} />
               </div>
             </div>
 
@@ -165,7 +170,7 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
           </div>
         </div>
       ) : (
-        /* 2. CHẾ ĐỘ TIÊU CHUẨN (Thứ tự mobile: Video -> Chọn tập Vietsub/TM -> Bình luận) */
+        /* 2. CHẾ ĐỘ TIÊU CHUẨN (Thứ tự mobile: Video -> Chọn tập Vietsub/TM -> Thông tin phim -> Bình luận) */
         <div className="watch-layout-grid">
           {/* 1. Khu Vực Video Player */}
           <div className="watch-player-area">
@@ -174,6 +179,7 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
               movieSlug={movie.slug}
               movieTitle={movie.title}
               posterUrl={movie.posterUrl}
+              backdropUrl={movie.backdropUrl || currentEp.thumbnailUrl || movie.posterUrl}
               episode={currentEp}
               sources={activeSources}
               hasNextEpisode={!!nextEpisode}
@@ -182,9 +188,9 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
             />
           </div>
 
-          {/* 2. Khu Vực Chọn Tập (Mobile: Ngay dưới Video; Desktop: Cột phải Sticky) */}
+          {/* 2. Khu Vực Cột Phải: Chọn Tập & Thông Tin Phim */}
           <div className="watch-episodes-area">
-            <div className="episode-sticky" style={{ position: 'sticky', top: '80px' }}>
+            <div className="episode-sticky" style={{ position: 'sticky', top: '80px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
               <EpisodeSelector
                 movieSlug={movie.slug}
                 episodes={movie.episodes}
@@ -195,10 +201,13 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
                 activeMode={audioMode}
                 onModeChange={setAudioMode}
               />
+
+              {/* Khối Thông Tin Phim Nằm Bên Phải */}
+              <WatchMovieInfoCard movie={movie} />
             </div>
           </div>
 
-          {/* 3. Khu Vực Bình Luận (Mobile: Dưới cùng; Desktop: Dưới Player) */}
+          {/* 3. Khu Vực Bình Luận (Dưới Player) */}
           <div className="watch-comments-area">
             <CommentSection
               movieSlug={movie.slug}

@@ -217,6 +217,7 @@ export const FRANCHISE_GROUPS: FranchiseGroup[] = [
   },
 
   // 18. Tiên Nghịch (Renegade Immortal)
+  // 18. Tiên Nghịch (Renegade Immortal)
   {
     id: 'franchise-tn',
     name: 'Tiên Nghịch',
@@ -227,21 +228,62 @@ export const FRANCHISE_GROUPS: FranchiseGroup[] = [
     ],
   },
 
-  // 19. Thế Giới Hoàn Mỹ (Perfect World)
+  // 19. Đấu Phá Thương Khung (Battle Through The Heavens)
   {
-    id: 'franchise-tghm',
-    name: 'Thế Giới Hoàn Mỹ',
-    keywords: ['the-gioi-hoan-my', 'the gioi hoan my', 'thach hao', 'perfect world'],
+    id: 'franchise-dptk',
+    name: 'Đấu Phá Thương Khung',
+    keywords: ['dau-pha-thuong-khung', 'dau pha thuong khung', 'tieu viem', 'battle through the heavens', 'btth'],
     parts: [
-      { id: 'tghm-series', name: 'Niên Phiên (Tập 1-280+)', slug: 'the-gioi-hoan-my', releaseYear: 2021 },
-      { id: 'tghm-movie1', name: 'Movie: Cửu Kiếp Phần Thiên', slug: 'the-gioi-hoan-my-movie-cuu-kiep-phan-thien', releaseYear: 2024 },
-      { id: 'tghm-movie2', name: 'Movie: Hoả Chi Hôi Tẫn', slug: 'the-gioi-hoan-my-hoa-chi-hoi-tan', releaseYear: 2024 },
+      { id: 'dptk-s1', name: 'Phần 1', slug: 'dau-pha-thuong-khung-phan-1', releaseYear: 2017 },
+      { id: 'dptk-s2', name: 'Phần 2', slug: 'dau-pha-thuong-khung-phan-2', releaseYear: 2018 },
+      { id: 'dptk-s3', name: 'Phần 3', slug: 'dau-pha-thuong-khung-phan-3', releaseYear: 2019 },
+      { id: 'dptk-s4', name: 'Phần 4', slug: 'dau-pha-thuong-khung-phan-4', releaseYear: 2021 },
+      { id: 'dptk-special2', name: 'Ước Hẹn 3 Năm', slug: 'dau-pha-thuong-khung-uoc-hen-3-nam', releaseYear: 2021 },
+      { id: 'dptk-s5', name: 'Niên Phiên (Phần 5)', slug: 'dau-pha-thuong-khung-phan-5', releaseYear: 2022 },
+      { id: 'dptk-movie1', name: 'Quyết Chiến Hồn Điện', slug: 'dau-pha-thuong-khung-quyet-chien-hon-dien', releaseYear: 2025 },
+    ],
+  },
+
+  // 20. Vũ Động Càn Khôn (Martial Universe)
+  {
+    id: 'franchise-vdck',
+    name: 'Vũ Động Càn Khôn',
+    keywords: ['vu-dong-can-khon', 'vu dong can khon', 'lam dong', 'martial universe'],
+    parts: [
+      { id: 'vdck-s1', name: 'Phần 1', slug: 'vu-dong-can-khon-phan-1', releaseYear: 2019 },
+      { id: 'vdck-s2', name: 'Phần 2', slug: 'vu-dong-can-khon-phan-2', releaseYear: 2020 },
+      { id: 'vdck-s3', name: 'Phần 3', slug: 'vu-dong-can-khon-phan-3', releaseYear: 2022 },
+      { id: 'vdck-s4', name: 'Phần 4', slug: 'vu-dong-can-khon-phan-4', releaseYear: 2023 },
+      { id: 'vdck-s5', name: 'Phần 5', slug: 'vu-dong-can-khon-phan-5', releaseYear: 2025 },
+    ],
+  },
+
+  // 21. Thôn Phệ Tinh Không (Swallowed Star)
+  {
+    id: 'franchise-tptk',
+    name: 'Thôn Phệ Tinh Không',
+    keywords: ['thon-phe-tinh-khong', 'thon phe tinh khong', 'la phong', 'swallowed star'],
+    parts: [
+      { id: 'tptk-s1', name: 'Niên Phiên (Tập 1-170+)', slug: 'thon-phe-tinh-khong', releaseYear: 2020 },
+      { id: 'tptk-movie1', name: 'Movie: Huyết Lạc Đại Lục', slug: 'thon-phe-tinh-khong-huyet-lac-dai-luc', releaseYear: 2024 },
+    ],
+  },
+
+  // 22. Nhất Niệm Vĩnh Hằng (A Will Eternal)
+  {
+    id: 'franchise-nnvh',
+    name: 'Nhất Niệm Vĩnh Hằng',
+    keywords: ['nhat-niem-vinh-hang', 'nhat niem vinh hang', 'bach tieu thuan', 'a will eternal'],
+    parts: [
+      { id: 'nnvh-s1', name: 'Phần 1', slug: 'nhat-niem-vinh-hang-phan-1', releaseYear: 2020 },
+      { id: 'nnvh-s2', name: 'Phần 2', slug: 'nhat-niem-vinh-hang-phan-2', releaseYear: 2022 },
+      { id: 'nnvh-s3', name: 'Phần 3', slug: 'nhat-niem-vinh-hang-phan-3', releaseYear: 2024 },
     ],
   },
 ];
 
 /**
- * Tự động phân tích và tạo danh sách phần phim thông minh nếu chưa có trong danh sách curated
+ * Tự động phân tích và tạo danh sách phần phim nếu chưa có trong danh sách curated
  */
 function autoDetectFranchiseParts(slug: string, title?: string): MovieSeasonPart[] | undefined {
   // Regex nhận diện các mẫu slug như: "ten-phim-phan-1", "ten-phim-season-2", "ten-phim-phan-3"
@@ -252,8 +294,8 @@ function autoDetectFranchiseParts(slug: string, title?: string): MovieSeasonPart
   const currentPartNum = parseInt(match[2], 10);
   const suffix = match[3] || '';
 
-  // Tạo liên kết các phần từ 1 đến ít nhất max(currentPartNum + 1, 2)
-  const totalParts = Math.max(currentPartNum + 1, 2);
+  // Giữ cố định số phần đã biết từ 1 đến currentPartNum (tối thiểu 2 phần nếu là phần 1)
+  const totalParts = Math.max(currentPartNum, 2);
   const parts: MovieSeasonPart[] = [];
 
   for (let i = 1; i <= totalParts; i++) {

@@ -96,12 +96,12 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
     <div
       className="episode-selector-card"
       style={{
-        background: '#121212',
+        background: '#161616',
         border: 'none',
         borderRadius: 'var(--radius-lg)',
         padding: '16px 18px',
-        marginBottom: '24px',
-        boxShadow: '0 8px 24px rgba(0,0,0,0.6)',
+        marginBottom: '0',
+        boxShadow: '0 8px 24px rgba(0, 0, 0, 0.5)',
         width: '100%',
         boxSizing: 'border-box',
       }}
@@ -120,27 +120,36 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
           {/* Tab Thuyết Minh / Lồng Tiếng */}
           <button
             onClick={() => handleModeChange('thuyet-minh')}
+            disabled={!epHasTM}
+            title={!epHasTM ? `Tập ${currentEpisodeNumber} hiện chưa có bản Thuyết Minh` : 'Xem bản Thuyết Minh / Lồng Tiếng'}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
               padding: '6px 16px',
               fontSize: '13px',
               fontWeight: 800,
-              color: currentMode === 'thuyet-minh' ? '#000000' : '#94a3b8',
+              color: currentMode === 'thuyet-minh' ? '#000000' : (epHasTM ? '#94a3b8' : '#64748b'),
               background: currentMode === 'thuyet-minh' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'transparent',
               border: 'none',
               borderRadius: '999px',
-              cursor: 'pointer',
-              boxShadow: currentMode === 'thuyet-minh' ? '0 2px 10px rgba(245, 158, 11, 0.4)' : 'none',
+              cursor: epHasTM ? 'pointer' : 'not-allowed',
+              opacity: epHasTM ? 1 : 0.45,
+              boxShadow: 'none',
               transition: 'all 0.2s',
             }}
           >
             <span>Thuyết Minh</span>
+            {!epHasTM && (
+              <span style={{ fontSize: '10.5px', marginLeft: '5px', opacity: 0.85, fontWeight: 700, color: '#f87171' }}>
+                (Chưa có)
+              </span>
+            )}
           </button>
 
           {/* Tab Vietsub */}
           <button
             onClick={() => handleModeChange('vietsub')}
+            title="Xem bản Phụ Đề Vietsub"
             style={{
               padding: '6px 16px',
               fontSize: '13px',
@@ -150,7 +159,7 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
               border: 'none',
               borderRadius: '999px',
               cursor: 'pointer',
-              boxShadow: currentMode === 'vietsub' ? '0 2px 10px rgba(245, 158, 11, 0.4)' : 'none',
+              boxShadow: 'none',
               transition: 'all 0.2s',
             }}
           >
@@ -192,8 +201,8 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
                     borderRadius: '4px',
                     fontSize: '11px',
                     fontWeight: 700,
-                    background: isSelected ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'rgba(255,255,255,0.06)',
-                    color: isSelected ? '#000' : 'var(--text-secondary)',
+                    background: isSelected ? 'linear-gradient(135deg, #f59e0b, #d97706)' : '#101013',
+                    color: isSelected ? '#000' : '#94a3b8',
                     border: 'none',
                     cursor: 'pointer',
                     transition: 'all 0.2s',
@@ -232,22 +241,22 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
                 fontWeight: 800,
                 background: isCurrent 
                   ? 'linear-gradient(135deg, #f59e0b, #d97706)' 
-                  : '#181818',
+                  : '#101013',
                 color: isCurrent ? '#000' : '#cbd5e1',
                 border: 'none',
-                boxShadow: isCurrent ? '0 0 14px rgba(245, 158, 11, 0.5)' : 'none',
+                boxShadow: 'none',
                 transition: 'all 0.2s',
                 textDecoration: 'none',
               }}
               onMouseEnter={(e) => {
                 if (!isCurrent) {
-                  e.currentTarget.style.background = '#222222';
+                  e.currentTarget.style.background = '#1c1c22';
                   e.currentTarget.style.color = '#f59e0b';
                 }
               }}
               onMouseLeave={(e) => {
                 if (!isCurrent) {
-                  e.currentTarget.style.background = '#181818';
+                  e.currentTarget.style.background = '#101013';
                   e.currentTarget.style.color = '#cbd5e1';
                 }
               }}

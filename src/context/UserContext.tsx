@@ -95,6 +95,30 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const savedAuth = localStorage.getItem('filmove_is_logged_in');
       const savedUser = localStorage.getItem('filmove_user_profile');
 
+      // 1. Luôn tải Lịch Sử Xem (Watch History) từ localStorage để khách chưa đăng nhập vẫn xem tiếp được
+      const savedHistory = localStorage.getItem('filmove_watch_history');
+      if (savedHistory) {
+        try {
+          const parsed = JSON.parse(savedHistory);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            setWatchHistory(parsed.sort((a, b) => new Date(b.lastWatchedAt || 0).getTime() - new Date(a.lastWatchedAt || 0).getTime()));
+          }
+        } catch (e) {
+          console.error('Error loading watch history:', e);
+        }
+      }
+
+      // 2. Luôn tải Danh sách yêu thích (Watchlist) từ localStorage
+      const savedWatchlist = localStorage.getItem('filmove_watchlist');
+      if (savedWatchlist) {
+        try {
+          setWatchlist(JSON.parse(savedWatchlist));
+        } catch (e) {
+          console.error('Error loading watchlist:', e);
+        }
+      }
+
+      // 3. Kiểm tra trạng thái tài khoản đăng nhập
       if (savedAuth === 'true' && savedUser) {
         try {
           const parsed = JSON.parse(savedUser);
@@ -112,23 +136,10 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
             }
             localStorage.setItem('filmove_user_profile', JSON.stringify(parsed));
             setUserProfile(parsed);
-
-            const savedWatchlist = localStorage.getItem('filmove_watchlist');
-            if (savedWatchlist) setWatchlist(JSON.parse(savedWatchlist));
-
-            const savedHistory = localStorage.getItem('filmove_watch_history');
-            if (savedHistory) {
-              const parsed = JSON.parse(savedHistory);
-              if (Array.isArray(parsed)) {
-                setWatchHistory(parsed.sort((a, b) => new Date(b.lastWatchedAt || 0).getTime() - new Date(a.lastWatchedAt || 0).getTime()));
-              }
-            }
           } else {
-            // Xóa sạch dữ liệu mẫu, đưa về trạng thái chưa đăng nhập
+            // Xóa dữ liệu user mẫu, đưa về trạng thái chưa đăng nhập
             setIsLoggedIn(false);
             setUserProfile(DEFAULT_USER);
-            setWatchlist([]);
-            setWatchHistory([]);
             localStorage.removeItem('filmove_is_logged_in');
             localStorage.removeItem('filmove_user_profile');
           }
@@ -138,13 +149,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           setUserProfile(DEFAULT_USER);
         }
       } else {
-        // Chưa đăng nhập thì dọn sạch dữ liệu cũ
+        // Chưa đăng nhập thì reset profile về mặc định
         setIsLoggedIn(false);
         setUserProfile(DEFAULT_USER);
-        setWatchlist([]);
-        setWatchHistory([]);
-        localStorage.removeItem('filmove_is_logged_in');
-        localStorage.removeItem('filmove_user_profile');
       }
 
       const savedComments = localStorage.getItem('filmove_comments');

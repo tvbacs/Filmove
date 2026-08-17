@@ -40,8 +40,8 @@ export const MovieOverviewBox: React.FC<MovieOverviewBoxProps> = ({ overview, ge
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
-        <Info size={18} color="#f59e0b" />
-        <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#fff', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
+        <Info size={16} color="#f59e0b" />
+        <h3 style={{ fontSize: '14.5px', fontWeight: 800, color: '#fff', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
           Nội Dung Phim
         </h3>
       </div>
@@ -50,9 +50,9 @@ export const MovieOverviewBox: React.FC<MovieOverviewBoxProps> = ({ overview, ge
       <p
         ref={textRef}
         style={{
-          fontSize: '15px',
-          color: '#cbd5e1',
-          lineHeight: 1.7,
+          fontSize: '13.5px',
+          color: '#94a3b8',
+          lineHeight: 1.65,
           marginBottom: showToggle ? '10px' : '20px',
           display: '-webkit-box',
           WebkitLineClamp: isExpanded ? 'unset' : 5,
