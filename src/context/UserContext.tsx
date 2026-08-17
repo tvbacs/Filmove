@@ -65,12 +65,56 @@ const DEFAULT_USER: UserProfile = {
   username: '',
   nickname: '',
   avatar: '',
-  avatarFrameId: 'default',
+  avatarFrameId: 'none',
   cultivationExp: 0,
   selectedSystemId: 'dau-pha',
   dailyCheckinDate: null,
   consecutiveCheckinDays: 0,
 };
+
+interface SavedAccountData {
+  profile: UserProfile;
+  watchHistory: WatchHistoryItem[];
+  watchlist: string[];
+}
+
+function getAccountsStore(): Record<string, SavedAccountData> {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = localStorage.getItem('filmove_accounts_db');
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveAccountToStore(usernameOrEmail: string, profile: UserProfile, history?: WatchHistoryItem[], wl?: string[]) {
+  if (typeof window === 'undefined' || !usernameOrEmail) return;
+  try {
+    const key = usernameOrEmail.toLowerCase().trim();
+    const store = getAccountsStore();
+    const current = store[key] || {
+      profile,
+      watchHistory: [],
+      watchlist: [],
+    };
+    store[key] = {
+      profile: { ...current.profile, ...profile },
+      watchHistory: history !== undefined ? history : (current.watchHistory || []),
+      watchlist: wl !== undefined ? wl : (current.watchlist || []),
+    };
+    localStorage.setItem('filmove_accounts_db', JSON.stringify(store));
+  } catch (e) {
+    console.error('Error saving account to store:', e);
+  }
+}
+
+function getAccountFromStore(usernameOrEmail: string): SavedAccountData | null {
+  if (typeof window === 'undefined' || !usernameOrEmail) return null;
+  const key = usernameOrEmail.toLowerCase().trim();
+  const store = getAccountsStore();
+  return store[key] || null;
+}
 
 const INITIAL_COMMENTS: Record<string, CommentItem[]> = {};
 
@@ -131,12 +175,11 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
             if (parsed.avatar && (parsed.avatar.includes('unsplash.com') || parsed.avatar.includes('images.unsplash.com'))) {
               parsed.avatar = '';
             }
-            // Kiểm tra điều kiện EXP của khung viền đã lưu
-            const frame = getAvatarFrame(parsed.avatarFrameId || 'default');
-            if ((parsed.cultivationExp || 0) < frame.requiredExp) {
-              parsed.avatarFrameId = 'default';
+            if (!parsed.avatarFrameId) {
+              parsed.avatarFrameId = 'none';
             }
             localStorage.setItem('filmove_user_profile', JSON.stringify(parsed));
+            saveAccountToStore(parsed.username, parsed);
             setUserProfile(parsed);
           } else {
             // Xóa dữ liệu user mẫu, đưa về trạng thái chưa đăng nhập
@@ -372,71 +415,96 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const loginUser = (username: string) => {
-    const cleanUser: UserProfile = {
-      username: username || 'Tân_Đạo_Hữu',
-      nickname: username || 'Tân_Đạo_Hữu',
-      avatar: '',
-      avatarFrameId: 'default',
-      cultivationExp: 100,
-      selectedSystemId: 'dau-pha',
-      dailyCheckinDate: null,
-      consecutiveCheckinDays: 0,
-    };
-    setUserProfile(cleanUser);
-    setIsLoggedIn(true);
-    setWatchlist([]);
-    setWatchHistory([]);
-    try {
+    const cleanName = (username || 'Tân_Đạo_Hữu').trim();
+    const existing = getAccountFromStore(cleanName);
+
+    if (existing && existing.profile) {
+      setUserProfile(existing.profile);
+      setIsLoggedIn(true);
+      if (existing.watchlist && Array.isArray(existing.watchlist)) {
+        setWatchlist(existing.watchlist);
+        localStorage.setItem('filmove_watchlist', JSON.stringify(existing.watchlist));
+      }
+      if (existing.watchHistory && Array.isArray(existing.watchHistory)) {
+        setWatchHistory(existing.watchHistory);
+        localStorage.setItem('filmove_watch_history', JSON.stringify(existing.watchHistory));
+      }
+      localStorage.setItem('filmove_is_logged_in', 'true');
+      localStorage.setItem('filmove_user_profile', JSON.stringify(existing.profile));
+      showToast(`Chào mừng "${existing.profile.nickname || existing.profile.username}" đã trở lại!`);
+    } else {
+      const cleanUser: UserProfile = {
+        username: cleanName,
+        nickname: cleanName,
+        avatar: '',
+        avatarFrameId: 'none',
+        cultivationExp: 100,
+        selectedSystemId: 'dau-pha',
+        dailyCheckinDate: null,
+        consecutiveCheckinDays: 0,
+      };
+      setUserProfile(cleanUser);
+      setIsLoggedIn(true);
+      saveAccountToStore(cleanName, cleanUser, [], []);
       localStorage.setItem('filmove_is_logged_in', 'true');
       localStorage.setItem('filmove_user_profile', JSON.stringify(cleanUser));
-      localStorage.removeItem('filmove_watch_history');
-      localStorage.removeItem('filmove_watchlist');
-    } catch (e) {
-      console.error(e);
+      showToast(`Chào mừng "${cleanUser.username}" đã gia nhập Filmove!`);
     }
-    showToast(`Chào mừng "${cleanUser.username}" đã đăng nhập!`);
   };
 
   const registerUser = (username: string) => {
-    const newUser: UserProfile = {
-      username: username || 'Tân_Đạo_Hữu',
-      nickname: username || 'Tân_Đạo_Hữu',
-      avatar: '',
-      avatarFrameId: 'default',
-      cultivationExp: 100, // Quà nhập môn +100 EXP
-      selectedSystemId: 'dau-pha',
-      dailyCheckinDate: null,
-      consecutiveCheckinDays: 0,
-    };
-    setUserProfile(newUser);
-    setIsLoggedIn(true);
-    setWatchlist([]);
-    setWatchHistory([]);
-    try {
+    const cleanName = (username || 'Tân_Đạo_Hữu').trim();
+    const existing = getAccountFromStore(cleanName);
+
+    if (existing && existing.profile) {
+      setUserProfile(existing.profile);
+      setIsLoggedIn(true);
+      if (existing.watchlist && Array.isArray(existing.watchlist)) {
+        setWatchlist(existing.watchlist);
+        localStorage.setItem('filmove_watchlist', JSON.stringify(existing.watchlist));
+      }
+      if (existing.watchHistory && Array.isArray(existing.watchHistory)) {
+        setWatchHistory(existing.watchHistory);
+        localStorage.setItem('filmove_watch_history', JSON.stringify(existing.watchHistory));
+      }
+      localStorage.setItem('filmove_is_logged_in', 'true');
+      localStorage.setItem('filmove_user_profile', JSON.stringify(existing.profile));
+      showToast(`Chào mừng "${existing.profile.nickname || existing.profile.username}" đã trở lại!`);
+    } else {
+      const newUser: UserProfile = {
+        username: cleanName,
+        nickname: cleanName,
+        avatar: '',
+        avatarFrameId: 'none',
+        cultivationExp: 100, // Quà nhập môn +100 EXP
+        selectedSystemId: 'dau-pha',
+        dailyCheckinDate: null,
+        consecutiveCheckinDays: 0,
+      };
+      setUserProfile(newUser);
+      setIsLoggedIn(true);
+      saveAccountToStore(cleanName, newUser, [], []);
       localStorage.setItem('filmove_is_logged_in', 'true');
       localStorage.setItem('filmove_user_profile', JSON.stringify(newUser));
-      localStorage.removeItem('filmove_watch_history');
-      localStorage.removeItem('filmove_watchlist');
-    } catch (e) {
-      console.error(e);
+      showToast(`Gia nhập thành công! Nhận quà nhập môn +100 Tu Vi EXP!`);
     }
-    showToast(`Gia nhập thành công! Nhận quà nhập môn +100 Tu Vi EXP!`);
   };
 
   const logoutUser = () => {
     if (supabase) {
       supabase.auth.signOut().catch(console.error);
     }
+    // Lưu lại dữ liệu tài khoản hiện tại vào cơ sở dữ liệu tài khoản vĩnh viễn trước khi thoát
+    if (userProfile.username && userProfile.username !== 'filmove_user') {
+      saveAccountToStore(userProfile.username, userProfile, watchHistory, watchlist);
+    }
     setIsLoggedIn(false);
     setCurrentUserId(null);
     setUserProfile(DEFAULT_USER);
-    setWatchlist([]);
-    setWatchHistory([]);
+    // Không xóa filmove_accounts_db để bảo toàn khung avatar và điểm danh khi đăng nhập lại
     try {
       localStorage.removeItem('filmove_is_logged_in');
       localStorage.removeItem('filmove_user_profile');
-      localStorage.removeItem('filmove_watch_history');
-      localStorage.removeItem('filmove_watchlist');
     } catch (e) {
       console.error(e);
     }
@@ -461,6 +529,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         nickname: trimmed,
       };
       localStorage.setItem('filmove_user_profile', JSON.stringify(updated));
+      saveAccountToStore(trimmed, updated);
       if (currentUserId) {
         updateUserProfileInDb(currentUserId, { username: trimmed, nickname: trimmed });
       }
@@ -484,6 +553,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const newExp = prev.cultivationExp + amount;
       const updated = { ...prev, cultivationExp: newExp };
       localStorage.setItem('filmove_user_profile', JSON.stringify(updated));
+      if (prev.username) {
+        saveAccountToStore(prev.username, updated);
+      }
       if (currentUserId) {
         updateUserProfileInDb(currentUserId, { cultivationExp: newExp });
       }
@@ -521,6 +593,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
             systemSwitchCount: (prev.systemSwitchCount || 0) + 1,
           };
           localStorage.setItem('filmove_user_profile', JSON.stringify(updated));
+          if (prev.username) {
+            saveAccountToStore(prev.username, updated);
+          }
           if (currentUserId) {
             updateUserProfileInDb(currentUserId, {
               selectedSystemId: systemId,
@@ -541,6 +616,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
             systemSwitchCount: 1,
           };
           localStorage.setItem('filmove_user_profile', JSON.stringify(updated));
+          if (prev.username) {
+            saveAccountToStore(prev.username, updated);
+          }
           if (currentUserId) {
             updateUserProfileInDb(currentUserId, {
               selectedSystemId: systemId,
@@ -561,6 +639,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUserProfile((prev) => {
         const updated = { ...prev, avatar: avatarUrl };
         localStorage.setItem('filmove_user_profile', JSON.stringify(updated));
+        if (prev.username) {
+          saveAccountToStore(prev.username, updated);
+        }
         if (currentUserId) {
           updateUserProfileInDb(currentUserId, { avatar: avatarUrl });
         }
@@ -580,6 +661,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUserProfile((prev) => {
         const updated = { ...prev, avatarFrameId: frameId };
         localStorage.setItem('filmove_user_profile', JSON.stringify(updated));
+        if (prev.username) {
+          saveAccountToStore(prev.username, updated);
+        }
         if (currentUserId) {
           updateUserProfileInDb(currentUserId, { avatarFrameId: frameId });
         }
@@ -605,6 +689,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           cultivationExp: prev.cultivationExp + 50,
         };
         localStorage.setItem('filmove_user_profile', JSON.stringify(updated));
+        if (prev.username) {
+          saveAccountToStore(prev.username, updated);
+        }
         if (currentUserId) {
           updateUserProfileInDb(currentUserId, {
             dailyCheckinDate: today,
