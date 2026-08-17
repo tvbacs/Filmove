@@ -905,11 +905,11 @@ input, textarea, select {
   }
 
   .carousel-scroll-track {
-    gap: 10px !important;
-    padding-left: 16px !important;
-    padding-right: 16px !important;
-    padding-top: 24px !important;
-    padding-bottom: 24px !important;
+    gap: 12px !important;
+    padding-left: 20px !important;
+    padding-right: 20px !important;
+    padding-top: 36px !important;
+    padding-bottom: 36px !important;
   }
 
   .carousel-card-item {
@@ -919,7 +919,7 @@ input, textarea, select {
   }
 
   .carousel-card-item.active-card {
-    transform: scale(1.04) translateY(-2px) !important;
+    transform: scale(1.03) !important;
   }
 
   .carousel-card-rank-number {
@@ -939,12 +939,12 @@ input, textarea, select {
   }
 
   .carousel-dots-wrapper {
-    margin-top: 6px !important;
+    margin-top: 0px !important;
     margin-bottom: 0px !important;
   }
 
   .home-main-container {
-    margin-top: 16px !important;
+    margin-top: 8px !important;
   }
 
   /* Continue Watching (History) Scroll Card Responsive */
@@ -1044,12 +1044,12 @@ input, textarea, select {
   .movie-detail-hero-section {
     min-height: auto !important;
     padding-top: 0px !important;
-    padding-bottom: 20px !important;
+    padding-bottom: 16px !important;
     background-size: cover !important;
     background-position: center top !important;
   }
   .movie-detail-hero-container {
-    padding-top: 42px !important;
+    padding-top: 64px !important;
     padding-left: 16px !important;
     padding-right: 16px !important;
     max-width: 100% !important;
@@ -1058,13 +1058,13 @@ input, textarea, select {
   .movie-detail-hero-row {
     flex-direction: column !important;
     align-items: center !important;
-    gap: 18px !important;
+    gap: 12px !important;
   }
   .movie-detail-poster-card {
     display: block !important;
-    width: 160px !important;
-    height: 230px !important;
-    margin: 0 auto 6px auto !important;
+    width: 150px !important;
+    height: 215px !important;
+    margin: 0 auto 0 auto !important;
     border-radius: 12px !important;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85), 0 0 15px rgba(245, 158, 11, 0.2) !important;
     flex-shrink: 0 !important;
