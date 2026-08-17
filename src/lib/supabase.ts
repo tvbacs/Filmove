@@ -262,6 +262,41 @@ export async function addCommentToDb(
 }
 
 /**
+ * Lấy danh sách bình luận từ Supabase cho một phim / tập
+ */
+export async function fetchCommentsFromDb(movieSlug: string, episodeNumber: number): Promise<CommentItem[]> {
+  if (!supabase) return [];
+  try {
+    const { data, error } = await supabase
+      .from('comments')
+      .select('*')
+      .eq('movie_slug', movieSlug)
+      .eq('episode_number', episodeNumber)
+      .order('created_at', { ascending: false });
+
+    if (error || !data) return [];
+
+    return data.map((d: any) => ({
+      id: String(d.id),
+      username: d.user_name || 'Đạo Hữu Ẩn Danh',
+      avatar: d.user_avatar || '',
+      avatarFrameId: d.avatar_frame_id || 'default',
+      cultivationExp: 100,
+      systemId: 'dau-pha',
+      realmName: d.cultivation_tier || 'Đấu Giả',
+      badgeColor: '#f59e0b',
+      content: d.content || '',
+      timestamp: new Date(d.created_at).getTime() || Date.now(),
+      likes: d.likes || 0,
+      isLiked: false,
+    }));
+  } catch (err) {
+    console.warn('Lỗi tải bình luận từ Supabase:', err);
+    return [];
+  }
+}
+
+/**
  * Lấy danh sách Bảng Xếp Hạng Tu Tiên từ Supabase Database
  */
 export async function fetchLeaderboardFromDb(limit: number = 30): Promise<Array<{

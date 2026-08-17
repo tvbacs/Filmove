@@ -10,6 +10,7 @@ import { MovieDetailActions } from '@/components/MovieDetailActions';
 import { SeasonPartSelector } from '@/components/SeasonPartSelector';
 import { MovieRatingWidget } from '@/components/MovieRatingWidget';
 import { MovieOverviewBox } from '@/components/MovieOverviewBox';
+import { CommentSection } from '@/components/CommentSection';
 import { formatViews } from '@/utils/format';
 import { 
   Play, 
@@ -402,6 +403,15 @@ export default async function MovieDetailPage({
               currentEpisodeNumber={movie.currentEpisode}
               category={movie.category}
             />
+
+            {/* Khối Đàm Đạo & Bình Luận Cho Toàn Bộ Phim */}
+            <div style={{ marginTop: '28px' }}>
+              <CommentSection
+                movieSlug={movie.slug}
+                episodeNumber={0}
+                isWholeMovie={true}
+              />
+            </div>
           </div>
 
           {/* Right Sidebar: Related Movies */}

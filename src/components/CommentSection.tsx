@@ -18,12 +18,14 @@ import {
 
 interface CommentSectionProps {
   movieSlug: string;
-  episodeNumber: number;
+  episodeNumber?: number;
+  isWholeMovie?: boolean;
 }
 
 export const CommentSection: React.FC<CommentSectionProps> = ({
   movieSlug,
-  episodeNumber,
+  episodeNumber = 0,
+  isWholeMovie = false,
 }) => {
   const { isLoggedIn, setIsAuthModalOpen, userProfile, comments, addComment, likeComment } = useUser();
   const [content, setContent] = useState('');
@@ -31,7 +33,9 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
   const [currentPage, setCurrentPage] = useState(1);
   const commentSectionRef = useRef<HTMLDivElement>(null);
 
-  const key = `${movieSlug}-${episodeNumber}`;
+  const isWhole = isWholeMovie || episodeNumber === 0;
+  const effectiveEpisodeNumber = isWhole ? 0 : episodeNumber;
+  const key = `${movieSlug}-${effectiveEpisodeNumber}`;
   const commentList = comments?.[key] || [];
 
   const rankInfo = getUserRankInfo(userProfile.cultivationExp, userProfile.selectedSystemId);
@@ -67,7 +71,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
     e.preventDefault();
     if (!content.trim()) return;
 
-    const success = addComment(movieSlug, episodeNumber, content);
+    const success = addComment(movieSlug, effectiveEpisodeNumber, content);
     if (success) {
       setContent('');
       setCurrentPage(1); // Tự động về trang 1 để xem bình luận mới nhất
@@ -108,7 +112,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <MessageSquare size={20} color="#f59e0b" />
           <h3 style={{ fontSize: '18px', fontWeight: 800, color: '#fff' }}>
-            Bình Luận ({commentList.length})
+            {isWhole ? 'Đàm Đạo & Đánh Giá Phim' : `Bình Luận Tập ${episodeNumber}`} ({commentList.length})
           </h3>
         </div>
 
@@ -211,7 +215,9 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
                 Đăng nhập để tham gia bình luận
               </h4>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                Bình luận chia sẻ cảm nghĩ về tập phim và nhận ngay +15 EXP!
+                {isWhole 
+                  ? 'Đăng nhập đàm đạo tu tiên, đánh giá bộ phim và nhận ngay +15 EXP!' 
+                  : `Bình luận chia sẻ cảm nghĩ về tập ${episodeNumber} và nhận ngay +15 EXP!`}
               </p>
             </div>
           </div>
@@ -276,7 +282,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
               </div>
 
               <textarea
-                placeholder="Viết bình luận, chia sẻ cảm nhận về tập phim (+15 EXP)..."
+                placeholder={isWhole ? "Viết bình luận, chia sẻ cảm nghĩ & đánh giá về bộ phim (+15 EXP)..." : `Viết bình luận, chia sẻ cảm nhận về tập ${episodeNumber} (+15 EXP)...`}
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
                 rows={2}
@@ -396,7 +402,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
                   {/* Likes Button */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
                     <button
-                      onClick={() => likeComment(movieSlug, episodeNumber, c.id)}
+                      onClick={() => likeComment(movieSlug, effectiveEpisodeNumber, c.id)}
                       style={{
                         display: 'flex',
                         alignItems: 'center',
