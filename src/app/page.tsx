@@ -118,6 +118,76 @@ export default function HomePage() {
 
       <div className="container" style={{ marginTop: '32px' }}>
         
+        {/* ================= KHỐI HOAN NGHÊNH ĐẠO HỮU ================= */}
+        {!isLoggedIn && (
+          <section style={{ marginBottom: '28px', width: '100%' }}>
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '16px',
+              padding: '16px 22px',
+              borderRadius: '14px',
+              background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.08) 0%, rgba(8, 11, 18, 0.6) 100%)',
+              backdropFilter: 'blur(8px)',
+              position: 'relative',
+              overflow: 'hidden',
+            }}>
+              {/* Glow accent */}
+              <div style={{
+                position: 'absolute',
+                left: 0,
+                top: 0,
+                bottom: 0,
+                width: '3px',
+                background: 'linear-gradient(to bottom, #f59e0b, #d97706)',
+                borderRadius: '3px 0 0 3px',
+              }} />
+
+              {/* Logo Filmove */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/logof.png"
+                alt="Filmove"
+                style={{
+                  width: '48px',
+                  height: '48px',
+                  objectFit: 'contain',
+                  flexShrink: 0,
+                }}
+              />
+
+              {/* Nội dung chào */}
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <p style={{
+                  fontSize: 'clamp(13px, 3vw, 15px)',
+                  fontWeight: 800,
+                  color: '#f59e0b',
+                  marginBottom: '4px',
+                  fontFamily: 'var(--font-display)',
+                  letterSpacing: '0.2px',
+                }}>
+                  Chào Mừng Bạn Đến Với Filmove!
+                </p>
+                <p style={{
+                  fontSize: 'clamp(11px, 2.5vw, 13px)',
+                  color: '#94a3b8',
+                  lineHeight: 1.5,
+                }}>
+                  {' '}
+                  <Link href="/auth/login" style={{ color: '#34d399', fontWeight: 700, textDecoration: 'none' }}>
+                    Đăng Nhập
+                  </Link>
+                  {' '}để lưu phim yêu thích, theo dõi lịch sử xem và trải nghiệm đầy đủ tính năng.
+                  {' '}Chưa có tài khoản?{' '}
+                  <Link href="/auth/register" style={{ color: '#f59e0b', fontWeight: 700, textDecoration: 'none' }}>
+                    Đăng Ký Miễn Phí
+                  </Link>
+                </p>
+              </div>
+            </div>
+          </section>
+        )}
+
         {/* ================= KHỐI TIẾP TỤC XEM (HIỂN THỊ KHI CÓ LỊCH SỬ XEM DÙ ĐÃ HOẶC CHƯA ĐĂNG NHẬP) ================= */}
         {watchHistory.length > 0 && (
           <section style={{ marginBottom: '44px', width: '100%' }}>

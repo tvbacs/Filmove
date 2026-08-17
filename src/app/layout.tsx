@@ -10,6 +10,7 @@ import { AuthModal } from '@/components/AuthModal';
 import { ToastNotifier } from '@/components/ToastNotifier';
 import { ResumeWatchToast } from '@/components/ResumeWatchToast';
 import { NewEpisodeNotification } from '@/components/NewEpisodeNotification';
+import { PreventZoom } from '@/components/PreventZoom';
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -81,6 +82,7 @@ export default function RootLayout({
           <ToastNotifier />
           <ResumeWatchToast />
           <NewEpisodeNotification />
+          <PreventZoom />
         </UserProvider>
       </body>
     </html>

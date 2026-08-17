@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Movie } from '@/types/movie';
 import { useUser } from '@/context/UserContext';
-import { formatViews } from '@/utils/format';
+import { formatViews, formatMovieTitle } from '@/utils/format';
 import { 
   Play, 
   Star, 
@@ -105,12 +105,12 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
           width: '100%',
           minHeight: '680px',
           marginTop: 0,
-          paddingTop: '86px',
-          paddingBottom: '24px',
+          paddingTop: '80px',
+          paddingBottom: '20px',
           overflow: 'hidden',
           display: 'flex',
           flexDirection: 'column',
-          justifyContent: 'space-between',
+          justifyContent: 'flex-start',
           background: 'linear-gradient(to bottom, #0d0e14 0%, #07090e 100%)',
         }}
       >
@@ -120,12 +120,12 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
           zIndex: 10,
           display: 'flex',
           flexDirection: 'column',
-          justifyContent: 'space-between',
+          justifyContent: 'flex-start',
           flex: 1,
-          gap: '28px',
+          gap: '16px',
         }}>
           {/* Top Info Skeleton */}
-          <div className="carousel-hero-info" style={{ maxWidth: '620px', width: '100%', display: 'flex', flexDirection: 'column', gap: '14px', paddingTop: '12px' }}>
+          <div className="carousel-hero-info" style={{ maxWidth: '620px', width: '100%', display: 'flex', flexDirection: 'column', gap: '14px', paddingTop: '0px' }}>
             {/* Badge */}
             <div className="skeleton-shimmer" style={{ width: '130px', height: '28px', borderRadius: '6px' }} />
             {/* Headline Title */}
@@ -178,14 +178,14 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
     <div className="carousel-hero-root" style={{
       position: 'relative',
       width: '100%',
-      minHeight: '760px',
+      minHeight: 'auto',
       marginTop: 0,
-      paddingTop: '86px',
-      paddingBottom: '24px',
+      paddingTop: '80px',
+      paddingBottom: '20px',
       overflow: 'hidden',
       display: 'flex',
       flexDirection: 'column',
-      justifyContent: 'space-between',
+      justifyContent: 'flex-start',
     }}>
       
       {/* ================= 1. CRISP BACKGROUND BANNER (NO BLUR + MÀU ĐEN NHẸ) ================= */}
@@ -220,15 +220,15 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
         zIndex: 10,
         display: 'flex',
         flexDirection: 'column',
-        justifyContent: 'space-between',
+        justifyContent: 'flex-start',
         flex: 1,
-        gap: '28px',
+        gap: '16px',
       }}>
         
         {/* ================= TOP / MIDDLE: ACTIVE MOVIE INFO (BÊN TRÁI NHƯ HÌNH MẪU) ================= */}
         <div className="carousel-hero-info" style={{
           maxWidth: '580px',
-          paddingTop: '16px',
+          paddingTop: '0px',
         }}>
           {/* Header Badge: PHIM NỔI BẬT (Background Đỏ, Xóa Border) */}
           <div style={{
@@ -264,7 +264,7 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
 
           {/* Large Movie Title (1 dòng) */}
           <h1 className="carousel-hero-title" style={{
-            fontSize: 'clamp(26px, 4vw, 44px)',
+            fontSize: 'clamp(22px, 3.2vw, 36px)',
             fontWeight: 900,
             color: '#ffffff',
             textTransform: 'uppercase',
@@ -276,7 +276,7 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
             overflow: 'hidden',
             textOverflow: 'ellipsis',
           }}>
-            {activeMovie.title}
+            {formatMovieTitle(activeMovie.title)}
           </h1>
 
           {/* Meta Information: Stars, Rating, Genres (Đã xóa Tập & Lượt xem theo yêu cầu) */}
@@ -314,48 +314,28 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
             )}
           </div>
 
-          {/* 2 Lines Overview (Tối đa đúng 2 dòng, thụt vào gọn gàng, lọc sạch html) */}
-          <p 
-            className="hero-movie-overview"
-            style={{
-              fontSize: '14px',
-              color: '#cbd5e1',
-              lineHeight: 1.55,
-              maxWidth: '580px',
-              marginBottom: '20px',
-              display: '-webkit-box',
-              WebkitLineClamp: 2,
-              WebkitBoxOrient: 'vertical',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              textShadow: '0 2px 8px rgba(0,0,0,0.8)',
-            }}
-          >
-            {activeMovie.overview ? activeMovie.overview.replace(/&nbsp;/gi, ' ').replace(/<[^>]*>/g, '').trim() : ''}
-          </p>
-
           {/* Action Buttons (Không Border) */}
-          <div className="carousel-hero-actions" style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
+          <div className="carousel-hero-actions" style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
             <Link
               href={`/watch/${activeMovie.slug}/tap-${activeMovie.currentEpisode}`}
               className="carousel-btn-watch"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '8px',
-                padding: '11px 26px',
+                gap: '6px',
+                padding: '8px 18px',
                 borderRadius: '999px',
-                fontSize: '14px',
+                fontSize: '12px',
                 fontWeight: 800,
                 color: '#000',
                 background: 'linear-gradient(135deg, #f59e0b, #d97706)',
                 border: 'none',
-                boxShadow: '0 0 25px rgba(245, 158, 11, 0.45)',
+                boxShadow: '0 0 20px rgba(245, 158, 11, 0.4)',
                 transition: 'all 0.2s',
                 textDecoration: 'none',
               }}
             >
-              <Play size={16} fill="#000" />
+              <Play size={13} fill="#000" />
               <span>Xem Ngay</span>
             </Link>
 
@@ -365,10 +345,10 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '6px',
-                padding: '11px 22px',
+                gap: '5px',
+                padding: '8px 16px',
                 borderRadius: '999px',
-                fontSize: '14px',
+                fontSize: '12px',
                 fontWeight: 700,
                 color: '#fff',
                 background: 'rgba(255, 255, 255, 0.12)',
@@ -387,7 +367,7 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
                 e.currentTarget.style.color = '#fff';
               }}
             >
-              <Info size={16} />
+              <Info size={13} />
               <span>Chi Tiết</span>
             </Link>
 
@@ -395,12 +375,12 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
               onClick={() => toggleWatchlist(activeMovie.id)}
               className="carousel-btn-bookmark"
               style={{
-                width: '42px',
-                height: '42px',
-                minWidth: '42px',
-                minHeight: '42px',
-                maxWidth: '42px',
-                maxHeight: '42px',
+                width: '34px',
+                height: '34px',
+                minWidth: '34px',
+                minHeight: '34px',
+                maxWidth: '34px',
+                maxHeight: '34px',
                 flexShrink: 0,
                 borderRadius: '50%',
                 padding: 0,
@@ -430,7 +410,7 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
               }}
               title={isSaved ? 'Xóa khỏi thư viện' : 'Lưu vào thư viện'}
             >
-              <Bookmark size={17} fill={isSaved ? '#f59e0b' : 'none'} />
+              <Bookmark size={14} fill={isSaved ? '#f59e0b' : 'none'} />
             </button>
           </div>
         </div>
@@ -440,7 +420,7 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
           position: 'relative',
           width: '100%',
           maxWidth: '100%',
-          marginTop: 'auto',
+          marginTop: '6px',
           background: 'transparent',
           border: 'none',
           padding: 0,
@@ -455,7 +435,7 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
               textTransform: 'uppercase',
               letterSpacing: '0.6px',
             }}>
-              Danh Sách Top 10 Phim Thịnh Hành
+              Top 10 Phim Thịnh Hành
             </span>
           </div>
 

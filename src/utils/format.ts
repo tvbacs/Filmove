@@ -37,3 +37,13 @@ export function formatViewsShort(views: number | undefined): string {
   }
   return `${count}`;
 }
+
+/**
+ * Cắt bỏ phần mở ngoặc ( và toàn bộ nội dung phía sau khỏi tên phim
+ * Ví dụ: "Đấu Phá Thương Khung (Phần 5)" -> "Đấu Phá Thương Khung"
+ */
+export function formatMovieTitle(title: string | undefined): string {
+  if (!title) return '';
+  const idx = title.indexOf('(');
+  return idx !== -1 ? title.substring(0, idx).trim() : title;
+}
