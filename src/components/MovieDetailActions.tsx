@@ -86,23 +86,24 @@ export const MovieDetailActions: React.FC<MovieDetailActionsProps> = ({ movie })
               fontSize: '13.5px',
               fontWeight: 800,
               color: '#ffffff',
-              background: 'rgba(245, 158, 11, 0.16)',
-              border: '1.5px solid rgba(245, 158, 11, 0.55)',
+              background: 'rgba(255, 255, 255, 0.12)',
+              border: 'none',
+              backdropFilter: 'blur(8px)',
               boxShadow: '0 4px 16px rgba(0, 0, 0, 0.4)',
               cursor: 'pointer',
               whiteSpace: 'nowrap',
               textDecoration: 'none',
-              transition: 'transform 0.15s, background 0.15s, border-color 0.15s',
+              transition: 'transform 0.15s, background 0.15s, color 0.15s',
             }}
             onMouseEnter={(e) => {
               e.currentTarget.style.transform = 'translateY(-1px)';
-              e.currentTarget.style.background = 'rgba(245, 158, 11, 0.28)';
-              e.currentTarget.style.borderColor = '#f59e0b';
+              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.22)';
+              e.currentTarget.style.color = '#f59e0b';
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.transform = 'translateY(0)';
-              e.currentTarget.style.background = 'rgba(245, 158, 11, 0.16)';
-              e.currentTarget.style.borderColor = 'rgba(245, 158, 11, 0.55)';
+              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.12)';
+              e.currentTarget.style.color = '#ffffff';
             }}
           >
             <Play size={15} fill="#ffffff" style={{ flexShrink: 0 }} />
