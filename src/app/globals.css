@@ -1134,11 +1134,6 @@ input, textarea, select {
 
 /* -------- TOUCH DEVICES -------- */
 @media (hover: none) {
-  /* Tăng tap target tối thiểu */
-  button, a {
-    min-height: 44px;
-  }
-
   /* Slider thumb to hơn cho dễ kéo */
   .video-slider::-webkit-slider-thumb {
     width: 20px !important;
