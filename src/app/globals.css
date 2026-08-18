@@ -1097,8 +1097,8 @@ input, textarea, select {
   }
   .movie-detail-poster-card {
     display: block !important;
-    width: 150px !important;
-    height: 215px !important;
+    width: 180px !important;
+    height: 245px !important;
     margin: 0 auto !important;
     margin-bottom: 16px !important;
     border-radius: 12px !important;
