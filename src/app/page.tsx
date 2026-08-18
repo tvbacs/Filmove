@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
+export const runtime = 'edge';
 
 export default function HomePage() {
   const { activeCategory } = useUser();

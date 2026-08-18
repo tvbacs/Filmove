@@ -1,33 +1,34 @@
 import { NextRequest, NextResponse } from 'next/server';
-import fs from 'fs';
-import path from 'path';
+import { getFromCache, setInCache } from '@/lib/redis';
 
-const DB_PATH = path.join(process.cwd(), 'src', 'data', 'reminders_db.json');
+export const runtime = 'edge';
 
-function getRemindersData(): Record<string, number> {
-  try {
-    if (!fs.existsSync(DB_PATH)) {
-      return {};
-    }
-    const raw = fs.readFileSync(DB_PATH, 'utf-8');
-    return JSON.parse(raw);
-  } catch (e) {
-    console.error('Error reading reminders DB:', e);
-    return {};
-  }
+const REMINDERS_CACHE_KEY = 'filmove_reminders_db';
+let memoryReminders: Record<string, number> = {
+  'up-01': 1420,
+  'up-02': 2850,
+  'up-03': 1890,
+  'up-04': 950,
+  'up-05': 820,
+  'up-06': 1140,
+  'up-07': 760,
+  'up-08': 1630,
+};
+
+async function getRemindersData(): Promise<Record<string, number>> {
+  const cached = await getFromCache<Record<string, number>>(REMINDERS_CACHE_KEY);
+  if (cached) return cached;
+  return memoryReminders;
 }
 
-function saveRemindersData(data: Record<string, number>): void {
-  try {
-    fs.writeFileSync(DB_PATH, JSON.stringify(data, null, 2), 'utf-8');
-  } catch (e) {
-    console.error('Error writing reminders DB:', e);
-  }
+async function saveRemindersData(data: Record<string, number>): Promise<void> {
+  memoryReminders = { ...data };
+  await setInCache(REMINDERS_CACHE_KEY, data, 86400 * 30); // 30 ngày
 }
 
 // GET: Lấy toàn bộ số lượt nhắc tôi thật
 export async function GET() {
-  const data = getRemindersData();
+  const data = await getRemindersData();
   return NextResponse.json({
     success: true,
     data,
@@ -44,7 +45,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: 'Missing movieId' }, { status: 400 });
     }
 
-    const data = getRemindersData();
+    const data = await getRemindersData();
     const currentCount = data[movieId] || 0;
 
     if (action === 'remove') {
@@ -53,7 +54,7 @@ export async function POST(request: NextRequest) {
       data[movieId] = currentCount + 1;
     }
 
-    saveRemindersData(data);
+    await saveRemindersData(data);
 
     return NextResponse.json({
       success: true,

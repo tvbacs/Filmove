@@ -3,6 +3,7 @@ import { fetchRealMoviesList, fetchRealMovieDetail } from '@/services/movieApi';
 import { Movie } from '@/types/movie';
 
 export const dynamic = 'force-dynamic';
+export const runtime = 'edge';
 
 const DAY_NAMES: Record<number, string> = {
   0: 'Chủ Nhật',

@@ -242,7 +242,15 @@ export const EditorialHeroSection: React.FC<EditorialHeroSectionProps> = ({
                     fontFamily: 'var(--font-display)',
                     letterSpacing: '0.2px',
                   }}>
-                    Chào Mừng Trở Lại, <span style={{ color: '#f59e0b', fontWeight: 900 }}>{userProfile.nickname || userProfile.username || 'Bạn'}</span>!
+                    Chào Mừng Trở Lại, <span style={{ color: '#f59e0b', fontWeight: 900 }}>
+                      {(userProfile.username || userProfile.nickname || '')
+                        .replace(/^Đạo Hữu\s*/i, '')
+                        .replace(/^Tân_Đạo_Hữu$/i, '')
+                        .replace(/^Tân Tiến Đạo Hữu$/i, '')
+                        .replace(/^Vô Danh$/i, '')
+                        .replace(/^Đạo Hữu Vô Danh$/i, '')
+                        .trim() || userProfile.username || 'Bạn'}
+                    </span>!
                   </p>
                   <p style={{
                     fontSize: 'clamp(12px, 1.2vw, 13.5px)',

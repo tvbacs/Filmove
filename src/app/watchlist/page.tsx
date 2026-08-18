@@ -8,6 +8,7 @@ import { MovieCard } from '@/components/MovieCard';
 import { Bookmark, Loader2 } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
+export const runtime = 'edge';
 
 export default function WatchlistPage() {
   const { watchlist, toggleWatchlist } = useUser();

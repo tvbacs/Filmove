@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { fetchRealMoviesList } from '@/services/movieApi';
 import { Movie } from '@/types/movie';
 
+export const runtime = 'edge';
+
 const API_BASE_URL = 'https://phimapi.com';
 const IMAGE_CDN_URL = 'https://phimimg.com';
 

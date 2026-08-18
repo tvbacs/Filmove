@@ -249,16 +249,17 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setCurrentUserId(user.id);
         localStorage.setItem('filmove_is_logged_in', 'true');
 
-        const defaultName = user.user_metadata?.full_name || 
-                            user.user_metadata?.name || 
-                            user.user_metadata?.user_name || 
-                            user.user_metadata?.username || 
-                            user.email?.split('@')[0] || 
-                            'Người Dùng';
+        const emailName = user.email ? user.email.split('@')[0] : '';
+        const rawDefaultName = user.user_metadata?.full_name || 
+                               user.user_metadata?.name || 
+                               user.user_metadata?.user_name || 
+                               user.user_metadata?.username || 
+                               emailName || 
+                               'Người Dùng';
 
         // Lấy profile từ DB và profile từ localStorage/accounts store để merge thông minh
         const dbProfile = await fetchUserProfileFromDb(user.id);
-        const storedAccount = getAccountFromStore(user.email) || getAccountFromStore(user.id) || getAccountFromStore(defaultName);
+        const storedAccount = getAccountFromStore(user.email) || getAccountFromStore(user.id) || getAccountFromStore(emailName) || getAccountFromStore(rawDefaultName);
         const savedUserStr = localStorage.getItem('filmove_user_profile');
         let localProfile: UserProfile | null = null;
         if (savedUserStr) {
@@ -279,8 +280,33 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           100
         );
 
-        // Lấy ngày điểm danh gần nhất (hôm nay hoặc từ trước) từ DB hoặc store
-        const mergedCheckinDate = dbProfile?.dailyCheckinDate || storedAccount?.profile?.dailyCheckinDate || localProfile?.dailyCheckinDate || null;
+        // Lọc bỏ các tên mặc định cũ (Vô Danh, Tân_Đạo_Hữu...)
+        const cleanName = (val?: string) => {
+          if (!val) return '';
+          const t = val.replace(/^Đạo Hữu\s*/i, '').trim();
+          if (['Tân_Đạo_Hữu', 'Đạo Hữu Vô Danh', 'Vô Danh', 'Tân Tiến Đạo Hữu', 'Người Dùng'].includes(t)) {
+            return '';
+          }
+          return t;
+        };
+
+        const resolvedUsername = cleanName(dbProfile?.username) || 
+                                 cleanName(storedAccount?.profile?.username) || 
+                                 cleanName(user.user_metadata?.user_name) || 
+                                 cleanName(user.user_metadata?.username) || 
+                                 cleanName(localProfile?.username) || 
+                                 emailName || 
+                                 rawDefaultName;
+
+        const resolvedNickname = cleanName(dbProfile?.nickname) || 
+                                 cleanName(storedAccount?.profile?.nickname) || 
+                                 cleanName(user.user_metadata?.full_name) || 
+                                 cleanName(user.user_metadata?.name) || 
+                                 resolvedUsername;
+
+        // Lấy ngày điểm danh gần nhất (hôm nay hoặc từ trước) từ DB hoặc store hoặc localStorage key
+        const savedCheckinKey = typeof window !== 'undefined' ? localStorage.getItem('filmove_daily_checkin_date') : null;
+        const mergedCheckinDate = dbProfile?.dailyCheckinDate || storedAccount?.profile?.dailyCheckinDate || localProfile?.dailyCheckinDate || savedCheckinKey || null;
         const mergedConsecutive = Math.max(
           dbProfile?.consecutiveCheckinDays || 0,
           storedAccount?.profile?.consecutiveCheckinDays || 0,
@@ -288,8 +314,8 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         );
 
         let profile: UserProfile = {
-          username: dbProfile?.username || storedAccount?.profile?.username || user.user_metadata?.user_name || user.user_metadata?.full_name || user.email?.split('@')[0] || defaultName,
-          nickname: dbProfile?.nickname || storedAccount?.profile?.nickname || user.user_metadata?.full_name || user.user_metadata?.name || defaultName,
+          username: resolvedUsername,
+          nickname: resolvedNickname,
           avatar: dbProfile?.avatar || storedAccount?.profile?.avatar || user.user_metadata?.avatar_url || user.user_metadata?.picture || localProfile?.avatar || '',
           avatarFrameId: dbProfile?.avatarFrameId || storedAccount?.profile?.avatarFrameId || localProfile?.avatarFrameId || 'none',
           cultivationExp: mergedExp,
@@ -308,6 +334,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
         setUserProfile(profile);
         localStorage.setItem('filmove_user_profile', JSON.stringify(profile));
+        if (mergedCheckinDate) {
+          localStorage.setItem('filmove_daily_checkin_date', mergedCheckinDate);
+        }
         saveAccountToStore(user.email || user.id || profile.username, profile);
 
         const hist = await fetchWatchHistoryFromDb(user.id);
@@ -707,8 +736,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const checkInToday = () => {
     requireAuth(() => {
       const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
-      if (userProfile.dailyCheckinDate === today) {
-        showToast('Bạn đã điểm danh hôm nay rồi!');
+      const savedCheckinKey = typeof window !== 'undefined' ? localStorage.getItem('filmove_daily_checkin_date') : null;
+      if (userProfile.dailyCheckinDate === today || savedCheckinKey === today) {
+        showToast('Hôm nay bạn đã điểm danh rồi! Hãy quay lại vào ngày mai nhé.');
         return;
       }
 
@@ -716,9 +746,10 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const updated = {
           ...prev,
           dailyCheckinDate: today,
-          consecutiveCheckinDays: prev.consecutiveCheckinDays + 1,
+          consecutiveCheckinDays: (prev.consecutiveCheckinDays || 0) + 1,
           cultivationExp: prev.cultivationExp + 50,
         };
+        localStorage.setItem('filmove_daily_checkin_date', today);
         localStorage.setItem('filmove_user_profile', JSON.stringify(updated));
         if (prev.username) {
           saveAccountToStore(prev.username, updated);
@@ -736,6 +767,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
         return updated;
       });
+      localStorage.setItem('filmove_daily_checkin_date', today);
       showToast('Điểm danh thành công! Nhận +50 Tu Vi EXP');
     }, 'Vui lòng đăng nhập để điểm danh nhận +50 EXP!');
   };

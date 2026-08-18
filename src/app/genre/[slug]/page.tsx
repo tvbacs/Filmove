@@ -7,6 +7,7 @@ import { Movie } from '@/types/movie';
 import { Compass } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
+export const runtime = 'edge';
 
 const genreNamesMap: Record<string, string> = {
   'tu-tien': 'Tu Tiên',

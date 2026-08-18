@@ -7,6 +7,7 @@ import { Calendar, Clock, Play, Sparkles, Tv, Flame, Star, Eye } from 'lucide-re
 import { formatViewsShort } from '@/utils/format';
 
 export const dynamic = 'force-dynamic';
+export const runtime = 'edge';
 
 const DAYS = [
   { day: 1, label: 'Thứ Hai', shortLabel: 'T2', eng: 'MON', shortEng: 'M' },
