@@ -247,20 +247,17 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
           const isCurrent = ep.episodeNumber === currentEpisodeNumber;
           const isWatched = watchHistory.some((h) => h.movieSlug === movieSlug && h.episodeNumber === ep.episodeNumber);
 
-          let bg = '#101013';
+          let bg = 'rgba(255, 255, 255, 0.04)';
           let textColor = '#94a3b8';
-          let border = '1px solid rgba(255, 255, 255, 0.05)';
           let shadow = 'none';
 
           if (isCurrent) {
             bg = 'linear-gradient(135deg, #f59e0b, #d97706)';
             textColor = '#000000';
-            border = 'none';
             shadow = '0 0 14px rgba(245, 158, 11, 0.45)';
           } else if (isWatched) {
-            bg = 'rgba(56, 189, 248, 0.12)';
+            bg = 'rgba(56, 189, 248, 0.14)';
             textColor = '#38bdf8';
-            border = '1px solid rgba(56, 189, 248, 0.3)';
           }
 
           return (
@@ -277,7 +274,7 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
                 fontWeight: isCurrent ? 900 : isWatched ? 800 : 700,
                 background: bg,
                 color: textColor,
-                border: border,
+                border: 'none',
                 boxShadow: shadow,
                 transition: 'all 0.2s ease',
                 textDecoration: 'none',

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useUser } from '@/context/UserContext';
@@ -8,24 +8,46 @@ import { UserPlus } from 'lucide-react';
 
 export default function RegisterPage() {
   const router = useRouter();
-  const { registerWithEmail, loginWithGoogle } = useUser();
+  const { isLoggedIn, userProfile, registerWithEmail, loginWithGoogle } = useUser();
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
+  useEffect(() => {
+    if (isLoggedIn) {
+      router.replace('/');
+    }
+  }, [isLoggedIn, router]);
+
+  if (isLoggedIn) {
+    return (
+      <div style={{ minHeight: '75vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '30px' }}>
+        <div style={{ textAlign: 'center' }}>
+          <div style={{ fontSize: '16px', fontWeight: 800, color: '#fff', marginBottom: '6px' }}>
+            Bạn đã đăng nhập với tài khoản <span style={{ color: '#38bdf8' }}>{userProfile.username || 'Filmove'}</span>!
+          </div>
+          <p style={{ fontSize: '13px', color: '#94a3b8', margin: '0 0 16px 0' }}>Đang chuyển hướng về trang chủ...</p>
+          <Link href='/' style={{ padding: '8px 18px', background: 'linear-gradient(135deg, #38bdf8, #6366f1)', color: '#fff', borderRadius: '8px', fontSize: '13px', fontWeight: 800, textDecoration: 'none' }}>
+            Về Trang Chủ Ngay
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
-    if (!username.trim()) { setErrorMsg('Vui long nhap Ten tai khoan'); return; }
-    if (!email.trim()) { setErrorMsg('Vui long nhap Email'); return; }
-    if (password.length < 6) { setErrorMsg('Mat khau phai co it nhat 6 ky tu'); return; }
+    if (!username.trim()) { setErrorMsg('Vui lòng nhập Tên tài khoản'); return; }
+    if (!email.trim()) { setErrorMsg('Vui lòng nhập Email'); return; }
+    if (password.length < 6) { setErrorMsg('Mật khẩu tối thiểu 6 ký tự'); return; }
     setIsLoading(true);
     try {
       const res = await registerWithEmail(email.trim(), password, username.trim());
-      if (!res.success) setErrorMsg(res.error || 'Loi khi tao tai khoan');
-      else router.push('/');
+      if (!res.success) setErrorMsg(res.error || 'Lỗi khi tạo tài khoản');
+      else router.replace('/');
     } finally {
       setIsLoading(false);
     }
@@ -33,7 +55,7 @@ export default function RegisterPage() {
 
   return (
     <div style={{ minHeight: '75vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '30px 16px' }}>
-      <div style={{ width: '100%', maxWidth: '420px', background: 'var(--bg-card)', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.08)', padding: '30px 24px', boxShadow: '0 20px 50px rgba(0,0,0,0.8)' }}>
+      <div style={{ width: '100%', maxWidth: '420px', background: 'var(--bg-card)', borderRadius: '16px', border: 'none', padding: '30px 24px', boxShadow: '0 20px 50px rgba(0,0,0,0.8)' }}>
         <div style={{ textAlign: 'center', marginBottom: '24px' }}>
           <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'linear-gradient(135deg, #38bdf8, #6366f1)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: '12px' }}>
             <UserPlus size={24} color='#fff' />
@@ -43,7 +65,7 @@ export default function RegisterPage() {
         </div>
 
         {errorMsg && (
-          <div style={{ background: 'rgba(239,68,68,0.15)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '8px', padding: '10px', color: '#f87171', fontSize: '13px', marginBottom: '16px', textAlign: 'center' }}>
+          <div style={{ background: 'rgba(239,68,68,0.15)', borderRadius: '8px', padding: '10px', color: '#f87171', fontSize: '13px', marginBottom: '16px', textAlign: 'center' }}>
             {errorMsg}
           </div>
         )}
@@ -73,7 +95,7 @@ export default function RegisterPage() {
               placeholder='Nhập tên của bạn'
               required
               maxLength={25}
-              style={{ width: '100%', height: '42px', background: '#1c1c24', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', padding: '0 12px', color: '#fff', fontSize: '13.5px', outline: 'none', boxSizing: 'border-box' }}
+              style={{ width: '100%', height: '42px', background: 'rgba(255, 255, 255, 0.05)', border: 'none', borderRadius: '8px', padding: '0 12px', color: '#fff', fontSize: '13.5px', outline: 'none', boxSizing: 'border-box' }}
             />
           </div>
           <div>
@@ -84,7 +106,7 @@ export default function RegisterPage() {
               onChange={(e) => setEmail(e.target.value)}
               placeholder='example@gmail.com'
               required
-              style={{ width: '100%', height: '42px', background: '#1c1c24', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', padding: '0 12px', color: '#fff', fontSize: '13.5px', outline: 'none', boxSizing: 'border-box' }}
+              style={{ width: '100%', height: '42px', background: 'rgba(255, 255, 255, 0.05)', border: 'none', borderRadius: '8px', padding: '0 12px', color: '#fff', fontSize: '13.5px', outline: 'none', boxSizing: 'border-box' }}
             />
           </div>
           <div>
@@ -95,7 +117,7 @@ export default function RegisterPage() {
               onChange={(e) => setPassword(e.target.value)}
               placeholder='••••••••'
               required
-              style={{ width: '100%', height: '42px', background: '#1c1c24', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', padding: '0 12px', color: '#fff', fontSize: '13.5px', outline: 'none', boxSizing: 'border-box' }}
+              style={{ width: '100%', height: '42px', background: 'rgba(255, 255, 255, 0.05)', border: 'none', borderRadius: '8px', padding: '0 12px', color: '#fff', fontSize: '13.5px', outline: 'none', boxSizing: 'border-box' }}
             />
           </div>
           <button

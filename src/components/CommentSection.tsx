@@ -125,7 +125,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
         {commentList.length > 0 && (
           <div style={{
             display: 'inline-flex',
-            background: '#1a1a1a',
+            background: 'rgba(255, 255, 255, 0.05)',
             padding: '3px',
             borderRadius: '8px',
             gap: '2px',
@@ -194,7 +194,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
           justifyContent: 'space-between',
           padding: '18px 22px',
           borderRadius: 'var(--radius-md)',
-          background: '#181818',
+          background: 'rgba(255, 255, 255, 0.03)',
           border: 'none',
           boxShadow: '0 8px 24px rgba(0,0,0,0.5)',
           marginBottom: '28px',
@@ -249,7 +249,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
           <div style={{
             display: 'flex',
             gap: '14px',
-            background: '#181818',
+            background: 'rgba(255, 255, 255, 0.035)',
             border: 'none',
             borderRadius: 'var(--radius-md)',
             padding: '14px',
@@ -357,7 +357,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
                   gap: '14px',
                   padding: '16px',
                   borderRadius: 'var(--radius-md)',
-                  background: '#161616',
+                  background: 'rgba(255, 255, 255, 0.03)',
                   border: 'none',
                   boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
                 }}
