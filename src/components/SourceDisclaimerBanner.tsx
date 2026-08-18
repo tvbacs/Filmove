@@ -31,6 +31,7 @@ export const SourceDisclaimerBanner: React.FC = () => {
   return (
     <aside
       aria-label='Tuyên bố nguồn video và bản quyền'
+      className='source-disclaimer-banner'
       style={{
         position: 'fixed',
         bottom: '16px',
@@ -53,7 +54,7 @@ export const SourceDisclaimerBanner: React.FC = () => {
         animation: 'slideUpFade 0.35s ease-out',
       }}
     >
-      <div style={{ flex: 1, minWidth: 0 }}>
+      <div style={{ flex: 1, minWidth: 0, width: '100%' }}>
         <div style={{
           color: '#f59e0b',
           fontWeight: 800,
@@ -73,7 +74,7 @@ export const SourceDisclaimerBanner: React.FC = () => {
         </p>
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+      <div className='source-disclaimer-actions' style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
         <button
           type='button'
           onClick={handleDismiss}

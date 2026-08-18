@@ -1123,6 +1123,18 @@ input, textarea, select {
     display: none !important;
   }
 
+  /* Thông báo bản quyền trên mobile: cho các nút xuống hàng */
+  .source-disclaimer-banner {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+    padding: 14px 16px !important;
+  }
+  .source-disclaimer-actions {
+    width: 100% !important;
+    justify-content: flex-end !important;
+  }
+
   /* Phim sắp chiếu: 2 cột */
   .upcoming-grid {
     grid-template-columns: repeat(2, 1fr) !important;
