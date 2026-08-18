@@ -279,13 +279,39 @@ export const EditorialHeroSection: React.FC<EditorialHeroSectionProps> = ({
                     lineHeight: 1.55,
                     margin: 0,
                   }}>
-                    <Link href="/auth/login" style={{ color: '#ffffff', fontWeight: 700, textDecoration: 'underline' }}>
+                    <button
+                      type="button"
+                      onClick={() => setIsAuthModalOpen(true)}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        padding: 0,
+                        color: '#f59e0b',
+                        fontWeight: 800,
+                        textDecoration: 'underline',
+                        cursor: 'pointer',
+                        fontSize: 'inherit',
+                      }}
+                    >
                       Đăng Nhập
-                    </Link>
+                    </button>
                     {' '}để lưu phim yêu thích, theo dõi lịch sử xem và trải nghiệm đầy đủ tính năng. Chưa có tài khoản?{' '}
-                    <Link href="/auth/register" style={{ color: '#ffffff', fontWeight: 700, textDecoration: 'underline' }}>
+                    <button
+                      type="button"
+                      onClick={() => setIsAuthModalOpen(true)}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        padding: 0,
+                        color: '#f59e0b',
+                        fontWeight: 800,
+                        textDecoration: 'underline',
+                        cursor: 'pointer',
+                        fontSize: 'inherit',
+                      }}
+                    >
                       Đăng Ký Miễn Phí
-                    </Link>
+                    </button>
                   </p>
                 </>
               )}

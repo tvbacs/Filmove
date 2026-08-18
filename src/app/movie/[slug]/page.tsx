@@ -292,7 +292,7 @@ export default async function MovieDetailPage({
             <div className="movie-detail-metadata-card" style={{
               width: '300px',
               flexShrink: 0,
-              background: 'rgba(12, 12, 12, 0.78)',
+              background: 'var(--bg-card)',
               border: 'none',
               borderRadius: 'var(--radius-lg)',
               padding: '20px',

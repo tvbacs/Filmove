@@ -96,7 +96,7 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
     <div
       className="episode-selector-card"
       style={{
-        background: '#161616',
+        background: 'var(--bg-card)',
         border: 'none',
         borderRadius: 'var(--radius-lg)',
         padding: '16px 18px',
@@ -177,11 +177,29 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
         flexWrap: 'wrap',
         gap: '10px',
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <ListFilter size={16} color="#f59e0b" />
-          <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#fff', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-            Danh Sách Tập ({episodes.length} Tập)
-          </h3>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <ListFilter size={16} color="#f59e0b" />
+            <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#fff', textTransform: 'uppercase', letterSpacing: '0.5px', margin: 0 }}>
+              Danh Sách Tập ({episodes.length} Tập)
+            </h3>
+          </div>
+
+          {/* Chú thích trạng thái tập */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '11px', color: '#94a3b8', fontWeight: 600 }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+              <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'linear-gradient(135deg, #f59e0b, #d97706)', display: 'inline-block' }} />
+              Đang xem
+            </span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+              <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#38bdf8', display: 'inline-block' }} />
+              Đã xem
+            </span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+              <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#475569', display: 'inline-block' }} />
+              Chưa xem
+            </span>
+          </div>
         </div>
 
         {/* Chunk selector buttons (Không Border) */}
@@ -216,7 +234,7 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
         )}
       </div>
 
-      {/* Episodes Grid (Không Border) */}
+      {/* Episodes Grid */}
       <div style={{
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fill, minmax(56px, 1fr))',
@@ -230,13 +248,19 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
           const isWatched = watchHistory.some((h) => h.movieSlug === movieSlug && h.episodeNumber === ep.episodeNumber);
 
           let bg = '#101013';
-          let textColor = '#cbd5e1';
+          let textColor = '#94a3b8';
+          let border = '1px solid rgba(255, 255, 255, 0.05)';
+          let shadow = 'none';
+
           if (isCurrent) {
             bg = 'linear-gradient(135deg, #f59e0b, #d97706)';
             textColor = '#000000';
+            border = 'none';
+            shadow = '0 0 14px rgba(245, 158, 11, 0.45)';
           } else if (isWatched) {
-            bg = '#1c1c24';
-            textColor = '#f59e0b';
+            bg = 'rgba(56, 189, 248, 0.12)';
+            textColor = '#38bdf8';
+            border = '1px solid rgba(56, 189, 248, 0.3)';
           }
 
           return (
@@ -250,27 +274,38 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
                 height: '42px',
                 borderRadius: '6px',
                 fontSize: '13px',
-                fontWeight: isCurrent || isWatched ? 800 : 700,
+                fontWeight: isCurrent ? 900 : isWatched ? 800 : 700,
                 background: bg,
                 color: textColor,
-                border: 'none',
-                boxShadow: isCurrent ? '0 0 12px rgba(245, 158, 11, 0.4)' : 'none',
+                border: border,
+                boxShadow: shadow,
                 transition: 'all 0.2s ease',
                 textDecoration: 'none',
+                position: 'relative',
               }}
               onMouseEnter={(e) => {
                 if (!isCurrent) {
-                  e.currentTarget.style.background = isWatched ? 'rgba(245, 158, 11, 0.22)' : '#1c1c22';
-                  e.currentTarget.style.color = '#f59e0b';
+                  if (isWatched) {
+                    e.currentTarget.style.background = 'rgba(56, 189, 248, 0.22)';
+                    e.currentTarget.style.color = '#7dd3fc';
+                  } else {
+                    e.currentTarget.style.background = '#1c1c24';
+                    e.currentTarget.style.color = '#ffffff';
+                  }
                 }
               }}
               onMouseLeave={(e) => {
                 if (!isCurrent) {
-                  e.currentTarget.style.background = isWatched ? '#1c1c24' : '#101013';
-                  e.currentTarget.style.color = isWatched ? '#f59e0b' : '#cbd5e1';
+                  if (isWatched) {
+                    e.currentTarget.style.background = 'rgba(56, 189, 248, 0.12)';
+                    e.currentTarget.style.color = '#38bdf8';
+                  } else {
+                    e.currentTarget.style.background = '#101013';
+                    e.currentTarget.style.color = '#94a3b8';
+                  }
                 }
               }}
-              title={`Tập ${ep.episodeNumber}${isWatched ? ' (Đã xem)' : ''}`}
+              title={`Tập ${ep.episodeNumber}${isCurrent ? ' (Đang xem)' : isWatched ? ' (Đã xem)' : ''}`}
             >
               <span>{ep.episodeNumber}</span>
             </Link>

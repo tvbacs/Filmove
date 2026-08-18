@@ -96,7 +96,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
       ref={commentSectionRef}
       className="comment-section-card"
       style={{
-        background: '#161616',
+        background: 'var(--bg-card)',
         border: 'none',
         borderRadius: 'var(--radius-lg)',
         padding: '22px 24px',

@@ -41,7 +41,7 @@ export const WatchMovieInfoCard: React.FC<WatchMovieInfoCardProps> = ({ movie })
     <div
       className="desktop-only-watch-info"
       style={{
-        background: '#161616',
+        background: 'var(--bg-card)',
         borderRadius: 'var(--radius-lg)',
         padding: '16px',
         boxShadow: '0 8px 24px rgba(0, 0, 0, 0.5)',

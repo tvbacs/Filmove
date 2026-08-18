@@ -119,9 +119,29 @@ export const Footer: React.FC = () => {
           </div>
         </div>
 
+        {/* Nguồn dữ liệu & Tuyên bố miễn trừ trách nhiệm */}
+        <div style={{
+          padding: '16px 20px',
+          background: 'rgba(255, 255, 255, 0.025)',
+          borderRadius: '10px',
+          border: '1px solid rgba(255, 255, 255, 0.06)',
+          marginBottom: '28px',
+          fontSize: '12px',
+          lineHeight: '1.65',
+          color: '#848492',
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px', color: '#f59e0b', fontWeight: 800, fontSize: '12.5px' }}>
+            <Shield size={14} />
+            <span>Nguồn Dữ Liệu Video & Tuyên Bố Bản Quyền</span>
+          </div>
+          <p style={{ margin: 0 }}>
+            Tất cả nội dung video, hình ảnh và lịch phát sóng trên <strong>Filmove</strong> được tổng hợp tự động từ các dịch vụ phát trực tuyến công cộng trên Internet (PhimAPI, Ophim, TMDB...). Filmove hoàn toàn không sở hữu hay trực tiếp lưu trữ bất kỳ tệp video nào trên máy chủ. Mọi bản quyền và quyền sở hữu trí tuệ thuộc về các nhà sản xuất và đơn vị phát hành gốc.
+          </p>
+        </div>
+
         {/* Disclaimer & Copyright */}
         <div style={{
-          paddingTop: '24px',
+          paddingTop: '20px',
           borderTop: '1px solid rgba(255, 255, 255, 0.06)',
           display: 'flex',
           justifyContent: 'space-between',
