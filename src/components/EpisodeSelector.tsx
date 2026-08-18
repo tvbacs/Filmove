@@ -246,62 +246,13 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
         {displayedEpisodes.map((ep) => {
           const isCurrent = ep.episodeNumber === currentEpisodeNumber;
           const isWatched = watchHistory.some((h) => h.movieSlug === movieSlug && h.episodeNumber === ep.episodeNumber);
-
-          let bg = 'rgba(255, 255, 255, 0.04)';
-          let textColor = '#94a3b8';
-          let shadow = 'none';
-
-          if (isCurrent) {
-            bg = 'linear-gradient(135deg, #f59e0b, #d97706)';
-            textColor = '#000000';
-            shadow = '0 0 14px rgba(245, 158, 11, 0.45)';
-          } else if (isWatched) {
-            bg = 'rgba(56, 189, 248, 0.14)';
-            textColor = '#38bdf8';
-          }
+          const stateClass = isCurrent ? 'current' : isWatched ? 'watched' : '';
 
           return (
             <Link
               key={ep.episodeNumber}
               href={`/watch/${movieSlug}/tap-${ep.episodeNumber}`}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                height: '42px',
-                borderRadius: '6px',
-                fontSize: '13px',
-                fontWeight: isCurrent ? 900 : isWatched ? 800 : 700,
-                background: bg,
-                color: textColor,
-                border: 'none',
-                boxShadow: shadow,
-                transition: 'all 0.2s ease',
-                textDecoration: 'none',
-                position: 'relative',
-              }}
-              onMouseEnter={(e) => {
-                if (!isCurrent) {
-                  if (isWatched) {
-                    e.currentTarget.style.background = 'rgba(56, 189, 248, 0.22)';
-                    e.currentTarget.style.color = '#7dd3fc';
-                  } else {
-                    e.currentTarget.style.background = '#1c1c24';
-                    e.currentTarget.style.color = '#ffffff';
-                  }
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (!isCurrent) {
-                  if (isWatched) {
-                    e.currentTarget.style.background = 'rgba(56, 189, 248, 0.12)';
-                    e.currentTarget.style.color = '#38bdf8';
-                  } else {
-                    e.currentTarget.style.background = '#101013';
-                    e.currentTarget.style.color = '#94a3b8';
-                  }
-                }
-              }}
+              className={`episode-grid-btn ${stateClass}`}
               title={`Tập ${ep.episodeNumber}${isCurrent ? ' (Đang xem)' : isWatched ? ' (Đã xem)' : ''}`}
             >
               <span>{ep.episodeNumber}</span>

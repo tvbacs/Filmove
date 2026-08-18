@@ -1406,4 +1406,53 @@ input, textarea, select {
   }
 }
 
+/* ================= EPISODE GRID PILLS (CSS-DRIVEN HOVER STATES) ================= */
+.episode-grid-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 42px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.05);
+  color: #94a3b8;
+  border: none;
+  text-decoration: none;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+  position: relative;
+  user-select: none;
+}
+
+.episode-grid-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.episode-grid-btn.watched {
+  background: rgba(56, 189, 248, 0.14);
+  color: #38bdf8;
+  font-weight: 800;
+  border: none;
+}
+
+.episode-grid-btn.watched:hover {
+  background: rgba(56, 189, 248, 0.25);
+  color: #7dd3fc;
+}
+
+.episode-grid-btn.current {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #000000;
+  font-weight: 900;
+  border: none;
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.45);
+}
+
+.episode-grid-btn.current:hover {
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  color: #000000;
+  box-shadow: 0 0 18px rgba(245, 158, 11, 0.65);
+}
+
 
