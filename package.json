@@ -28,5 +28,13 @@
     "eslint-config-next": "16.3.1",
     "typescript": "^5",
     "wrangler": "^3.114.0"
+  },
+  "optionalDependencies": {
+    "@cloudflare/workerd-linux-64": "1.20250718.0",
+    "@cloudflare/workerd-windows-64": "1.20250718.0",
+    "@esbuild/linux-x64": "0.17.19",
+    "@esbuild/win32-x64": "0.17.19",
+    "@img/sharp-linux-x64": "0.33.5",
+    "@img/sharp-libvips-linux-x64": "1.0.4"
   }
 }
