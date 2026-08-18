@@ -5,13 +5,6 @@ import Link from 'next/link';
 import { Flame, Zap, Heart } from 'lucide-react';
 
 export const Footer: React.FC = () => {
-  const [isMounted, setIsMounted] = useState(false);
-  const [logoError, setLogoError] = useState(false);
-
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
-
   return (
     <footer style={{
       backgroundColor: '#050505',
@@ -31,9 +24,9 @@ export const Footer: React.FC = () => {
           {/* Col 1: About */}
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '9px', marginBottom: '14px' }}>
-              {isMounted && !logoError ? (
+              <Link href="/" style={{ display: 'inline-flex', alignItems: 'center' }}>
                 <img
-                  src="/logo.png"
+                  src="/logof.png"
                   alt="FILMOVE"
                   style={{
                     height: '36px',
@@ -42,26 +35,8 @@ export const Footer: React.FC = () => {
                     objectFit: 'contain',
                     display: 'block',
                   }}
-                  onError={() => setLogoError(true)}
                 />
-              ) : (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '9px' }}>
-                  <div style={{
-                    width: '32px',
-                    height: '32px',
-                    borderRadius: '8px',
-                    background: 'linear-gradient(135deg, #f59e0b, #ef4444, #6366f1)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}>
-                    <span style={{ fontSize: '18px', fontWeight: 900, color: '#fff', fontFamily: 'var(--font-display)' }}>F</span>
-                  </div>
-                  <span style={{ fontSize: '20px', fontWeight: 800, color: '#fff' }}>
-                    FILM<span style={{ color: '#f59e0b' }}>OVE</span>
-                  </span>
-                </div>
-              )}
+              </Link>
             </div>
             <p style={{ fontSize: '13px', lineHeight: 1.6, color: 'var(--text-muted)', marginBottom: '14px' }}>
               Nền tảng xem Anime Nhật Bản và Hoạt hình 3D Trung Quốc (Donghua)
