@@ -14,13 +14,13 @@ export default function NotFound() {
   return (
     <div
       style={{
-        minHeight: '100vh',
-        background: '#050505',
+        minHeight: '92vh',
+        background: '#090a0f',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '40px 24px',
+        padding: '50px 20px',
         position: 'relative',
         overflow: 'hidden',
         textAlign: 'center',
@@ -30,190 +30,203 @@ export default function NotFound() {
       <div
         style={{
           position: 'absolute',
-          top: '30%',
+          top: '25%',
           left: '50%',
           transform: 'translate(-50%, -50%)',
-          width: '600px',
-          height: '600px',
-          background: 'radial-gradient(circle, rgba(245,158,11,0.08) 0%, transparent 70%)',
+          width: '640px',
+          height: '640px',
+          background: 'radial-gradient(circle, rgba(239, 68, 68, 0.07) 0%, rgba(245, 158, 11, 0.04) 45%, transparent 70%)',
           pointerEvents: 'none',
           borderRadius: '50%',
         }}
       />
 
-      {/* 404 Giant Number */}
+      {/* 1. KHỐI BẢN ĐỒ VIỆT NAM KHẲNG ĐỊNH CHỦ QUYỀN */}
       <div
         style={{
-          fontSize: 'clamp(100px, 20vw, 180px)',
-          fontWeight: 900,
-          fontFamily: 'var(--font-display)',
-          lineHeight: 1,
-          letterSpacing: '-4px',
-          background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 40%, rgba(245,158,11,0.3) 100%)',
-          WebkitBackgroundClip: 'text',
-          WebkitTextFillColor: 'transparent',
-          backgroundClip: 'text',
-          marginBottom: '8px',
-          opacity: mounted ? 1 : 0,
-          transform: mounted ? 'translateY(0)' : 'translateY(20px)',
-          transition: 'opacity 0.6s ease, transform 0.6s ease',
-          userSelect: 'none',
-          filter: 'drop-shadow(0 0 40px rgba(245,158,11,0.3))',
-        }}
-      >
-        404
-      </div>
-
-      {/* Decorative film strip line */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '6px',
-          marginBottom: '28px',
-          opacity: mounted ? 1 : 0,
-          transition: 'opacity 0.6s ease 0.1s',
-        }}
-      >
-        {Array.from({ length: 9 }).map((_, i) => (
-          <div
-            key={i}
-            style={{
-              width: i === 4 ? '32px' : '12px',
-              height: '6px',
-              borderRadius: '3px',
-              background: i === 4 ? '#f59e0b' : 'rgba(255,255,255,0.12)',
-              transition: 'all 0.3s',
-            }}
-          />
-        ))}
-      </div>
-
-      {/* Main message */}
-      <h1
-        style={{
-          fontSize: 'clamp(20px, 4vw, 28px)',
-          fontWeight: 900,
-          color: '#ffffff',
-          marginBottom: '12px',
-          opacity: mounted ? 1 : 0,
-          transform: mounted ? 'translateY(0)' : 'translateY(16px)',
-          transition: 'opacity 0.6s ease 0.15s, transform 0.6s ease 0.15s',
-        }}
-      >
-        Trang Này Không Tồn Tại
-      </h1>
-
-      <p
-        style={{
-          fontSize: '15px',
-          color: '#64748b',
-          lineHeight: 1.6,
-          maxWidth: '440px',
-          marginBottom: '40px',
-          opacity: mounted ? 1 : 0,
-          transform: mounted ? 'translateY(0)' : 'translateY(12px)',
-          transition: 'opacity 0.6s ease 0.2s, transform 0.6s ease 0.2s',
-        }}
-      >
-        Bộ phim hoặc trang bạn tìm kiếm đã bị xóa, đổi tên hoặc chưa từng tồn tại trong hệ thống.
-        Hãy thử tìm kiếm lại hoặc quay về trang chủ.
-      </p>
-
-      {/* Action buttons */}
-      <div
-        style={{
-          display: 'flex',
-          gap: '12px',
-          flexWrap: 'wrap',
-          justifyContent: 'center',
-          opacity: mounted ? 1 : 0,
-          transform: mounted ? 'translateY(0)' : 'translateY(12px)',
-          transition: 'opacity 0.6s ease 0.28s, transform 0.6s ease 0.28s',
-        }}
-      >
-        <Link
-          href="/"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            padding: '12px 26px',
-            borderRadius: '999px',
-            background: 'linear-gradient(135deg, #f59e0b, #d97706)',
-            color: '#000',
-            fontSize: '14px',
-            fontWeight: 800,
-            textDecoration: 'none',
-            boxShadow: '0 0 24px rgba(245,158,11,0.45)',
-            transition: 'all 0.2s',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.transform = 'translateY(-2px)';
-            e.currentTarget.style.boxShadow = '0 0 32px rgba(245,158,11,0.65)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.transform = 'translateY(0)';
-            e.currentTarget.style.boxShadow = '0 0 24px rgba(245,158,11,0.45)';
-          }}
-        >
-          <Home size={16} />
-          <span>Trang Chủ</span>
-        </Link>
-
-        <button
-          onClick={() => window.history.back()}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            padding: '12px 26px',
-            borderRadius: '999px',
-            background: 'rgba(255,255,255,0.07)',
-            color: '#cbd5e1',
-            fontSize: '14px',
-            fontWeight: 700,
-            border: 'none',
-            cursor: 'pointer',
-            boxShadow: '0 2px 12px rgba(0,0,0,0.4)',
-            transition: 'all 0.2s',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.background = 'rgba(255,255,255,0.12)';
-            e.currentTarget.style.color = '#ffffff';
-            e.currentTarget.style.transform = 'translateY(-2px)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.background = 'rgba(255,255,255,0.07)';
-            e.currentTarget.style.color = '#cbd5e1';
-            e.currentTarget.style.transform = 'translateY(0)';
-          }}
-        >
-          <RotateCcw size={15} />
-          <span>Quay Lại</span>
-        </button>
-      </div>
-
-      {/* Quick links */}
-      <div
-        style={{
-          marginTop: '52px',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          gap: '14px',
+          marginBottom: '28px',
           opacity: mounted ? 1 : 0,
-          transition: 'opacity 0.6s ease 0.35s',
+          transform: mounted ? 'translateY(0)' : 'translateY(16px)',
+          transition: 'opacity 0.6s ease, transform 0.6s ease',
+          maxWidth: '380px',
+          width: '100%',
         }}
       >
-        <span style={{ fontSize: '12px', color: '#334155', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '1.5px' }}>
-          Hoặc khám phá
-        </span>
-        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center' }}>
+        {/* Ảnh bản đồ Việt Nam (Hoàng Sa - Trường Sa) */}
+        <div
+          style={{
+            width: '190px',
+            height: '240px',
+            marginBottom: '16px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: '12px',
+            overflow: 'hidden',
+            boxShadow: '0 12px 32px rgba(0, 0, 0, 0.7)',
+            backgroundColor: 'rgba(255, 255, 255, 0.03)',
+            backdropFilter: 'blur(10px)',
+          }}
+        >
+          <img
+            src='/vietnam-map.png'
+            alt='Bản đồ Việt Nam - Hoàng Sa và Trường Sa là của Việt Nam'
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'contain',
+              display: 'block',
+            }}
+          />
+        </div>
+
+        {/* Khẳng định chủ quyền */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '8px',
+            fontSize: '15px',
+            fontWeight: 900,
+            color: '#f87171',
+            letterSpacing: '0.3px',
+            marginBottom: '4px',
+          }}
+        >
+          <span style={{ fontSize: '18px' }}>🇻🇳</span>
+          <span>Hoàng Sa & Trường Sa Là Của Việt Nam</span>
+        </div>
+        <p style={{
+          fontSize: '12px',
+          color: '#94a3b8',
+          margin: 0,
+          lineHeight: 1.45,
+          textAlign: 'center',
+        }}>
+          Chủ quyền biển đảo thiêng liêng và bất khả xâm phạm
+        </p>
+      </div>
+
+      {/* 2. THÔNG BÁO LỖI / 404 */}
+      <div
+        style={{
+          opacity: mounted ? 1 : 0,
+          transform: mounted ? 'translateY(0)' : 'translateY(16px)',
+          transition: 'opacity 0.6s ease 0.15s, transform 0.6s ease 0.15s',
+          maxWidth: '460px',
+          width: '100%',
+        }}
+      >
+        <div
+          style={{
+            fontSize: '32px',
+            fontWeight: 900,
+            background: 'linear-gradient(135deg, #f59e0b, #ef4444)',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            marginBottom: '6px',
+            letterSpacing: '1px',
+          }}
+        >
+          404 - Trang Không Tồn Tại
+        </div>
+
+        <p
+          style={{
+            fontSize: '13.5px',
+            color: '#64748b',
+            lineHeight: 1.6,
+            marginBottom: '26px',
+            margin: '0 auto 26px auto',
+          }}
+        >
+          Nội dung hoặc trang bạn tìm kiếm đã bị gỡ bỏ, đổi tên hoặc tạm thời không khả dụng trên hệ thống Filmove.
+        </p>
+
+        {/* Nút điều hướng (Không viền - Borderless) */}
+        <div
+          style={{
+            display: 'flex',
+            gap: '12px',
+            flexWrap: 'wrap',
+            justifyContent: 'center',
+            marginBottom: '36px',
+          }}
+        >
+          <Link
+            href='/'
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px',
+              padding: '11px 24px',
+              borderRadius: '8px',
+              background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+              color: '#000000',
+              fontSize: '13.5px',
+              fontWeight: 800,
+              textDecoration: 'none',
+              border: 'none',
+              boxShadow: '0 0 20px rgba(245, 158, 11, 0.4)',
+              transition: 'transform 0.2s, box-shadow 0.2s',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.transform = 'translateY(-2px)';
+              e.currentTarget.style.boxShadow = '0 0 28px rgba(245, 158, 11, 0.6)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.transform = 'translateY(0)';
+              e.currentTarget.style.boxShadow = '0 0 20px rgba(245, 158, 11, 0.4)';
+            }}
+          >
+            <Home size={16} />
+            <span>Về Trang Chủ</span>
+          </Link>
+
+          <button
+            type='button'
+            onClick={() => window.history.back()}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px',
+              padding: '11px 22px',
+              borderRadius: '8px',
+              background: 'rgba(255, 255, 255, 0.08)',
+              color: '#cbd5e1',
+              fontSize: '13.5px',
+              fontWeight: 700,
+              border: 'none',
+              cursor: 'pointer',
+              boxShadow: '0 2px 10px rgba(0, 0, 0, 0.3)',
+              transition: 'background 0.2s, color 0.2s, transform 0.2s',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)';
+              e.currentTarget.style.color = '#ffffff';
+              e.currentTarget.style.transform = 'translateY(-2px)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
+              e.currentTarget.style.color = '#cbd5e1';
+              e.currentTarget.style.transform = 'translateY(0)';
+            }}
+          >
+            <RotateCcw size={15} />
+            <span>Quay Lại</span>
+          </button>
+        </div>
+
+        {/* Khám phá nhanh */}
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' }}>
           {[
             { href: '/filter?category=hh3d', icon: <Compass size={13} />, label: 'HH3D Tu Tiên' },
-            { href: '/filter?category=anime', icon: <Compass size={13} />, label: 'Anime' },
-            { href: '/schedule', icon: <Search size={13} />, label: 'Lịch Chiếu' },
+            { href: '/filter?category=anime', icon: <Compass size={13} />, label: 'Anime Nhật Bản' },
+            { href: '/schedule', icon: <Search size={13} />, label: 'Lịch Chiếu Tuần' },
           ].map(({ href, icon, label }) => (
             <Link
               key={href}
@@ -222,21 +235,22 @@ export default function NotFound() {
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '6px',
-                padding: '7px 16px',
-                borderRadius: '999px',
-                background: 'rgba(255,255,255,0.05)',
+                padding: '6px 14px',
+                borderRadius: '6px',
+                background: 'rgba(255, 255, 255, 0.05)',
                 color: '#94a3b8',
                 fontSize: '12px',
                 fontWeight: 700,
                 textDecoration: 'none',
+                border: 'none',
                 transition: 'all 0.2s',
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.background = 'rgba(245,158,11,0.12)';
+                e.currentTarget.style.background = 'rgba(245, 158, 11, 0.15)';
                 e.currentTarget.style.color = '#f59e0b';
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.background = 'rgba(255,255,255,0.05)';
+                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.05)';
                 e.currentTarget.style.color = '#94a3b8';
               }}
             >
