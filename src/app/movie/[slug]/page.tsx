@@ -198,7 +198,7 @@ export default async function MovieDetailPage({
               {/* Thông Tin Thời Lượng */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '13px', color: '#f59e0b', fontWeight: 600 }}>
-                  <Clock size={15} />
+                  <Clock size={15} className="mobile-hidden-icon" />
                   <span>{movie.durationPerEp || '22 phút/tập'}</span>
                 </div>
               </div>

@@ -5,7 +5,7 @@ import { useUser } from '@/context/UserContext';
 import { Bookmark, BookmarkCheck } from 'lucide-react';
 
 interface SaveMoviePosterButtonProps {
-  movieId: number;
+  movieId: string;
 }
 
 export const SaveMoviePosterButton: React.FC<SaveMoviePosterButtonProps> = ({ movieId }) => {
