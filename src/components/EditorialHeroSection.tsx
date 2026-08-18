@@ -29,7 +29,7 @@ export const EditorialHeroSection: React.FC<EditorialHeroSectionProps> = ({
   isLoading = false,
 }) => {
   const router = useRouter();
-  const { isLoggedIn, userProfile, watchHistory, watchlist, toggleWatchlist, removeHistoryItem, showToast } = useUser();
+  const { isLoggedIn, setIsAuthModalOpen, userProfile, watchHistory, watchlist, toggleWatchlist, removeHistoryItem, showToast } = useUser();
   const [isMounted, setIsMounted] = useState(false);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -242,7 +242,7 @@ export const EditorialHeroSection: React.FC<EditorialHeroSectionProps> = ({
                     fontFamily: 'var(--font-display)',
                     letterSpacing: '0.2px',
                   }}>
-                    Chào Mừng Trở Lại, <span style={{ color: '#f59e0b', fontWeight: 900 }}>
+                    Chào <span style={{ color: '#f59e0b', fontWeight: 900 }}>
                       {(userProfile.username || userProfile.nickname || '')
                         .replace(/^Đạo Hữu\s*/i, '')
                         .replace(/^Tân_Đạo_Hữu$/i, '')
