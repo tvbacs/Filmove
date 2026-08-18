@@ -175,8 +175,8 @@ export const SeasonPartSelector: React.FC<SeasonPartSelectorProps> = ({
         {seasons.map((season) => {
           const isCurrent = season.slug === currentSlug || season.isCurrent;
           const href = mode === 'watch' 
-            ? /watch//tap-1 
-            : /movie/;
+            ? `/watch/${season.slug}/tap-1` 
+            : `/movie/${season.slug}`;
 
           return (
             <Link
