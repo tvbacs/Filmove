@@ -72,7 +72,7 @@ export default function NotFound() {
           }}
         >
           <img
-            src='/vietnam-map.png'
+            src='/vietnammap.png'
             alt='Bản đồ Việt Nam - Hoàng Sa và Trường Sa là của Việt Nam'
             style={{
               width: '100%',

@@ -126,10 +126,10 @@ export const Footer: React.FC = () => {
           color: 'var(--text-muted)',
         }}>
           <div>
-            © {new Date().getFullYear()} <strong>FILMOVE Studio</strong>. All rights reserved.
+            © 2026 <strong>FILMOVE</strong> . All rights reserved.
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span>Made with</span> <Heart size={13} color="#ef4444" fill="#ef4444" /> <span>for Anime & Donghua Lovers</span>
+            <span>Làm bởi</span> <Heart size={13} color="#ef4444" fill="#ef4444" /> <strong style={{ color: '#ffffff' }}>bac</strong>
           </div>
         </div>
       </div>
