@@ -349,7 +349,7 @@ export const UpcomingMoviesSection: React.FC = () => {
                     fontWeight: 800,
                     color: '#fff',
                     lineHeight: 1.3,
-                    marginBottom: '4px',
+                    marginBottom: '8px',
                     display: '-webkit-box',
                     WebkitLineClamp: 1,
                     WebkitBoxOrient: 'vertical',
@@ -357,10 +357,6 @@ export const UpcomingMoviesSection: React.FC = () => {
                   }}>
                     {movie.title}
                   </h3>
-
-                  <div style={{ fontSize: '11px', color: '#94a3b8', fontWeight: 600, marginBottom: '8px' }}>
-                    {movie.originalTitle} • {movie.studio}
-                  </div>
 
                   <p style={{
                     fontSize: '12px',
@@ -500,21 +496,42 @@ export const UpcomingMoviesSection: React.FC = () => {
             {/* Video Player Trailer */}
             <div style={{ padding: '16px' }}>
               {activeTrailerMovie.youtubeTrailerId ? (
-                <div style={{ position: 'relative', width: '100%', paddingTop: '56.25%', borderRadius: '12px', overflow: 'hidden', backgroundColor: '#000' }}>
-                  <iframe
-                    src={`https://www.youtube-nocookie.com/embed/${activeTrailerMovie.youtubeTrailerId}?autoplay=1&rel=0&modestbranding=1`}
-                    title={`Trailer ${activeTrailerMovie.title}`}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowFullScreen
-                    style={{
-                      position: 'absolute',
-                      top: 0,
-                      left: 0,
-                      width: '100%',
-                      height: '100%',
-                      border: 'none',
-                    }}
-                  />
+                <div>
+                  <div style={{ position: 'relative', width: '100%', paddingTop: '56.25%', borderRadius: '12px', overflow: 'hidden', backgroundColor: '#000' }}>
+                    <iframe
+                      src={`https://www.youtube.com/embed/${activeTrailerMovie.youtubeTrailerId}?autoplay=1&rel=0`}
+                      title={`Trailer ${activeTrailerMovie.title}`}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      allowFullScreen
+                      style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        width: '100%',
+                        height: '100%',
+                        border: 'none',
+                      }}
+                    />
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '10px' }}>
+                    <a
+                      href={`https://www.youtube.com/watch?v=${activeTrailerMovie.youtubeTrailerId}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{
+                        fontSize: '12px',
+                        color: '#f59e0b',
+                        fontWeight: 700,
+                        textDecoration: 'none',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                      }}
+                    >
+                      <span>Mở xem trên YouTube</span>
+                      <Play size={12} fill="#f59e0b" />
+                    </a>
+                  </div>
                 </div>
               ) : (
                 <VideoPlayer

@@ -401,7 +401,6 @@ export const DAY_NAMES_MAP: Record<number, string> = {
 const KNOWN_SCHEDULE_MAP: Record<string, { day: 0 | 1 | 2 | 3 | 4 | 5 | 6; time: string; studio: string; platform: string }> = {
   // Chủ Nhật (Day 0)
   'dau-pha': { day: 0, time: '10:00', studio: 'Motion Magic', platform: 'Tencent Video' },
-  'tru-tien': { day: 0, time: '10:00', studio: 'Cloud Art', platform: 'Tencent Video' },
   'that-nghiep': { day: 0, time: '23:30', studio: 'Studio Bind', platform: 'Tokyo MX / Muse VN' },
   'mushoku': { day: 0, time: '23:30', studio: 'Studio Bind', platform: 'Tokyo MX / Muse VN' },
   'thanh-guom': { day: 0, time: '23:15', studio: 'ufotable', platform: 'Fuji TV' },

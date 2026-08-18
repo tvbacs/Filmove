@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { fetchRealMoviesList, fetchRealMovieDetail } from '@/services/movieApi';
+import { MOVIES_DATABASE } from '@/data/movies';
 import { Movie } from '@/types/movie';
 
 export const dynamic = 'force-dynamic';
@@ -46,7 +47,6 @@ const TOP_GUARANTEED_SLUGS = [
   'ban-long',
   'tram-than',
   'pham-nhan-tu-tien',
-  'tru-tien',
   'that-nghiep-chuyen-sinh-phan-2',
   'that-nghiep-chuyen-sinh',
   'one-piece',
@@ -64,9 +64,8 @@ const TOP_GUARANTEED_SLUGS = [
 ];
 
 const KNOWN_SCHEDULE: Record<string, { day: number; time: string; studio: string; platform: string }> = {
-  // Chủ Nhật (Day 0) - Siêu Phẩm Tiêu Viêm, Trương Tiểu Phàm, Thất Nghiệp Chuyển Sinh
+  // Chủ Nhật (Day 0)
   'dau-pha': { day: 0, time: '10:00', studio: 'Motion Magic', platform: 'Tencent Video' },
-  'tru-tien': { day: 0, time: '10:00', studio: 'Cloud Art', platform: 'Tencent Video' },
   'vu-canh': { day: 0, time: '10:00', studio: 'Sparkly Key', platform: 'Tencent Video' },
   'one-piece': { day: 0, time: '09:30', studio: 'Toei Animation', platform: 'Fuji TV / Crunchyroll' },
   'dao-hai-tac': { day: 0, time: '09:30', studio: 'Toei Animation', platform: 'Fuji TV / Crunchyroll' },
@@ -75,7 +74,7 @@ const KNOWN_SCHEDULE: Record<string, { day: number; time: string; studio: string
   'that-nghiep': { day: 0, time: '23:30', studio: 'Studio Bind', platform: 'Tokyo MX / Muse VN' },
   'mushoku': { day: 0, time: '23:30', studio: 'Studio Bind', platform: 'Tokyo MX / Muse VN' },
 
-  // Thứ Hai (Day 1) - Tiên Nghịch Vương Lâm, Vạn Giới Độc Tôn, Mục Thần Ký, Trạch Nhật Phi Thăng
+  // Thứ Hai (Day 1)
   'tien-nghich': { day: 1, time: '10:00', studio: 'Cast Studio', platform: 'Tencent Video' },
   'muc-than': { day: 1, time: '10:00', studio: 'Tencent Video', platform: 'Tencent Video' },
   'trach-nhat': { day: 1, time: '10:00', studio: 'Foch Film', platform: 'Tencent Video' },
@@ -86,7 +85,7 @@ const KNOWN_SCHEDULE: Record<string, { day: number; time: string; studio: string
   'bleach': { day: 1, time: '23:00', studio: 'Pierrot', platform: 'TV Tokyo' },
   'vinland': { day: 1, time: '23:30', studio: 'MAPPA', platform: 'Tokyo MX' },
 
-  // Thứ Ba (Day 2) - Già Thiên, Nhất Niệm Vĩnh Hằng, Võ Thần Chúa Tể, Tuyệt Thế Chiến Hồn, Nhất Trảm Thương Khung
+  // Thứ Ba (Day 2)
   'gia-thien': { day: 2, time: '10:00', studio: 'Original Force', platform: 'Tencent Video' },
   'zhe-tian': { day: 2, time: '10:00', studio: 'Original Force', platform: 'Tencent Video' },
   'nhat-niem': { day: 2, time: '10:00', studio: 'B.CMAY PICTURES', platform: 'Tencent Video' },
@@ -102,7 +101,7 @@ const KNOWN_SCHEDULE: Record<string, { day: number; time: string; studio: string
   'classroom': { day: 2, time: '23:00', studio: 'Lerche', platform: 'AT-X' },
   'lop-hoc': { day: 2, time: '23:00', studio: 'Lerche', platform: 'AT-X' },
 
-  // Thứ Tư (Day 3) - Thôn Phệ Tinh Không La Phong & Trảm Thần
+  // Thứ Tư (Day 3)
   'thon-phe': { day: 3, time: '10:00', studio: 'Sparkly Key Animation', platform: 'Tencent Video' },
   'swallowed-star': { day: 3, time: '10:00', studio: 'Sparkly Key Animation', platform: 'Tencent Video' },
   'tram-than': { day: 3, time: '10:00', studio: 'Sparkly Key Animation', platform: 'Tencent Video' },
@@ -113,7 +112,7 @@ const KNOWN_SCHEDULE: Record<string, { day: number; time: string; studio: string
   'eminence': { day: 3, time: '23:30', studio: 'Nexus', platform: 'AT-X' },
   'chua-te-bong-toi': { day: 3, time: '23:30', studio: 'Nexus', platform: 'AT-X' },
 
-  // Thứ Năm (Day 4) - Thần Ấn Vương Tọa, Thương Nguyên Đồ, Sư Huynh À Sư Huynh, Luyện Khí 10 Vạn Năm
+  // Thứ Năm (Day 4)
   'than-an': { day: 4, time: '10:00', studio: 'Shenman Culture', platform: 'Tencent Video' },
   'throne-of-seal': { day: 4, time: '10:00', studio: 'Shenman Culture', platform: 'Tencent Video' },
   'thuong-nguyen-do': { day: 4, time: '10:00', studio: 'Sparkly Key Animation', platform: 'Youku' },
@@ -126,7 +125,7 @@ const KNOWN_SCHEDULE: Record<string, { day: number; time: string; studio: string
   'dan-da-dan': { day: 4, time: '24:26', studio: 'Science SARU', platform: 'MBS/TBS' },
   'dandadan': { day: 4, time: '24:26', studio: 'Science SARU', platform: 'MBS/TBS' },
 
-  // Thứ Sáu (Day 5) - Thế Giới Hoàn Mỹ Thạch Hạo, Quang Âm Chi Ngoại, Nghịch Thiên Tà Thần
+  // Thứ Sáu (Day 5)
   'the-gioi-hoan-my': { day: 5, time: '10:00', studio: 'Foch Film', platform: 'Tencent Video' },
   'perfect-world': { day: 5, time: '10:00', studio: 'Foch Film', platform: 'Tencent Video' },
   'quang-am': { day: 5, time: '10:00', studio: 'Sparkly Key Animation', platform: 'Tencent Video' },
@@ -137,7 +136,7 @@ const KNOWN_SCHEDULE: Record<string, { day: number; time: string; studio: string
   'chuyen-sinh-thanh-slime': { day: 5, time: '23:00', studio: '8bit', platform: 'Tokyo MX / Muse VN' },
   'frieren': { day: 5, time: '23:00', studio: 'Madhouse', platform: 'NTV' },
 
-  // Thứ Bảy (Day 6) - Đấu La Đại Lục 2, Phàm Nhân Tu Tiên Hàn Lập, Kiếm Lai, Đại Chúa Tể
+  // Thứ Bảy (Day 6)
   'tuyet-the-duong-mon': { day: 6, time: '10:00', studio: 'Sparkly Key Animation', platform: 'Tencent Video' },
   'dau-la': { day: 6, time: '10:00', studio: 'Sparkly Key Animation', platform: 'Tencent Video' },
   'soul-land': { day: 6, time: '10:00', studio: 'Sparkly Key Animation', platform: 'Tencent Video' },
@@ -176,8 +175,14 @@ export async function GET(request: NextRequest) {
   const category = (searchParams.get('category') || 'all') as 'all' | 'hh3d' | 'anime';
 
   try {
-    // 1. Fetch song song các phim Top Blockbuster đảm bảo luôn luôn có trong lịch chiếu
-    const topPromises = TOP_GUARANTEED_SLUGS.map((slug) => fetchRealMovieDetail(slug));
+    // 1. Fetch song song các phim Top Blockbuster đảm bảo luôn có trong lịch chiếu
+    const topPromises = TOP_GUARANTEED_SLUGS.map(async (slug) => {
+      const liveMovie = await fetchRealMovieDetail(slug);
+      if (liveMovie) return liveMovie;
+      // Fallback từ MOVIES_DATABASE nếu API 404
+      const local = MOVIES_DATABASE.find((m) => m.slug === slug);
+      return local || null;
+    });
 
     // 2. Fetch thêm danh sách phim mới từ API
     const listPromises = [
@@ -209,11 +214,23 @@ export async function GET(request: NextRequest) {
       }
     });
 
-    // 4. LỌC: Đảm bảo các phim trong TOP_GUARANTEED_SLUGS luôn luôn xuất hiện
-    const ongoingMovies = uniqueMovies.filter((m) => 
-      m.status === 'ongoing' || 
-      TOP_GUARANTEED_SLUGS.some((slug) => m.slug.includes(slug) || slug.includes(m.slug))
-    );
+    // 4. LỌC: CHỈ LẤY PHIM ĐANG CHIẾU (ONGOING), TUYỆT ĐỐI KHÔNG ĐƯA PHIM ĐÃ HOÀN THÀNH VÀO LỊCH CHIẾU
+    const ongoingMovies = uniqueMovies.filter((m) => {
+      // 1. Trạng thái completed -> Loại bỏ
+      if (m.status === 'completed') return false;
+
+      // 2. Phim lẻ, movie chiếu rạp, live-action 1 tập (như tru-tien 2019) -> Loại bỏ
+      if (m.type === 'single' || m.totalEpisodes === 1 || m.slug === 'tru-tien') return false;
+
+      // 3. Phim đã ra đủ tập
+      if (m.totalEpisodes > 1 && m.currentEpisode >= m.totalEpisodes && m.totalEpisodes < 100) return false;
+
+      // 4. Bỏ phim có nhãn hoàn tất trong badgeLabel
+      const badge = (m.badgeLabel || '').toLowerCase();
+      if (badge.includes('hoàn tất') || badge.includes('full') || badge.includes('trọn bộ 1')) return false;
+
+      return true;
+    });
 
     // 5. Gán releaseSchedule & chuẩn hóa metadata
     const scheduledList = ongoingMovies.map((movie) => {

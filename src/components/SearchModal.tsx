@@ -535,8 +535,8 @@ export const SearchModal: React.FC = () => {
                       gap: '12px',
                       padding: '10px 12px',
                       borderRadius: '10px',
-                      background: '#1a1a20',
-                      border: '1px solid rgba(255, 255, 255, 0.05)',
+                      background: 'rgba(255, 255, 255, 0.04)',
+                      border: 'none',
                       transition: 'all 0.15s ease',
                       flexShrink: 0,
                       width: '100%',
@@ -544,12 +544,10 @@ export const SearchModal: React.FC = () => {
                       textDecoration: 'none',
                     }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.backgroundColor = '#23232c';
-                      e.currentTarget.style.borderColor = 'rgba(245, 158, 11, 0.35)';
+                      e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.08)';
                     }}
                     onMouseLeave={(e) => {
-                      e.currentTarget.style.backgroundColor = '#1a1a20';
-                      e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.05)';
+                      e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.04)';
                     }}
                   >
                     {/* Poster thumbnail */}
