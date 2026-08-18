@@ -34,6 +34,7 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie }) => {
           src={movie.posterUrl}
           alt={movie.title}
           loading="lazy"
+          decoding="async"
           style={{
             width: '100%',
             height: '100%',

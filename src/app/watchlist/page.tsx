@@ -61,69 +61,36 @@ export default function WatchlistPage() {
 
   return (
     <div className="container" style={{ paddingTop: '40px', paddingBottom: '60px' }}>
-      {/* Header */}
+      {/* Header Căn Giữa */}
       <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        borderBottom: '1px solid rgba(255,255,255,0.08)',
-        paddingBottom: '20px',
-        marginBottom: '32px',
-        flexWrap: 'wrap',
-        gap: '12px',
+        textAlign: 'center',
+        marginBottom: '16px',
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div style={{
-            width: '40px',
-            height: '40px',
-            borderRadius: '10px',
-            background: 'linear-gradient(135deg, #f59e0b, #ef4444)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: '0 0 16px rgba(245,158,11,0.4)',
-          }}>
-            <Bookmark size={22} color="#fff" fill="#fff" />
-          </div>
-          <div>
-            <h1 style={{ fontSize: '22px', fontWeight: 900, color: '#fff', textTransform: 'uppercase', letterSpacing: '-0.3px' }}>
-              Thư Viện Phim Đã Lưu
-            </h1>
-            <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-              {isLoading ? 'Đang tải...' : `${savedMovies.length} bộ phim trong thư viện của bạn`}
-            </p>
-          </div>
-        </div>
+        <h1 style={{
+          fontSize: '24px',
+          fontWeight: 900,
+          color: '#ffffff',
+          textTransform: 'uppercase',
+          letterSpacing: '0.5px',
+          marginBottom: '6px',
+        }}>
+          Thư Viện Phim Đã Lưu
+        </h1>
+        <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0 }}>
+          {isLoading ? 'Đang tải...' : `${savedMovies.length} bộ phim trong thư viện của bạn`}
+        </p>
       </div>
 
-      {/* Hint Box Thông Báo Tập Mới */}
-      <div style={{
-        background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(245, 158, 11, 0.04))',
-        border: 'none',
-        borderRadius: '12px',
-        padding: '12px 18px',
-        marginBottom: '28px',
-        display: 'flex',
-        alignItems: 'center',
-        gap: '12px',
-        boxShadow: '0 4px 20px rgba(0, 0, 0, 0.4)',
+      {/* Dòng Mẹo Tinh Gọn (Không Icon, Không Background) */}
+      <p style={{
+        textAlign: 'center',
+        fontSize: '13px',
+        color: '#94a3b8',
+        marginBottom: '36px',
+        lineHeight: 1.5,
       }}>
-        <div style={{
-          width: '32px',
-          height: '32px',
-          borderRadius: '8px',
-          background: 'rgba(245, 158, 11, 0.2)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          flexShrink: 0,
-        }}>
-          <Bookmark size={17} color="#f59e0b" fill="#f59e0b" />
-        </div>
-        <div style={{ flex: 1, fontSize: '13px', color: '#e2e8f0', lineHeight: 1.45 }}>
-          <strong style={{ color: '#f59e0b' }}>Mẹo:</strong> Lưu phim vào Thư Viện để hệ thống tự động theo dõi và đẩy thông báo ngay khi phim ra mắt tập mới nhất!
-        </div>
-      </div>
+        <span style={{ color: '#f59e0b', fontWeight: 700 }}>Mẹo:</span> Lưu phim vào Thư Viện để hệ thống tự động theo dõi và đẩy thông báo ngay khi phim ra mắt tập mới nhất!
+      </p>
 
       {/* Content */}
       {isLoading ? (

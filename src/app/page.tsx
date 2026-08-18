@@ -11,11 +11,8 @@ import { getMoviesByCategory } from '@/data/movies';
 
 import { 
   Flame, 
-  Layers, 
-  ArrowUpDown, 
-  Eye,
-  ChevronLeft,
-  ChevronRight
+  ChevronLeft, 
+  ChevronRight 
 } from 'lucide-react';
 
 export default function HomePage() {
@@ -27,6 +24,10 @@ export default function HomePage() {
   const [totalItems, setTotalItems] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [isCarouselLoading, setIsCarouselLoading] = useState(true);
+  
+  // Tối ưu hóa Progressive Chunk Loading: Render trước 10 phim, tải tiếp từng đợt mượt mà khi cuộn
+  const [renderedCount, setRenderedCount] = useState(10);
+  const loadMoreSentinelRef = useRef<HTMLDivElement>(null);
   const popularSectionRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -34,7 +35,6 @@ export default function HomePage() {
       if ('scrollRestoration' in window.history) {
         window.history.scrollRestoration = 'manual';
       }
-      // Chỉ scroll lên đỉnh nếu không phải đang redirect từ OAuth (Google login)
       const isOAuthCallback = window.location.hash.includes('access_token') ||
         window.location.search.includes('code=') ||
         window.location.search.includes('error=');
@@ -49,7 +49,7 @@ export default function HomePage() {
     setCurrentPage(1);
   }, [activeCategory]);
 
-  // 2. Fetch danh sách Top Siêu Phẩm Hot Nhất cho Editorial Showcase (5 phim)
+  // 2. Fetch danh sách Top Siêu Phẩm Hot Nhất cho Editorial Showcase (10 phim)
   useEffect(() => {
     let isSubscribed = true;
     setIsCarouselLoading(true);
@@ -87,6 +87,7 @@ export default function HomePage() {
       .then((json) => {
         if (isSubscribed && json.success && Array.isArray(json.movies)) {
           setPopularMovies(json.movies);
+          setRenderedCount(10); // Khởi đầu 10 phim cho 60fps mượt mà
           if (json.totalPages) setTotalPages(Math.min(20, json.totalPages));
           if (json.totalItems) setTotalItems(json.totalItems);
         }
@@ -101,8 +102,29 @@ export default function HomePage() {
     };
   }, [activeCategory, currentPage]);
 
+  // IntersectionObserver: Tự động tải tiếp đợt phim tiếp theo (10 phim mỗi đợt) khi người dùng cuộn đến gần
+  useEffect(() => {
+    if (renderedCount >= popularMovies.length) return;
+
+    const sentinel = loadMoreSentinelRef.current;
+    if (!sentinel) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          setRenderedCount((prev) => Math.min(prev + 10, popularMovies.length));
+        }
+      },
+      { rootMargin: '350px' }
+    );
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [renderedCount, popularMovies.length]);
+
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
+    setRenderedCount(10);
     if (popularSectionRef.current) {
       popularSectionRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -139,16 +161,24 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Movie Grid */}
+          {/* Movie Grid: Render theo từng đợt lũy tiến (Progressive Ingestion) */}
           <div className="movie-grid-auto" style={{ display: 'grid' }}>
             {isLoading ? (
-              Array.from({ length: 30 }).map((_, idx) => (
+              Array.from({ length: 10 }).map((_, idx) => (
                 <SkeletonMovieCard key={`skeleton-load-${idx}`} />
               ))
             ) : popularMovies.length > 0 ? (
-              popularMovies.map((movie) => (
-                <MovieCard key={movie.id} movie={movie} />
-              ))
+              <>
+                {popularMovies.slice(0, renderedCount).map((movie) => (
+                  <MovieCard key={movie.id} movie={movie} />
+                ))}
+                {renderedCount < popularMovies.length && (
+                  <div
+                    ref={loadMoreSentinelRef}
+                    style={{ gridColumn: '1 / -1', height: '20px', pointerEvents: 'none' }}
+                  />
+                )}
+              </>
             ) : (
               /* Fallback dữ liệu để không bao giờ bị mất tăm phần UI */
               getMoviesByCategory(activeCategory).slice(0, 10).map((movie) => (

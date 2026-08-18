@@ -298,7 +298,7 @@ input, textarea, select {
   transform: translateY(-1px);
 }
 
-/* Card Glow & Motion (Không Border Ngoài) */
+/* Card Glow & Motion (Tối ưu hóa GPU 60fps & Content Visibility) */
 .movie-card {
   position: relative;
   border-radius: var(--radius-md);
@@ -306,7 +306,10 @@ input, textarea, select {
   background: var(--bg-card);
   border: none;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, background 0.3s ease;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, background 0.25s ease;
+  content-visibility: auto;
+  contain-intrinsic-size: 0 320px;
+  contain: layout style paint;
 }
 
 .movie-card:hover {
