@@ -48,11 +48,11 @@ export const UpcomingMoviesSection: React.FC = () => {
 
   const upcomingList = getUpcomingMovies(activeCategory);
 
-  // 1 hàng hiển thị chuẩn 5 card phim trên desktop
-  const ITEMS_PER_ROW = 5;
-  const hasMoreThanOneRow = upcomingList.length > ITEMS_PER_ROW;
-  const displayedList = hasMoreThanOneRow && !isExpanded 
-    ? upcomingList.slice(0, ITEMS_PER_ROW) 
+  // Mặc định hiển thị chuẩn 2 hàng (10 card phim trên desktop)
+  const DEFAULT_DISPLAY_ITEMS = 10;
+  const hasMoreThanTwoRows = upcomingList.length > DEFAULT_DISPLAY_ITEMS;
+  const displayedList = hasMoreThanTwoRows && !isExpanded 
+    ? upcomingList.slice(0, DEFAULT_DISPLAY_ITEMS) 
     : upcomingList;
 
   const handleToggleReminder = (movie: UpcomingMovie) => {
@@ -377,8 +377,8 @@ export const UpcomingMoviesSection: React.FC = () => {
         })}
       </div>
 
-      {/* Nút Xem Thêm / Thu Gọn bên dưới grid (Chỉ hiện khi > 5 phim / nhiều hơn 1 hàng) */}
-      {hasMoreThanOneRow && (
+      {/* Nút Xem Thêm / Thu Gọn bên dưới grid (Chỉ hiện khi > 10 phim / nhiều hơn 2 hàng) */}
+      {hasMoreThanTwoRows && (
         <div style={{ display: 'flex', justifyContent: 'center', marginTop: '24px' }}>
           <button
             onClick={() => setIsExpanded(!isExpanded)}
