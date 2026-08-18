@@ -56,7 +56,7 @@ export default function RankingPage() {
           list.push({
             username: userProfile.username || 'Bạn',
             avatar: userProfile.avatar || '',
-            avatarFrameId: userProfile.avatarFrameId || 'default',
+            avatarFrameId: userProfile.avatarFrameId || 'none',
             cultivationExp: userProfile.cultivationExp || 100,
             selectedSystemId: userProfile.selectedSystemId || 'dau-pha',
             isCurrentUser: true,
@@ -74,7 +74,7 @@ export default function RankingPage() {
         setLeaderboard([{
           username: userProfile.username || 'Bạn',
           avatar: userProfile.avatar || '',
-          avatarFrameId: userProfile.avatarFrameId || 'default',
+          avatarFrameId: userProfile.avatarFrameId || 'none',
           cultivationExp: userProfile.cultivationExp || 100,
           selectedSystemId: userProfile.selectedSystemId || 'dau-pha',
           isCurrentUser: true,

@@ -197,6 +197,11 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
             if (!parsed.avatarFrameId) {
               parsed.avatarFrameId = 'none';
             }
+            // Merge checkin date từ localStorage key riêng (để chống reset khi reload)
+            const savedCheckinKey = localStorage.getItem('filmove_daily_checkin_date');
+            if (savedCheckinKey && !parsed.dailyCheckinDate) {
+              parsed.dailyCheckinDate = savedCheckinKey;
+            }
             localStorage.setItem('filmove_user_profile', JSON.stringify(parsed));
             saveAccountToStore(parsed.username, parsed);
             setUserProfile(parsed);
@@ -400,16 +405,14 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           setIsLoggedIn(true);
           setCurrentUserId(data.user.id);
           localStorage.setItem('filmove_is_logged_in', 'true');
-          const profile = await fetchUserProfileFromDb(data.user.id);
-          if (profile) {
-            setUserProfile(profile);
-            localStorage.setItem('filmove_user_profile', JSON.stringify(profile));
-          }
+          // NOTE: syncSessionUser sẽ được onAuthStateChange gọi tự động sau đây,
+          // nên KHÔNG cần set profile thủ công ở đây để tránh race condition.
+          // Chỉ cần lưu checkin key để syncSessionUser tái sử dụng.
           const hist = await fetchWatchHistoryFromDb(data.user.id);
           setWatchHistory(hist || []);
           localStorage.setItem('filmove_watch_history', JSON.stringify(hist || []));
-
-          showToast(`Đăng nhập thành công! Chào mừng đạo hữu trở lại!`);
+          const displayName = data.user.user_metadata?.user_name || data.user.user_metadata?.username || data.user.email?.split('@')[0] || 'bạn';
+          showToast(`Đăng nhập thành công! Chào mừng trở lại, ${displayName}!`);
           return { success: true };
         }
       } catch (err: any) {
@@ -417,8 +420,8 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     }
 
-    // Local fallback
-    loginUser(email.split('@')[0] || 'Tân_Đạo_Hữu');
+    // Local fallback - dùng phần trước @ của email
+    loginUser(email.split('@')[0] || email);
     return { success: true };
   };
 
@@ -432,7 +435,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           options: {
             data: {
               username: username.trim() || email.split('@')[0],
-              nickname: 'Tân Tiến Đạo Hữu',
+              nickname: username.trim() || email.split('@')[0],
             },
           },
         });
@@ -474,7 +477,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const loginUser = (username: string) => {
-    const cleanName = (username || 'Tân_Đạo_Hữu').trim();
+    const cleanName = (username || '').trim();
     const existing = getAccountFromStore(cleanName);
 
     if (existing && existing.profile) {
@@ -512,7 +515,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const registerUser = (username: string) => {
-    const cleanName = (username || 'Tân_Đạo_Hữu').trim();
+    const cleanName = (username || '').trim();
     const existing = getAccountFromStore(cleanName);
 
     if (existing && existing.profile) {
