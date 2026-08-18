@@ -11,6 +11,7 @@ import { ToastNotifier } from '@/components/ToastNotifier';
 import { ResumeWatchToast } from '@/components/ResumeWatchToast';
 import { NewEpisodeNotification } from '@/components/NewEpisodeNotification';
 import { PreventZoom } from '@/components/PreventZoom';
+import { SourceDisclaimerBanner } from '@/components/SourceDisclaimerBanner';
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -83,6 +84,7 @@ export default function RootLayout({
           <ResumeWatchToast />
           <NewEpisodeNotification />
           <PreventZoom />
+          <SourceDisclaimerBanner />
         </UserProvider>
       </body>
     </html>
