@@ -168,7 +168,7 @@ function FilterContent() {
 
   const btnStyle = (active: boolean) => ({
     padding: '6px 16px',
-    borderRadius: '999px',
+    borderRadius: '8px',
     fontSize: '12px',
     fontWeight: 800 as const,
     background: active ? 'linear-gradient(135deg, #f59e0b, #d97706)' : '#1a1a1a',
@@ -190,28 +190,18 @@ function FilterContent() {
         flexWrap: 'wrap',
         gap: '12px',
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <div style={{
-            width: '36px', height: '36px', borderRadius: '9px',
-            background: 'linear-gradient(135deg, #f59e0b, #d97706)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            boxShadow: '0 0 16px rgba(245, 158, 11, 0.45)',
-          }}>
-            <Filter size={18} color="#000" />
-          </div>
-          <div>
-            <h1 style={{ fontSize: '22px', fontWeight: 900, color: '#fff', textTransform: 'uppercase' }}>
-              Bộ Lọc Phim Đa Năng
-            </h1>
-            <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-              Kho phim hơn 3.500+ bộ phim Anime & Hoạt hình 3D cập nhật liên tục
-            </p>
-          </div>
+        <div>
+          <h1 style={{ fontSize: '22px', fontWeight: 900, color: '#fff', textTransform: 'uppercase' }}>
+            Lọc Phim
+          </h1>
+          <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
+            Kho phim hơn 3.500+ bộ phim Anime & Hoạt hình 3D cập nhật liên tục
+          </p>
         </div>
 
         <button onClick={handleReset} style={{
           display: 'inline-flex', alignItems: 'center', gap: '6px',
-          padding: '8px 16px', borderRadius: '999px', background: '#121212',
+          padding: '8px 16px', borderRadius: '8px', background: '#121212',
           border: 'none', color: 'var(--text-secondary)', fontSize: '13px',
           fontWeight: 700, cursor: 'pointer', boxShadow: '0 2px 8px rgba(0,0,0,0.4)',
         }}>

@@ -86,9 +86,9 @@ export const SearchModal: React.FC = () => {
         style={{
           position: 'fixed',
           inset: 0,
-          backgroundColor: isMobile ? 'rgba(0, 0, 0, 0.7)' : 'rgba(0, 0, 0, 0.45)',
-          backdropFilter: isMobile ? 'blur(6px)' : 'blur(3px)',
-          WebkitBackdropFilter: isMobile ? 'blur(6px)' : 'blur(3px)',
+          backgroundColor: 'rgba(0, 0, 0, 0.65)',
+          backdropFilter: 'blur(6px)',
+          WebkitBackdropFilter: 'blur(6px)',
           zIndex: 9999998,
           transition: 'opacity 0.2s ease',
         }}
@@ -114,7 +114,7 @@ export const SearchModal: React.FC = () => {
             display: 'flex',
             flexDirection: 'column',
             overflow: 'hidden',
-            animation: 'fadeIn 0.2s ease-out',
+            animation: 'modalFadeDown 0.2s ease-out',
             boxSizing: 'border-box',
           }}
         >
@@ -334,14 +334,15 @@ export const SearchModal: React.FC = () => {
           </div>
         </div>
       ) : (
-        /* 3. KHỐI TÌM KIẾM TRÊN PC (POPOVER THẢ XUỐNG DƯỚI ICON SEARCH TRÊN HEADER, KHÔNG BORDER, MAX-HEIGHT CỐ ĐỊNH 480PX) */
+        /* 3. KHỐI TÌM KIẾM TRÊN PC (SPOTLIGHT COMMAND BAR CĂN GIỮA ĐỈNH TRANG, KHÔNG BORDER, MAX-HEIGHT 520PX) */
         <div
           onClick={(e) => e.stopPropagation()}
           style={{
             position: 'fixed',
-            top: '68px',
-            right: '24px',
-            width: '440px',
+            top: '80px',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            width: '560px',
             maxWidth: 'calc(100vw - 32px)',
             zIndex: 9999999,
             background: '#141418',
@@ -351,8 +352,8 @@ export const SearchModal: React.FC = () => {
             overflow: 'hidden',
             display: 'flex',
             flexDirection: 'column',
-            maxHeight: 'min(75vh, 480px)',
-            animation: 'scaleUp 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+            maxHeight: 'min(75vh, 520px)',
+            animation: 'modalScaleUp 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
             boxSizing: 'border-box',
             backdropFilter: 'blur(20px)',
           }}

@@ -185,6 +185,7 @@ export const Header: React.FC = () => {
             {/* Thể Loại Mega Dropdown Bao Quát Toàn Diện */}
             <div ref={genreRef} style={{ position: 'relative' }}>
               <button
+                suppressHydrationWarning
                 onClick={() => setIsGenreOpen(!isGenreOpen)}
                 className="nav-link-item"
                 style={{
@@ -452,12 +453,13 @@ export const Header: React.FC = () => {
               display: 'flex',
               alignItems: 'center',
               background: '#121212',
-              borderRadius: '999px',
+              borderRadius: '8px',
               padding: '2px 8px',
               gap: '4px',
               marginLeft: '4px',
             }}>
               <button
+                suppressHydrationWarning
                 onClick={() => handleToggleCategory('anime')}
                 style={{
                   padding: '4px 8px',
@@ -482,6 +484,7 @@ export const Header: React.FC = () => {
               <span style={{ color: 'rgba(255,255,255,0.2)', fontSize: '11px', fontWeight: 600 }}>|</span>
 
               <button
+                suppressHydrationWarning
                 onClick={() => handleToggleCategory('hh3d')}
                 style={{
                   padding: '4px 8px',
@@ -511,6 +514,7 @@ export const Header: React.FC = () => {
           {/* Mobile Category Dropdown Selector (Chỉ hiển thị trên Mobile Header) */}
           <div className="mobile-only-category-dropdown" ref={mobileCategoryRef} style={{ position: 'relative' }}>
             <button
+              suppressHydrationWarning
               onClick={() => setIsMobileCategoryOpen(!isMobileCategoryOpen)}
               style={{
                 display: 'flex',
@@ -526,7 +530,7 @@ export const Header: React.FC = () => {
                 fontSize: '12px',
                 fontWeight: 800,
                 padding: '0 11px',
-                borderRadius: '999px',
+                borderRadius: '8px',
                 cursor: 'pointer',
                 boxShadow: '0 2px 10px rgba(0, 0, 0, 0.4)',
                 boxSizing: 'border-box',
@@ -561,6 +565,7 @@ export const Header: React.FC = () => {
                   { key: 'hh3d', label: 'HH3D' },
                 ].map((cat) => (
                   <button
+                    suppressHydrationWarning
                     key={cat.key}
                     onClick={() => {
                       handleToggleCategory(cat.key as 'hh3d' | 'anime');
@@ -592,13 +597,14 @@ export const Header: React.FC = () => {
 
           {/* Search Icon Button */}
           <button
+            suppressHydrationWarning
             onClick={() => setIsSearchModalOpen(true)}
             className="header-icon-btn"
             title="Tìm kiếm"
             style={{
               width: '38px',
               height: '38px',
-              borderRadius: '50%',
+              borderRadius: '8px',
               background: 'rgba(255, 255, 255, 0.08)',
               backdropFilter: 'blur(10px)',
               border: 'none',
@@ -618,6 +624,7 @@ export const Header: React.FC = () => {
 
           {/* Icon Thư Viện Bookmark (Ẩn trên mobile vì đã có trong menu) */}
           <button
+            suppressHydrationWarning
             onClick={() => {
               requireAuth(() => {
                 router.push('/watchlist');
@@ -627,7 +634,7 @@ export const Header: React.FC = () => {
             style={{
               width: '38px',
               height: '38px',
-              borderRadius: '50%',
+              borderRadius: '8px',
               background: 'rgba(255, 255, 255, 0.08)',
               backdropFilter: 'blur(10px)',
               border: 'none',
@@ -659,7 +666,7 @@ export const Header: React.FC = () => {
                 fontWeight: 900,
                 width: '18px',
                 height: '18px',
-                borderRadius: '50%',
+                borderRadius: '6px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -672,13 +679,14 @@ export const Header: React.FC = () => {
 
           {/* Nút Điểm Danh (Ẩn trên mobile vì đã có trong menu) */}
           <button
+            suppressHydrationWarning
             onClick={checkInToday}
             disabled={isCheckedIn}
             className="header-icon-btn desktop-only-icon"
             style={{
               width: '38px',
               height: '38px',
-              borderRadius: '50%',
+              borderRadius: '8px',
               background: 'rgba(255, 255, 255, 0.08)',
               backdropFilter: 'blur(10px)',
               border: 'none',
@@ -719,8 +727,9 @@ export const Header: React.FC = () => {
           {/* User Account / Login Button Gated (Ẩn trên Mobile, chỉ hiện trên Desktop) */}
           <div className="desktop-only-user">
             {isMounted && (!isLoggedIn || !userProfile.username) ? (
-              /* Khi CHƯA ĐĂNG NHẬP HOẶC CHƯA CÓ PROFILE: Nút Icon Đăng Nhập Tròn Vàng Cam */
+              /* Khi CHƯA ĐĂNG NHẬP HOẶC CHƯA CÓ PROFILE: Nút Icon Đăng Nhập Vuông 8px Vàng Cam */
               <button
+                suppressHydrationWarning
                 onClick={() => setIsAuthModalOpen(true)}
                 className="header-login-btn"
                 style={{
@@ -730,7 +739,7 @@ export const Header: React.FC = () => {
                   minHeight: '38px',
                   maxWidth: '38px',
                   maxHeight: '38px',
-                  borderRadius: '50%',
+                  borderRadius: '8px',
                   padding: 0,
                   boxSizing: 'border-box',
                   background: 'linear-gradient(135deg, #f59e0b, #d97706)',
@@ -772,7 +781,7 @@ export const Header: React.FC = () => {
                     backdropFilter: 'blur(10px)',
                     border: 'none',
                     boxShadow: '0 2px 10px rgba(0, 0, 0, 0.4)',
-                    borderRadius: '999px',
+                    borderRadius: '8px',
                     padding: '4px 14px 4px 5px',
                     cursor: 'pointer',
                     userSelect: 'none',
@@ -1258,6 +1267,7 @@ export const Header: React.FC = () => {
 
           {/* Mobile Menu Toggle */}
           <button
+            suppressHydrationWarning
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             style={{
               display: 'none',

@@ -154,7 +154,7 @@ export const AuthModal: React.FC = () => {
             style={{
               width: '32px',
               height: '32px',
-              borderRadius: '50%',
+              borderRadius: '8px',
               background: 'rgba(255, 255, 255, 0.08)',
               border: 'none',
               color: '#fff',
@@ -234,7 +234,7 @@ export const AuthModal: React.FC = () => {
               border: '1px solid rgba(239, 68, 68, 0.4)',
               color: '#f87171',
               padding: '8px 12px',
-              borderRadius: 'var(--radius-sm)',
+              borderRadius: '8px',
               fontSize: '12px',
               fontWeight: 600,
               marginBottom: '16px',
@@ -251,7 +251,7 @@ export const AuthModal: React.FC = () => {
             style={{
               width: '100%',
               padding: '11px',
-              borderRadius: '999px',
+              borderRadius: '8px',
               background: '#ffffff',
               border: 'none',
               color: '#000000',
@@ -300,7 +300,7 @@ export const AuthModal: React.FC = () => {
               alignItems: 'center',
               gap: '10px',
               background: '#1a1a1a',
-              borderRadius: 'var(--radius-md)',
+              borderRadius: '8px',
               padding: '12px 14px',
             }}>
               <Mail size={16} color="#94a3b8" />
@@ -333,7 +333,7 @@ export const AuthModal: React.FC = () => {
                 alignItems: 'center',
                 gap: '10px',
                 background: '#1a1a1a',
-                borderRadius: 'var(--radius-md)',
+                borderRadius: '8px',
                 padding: '12px 14px',
               }}>
                 <User size={16} color="#94a3b8" />
@@ -365,7 +365,7 @@ export const AuthModal: React.FC = () => {
               alignItems: 'center',
               gap: '10px',
               background: '#1a1a1a',
-              borderRadius: 'var(--radius-md)',
+              borderRadius: '8px',
               padding: '12px 14px',
             }}>
               <Lock size={16} color="#94a3b8" />
@@ -394,7 +394,7 @@ export const AuthModal: React.FC = () => {
             style={{
               width: '100%',
               padding: '13px',
-              borderRadius: '999px',
+              borderRadius: '8px',
               background: 'linear-gradient(135deg, #f59e0b, #d97706)',
               color: '#000',
               fontSize: '13px',

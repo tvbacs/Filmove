@@ -117,7 +117,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <MessageSquare size={20} color="#f59e0b" />
           <h3 style={{ fontSize: '18px', fontWeight: 800, color: '#fff' }}>
-            {isWhole ? 'Đàm Đạo & Đánh Giá Phim' : `Bình Luận Tập ${episodeNumber}`} ({commentList.length})
+            {isWhole ? 'Đánh Giá Phim' : `Bình Luận Tập ${episodeNumber}`} ({commentList.length})
           </h3>
         </div>
 
@@ -127,7 +127,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
             display: 'inline-flex',
             background: '#1a1a1a',
             padding: '3px',
-            borderRadius: '999px',
+            borderRadius: '8px',
             gap: '2px',
           }}>
             <button
@@ -137,7 +137,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
                 alignItems: 'center',
                 gap: '4px',
                 padding: '5px 12px',
-                borderRadius: '999px',
+                borderRadius: '6px',
                 fontSize: '12px',
                 fontWeight: 700,
                 background: sortOrder === 'newest' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'transparent',
@@ -158,7 +158,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
                 alignItems: 'center',
                 gap: '4px',
                 padding: '5px 12px',
-                borderRadius: '999px',
+                borderRadius: '6px',
                 fontSize: '12px',
                 fontWeight: 700,
                 background: sortOrder === 'top' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'transparent',
@@ -175,12 +175,11 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
         )}
 
         <div style={{
-          fontSize: '12px',
+          fontSize: '12.5px',
           color: '#34d399',
           fontWeight: 700,
-          background: 'rgba(52, 211, 153, 0.12)',
-          padding: '5px 12px',
-          borderRadius: '999px',
+          background: 'transparent',
+          padding: '0',
           border: 'none',
         }}>
           <span>+15 EXP / Bình luận</span>
@@ -202,29 +201,15 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
           flexWrap: 'wrap',
           gap: '14px',
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <div style={{
-              width: '40px',
-              height: '40px',
-              borderRadius: '50%',
-              background: 'rgba(245, 158, 11, 0.15)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              border: 'none',
-            }}>
-              <User size={20} color="#f59e0b" />
-            </div>
-            <div>
-              <h4 style={{ fontSize: '14px', fontWeight: 800, color: '#fff', marginBottom: '2px' }}>
-                Đăng nhập để tham gia bình luận
-              </h4>
-              <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                {isWhole 
-                  ? 'Đăng nhập đàm đạo tu tiên, đánh giá bộ phim và nhận ngay +15 EXP!' 
-                  : `Bình luận chia sẻ cảm nghĩ về tập ${episodeNumber} và nhận ngay +15 EXP!`}
-              </p>
-            </div>
+          <div>
+            <h4 style={{ fontSize: '14px', fontWeight: 800, color: '#fff', marginBottom: '2px' }}>
+              Đăng nhập để tham gia bình luận
+            </h4>
+            <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+              {isWhole 
+                ? 'Đăng nhập để đánh giá bộ phim và nhận ngay +15 EXP!' 
+                : `Bình luận chia sẻ cảm nghĩ về tập ${episodeNumber} và nhận ngay +15 EXP!`}
+            </p>
           </div>
 
           <button
@@ -233,18 +218,29 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
-              padding: '9px 22px',
-              borderRadius: '999px',
+              padding: '9px 20px',
+              borderRadius: '8px',
               background: 'linear-gradient(135deg, #f59e0b, #d97706)',
-              color: '#000',
+              color: '#000000',
               fontSize: '13px',
               fontWeight: 800,
               border: 'none',
               boxShadow: '0 0 16px rgba(245, 158, 11, 0.4)',
               cursor: 'pointer',
+              transition: 'all 0.2s ease',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = 'linear-gradient(135deg, #fbbf24, #f59e0b)';
+              e.currentTarget.style.transform = 'translateY(-1px)';
+              e.currentTarget.style.boxShadow = '0 0 22px rgba(245, 158, 11, 0.65)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'linear-gradient(135deg, #f59e0b, #d97706)';
+              e.currentTarget.style.transform = 'translateY(0)';
+              e.currentTarget.style.boxShadow = '0 0 16px rgba(245, 158, 11, 0.4)';
             }}
           >
-            <LogIn size={15} />
+            <LogIn size={15} color="#000000" />
             <span>Đăng Nhập Ngay</span>
           </button>
         </div>
@@ -312,8 +308,8 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
                     display: 'flex',
                     alignItems: 'center',
                     gap: '6px',
-                    padding: '6px 16px',
-                    borderRadius: '999px',
+                    padding: '7px 18px',
+                    borderRadius: '8px',
                     background: content.trim() ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'rgba(255,255,255,0.1)',
                     color: content.trim() ? '#000' : 'var(--text-muted)',
                     fontSize: '12px',

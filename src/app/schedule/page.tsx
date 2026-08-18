@@ -67,7 +67,7 @@ export default function SchedulePage() {
           onClick={() => setScheduleCategory('all')}
           style={{
             padding: '8px 18px',
-            borderRadius: '999px',
+            borderRadius: '8px',
             fontSize: '13px',
             fontWeight: 700,
             background: scheduleCategory === 'all' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'rgba(255, 255, 255, 0.08)',
@@ -85,7 +85,7 @@ export default function SchedulePage() {
           onClick={() => setScheduleCategory('hh3d')}
           style={{
             padding: '8px 18px',
-            borderRadius: '999px',
+            borderRadius: '8px',
             fontSize: '13px',
             fontWeight: 700,
             background: scheduleCategory === 'hh3d' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'rgba(255, 255, 255, 0.08)',
@@ -104,7 +104,7 @@ export default function SchedulePage() {
           onClick={() => setScheduleCategory('anime')}
           style={{
             padding: '8px 18px',
-            borderRadius: '999px',
+            borderRadius: '8px',
             fontSize: '13px',
             fontWeight: 700,
             background: scheduleCategory === 'anime' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'rgba(255, 255, 255, 0.08)',

@@ -104,23 +104,10 @@ export const UpcomingMoviesSection: React.FC = () => {
         gap: '12px',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <div style={{
-            width: '32px',
-            height: '32px',
-            borderRadius: '8px',
-            background: 'linear-gradient(135deg, #f59e0b, #d97706)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: '0 0 12px rgba(245, 158, 11, 0.45)',
-          }}>
-            <Film size={18} color="#000" />
-          </div>
-          <div>
-            <h2 style={{ fontSize: '20px', fontWeight: 900, color: '#fff', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-              Phim Sắp Chiếu (Trailer & Teaser)
-            </h2>
-          </div>
+          <Film size={20} color="#f59e0b" />
+          <h2 style={{ fontSize: '20px', fontWeight: 900, color: '#fff', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+            Phim Sắp Chiếu
+          </h2>
         </div>
 
         <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
@@ -137,13 +124,13 @@ export const UpcomingMoviesSection: React.FC = () => {
             <div
               key={movie.id}
               style={{
-                background: '#121212',
+                background: 'var(--bg-card)',
                 border: 'none',
                 borderRadius: 'var(--radius-lg)',
                 overflow: 'hidden',
                 display: 'flex',
                 flexDirection: 'column',
-                boxShadow: '0 8px 24px rgba(0,0,0,0.6)',
+                boxShadow: '0 8px 24px rgba(0,0,0,0.5)',
                 transition: 'transform 0.2s',
               }}
               className="upcoming-card"
@@ -396,37 +383,35 @@ export const UpcomingMoviesSection: React.FC = () => {
 
       {/* Nút Xem Thêm / Thu Gọn bên dưới grid (Chỉ hiện khi > 5 phim / nhiều hơn 1 hàng) */}
       {hasMoreThanOneRow && (
-        <div style={{ display: 'flex', justifyContent: 'center', marginTop: '28px' }}>
+        <div style={{ display: 'flex', justifyContent: 'center', marginTop: '24px' }}>
           <button
             onClick={() => setIsExpanded(!isExpanded)}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '8px',
-              padding: '10px 32px',
+              gap: '6px',
+              padding: '8px 20px',
               borderRadius: '999px',
               fontSize: '13px',
               fontWeight: 800,
-              background: '#121212',
+              background: 'transparent',
               border: 'none',
-              color: '#cbd5e1',
+              color: '#94a3b8',
               cursor: 'pointer',
               transition: 'all 0.2s',
-              boxShadow: '0 4px 16px rgba(0, 0, 0, 0.6)',
+              boxShadow: 'none',
             }}
             onMouseEnter={(e) => {
               e.currentTarget.style.color = '#f59e0b';
-              e.currentTarget.style.background = '#1a1a1a';
-              e.currentTarget.style.transform = 'translateY(-2px)';
+              e.currentTarget.style.transform = 'translateY(-1px)';
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.color = '#cbd5e1';
-              e.currentTarget.style.background = '#121212';
+              e.currentTarget.style.color = '#94a3b8';
               e.currentTarget.style.transform = 'translateY(0)';
             }}
           >
             <span>{isExpanded ? 'Thu Gọn' : 'Xem Thêm'}</span>
-            {isExpanded ? <ChevronUp size={16} color="#f59e0b" /> : <ChevronDown size={16} color="#f59e0b" />}
+            {isExpanded ? <ChevronUp size={15} color="#f59e0b" /> : <ChevronDown size={15} color="#f59e0b" />}
           </button>
         </div>
       )}

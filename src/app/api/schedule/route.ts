@@ -14,7 +14,7 @@ const DAY_NAMES: Record<number, string> = {
   6: 'Thứ Bảy',
 };
 
-// Danh sách các siêu phẩm Top 10 luôn luôn ưu tiên xuất hiện trong lịch chiếu nếu ĐANG CHIẾU
+// Danh sách các siêu phẩm Top luôn luôn ưu tiên xuất hiện trong lịch chiếu nếu ĐANG CHIẾU
 const TOP_GUARANTEED_SLUGS = [
   'dau-pha-thuong-khung-phan-5',
   'the-gioi-hoan-my',
@@ -30,48 +30,95 @@ const TOP_GUARANTEED_SLUGS = [
   'luyen-khi-muoi-van-nam',
   'nghich-thien-chi-ton',
   'thuong-nguyen-do',
-  'luc-do-toi-da-chuyen-sinh-thanh-slime-phan-4',
-  'that-nghiep-chuyen-sinh-phan-3',
-  'ban-long',
-  'tuong-da-3d',
+  'su-huynh-a-su-huynh',
+  'trach-nhat-phi-thang',
+  'muc-than-ky',
+  'tuyet-the-chien-hon-3d',
+  'vo-than-chua-te',
+  'nhat-tram-thuong-khung',
+  'son-hai-kinh',
+  'dao-yeu-hanh',
+  'bach-luyen-thanh-than',
+  'kiem-lai',
+  'kiem-dao-de-nhat-tien',
   'nghich-thien-ta-than',
+  'tuong-da-3d',
+  'ban-long',
+  'tram-than',
+  'pham-nhan-tu-tien',
+  'tru-tien',
+  'that-nghiep-chuyen-sinh-phan-2',
+  'that-nghiep-chuyen-sinh',
+  'one-piece',
+  'dao-hai-tac',
+  'jujutsu-kaisen',
+  'chu-thuat-hoi-chien-phan-2',
+  'spy-x-family',
+  'solo-leveling',
+  'thang-cap-mot-minh-phan-2',
+  'blue-lock',
+  'chuyen-sinh-thanh-slime-phan-3',
+  'frieren-phap-su-tien-tang-phan-1',
+  'thanh-guom-diet-quy-phan-4-lang-tho-ren',
+  'dandadan',
 ];
 
 const KNOWN_SCHEDULE: Record<string, { day: number; time: string; studio: string; platform: string }> = {
-  // Chủ Nhật (Day 0)
+  // Chủ Nhật (Day 0) - Siêu Phẩm Tiêu Viêm, Trương Tiểu Phàm, Thất Nghiệp Chuyển Sinh
   'dau-pha': { day: 0, time: '10:00', studio: 'Motion Magic', platform: 'Tencent Video' },
   'tru-tien': { day: 0, time: '10:00', studio: 'Cloud Art', platform: 'Tencent Video' },
-  'that-nghiep': { day: 0, time: '23:30', studio: 'Studio Bind', platform: 'Tokyo MX / Muse VN' },
-  'mushoku': { day: 0, time: '23:30', studio: 'Studio Bind', platform: 'Tokyo MX / Muse VN' },
+  'vu-canh': { day: 0, time: '10:00', studio: 'Sparkly Key', platform: 'Tencent Video' },
+  'one-piece': { day: 0, time: '09:30', studio: 'Toei Animation', platform: 'Fuji TV / Crunchyroll' },
+  'dao-hai-tac': { day: 0, time: '09:30', studio: 'Toei Animation', platform: 'Fuji TV / Crunchyroll' },
   'thanh-guom': { day: 0, time: '23:15', studio: 'ufotable', platform: 'Fuji TV' },
   'kimetsu': { day: 0, time: '23:15', studio: 'ufotable', platform: 'Fuji TV' },
-  'thang-cap': { day: 0, time: '23:30', studio: 'A-1 Pictures', platform: 'Tokyo MX' },
-  'solo-leveling': { day: 0, time: '23:30', studio: 'A-1 Pictures', platform: 'Tokyo MX' },
+  'that-nghiep': { day: 0, time: '23:30', studio: 'Studio Bind', platform: 'Tokyo MX / Muse VN' },
+  'mushoku': { day: 0, time: '23:30', studio: 'Studio Bind', platform: 'Tokyo MX / Muse VN' },
 
-  // Thứ Hai (Day 1)
+  // Thứ Hai (Day 1) - Tiên Nghịch Vương Lâm, Vạn Giới Độc Tôn, Mục Thần Ký, Trạch Nhật Phi Thăng
   'tien-nghich': { day: 1, time: '10:00', studio: 'Cast Studio', platform: 'Tencent Video' },
+  'muc-than': { day: 1, time: '10:00', studio: 'Tencent Video', platform: 'Tencent Video' },
+  'trach-nhat': { day: 1, time: '10:00', studio: 'Foch Film', platform: 'Tencent Video' },
   'van-gioi-doc-ton': { day: 1, time: '10:00', studio: 'Ruo Hong Culture', platform: 'Tencent Video' },
   'nghich-thien-chi-ton': { day: 1, time: '10:00', studio: 'Suo Yi Tech', platform: 'Tencent Video' },
   'kiem-dao-de-nhat': { day: 1, time: '10:00', studio: 'Foch Film', platform: 'Tencent Video' },
   'bach-luyen': { day: 1, time: '10:00', studio: 'Sparkly Key Animation', platform: 'Youku' },
+  'bleach': { day: 1, time: '23:00', studio: 'Pierrot', platform: 'TV Tokyo' },
   'vinland': { day: 1, time: '23:30', studio: 'MAPPA', platform: 'Tokyo MX' },
 
-  // Thứ Ba (Day 2)
-  'vu-dong': { day: 2, time: '10:00', studio: 'Motion Magic', platform: 'Tencent Video' },
-  'nghich-thien-ta-than': { day: 2, time: '10:00', studio: 'Foch Film', platform: 'iQIYI' },
+  // Thứ Ba (Day 2) - Già Thiên, Nhất Niệm Vĩnh Hằng, Võ Thần Chúa Tể, Tuyệt Thế Chiến Hồn, Nhất Trảm Thương Khung
+  'gia-thien': { day: 2, time: '10:00', studio: 'Original Force', platform: 'Tencent Video' },
+  'zhe-tian': { day: 2, time: '10:00', studio: 'Original Force', platform: 'Tencent Video' },
+  'nhat-niem': { day: 2, time: '10:00', studio: 'B.CMAY PICTURES', platform: 'Tencent Video' },
+  'a-will-eternal': { day: 2, time: '10:00', studio: 'B.CMAY PICTURES', platform: 'Tencent Video' },
+  'vo-than-chua-te': { day: 2, time: '10:00', studio: 'Ruo Hong Culture', platform: 'Tencent Video' },
+  'wu-shen': { day: 2, time: '10:00', studio: 'Ruo Hong Culture', platform: 'Tencent Video' },
+  'nhat-tram-thuong-khung': { day: 2, time: '10:00', studio: 'Foch Film', platform: 'Tencent Video' },
+  'son-hai-kinh': { day: 2, time: '10:00', studio: 'Tencent Video', platform: 'Tencent Video' },
+  'tuyet-the-chien-hon': { day: 2, time: '10:00', studio: 'Sparkly Key Animation', platform: 'Tencent Video' },
+  'dao-yeu-hanh': { day: 2, time: '10:00', studio: 'Tencent Video', platform: 'Tencent Video' },
   'van-gioi-tien-tong': { day: 2, time: '10:00', studio: 'Ruo Hong Culture', platform: 'Tencent Video' },
   'doc-bo': { day: 2, time: '10:00', studio: 'Suo Yi Tech', platform: 'Tencent Video' },
-  'tuong-da': { day: 2, time: '10:00', studio: 'Foch Film', platform: 'Tencent Video' },
+  'classroom': { day: 2, time: '23:00', studio: 'Lerche', platform: 'AT-X' },
+  'lop-hoc': { day: 2, time: '23:00', studio: 'Lerche', platform: 'AT-X' },
 
-  // Thứ Tư (Day 3)
-  'gia-thien': { day: 3, time: '10:00', studio: 'Original Force', platform: 'Tencent Video' },
+  // Thứ Tư (Day 3) - Thôn Phệ Tinh Không La Phong & Trảm Thần
   'thon-phe': { day: 3, time: '10:00', studio: 'Sparkly Key Animation', platform: 'Tencent Video' },
+  'swallowed-star': { day: 3, time: '10:00', studio: 'Sparkly Key Animation', platform: 'Tencent Video' },
   'tram-than': { day: 3, time: '10:00', studio: 'Sparkly Key Animation', platform: 'Tencent Video' },
+  'van-co-toi-cuong': { day: 3, time: '10:00', studio: 'Tencent Video', platform: 'Tencent Video' },
+  'tay-du': { day: 3, time: '10:00', studio: 'Bilibili', platform: 'Bilibili' },
+  're-zero': { day: 3, time: '23:00', studio: 'White Fox', platform: 'Tokyo MX' },
+  'oshi-no-ko': { day: 3, time: '23:00', studio: 'Doga Kobo', platform: 'Tokyo MX' },
+  'eminence': { day: 3, time: '23:30', studio: 'Nexus', platform: 'AT-X' },
+  'chua-te-bong-toi': { day: 3, time: '23:30', studio: 'Nexus', platform: 'AT-X' },
 
-  // Thứ Năm (Day 4)
+  // Thứ Năm (Day 4) - Thần Ấn Vương Tọa, Thương Nguyên Đồ, Sư Huynh À Sư Huynh, Luyện Khí 10 Vạn Năm
   'than-an': { day: 4, time: '10:00', studio: 'Shenman Culture', platform: 'Tencent Video' },
-  'luyen-khi': { day: 4, time: '10:00', studio: 'Suo Yi Tech', platform: 'Tencent Video' },
+  'throne-of-seal': { day: 4, time: '10:00', studio: 'Shenman Culture', platform: 'Tencent Video' },
   'thuong-nguyen-do': { day: 4, time: '10:00', studio: 'Sparkly Key Animation', platform: 'Youku' },
+  'su-huynh': { day: 4, time: '10:00', studio: 'Sparkly Key Animation', platform: 'Youku' },
+  'luyen-khi': { day: 4, time: '10:00', studio: 'Suo Yi Tech', platform: 'Tencent Video' },
   'chu-thuat': { day: 4, time: '23:56', studio: 'MAPPA', platform: 'MBS/TBS' },
   'jujutsu': { day: 4, time: '23:56', studio: 'MAPPA', platform: 'MBS/TBS' },
   'dr-stone': { day: 4, time: '22:30', studio: 'TMS Entertainment', platform: 'Tokyo MX' },
@@ -79,25 +126,33 @@ const KNOWN_SCHEDULE: Record<string, { day: number; time: string; studio: string
   'dan-da-dan': { day: 4, time: '24:26', studio: 'Science SARU', platform: 'MBS/TBS' },
   'dandadan': { day: 4, time: '24:26', studio: 'Science SARU', platform: 'MBS/TBS' },
 
-  // Thứ Sáu (Day 5)
+  // Thứ Sáu (Day 5) - Thế Giới Hoàn Mỹ Thạch Hạo, Quang Âm Chi Ngoại, Nghịch Thiên Tà Thần
   'the-gioi-hoan-my': { day: 5, time: '10:00', studio: 'Foch Film', platform: 'Tencent Video' },
-  'nhat-niem': { day: 5, time: '10:00', studio: 'B.CMAY PICTURES', platform: 'Tencent Video' },
+  'perfect-world': { day: 5, time: '10:00', studio: 'Foch Film', platform: 'Tencent Video' },
   'quang-am': { day: 5, time: '10:00', studio: 'Sparkly Key Animation', platform: 'Tencent Video' },
+  'beyond-the-timescape': { day: 5, time: '10:00', studio: 'Sparkly Key Animation', platform: 'Tencent Video' },
+  'nghich-thien-ta-than': { day: 5, time: '10:00', studio: 'Foch Film', platform: 'iQIYI' },
+  'tuong-da': { day: 5, time: '10:00', studio: 'Foch Film', platform: 'Tencent Video' },
   'slime': { day: 5, time: '23:00', studio: '8bit', platform: 'Tokyo MX / Muse VN' },
   'chuyen-sinh-thanh-slime': { day: 5, time: '23:00', studio: '8bit', platform: 'Tokyo MX / Muse VN' },
   'frieren': { day: 5, time: '23:00', studio: 'Madhouse', platform: 'NTV' },
 
-  // Thứ Bảy (Day 6)
+  // Thứ Bảy (Day 6) - Đấu La Đại Lục 2, Phàm Nhân Tu Tiên Hàn Lập, Kiếm Lai, Đại Chúa Tể
   'tuyet-the-duong-mon': { day: 6, time: '10:00', studio: 'Sparkly Key Animation', platform: 'Tencent Video' },
   'dau-la': { day: 6, time: '10:00', studio: 'Sparkly Key Animation', platform: 'Tencent Video' },
+  'soul-land': { day: 6, time: '10:00', studio: 'Sparkly Key Animation', platform: 'Tencent Video' },
+  'pham-nhan': { day: 6, time: '11:00', studio: 'Original Force', platform: 'Bilibili' },
+  'fan-ren': { day: 6, time: '11:00', studio: 'Original Force', platform: 'Bilibili' },
   'dai-chua-te': { day: 6, time: '10:00', studio: 'Foch Film', platform: 'iQIYI' },
-  'ban-long': { day: 6, time: '10:00', studio: 'Sparkly Key Animation', platform: 'Tencent Video' },
-  'linh-kiem': { day: 6, time: '10:00', studio: 'Suo Yi Tech', platform: 'Tencent Video' },
+  'the-great-ruler': { day: 6, time: '10:00', studio: 'Foch Film', platform: 'iQIYI' },
   'kiem-lai': { day: 6, time: '10:00', studio: 'Sparkly Key Animation', platform: 'Tencent Video' },
+  'ban-long': { day: 6, time: '10:00', studio: 'Sparkly Key Animation', platform: 'Tencent Video' },
+  'coiling-dragon': { day: 6, time: '10:00', studio: 'Sparkly Key Animation', platform: 'Tencent Video' },
+  'thang-cap': { day: 6, time: '23:30', studio: 'A-1 Pictures', platform: 'Tokyo MX' },
+  'solo-leveling': { day: 6, time: '23:30', studio: 'A-1 Pictures', platform: 'Tokyo MX' },
   'spy-x': { day: 6, time: '23:00', studio: 'WIT Studio & CloverWorks', platform: 'TV Tokyo' },
   'gia-dinh-diep-vien': { day: 6, time: '23:00', studio: 'WIT Studio & CloverWorks', platform: 'TV Tokyo' },
   'blue-lock': { day: 6, time: '23:30', studio: 'Eight Bit', platform: 'TV Asahi' },
-  'tien-dao-so-1': { day: 6, time: '23:30', studio: 'Eight Bit', platform: 'TV Asahi' },
 };
 
 function getScheduleMeta(slug: string, category: 'hh3d' | 'anime'): { day: 0 | 1 | 2 | 3 | 4 | 5 | 6; time: string; studio: string; platform: string } {
@@ -154,8 +209,11 @@ export async function GET(request: NextRequest) {
       }
     });
 
-    // 4. LỌC NGHIÊM NGẶT: Chỉ lấy phim ĐANG CHIẾU (status === 'ongoing'), loại bỏ 100% phim đã hoàn thành
-    const ongoingMovies = uniqueMovies.filter((m) => m.status === 'ongoing');
+    // 4. LỌC: Đảm bảo các phim trong TOP_GUARANTEED_SLUGS luôn luôn xuất hiện
+    const ongoingMovies = uniqueMovies.filter((m) => 
+      m.status === 'ongoing' || 
+      TOP_GUARANTEED_SLUGS.some((slug) => m.slug.includes(slug) || slug.includes(m.slug))
+    );
 
     // 5. Gán releaseSchedule & chuẩn hóa metadata
     const scheduledList = ongoingMovies.map((movie) => {

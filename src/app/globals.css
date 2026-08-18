@@ -1,12 +1,12 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700;900&display=swap');
 
 :root {
-  /* True Pure Cinema OLED Black Theme */
-  --bg-primary: #050505;
-  --bg-secondary: #0c0c0c;
-  --bg-card: #121212;
-  --bg-card-hover: #1a1a1a;
-  --bg-input: #0c0c0c;
+  /* Rich Cinematic Deep Slate Theme (Nền chuyển sắc Xanh & Cam cao cấp) */
+  --bg-primary: #090a0f;
+  --bg-secondary: #0f1118;
+  --bg-card: #141722;
+  --bg-card-hover: #1c2130;
+  --bg-input: #0f1118;
   --border-subtle: rgba(255, 255, 255, 0.08);
   --border-focus: #f59e0b;
 
@@ -46,7 +46,13 @@
 }
 
 html, body {
-  background-color: var(--bg-primary);
+  background-color: #090a0f;
+  background-image: 
+    radial-gradient(ellipse 900px 600px at 10% 8%, rgba(245, 158, 11, 0.04) 0%, transparent 65%),
+    radial-gradient(ellipse 1000px 700px at 90% 12%, rgba(2, 132, 199, 0.045) 0%, transparent 65%),
+    radial-gradient(ellipse 800px 500px at 50% 50%, rgba(245, 158, 11, 0.02) 0%, transparent 70%),
+    linear-gradient(180deg, #0c0d14 0%, #08090d 45%, #050608 100%);
+  background-attachment: fixed;
   color: var(--text-primary);
   font-family: var(--font-main);
   min-height: 100vh;
@@ -148,7 +154,7 @@ input, textarea, select {
   justify-content: center;
   background: rgba(255,255,255,0.08);
   border: none;
-  border-radius: 50%;
+  border-radius: 8px !important;
   width: 38px;
   height: 38px;
   cursor: pointer;
@@ -297,14 +303,16 @@ input, textarea, select {
   position: relative;
   border-radius: var(--radius-md);
   overflow: hidden;
-  background: #121212;
+  background: var(--bg-card);
   border: none;
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, background 0.3s ease;
 }
 
 .movie-card:hover {
   transform: translateY(-6px);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.95);
+  background: var(--bg-card-hover);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.9);
 }
 
 .movie-poster-img {
@@ -429,9 +437,10 @@ input, textarea, select {
   }
 }
 
-/* Header Icon Action Buttons Hover (Không Border) */
+/* Header Icon Action Buttons Hover (Không Border, Style Vuông 8px) */
 .header-icon-btn {
   border: none !important;
+  border-radius: 8px !important;
   transition: all 0.2s ease !important;
   min-width: 38px !important;
   min-height: 38px !important;
@@ -450,7 +459,7 @@ input, textarea, select {
   stroke: #f59e0b !important;
 }
 
-/* Header Login Button Protection */
+/* Header Login Button Protection (Style Vuông 8px) */
 .header-login-btn {
   min-width: 38px !important;
   min-height: 38px !important;
@@ -461,20 +470,20 @@ input, textarea, select {
   flex-shrink: 0 !important;
   box-sizing: border-box !important;
   padding: 0 !important;
-  border-radius: 50% !important;
+  border-radius: 8px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
 }
 
-/* Genre Tag Cloud (Không Border) */
+/* Genre Tag Cloud (Không Background, Dạng Text Link Nhẹ Nhàng) */
 .genre-tag {
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
+  padding: 2px 8px 2px 0;
+  border-radius: 4px;
+  background: transparent !important;
   border: none;
-  color: #ffffff;
-  font-size: 12px;
+  color: #94a3b8;
+  font-size: 13px;
   font-weight: 700;
   transition: all 0.2s ease;
   text-decoration: none;
@@ -482,7 +491,7 @@ input, textarea, select {
 }
 .genre-tag:hover {
   color: #f59e0b;
-  background: rgba(245, 158, 11, 0.15);
+  background: transparent !important;
 }
 
 /* Video Player Custom White Sliders & Thumbs */
@@ -534,6 +543,28 @@ input, textarea, select {
 @keyframes slideInLeft {
   from { transform: translateX(-100%); opacity: 0; }
   to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes modalScaleUp {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes modalFadeDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* ============================================================
@@ -1222,14 +1253,157 @@ input, textarea, select {
   outline: none !important;
 }
 
-/* Ẩn cột cards 3D bên phải trên mobile */
-.desktop-only-hero-cards {
-  display: flex;
+/* ================= EDITORIAL HERO SECTION RESPONSIVE ================= */
+.editorial-hero-wrapper {
+  transition: all 0.3s ease;
+}
+
+.editorial-cards-grid::-webkit-scrollbar {
+  height: 4px;
+}
+.editorial-cards-grid::-webkit-scrollbar-track {
+  background: transparent;
+}
+.editorial-cards-grid::-webkit-scrollbar-thumb {
+  background: rgba(245, 158, 11, 0.3);
+  border-radius: 4px;
+}
+
+@media (max-width: 992px) {
+  .editorial-hero-header {
+    grid-template-columns: 1fr !important;
+    gap: 20px !important;
+    margin-bottom: 24px !important;
+  }
+  .editorial-cards-grid {
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 12px !important;
+  }
 }
 
 @media (max-width: 768px) {
-  .desktop-only-hero-cards {
+  .editorial-hero-wrapper {
+    padding-top: 76px !important;
+    padding-bottom: 20px !important;
+  }
+  .editorial-hero-header {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+    margin-bottom: 20px !important;
+  }
+  .editorial-cards-grid {
+    display: flex !important;
+    overflow-x: auto !important;
+    scroll-snap-type: x mandatory !important;
+    scroll-padding: 0 16px !important;
+    padding: 8px 4px 16px 4px !important;
+    gap: 12px !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  .editorial-card-item {
+    flex: 0 0 150px !important;
+    scroll-snap-align: start !important;
+    height: auto !important;
+  }
+  .editorial-ticker-bar {
+    gap: 12px !important;
+    padding: 12px 14px !important;
+    justify-content: center !important;
+  }
+  .ticker-separator {
     display: none !important;
   }
 }
+
+@media (min-width: 1024px) {
+  .editorial-card-item {
+    flex: 0 0 calc((100% - 64px) / 5) !important;
+    width: calc((100% - 64px) / 5) !important;
+    max-width: calc((100% - 64px) / 5) !important;
+    min-width: 0 !important;
+    height: auto !important;
+    box-sizing: border-box !important;
+  }
+}
+
+@media (max-width: 1023px) and (min-width: 769px) {
+  .editorial-card-item {
+    flex: 0 0 calc((100% - 32px) / 3) !important;
+    width: calc((100% - 32px) / 3) !important;
+    max-width: calc((100% - 32px) / 3) !important;
+    min-width: 0 !important;
+    height: auto !important;
+    box-sizing: border-box !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .editorial-card-item {
+    flex: 0 0 145px !important;
+    width: 145px !important;
+    max-width: 145px !important;
+    min-width: 0 !important;
+    height: auto !important;
+    box-sizing: border-box !important;
+  }
+  .editorial-scroll-track {
+    gap: 12px !important;
+  }
+}
+
+.editorial-schedule-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .editorial-unified-activity-card {
+    padding: 14px 14px !important;
+    gap: 12px !important;
+    border-radius: 12px !important;
+  }
+  .history-scroll-card {
+    width: 230px !important;
+    margin-right: 12px !important;
+  }
+  .editorial-schedule-grid {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    padding-bottom: 6px !important;
+    gap: 12px !important;
+    scrollbar-width: none !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  .editorial-schedule-grid::-webkit-scrollbar {
+    display: none;
+  }
+  .editorial-schedule-grid > a {
+    flex: 0 0 130px !important;
+    min-width: 130px !important;
+    width: 130px !important;
+  }
+  .editorial-hero-wrapper {
+    padding-top: 72px !important;
+    padding-bottom: 20px !important;
+  }
+  .editorial-hero-header {
+    grid-template-columns: 1fr !important;
+    gap: 0 !important;
+    margin-bottom: 14px !important;
+    padding-top: 0 !important;
+  }
+  .editorial-hero-headline-col {
+    display: none !important;
+  }
+  .editorial-hero-cta-group {
+    display: none !important;
+  }
+  .editorial-hero-welcome-box {
+    padding: 0 !important;
+  }
+}
+
 
