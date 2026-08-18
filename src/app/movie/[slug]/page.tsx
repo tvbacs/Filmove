@@ -7,6 +7,7 @@ import { getSeasonsForMovie } from '@/data/franchises';
 import { getMovieScheduleInfo } from '@/data/scheduleData';
 import { EpisodeSelector } from '@/components/EpisodeSelector';
 import { MovieDetailActions } from '@/components/MovieDetailActions';
+import { SaveMoviePosterButton } from '@/components/SaveMoviePosterButton';
 import { SeasonPartSelector } from '@/components/SeasonPartSelector';
 import { MovieRatingWidget } from '@/components/MovieRatingWidget';
 import { MovieOverviewBox } from '@/components/MovieOverviewBox';
@@ -131,6 +132,7 @@ export default async function MovieDetailPage({
                   {movie.category === 'hh3d' ? 'HH3D' : 'ANIME'}
                 </span>
               </div>
+              <SaveMoviePosterButton movieId={movie.id} />
             </div>
 
             {/* Info Block */}

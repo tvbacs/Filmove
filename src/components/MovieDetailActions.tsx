@@ -149,44 +149,6 @@ export const MovieDetailActions: React.FC<MovieDetailActionsProps> = ({ movie })
         </Link>
       )}
 
-      {/* Nút Bookmark Thư Viện */}
-      <button
-        onClick={() => toggleWatchlist(movie.id)}
-        className="movie-action-save-btn"
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: '6px',
-          padding: '11px 18px',
-          borderRadius: '8px',
-          fontSize: '13.5px',
-          fontWeight: 700,
-          color: isBookmarked ? '#f59e0b' : '#fff',
-          background: isBookmarked ? 'rgba(245, 158, 11, 0.2)' : 'rgba(255, 255, 255, 0.08)',
-          border: 'none',
-          cursor: 'pointer',
-          whiteSpace: 'nowrap',
-          transition: 'all 0.2s',
-          boxShadow: '0 2px 10px rgba(0,0,0,0.4)',
-        }}
-        onMouseEnter={(e) => {
-          if (!isBookmarked) {
-            e.currentTarget.style.background = 'rgba(255, 255, 255, 0.14)';
-            e.currentTarget.style.color = '#f59e0b';
-          }
-        }}
-        onMouseLeave={(e) => {
-          if (!isBookmarked) {
-            e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
-            e.currentTarget.style.color = '#fff';
-          }
-        }}
-        title={isBookmarked ? 'Xóa khỏi thư viện' : 'Lưu vào thư viện'}
-      >
-        <Bookmark size={15} fill={isBookmarked ? '#f59e0b' : 'none'} style={{ flexShrink: 0 }} />
-        <span>{isBookmarked ? 'Đã Lưu' : 'Lưu'}</span>
-      </button>
     </div>
   );
 };
