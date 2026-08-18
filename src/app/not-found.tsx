@@ -86,19 +86,15 @@ export default function NotFound() {
         {/* Khẳng định chủ quyền */}
         <div
           style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '8px',
             fontSize: '15px',
             fontWeight: 900,
             color: '#f87171',
             letterSpacing: '0.3px',
             marginBottom: '4px',
+            textAlign: 'center',
           }}
         >
-          <span style={{ fontSize: '18px' }}>🇻🇳</span>
-          <span>Hoàng Sa & Trường Sa Là Của Việt Nam</span>
+          Hoàng Sa & Trường Sa Là Của Việt Nam
         </div>
         <p style={{
           fontSize: '12px',
