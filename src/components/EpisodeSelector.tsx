@@ -27,7 +27,7 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
   activeMode,
   onModeChange,
 }) => {
-  const { showToast } = useUser();
+  const { showToast, watchHistory = [] } = useUser();
   const currentEpItem = episodes.find((e) => e.episodeNumber === currentEpisodeNumber);
   const epHasTM = Boolean(
     currentEpItem?.hasThuyetMinh ||
@@ -227,6 +227,18 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
       }}>
         {displayedEpisodes.map((ep) => {
           const isCurrent = ep.episodeNumber === currentEpisodeNumber;
+          const isWatched = watchHistory.some((h) => h.movieSlug === movieSlug && h.episodeNumber === ep.episodeNumber);
+
+          let bg = '#101013';
+          let textColor = '#cbd5e1';
+          if (isCurrent) {
+            bg = 'linear-gradient(135deg, #f59e0b, #d97706)';
+            textColor = '#000000';
+          } else if (isWatched) {
+            bg = '#1c1c24';
+            textColor = '#f59e0b';
+          }
+
           return (
             <Link
               key={ep.episodeNumber}
@@ -238,28 +250,27 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
                 height: '42px',
                 borderRadius: '6px',
                 fontSize: '13px',
-                fontWeight: 800,
-                background: isCurrent 
-                  ? 'linear-gradient(135deg, #f59e0b, #d97706)' 
-                  : '#101013',
-                color: isCurrent ? '#000' : '#cbd5e1',
+                fontWeight: isCurrent || isWatched ? 800 : 700,
+                background: bg,
+                color: textColor,
                 border: 'none',
-                boxShadow: 'none',
-                transition: 'all 0.2s',
+                boxShadow: isCurrent ? '0 0 12px rgba(245, 158, 11, 0.4)' : 'none',
+                transition: 'all 0.2s ease',
                 textDecoration: 'none',
               }}
               onMouseEnter={(e) => {
                 if (!isCurrent) {
-                  e.currentTarget.style.background = '#1c1c22';
+                  e.currentTarget.style.background = isWatched ? 'rgba(245, 158, 11, 0.22)' : '#1c1c22';
                   e.currentTarget.style.color = '#f59e0b';
                 }
               }}
               onMouseLeave={(e) => {
                 if (!isCurrent) {
-                  e.currentTarget.style.background = '#101013';
-                  e.currentTarget.style.color = '#cbd5e1';
+                  e.currentTarget.style.background = isWatched ? '#1c1c24' : '#101013';
+                  e.currentTarget.style.color = isWatched ? '#f59e0b' : '#cbd5e1';
                 }
               }}
+              title={`Tập ${ep.episodeNumber}${isWatched ? ' (Đã xem)' : ''}`}
             >
               <span>{ep.episodeNumber}</span>
             </Link>

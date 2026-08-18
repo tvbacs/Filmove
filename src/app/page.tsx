@@ -187,7 +187,7 @@ export default function HomePage() {
                       fontFamily: 'var(--font-display)',
                       letterSpacing: '0.2px',
                     }}>
-                      Chào Mừng Trở Lại, {userProfile.nickname || userProfile.username || 'Đạo Hữu'}!
+                      Chào Mừng Trở Lại, {userProfile.nickname || userProfile.username || 'Bạn'}!
                     </p>
                     <p style={{
                       fontSize: 'clamp(11px, 2.5vw, 13px)',

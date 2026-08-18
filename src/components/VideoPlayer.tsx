@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState, useCallback } from 'react';
+import Link from 'next/link';
 import Hls from 'hls.js';
 import { Episode, EpisodeSource } from '@/types/movie';
 import { useUser } from '@/context/UserContext';
@@ -24,7 +25,9 @@ import {
   Scan,
   PictureInPicture2,
   History,
-  X
+  X,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 
 interface VideoPlayerProps {
@@ -39,6 +42,8 @@ interface VideoPlayerProps {
   hasNextEpisode?: boolean;
   isTheaterMode?: boolean;
   onToggleTheaterMode?: () => void;
+  prevEpisode?: Episode;
+  nextEpisode?: Episode;
 }
 
 const DEFAULT_SOURCES: EpisodeSource[] = [];
@@ -55,6 +60,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   hasNextEpisode = false,
   isTheaterMode,
   onToggleTheaterMode,
+  prevEpisode,
+  nextEpisode,
 }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const playerContainerRef = useRef<HTMLDivElement>(null);
@@ -1636,10 +1643,137 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         </div>
       </div>
 
+      {/* KHỐI NÚT CHUYỂN TẬP TRƯỚC / TẬP SAU (NẰM DƯỚI KHUNG XEM, TRÊN CHỌN SERVER, PHÍA TAY PHẢI) */}
+      <div
+        className="watch-episode-nav-actions"
+        style={{
+          display: 'flex',
+          justifyContent: 'flex-end',
+          alignItems: 'center',
+          gap: '8px',
+          marginTop: '12px',
+          width: '100%',
+        }}
+      >
+        {/* Nút Tập Trước */}
+        {prevEpisode ? (
+          <Link
+            href={`/watch/${movieSlug}/tap-${prevEpisode.episodeNumber}`}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '7px 14px',
+              borderRadius: '8px',
+              fontSize: '13px',
+              fontWeight: 700,
+              color: '#f8fafc',
+              background: 'rgba(255, 255, 255, 0.08)',
+              backdropFilter: 'blur(8px)',
+              border: 'none',
+              textDecoration: 'none',
+              transition: 'all 0.2s ease',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = 'rgba(245, 158, 11, 0.2)';
+              e.currentTarget.style.color = '#f59e0b';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
+              e.currentTarget.style.color = '#f8fafc';
+            }}
+            title={`Chuyển về Tập ${prevEpisode.episodeNumber}`}
+          >
+            <ChevronLeft size={16} />
+            <span>Tập trước</span>
+          </Link>
+        ) : (
+          <button
+            disabled
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '7px 14px',
+              borderRadius: '8px',
+              fontSize: '13px',
+              fontWeight: 700,
+              color: '#64748b',
+              background: 'rgba(255, 255, 255, 0.03)',
+              border: 'none',
+              opacity: 0.45,
+              cursor: 'not-allowed',
+            }}
+            title="Đang ở tập đầu tiên"
+          >
+            <ChevronLeft size={16} />
+            <span>Tập trước</span>
+          </button>
+        )}
+
+        {/* Nút Tập Sau */}
+        {nextEpisode ? (
+          <Link
+            href={`/watch/${movieSlug}/tap-${nextEpisode.episodeNumber}`}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '7px 14px',
+              borderRadius: '8px',
+              fontSize: '13px',
+              fontWeight: 700,
+              color: '#f8fafc',
+              background: 'rgba(255, 255, 255, 0.08)',
+              backdropFilter: 'blur(8px)',
+              border: 'none',
+              textDecoration: 'none',
+              transition: 'all 0.2s ease',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = 'rgba(245, 158, 11, 0.2)';
+              e.currentTarget.style.color = '#f59e0b';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
+              e.currentTarget.style.color = '#f8fafc';
+            }}
+            title={`Chuyển tới Tập ${nextEpisode.episodeNumber}`}
+          >
+            <span>Tập sau</span>
+            <ChevronRight size={16} />
+          </Link>
+        ) : (
+          <button
+            disabled
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '7px 14px',
+              borderRadius: '8px',
+              fontSize: '13px',
+              fontWeight: 700,
+              color: '#64748b',
+              background: 'rgba(255, 255, 255, 0.03)',
+              border: 'none',
+              opacity: 0.45,
+              cursor: 'not-allowed',
+            }}
+            title="Đang ở tập mới nhất"
+          >
+            <span>Tập sau</span>
+            <ChevronRight size={16} />
+          </button>
+        )}
+      </div>
+
       {/* KHỐI ĐỔI SERVER / CHẤT LƯỢNG (BỎ BACKGROUND, CĂN GIỮA NÚT CHỌN SERVER) */}
       {availableSources && availableSources.length > 1 && (
         <div style={{
-          marginTop: '18px',
+          marginTop: '12px',
           padding: '0',
           background: 'transparent',
           borderRadius: '0',

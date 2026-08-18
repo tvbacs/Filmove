@@ -906,10 +906,7 @@ input, textarea, select {
 
   .carousel-scroll-track {
     gap: 12px !important;
-    padding-left: 20px !important;
-    padding-right: 20px !important;
-    padding-top: 36px !important;
-    padding-bottom: 36px !important;
+    padding: 10px 20px 20px 20px !important;
   }
 
   .carousel-card-item {

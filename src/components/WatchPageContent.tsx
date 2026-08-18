@@ -14,6 +14,7 @@ interface WatchPageContentProps {
   movie: Movie;
   currentEp: Episode;
   episodeNumber: number;
+  prevEpisode?: Episode;
   nextEpisode?: Episode;
 }
 
@@ -21,6 +22,7 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
   movie,
   currentEp,
   episodeNumber,
+  prevEpisode,
   nextEpisode,
 }) => {
   const [isTheaterMode, setIsTheaterMode] = useState(false);
@@ -135,6 +137,8 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
               backdropUrl={movie.backdropUrl || currentEp.thumbnailUrl || movie.posterUrl}
               episode={currentEp}
               sources={activeSources}
+              prevEpisode={prevEpisode}
+              nextEpisode={nextEpisode}
               hasNextEpisode={!!nextEpisode}
               isTheaterMode={isTheaterMode}
               onToggleTheaterMode={() => setIsTheaterMode(false)}
@@ -182,6 +186,8 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
               backdropUrl={movie.backdropUrl || currentEp.thumbnailUrl || movie.posterUrl}
               episode={currentEp}
               sources={activeSources}
+              prevEpisode={prevEpisode}
+              nextEpisode={nextEpisode}
               hasNextEpisode={!!nextEpisode}
               isTheaterMode={isTheaterMode}
               onToggleTheaterMode={() => setIsTheaterMode(true)}

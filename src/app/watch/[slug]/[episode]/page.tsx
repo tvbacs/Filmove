@@ -21,6 +21,7 @@ export default async function WatchPage({
   const episodeNumber = parseFloat(epParam.replace('tap-', '')) || 1;
   const currentEp = movie.episodes.find((e) => e.episodeNumber === episodeNumber) || movie.episodes[0];
   const currentIndex = movie.episodes.findIndex((e) => e.episodeNumber === (currentEp?.episodeNumber ?? episodeNumber));
+  const prevEpisode = currentIndex > 0 ? movie.episodes[currentIndex - 1] : undefined;
   const nextEpisode = currentIndex >= 0 && currentIndex < movie.episodes.length - 1 ? movie.episodes[currentIndex + 1] : undefined;
 
   return (
@@ -28,6 +29,7 @@ export default async function WatchPage({
       movie={movie}
       currentEp={currentEp}
       episodeNumber={episodeNumber}
+      prevEpisode={prevEpisode}
       nextEpisode={nextEpisode}
     />
   );
