@@ -304,16 +304,22 @@ const SLUG_ALIASES: Record<string, string> = {
   'dau-la-dai-luc-2': 'dau-la-dai-luc-2-tuyet-the-duong-mon',
   'solo-leveling': 'thang-cap-mot-minh-phan-2',
   'one-piece-egghead': 'dao-hai-tac',
+  'one-piece': 'dao-hai-tac',
   'jujutsu-kaisen-season-2': 'chu-thuat-hoi-chien-phan-2',
+  'jujutsu-kaisen': 'chu-thuat-hoi-chien-phan-2',
   'sousou-no-frieren': 'frieren-phap-su-tien-tang-phan-1',
   'kimetsu-no-yaiba-hashira-training': 'thanh-guom-diet-quy-phan-4-lang-tho-ren',
   'tensura-season-3': 'luc-do-toi-da-chuyen-sinh-thanh-slime-phan-4',
   'bleach-thousand-year-blood-war': 'bleach-huyet-chien-ngan-nam-kiep-nan',
   'mushoku-tensei-season-2': 'that-nghiep-chuyen-sinh-phan-2',
+  'that-nghiep-chuyen-sinh': 'that-nghiep-chuyen-sinh-phan-2',
   'chainsaw-man': 'tho-san-quy-2022',
   'dandadan': 'dan-da-dan-phan-1',
   'tram-than-pham-tran-than-minh': 'tram-than-pham-tran-than-vuc-phan-2',
   'dai-chua-te': 'dai-chua-te-3d',
+  'kiem-lai': 'kiem-lai-phan-2',
+  'spy-x-family': 'gia-dinh-diep-vien-phan-2',
+  'blue-lock': 'tien-dao-so-1-phan-2',
 };
 
 /**
