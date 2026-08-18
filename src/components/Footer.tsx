@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Flame, Zap, Shield, Heart } from 'lucide-react';
+import { Flame, Zap, Heart } from 'lucide-react';
 
 export const Footer: React.FC = () => {
   const [isMounted, setIsMounted] = useState(false);
@@ -130,9 +130,8 @@ export const Footer: React.FC = () => {
           lineHeight: '1.65',
           color: '#848492',
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px', color: '#f59e0b', fontWeight: 800, fontSize: '12.5px' }}>
-            <Shield size={14} />
-            <span>Nguồn Dữ Liệu Video & Tuyên Bố Bản Quyền</span>
+          <div style={{ marginBottom: '6px', color: '#f59e0b', fontWeight: 800, fontSize: '12.5px' }}>
+            Nguồn Dữ Liệu Video & Tuyên Bố Bản Quyền
           </div>
           <p style={{ margin: 0 }}>
             Tất cả nội dung video, hình ảnh và lịch phát sóng trên <strong>Filmove</strong> được tổng hợp tự động từ các dịch vụ phát trực tuyến công cộng trên Internet (PhimAPI, Ophim, TMDB...). Filmove hoàn toàn không sở hữu hay trực tiếp lưu trữ bất kỳ tệp video nào trên máy chủ. Mọi bản quyền và quyền sở hữu trí tuệ thuộc về các nhà sản xuất và đơn vị phát hành gốc.
