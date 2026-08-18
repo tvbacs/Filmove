@@ -6,9 +6,6 @@ import { Movie } from '@/types/movie';
 import { Calendar, Clock, Play, Sparkles, Tv, Flame, Star, Eye } from 'lucide-react';
 import { formatViewsShort } from '@/utils/format';
 
-export const dynamic = 'force-dynamic';
-export const runtime = 'edge';
-
 const DAYS = [
   { day: 1, label: 'Thứ Hai', shortLabel: 'T2', eng: 'MON', shortEng: 'M' },
   { day: 2, label: 'Thứ Ba', shortLabel: 'T3', eng: 'TUE', shortEng: 'T' },

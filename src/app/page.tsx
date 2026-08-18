@@ -18,9 +18,6 @@ import {
   ChevronRight
 } from 'lucide-react';
 
-export const dynamic = 'force-dynamic';
-export const runtime = 'edge';
-
 export default function HomePage() {
   const { activeCategory } = useUser();
   const [currentPage, setCurrentPage] = useState(1);

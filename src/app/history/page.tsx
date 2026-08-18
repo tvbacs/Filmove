@@ -6,9 +6,6 @@ import { useRouter } from 'next/navigation';
 import { useUser } from '@/context/UserContext';
 import { History, Play, Trash2, ArrowRight, CheckSquare, Square, Check, X } from 'lucide-react';
 
-export const dynamic = 'force-dynamic';
-export const runtime = 'edge';
-
 export default function HistoryPage() {
   const router = useRouter();
   const { watchHistory, removeHistoryItem, removeMultipleHistoryItems, clearAllHistory } = useUser();

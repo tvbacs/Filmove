@@ -909,7 +909,7 @@ export const Header: React.FC = () => {
                             onChange={(e) => setTempName(e.target.value)}
                             autoFocus
                             maxLength={25}
-                            placeholder="Nhập Đạo Hiệu mới..."
+                            placeholder="Nhập tên mới..."
                             style={{
                               flex: 1,
                               minWidth: 0,
@@ -937,7 +937,7 @@ export const Header: React.FC = () => {
                               cursor: 'pointer',
                               color: '#000',
                             }}
-                            title="Lưu Đạo Hiệu"
+                            title="Lưu tên"
                           >
                             <Check size={14} />
                           </button>

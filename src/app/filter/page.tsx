@@ -7,9 +7,6 @@ import { MovieCard } from '@/components/MovieCard';
 import { Filter, RotateCcw, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useUser } from '@/context/UserContext';
 
-export const dynamic = 'force-dynamic';
-export const runtime = 'edge';
-
 // Thể loại thật từ phimapi.com (name hiển thị + slug để gọi API)
 const GENRE_LIST = [
   { name: 'Hành Động', slug: 'hanh-dong' },

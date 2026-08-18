@@ -8,9 +8,6 @@ import { UserAvatar } from '@/components/UserAvatar';
 import { fetchLeaderboardFromDb } from '@/lib/supabase';
 import { Trophy, Crown, Sparkles, Scroll, UserCheck, ShieldCheck, Flame } from 'lucide-react';
 
-export const dynamic = 'force-dynamic';
-export const runtime = 'edge';
-
 interface LeaderboardUser {
   id?: string;
   username: string;
