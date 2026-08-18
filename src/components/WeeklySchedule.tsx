@@ -211,14 +211,16 @@ export const WeeklySchedule: React.FC = () => {
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '4px',
-                    background: 'rgba(245, 158, 11, 0.15)',
-                    color: '#f59e0b',
-                    padding: '2px 7px',
-                    borderRadius: '4px',
+                    background: 'rgba(245, 158, 11, 0.22)',
+                    color: '#fbbf24',
+                    border: '1px solid rgba(245, 158, 11, 0.45)',
+                    padding: '2px 8px',
+                    borderRadius: '5px',
                     fontSize: '11px',
-                    fontWeight: 700,
+                    fontWeight: 800,
+                    boxShadow: '0 0 10px rgba(245, 158, 11, 0.15)',
                   }}>
-                    <Clock size={11} />
+                    <Clock size={11} color="#fbbf24" />
                     <span>{movie.releaseSchedule?.time || '10:00'}</span>
                   </div>
 

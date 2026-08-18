@@ -1115,13 +1115,13 @@ export const EditorialHeroSection: React.FC<EditorialHeroSectionProps> = ({
                         position: 'absolute',
                         top: '6px',
                         left: '6px',
-                        fontSize: '10px',
-                        fontWeight: 800,
+                        fontSize: '9.5px',
+                        fontWeight: 900,
                         color: '#000000',
-                        background: '#ffffff',
-                        padding: '2px 6px',
+                        background: 'linear-gradient(135deg, #fbbf24, #f59e0b)',
+                        padding: '2px 7px',
                         borderRadius: '4px',
-                        boxShadow: '0 2px 6px rgba(0,0,0,0.5)',
+                        boxShadow: '0 2px 8px rgba(245, 158, 11, 0.45)',
                         zIndex: 2,
                       }}>
                         {item.releaseSchedule?.time || '10:00'}

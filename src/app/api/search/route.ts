@@ -2,8 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { MOVIES_DATABASE } from '@/data/movies';
 import { searchRealMovies } from '@/services/movieApi';
 
-export const runtime = 'edge';
-
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const q = searchParams.get('q') || '';

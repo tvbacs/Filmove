@@ -1,7 +1,5 @@
 import { NextResponse } from 'next/server';
 
-export const runtime = 'edge';
-
 const API_BASE_URL = 'https://phimapi.com';
 
 export async function GET() {

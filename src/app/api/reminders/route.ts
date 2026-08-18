@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getFromCache, setInCache } from '@/lib/redis';
 
-export const runtime = 'edge';
-
 const REMINDERS_CACHE_KEY = 'filmove_reminders_db';
 let memoryReminders: Record<string, number> = {
   'up-01': 1420,
