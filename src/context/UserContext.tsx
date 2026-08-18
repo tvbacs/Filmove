@@ -313,21 +313,26 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           localProfile?.consecutiveCheckinDays || 0
         );
 
+        // Tìm khung Avatar hợp lệ (ưu tiên khung đã chọn khác 'none' / 'default')
+        const getValidFrame = (fId?: string) => (fId && fId !== 'none' && fId !== 'default' ? fId : '');
+        const resolvedFrameId = getValidFrame(dbProfile?.avatarFrameId) || 
+                                getValidFrame(storedAccount?.profile?.avatarFrameId) || 
+                                getValidFrame(localProfile?.avatarFrameId) || 
+                                'none';
+
+        const frame = getAvatarFrame(resolvedFrameId);
+        const finalFrameId = (mergedExp >= frame.requiredExp) ? resolvedFrameId : 'none';
+
         let profile: UserProfile = {
           username: resolvedUsername,
           nickname: resolvedNickname,
           avatar: dbProfile?.avatar || storedAccount?.profile?.avatar || user.user_metadata?.avatar_url || user.user_metadata?.picture || localProfile?.avatar || '',
-          avatarFrameId: dbProfile?.avatarFrameId || storedAccount?.profile?.avatarFrameId || localProfile?.avatarFrameId || 'none',
+          avatarFrameId: finalFrameId,
           cultivationExp: mergedExp,
           selectedSystemId: dbProfile?.selectedSystemId || storedAccount?.profile?.selectedSystemId || localProfile?.selectedSystemId || 'dau-pha',
           dailyCheckinDate: mergedCheckinDate,
           consecutiveCheckinDays: mergedConsecutive,
         };
-
-        const frame = getAvatarFrame(profile.avatarFrameId || 'none');
-        if ((profile.cultivationExp || 0) < frame.requiredExp) {
-          profile.avatarFrameId = 'none';
-        }
 
         if (!dbProfile) {
           updateUserProfileInDb(user.id, profile).catch(() => {});
@@ -724,7 +729,11 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (prev.username) {
           saveAccountToStore(prev.username, updated);
         }
+        if (prev.nickname) {
+          saveAccountToStore(prev.nickname, updated);
+        }
         if (currentUserId) {
+          saveAccountToStore(currentUserId, updated);
           updateUserProfileInDb(currentUserId, { avatarFrameId: frameId });
         }
         return updated;

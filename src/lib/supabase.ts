@@ -40,11 +40,11 @@ export async function fetchUserProfileFromDb(userId: string): Promise<UserProfil
     if (error || !data) return null;
 
     return {
-      username: data.username || 'Tân_Đạo_Hữu',
-      nickname: data.nickname || data.username || 'Tân_Đạo_Hữu',
+      username: data.username || '',
+      nickname: data.nickname || data.username || '',
       avatar: data.avatar || '',
-      avatarFrameId: data.avatar_frame_id || 'default',
-      cultivationExp: data.cultivation_exp || 100,
+      avatarFrameId: data.avatar_frame_id || 'none',
+      cultivationExp: data.cultivation_exp || 0,
       selectedSystemId: data.selected_system_id || 'dau-pha',
       dailyCheckinDate: data.daily_checkin_date || null,
       consecutiveCheckinDays: data.consecutive_checkin_days || 0,

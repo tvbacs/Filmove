@@ -63,7 +63,6 @@ export const AvatarFrameModal: React.FC = () => {
       return;
     }
     setAvatarFrame(activePreviewFrame.id);
-    showToast(`Đã áp dụng thành công ${activePreviewFrame.name}!`);
   };
 
   return (
