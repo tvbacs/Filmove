@@ -38,6 +38,7 @@ export const EditorialHeroSection: React.FC<EditorialHeroSectionProps> = ({
   const [startX, setStartX] = useState(0);
   const [scrollLeftState, setScrollLeftState] = useState(0);
   const [dragOffset, setDragOffset] = useState(0);
+  const [isAutoScrollPaused, setIsAutoScrollPaused] = useState(false);
 
   // Quản lý ngày xem lịch chiếu (mặc định là hôm nay)
   const [selectedDay, setSelectedDay] = useState<number>(() => {
@@ -66,6 +67,32 @@ export const EditorialHeroSection: React.FC<EditorialHeroSectionProps> = ({
       isSubscribed = false;
     };
   }, []);
+
+  // Tự động cuộn 10 card thịnh hành mượt mà (dừng khi hover hoặc tương tác)
+  useEffect(() => {
+    if (isLoading || showcaseMovies.length === 0 || isAutoScrollPaused || isDragging) return;
+
+    const interval = setInterval(() => {
+      if (!scrollContainerRef.current) return;
+      const container = scrollContainerRef.current;
+      const maxScroll = container.scrollWidth - container.clientWidth;
+
+      if (maxScroll <= 0) return;
+
+      // Khoảng cách cuộn mỗi lần = 1 card + khoảng cách gap
+      const step = container.firstElementChild
+        ? ((container.firstElementChild as HTMLElement).offsetWidth + 14)
+        : 180;
+
+      if (container.scrollLeft >= maxScroll - 15) {
+        container.scrollTo({ left: 0, behavior: 'smooth' });
+      } else {
+        container.scrollBy({ left: step, behavior: 'smooth' });
+      }
+    }, 3200);
+
+    return () => clearInterval(interval);
+  }, [isLoading, showcaseMovies.length, isAutoScrollPaused, isDragging]);
 
   const scheduledMovies = weekSchedule[selectedDay] || [];
 
@@ -341,20 +368,96 @@ export const EditorialHeroSection: React.FC<EditorialHeroSectionProps> = ({
             }}>
               Top 10 Phim Thịnh Hành
             </span>
+
+            {/* Nút điều hướng Cuộn Trái / Phải */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsAutoScrollPaused(true);
+                  scrollTrack('left');
+                  setTimeout(() => setIsAutoScrollPaused(false), 4000);
+                }}
+                aria-label="Cuộn sang trái"
+                style={{
+                  width: '28px',
+                  height: '28px',
+                  borderRadius: '50%',
+                  backgroundColor: 'rgba(255, 255, 255, 0.08)',
+                  border: 'none',
+                  color: '#ffffff',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  transition: 'background 0.2s, color 0.2s',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = 'rgba(245, 158, 11, 0.25)';
+                  e.currentTarget.style.color = '#f59e0b';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.08)';
+                  e.currentTarget.style.color = '#ffffff';
+                }}
+              >
+                <ChevronLeft size={16} />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsAutoScrollPaused(true);
+                  scrollTrack('right');
+                  setTimeout(() => setIsAutoScrollPaused(false), 4000);
+                }}
+                aria-label="Cuộn sang phải"
+                style={{
+                  width: '28px',
+                  height: '28px',
+                  borderRadius: '50%',
+                  backgroundColor: 'rgba(255, 255, 255, 0.08)',
+                  border: 'none',
+                  color: '#ffffff',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  transition: 'background 0.2s, color 0.2s',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = 'rgba(245, 158, 11, 0.25)';
+                  e.currentTarget.style.color = '#f59e0b';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.08)';
+                  e.currentTarget.style.color = '#ffffff';
+                }}
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
           </div>
 
-          {/* Cards Scroll Track */}
+          {/* Cards Scroll Track (Tự động cuộn + Hỗ trợ vuốt/kéo mượt mà) */}
           <div
             ref={scrollContainerRef}
             className="editorial-scroll-track"
+            onMouseEnter={() => setIsAutoScrollPaused(true)}
+            onMouseLeave={() => {
+              setIsAutoScrollPaused(false);
+              handleMouseUp();
+            }}
+            onTouchStart={() => setIsAutoScrollPaused(true)}
+            onTouchEnd={() => {
+              setTimeout(() => setIsAutoScrollPaused(false), 3000);
+            }}
             onMouseDown={handleMouseDown}
             onMouseMove={handleMouseMove}
             onMouseUp={handleMouseUp}
-            onMouseLeave={handleMouseUp}
             style={{
               display: 'flex',
               alignItems: 'flex-start',
-              gap: '16px',
+              gap: '14px',
               overflowX: 'auto',
               padding: '6px 4px 16px 4px',
               userSelect: 'none',
@@ -364,18 +467,18 @@ export const EditorialHeroSection: React.FC<EditorialHeroSectionProps> = ({
           >
             {isLoading || showcaseMovies.length === 0 ? (
               // Skeletons
-              Array.from({ length: 5 }).map((_, idx) => (
+              Array.from({ length: 6 }).map((_, idx) => (
                 <div
                   key={`showcase-skel-${idx}`}
                   className="editorial-card-item"
                   style={{
-                    flex: '0 0 calc((100% - 64px) / 5)',
-                    width: 'calc((100% - 64px) / 5)',
-                    maxWidth: 'calc((100% - 64px) / 5)',
+                    flex: '0 0 calc((100% - 70px) / 6)',
+                    width: 'calc((100% - 70px) / 6)',
+                    maxWidth: 'calc((100% - 70px) / 6)',
                     minWidth: 0,
                     display: 'flex',
                     flexDirection: 'column',
-                    gap: '10px',
+                    gap: '8px',
                     boxSizing: 'border-box',
                   }}
                 >
@@ -395,11 +498,11 @@ export const EditorialHeroSection: React.FC<EditorialHeroSectionProps> = ({
                       animation: 'skeleton-shine 1.5s infinite linear',
                     }} />
                   </div>
-                  <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginTop: '6px', padding: '0 6px 0 14px' }}>
-                    <div style={{ width: '24px', height: '28px', borderRadius: '4px', backgroundColor: '#141722' }} />
+                  <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginTop: '6px', padding: '0 6px 0 10px' }}>
+                    <div style={{ width: '22px', height: '26px', borderRadius: '4px', backgroundColor: '#141722' }} />
                     <div style={{ flex: 1 }}>
-                      <div style={{ width: '80%', height: '12px', borderRadius: '4px', backgroundColor: '#141722', marginBottom: '4px' }} />
-                      <div style={{ width: '50%', height: '10px', borderRadius: '4px', backgroundColor: '#141722' }} />
+                      <div style={{ width: '80%', height: '11px', borderRadius: '4px', backgroundColor: '#141722', marginBottom: '4px' }} />
+                      <div style={{ width: '50%', height: '9px', borderRadius: '4px', backgroundColor: '#141722' }} />
                     </div>
                   </div>
                 </div>
@@ -421,16 +524,18 @@ export const EditorialHeroSection: React.FC<EditorialHeroSectionProps> = ({
                       router.push(`/movie/${movie.slug}`);
                     }}
                     style={{
-                      flex: '0 0 calc((100% - 64px) / 5)',
-                      width: 'calc((100% - 64px) / 5)',
-                      maxWidth: 'calc((100% - 64px) / 5)',
+                      flex: '0 0 calc((100% - 70px) / 6)',
+                      width: 'calc((100% - 70px) / 6)',
+                      maxWidth: 'calc((100% - 70px) / 6)',
                       minWidth: 0,
                       display: 'flex',
                       flexDirection: 'column',
-                      gap: '10px',
+                      gap: '8px',
                       boxSizing: 'border-box',
                       cursor: 'pointer',
                       transform: isHovered ? 'translateY(-4px)' : 'translateY(0)',
+                      transition: 'transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1)',
+                    }}
                       transition: 'transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1)',
                     }}
                   >

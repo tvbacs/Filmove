@@ -1336,9 +1336,9 @@ input, textarea, select {
 
 @media (min-width: 1024px) {
   .editorial-card-item {
-    flex: 0 0 calc((100% - 64px) / 5) !important;
-    width: calc((100% - 64px) / 5) !important;
-    max-width: calc((100% - 64px) / 5) !important;
+    flex: 0 0 calc((100% - 70px) / 6) !important;
+    width: calc((100% - 70px) / 6) !important;
+    max-width: calc((100% - 70px) / 6) !important;
     min-width: 0 !important;
     height: auto !important;
     box-sizing: border-box !important;
@@ -1347,9 +1347,9 @@ input, textarea, select {
 
 @media (max-width: 1023px) and (min-width: 769px) {
   .editorial-card-item {
-    flex: 0 0 calc((100% - 32px) / 3) !important;
-    width: calc((100% - 32px) / 3) !important;
-    max-width: calc((100% - 32px) / 3) !important;
+    flex: 0 0 calc((100% - 45px) / 4) !important;
+    width: calc((100% - 45px) / 4) !important;
+    max-width: calc((100% - 45px) / 4) !important;
     min-width: 0 !important;
     height: auto !important;
     box-sizing: border-box !important;
@@ -1358,9 +1358,9 @@ input, textarea, select {
 
 @media (max-width: 768px) {
   .editorial-card-item {
-    flex: 0 0 145px !important;
-    width: 145px !important;
-    max-width: 145px !important;
+    flex: 0 0 130px !important;
+    width: 130px !important;
+    max-width: 130px !important;
     min-width: 0 !important;
     height: auto !important;
     box-sizing: border-box !important;
