@@ -220,17 +220,6 @@ export const EditorialHeroSection: React.FC<EditorialHeroSectionProps> = ({
               }}>
                 Top Phim Nổi Bật
               </span>
-              {/* Badge HOT */}
-              <span style={{
-                fontSize: '9px',
-                fontWeight: 800,
-                background: 'linear-gradient(135deg, #ef4444, #f97316)',
-                color: '#fff',
-                padding: '2px 6px',
-                borderRadius: '4px',
-                letterSpacing: '0.8px',
-                boxShadow: '0 2px 8px rgba(239, 68, 68, 0.5)',
-              }}>HOT</span>
             </div>
           </div>
 
@@ -697,8 +686,8 @@ export const EditorialHeroSection: React.FC<EditorialHeroSectionProps> = ({
           borderRadius: '16px',
           background: 'var(--bg-card, #141722)',
           backdropFilter: 'blur(16px)',
-          border: '1px solid rgba(255, 255, 255, 0.07)',
-          boxShadow: '0 10px 30px rgba(0,0,0,0.5)',
+          border: 'none',
+          boxShadow: 'none',
           display: 'flex',
           flexDirection: 'column',
           gap: '16px',
@@ -763,12 +752,12 @@ export const EditorialHeroSection: React.FC<EditorialHeroSectionProps> = ({
                 </div>
               </div>
 
-              {/* Scroll Track Tiếp Tục Xem */}
+              {/* Scroll Track Tiếp Tục Xem (Dạng Card Dọc) */}
               <div
                 ref={historyScrollRef}
                 style={{
                   display: 'flex',
-                  alignItems: 'center',
+                  alignItems: 'stretch',
                   gap: '14px',
                   overflowX: 'auto',
                   paddingTop: '4px',
@@ -789,37 +778,36 @@ export const EditorialHeroSection: React.FC<EditorialHeroSectionProps> = ({
                       className="history-scroll-card"
                       style={{
                         flexShrink: 0,
-                        width: '260px',
+                        width: '145px',
                         background: 'transparent',
                         border: 'none',
                         borderRadius: '0px',
                         padding: '0',
-                        marginRight: '12px',
+                        marginRight: '4px',
                         display: 'flex',
-                        gap: '12px',
-                        alignItems: 'center',
-                        boxShadow: 'none',
-                        transition: 'transform 0.2s ease',
-                        boxSizing: 'border-box',
+                        flexDirection: 'column',
                         textDecoration: 'none',
                         cursor: 'pointer',
+                        transition: 'transform 0.2s ease',
                       }}
                       onMouseEnter={(e) => {
-                        e.currentTarget.style.transform = 'translateY(-2px)';
+                        e.currentTarget.style.transform = 'translateY(-3px)';
                       }}
                       onMouseLeave={(e) => {
                         e.currentTarget.style.transform = 'translateY(0)';
                       }}
                     >
+                      {/* Poster Thumbnail Dọc với Play button, Badge Tập, Nút Xóa và Thanh Tiến Trình */}
                       <div
                         style={{
-                          width: '52px',
-                          height: '70px',
-                          borderRadius: '6px',
+                          width: '100%',
+                          height: '200px',
+                          borderRadius: '10px',
                           flexShrink: 0,
                           position: 'relative',
                           overflow: 'hidden',
                           backgroundColor: '#181818',
+                          boxShadow: '0 4px 14px rgba(0, 0, 0, 0.4)',
                         }}
                       >
                         <img
@@ -827,89 +815,132 @@ export const EditorialHeroSection: React.FC<EditorialHeroSectionProps> = ({
                           alt={item.movieTitle}
                           style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                         />
+
+                        {/* Nút Play Overlay */}
                         <div
                           style={{
                             position: 'absolute',
                             inset: 0,
-                            background: 'rgba(0,0,0,0.3)',
+                            background: 'rgba(0,0,0,0.25)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
+                            transition: 'background 0.2s ease',
                           }}
                         >
                           <div
                             style={{
-                              width: '24px',
-                              height: '24px',
+                              width: '32px',
+                              height: '32px',
                               borderRadius: '50%',
                               background: 'linear-gradient(135deg, #f59e0b, #d97706)',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
+                              boxShadow: '0 4px 12px rgba(245, 158, 11, 0.5)',
                             }}
                           >
-                            <Play size={10} fill="#000" color="#000" style={{ marginLeft: '1px' }} />
+                            <Play size={13} fill="#000" color="#000" style={{ marginLeft: '2px' }} />
                           </div>
+                        </div>
+
+                        {/* Badge Tập */}
+                        <span style={{
+                          position: 'absolute',
+                          top: '6px',
+                          left: '6px',
+                          background: 'rgba(0, 0, 0, 0.75)',
+                          backdropFilter: 'blur(4px)',
+                          color: '#f59e0b',
+                          padding: '2px 6px',
+                          borderRadius: '4px',
+                          fontWeight: 800,
+                          fontSize: '11px',
+                          border: '1px solid rgba(245, 158, 11, 0.3)',
+                        }}>
+                          Tập {item.episodeNumber}
+                        </span>
+
+                        {/* Nút Dấu Tích Xóa / Đánh dấu hoàn thành */}
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            removeHistoryItem(item.movieSlug, item.episodeNumber);
+                            if (showToast) showToast(`Đã bỏ "${item.movieTitle}" khỏi Tiếp Tục Xem`);
+                          }}
+                          style={{
+                            position: 'absolute',
+                            top: '6px',
+                            right: '6px',
+                            width: '22px',
+                            height: '22px',
+                            borderRadius: '5px',
+                            background: 'rgba(0, 0, 0, 0.7)',
+                            backdropFilter: 'blur(4px)',
+                            border: '1px solid rgba(255, 255, 255, 0.1)',
+                            color: '#94a3b8',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            cursor: 'pointer',
+                            transition: 'all 0.2s ease',
+                            padding: 0,
+                          }}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.background = 'rgba(16, 185, 129, 0.35)';
+                            e.currentTarget.style.color = '#10b981';
+                            e.currentTarget.style.transform = 'scale(1.1)';
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.background = 'rgba(0, 0, 0, 0.7)';
+                            e.currentTarget.style.color = '#94a3b8';
+                            e.currentTarget.style.transform = 'scale(1)';
+                          }}
+                          title="Bỏ khỏi Tiếp Tục Xem"
+                        >
+                          <Check size={12} strokeWidth={2.5} />
+                        </button>
+
+                        {/* Thanh Tiến Trình ở đáy Poster */}
+                        <div
+                          style={{
+                            position: 'absolute',
+                            bottom: 0,
+                            left: 0,
+                            right: 0,
+                            height: '4px',
+                            background: 'rgba(0, 0, 0, 0.6)',
+                          }}
+                        >
+                          <div style={{
+                            width: `${percent}%`,
+                            height: '100%',
+                            background: 'linear-gradient(90deg, #f59e0b, #ef4444)',
+                            borderRadius: '0 2px 2px 0',
+                            boxShadow: '0 0 6px rgba(245, 158, 11, 0.7)',
+                          }} />
                         </div>
                       </div>
 
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', marginBottom: '4px' }}>
-                          <h4
-                            style={{
-                              fontSize: '13px',
-                              fontWeight: 800,
-                              color: '#ffffff',
-                              margin: 0,
-                              whiteSpace: 'nowrap',
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                              flex: 1,
-                            }}
-                            title={item.movieTitle}
-                          >
-                            {item.movieTitle}
-                          </h4>
-
-                          {/* Nút Dấu Tích Xóa / Đánh dấu hoàn thành */}
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              removeHistoryItem(item.movieSlug, item.episodeNumber);
-                              if (showToast) showToast(`Đã bỏ "${item.movieTitle}" khỏi Tiếp Tục Xem`);
-                            }}
-                            style={{
-                              width: '20px',
-                              height: '20px',
-                              borderRadius: '4px',
-                              background: 'rgba(255, 255, 255, 0.06)',
-                              border: 'none',
-                              color: '#94a3b8',
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              cursor: 'pointer',
-                              flexShrink: 0,
-                              transition: 'all 0.2s ease',
-                              padding: 0,
-                            }}
-                            onMouseEnter={(e) => {
-                              e.currentTarget.style.background = 'rgba(16, 185, 129, 0.25)';
-                              e.currentTarget.style.color = '#10b981';
-                              e.currentTarget.style.transform = 'scale(1.1)';
-                            }}
-                            onMouseLeave={(e) => {
-                              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.06)';
-                              e.currentTarget.style.color = '#94a3b8';
-                              e.currentTarget.style.transform = 'scale(1)';
-                            }}
-                            title="Bỏ khỏi Tiếp Tục Xem"
-                          >
-                            <Check size={12} strokeWidth={2.5} />
-                          </button>
-                        </div>
+                      {/* Tiêu đề & Thông tin thời lượng bên dưới */}
+                      <div style={{ width: '100%', marginTop: '6px' }}>
+                        <h4
+                          style={{
+                            fontSize: '12.5px',
+                            fontWeight: 700,
+                            color: '#ffffff',
+                            margin: '0 0 2px 0',
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            lineHeight: 1.3,
+                          }}
+                          title={item.movieTitle}
+                        >
+                          {item.movieTitle}
+                        </h4>
 
                         <div
                           style={{
@@ -917,41 +948,11 @@ export const EditorialHeroSection: React.FC<EditorialHeroSectionProps> = ({
                             alignItems: 'center',
                             justifyContent: 'space-between',
                             fontSize: '11px',
-                            marginBottom: '5px',
+                            color: '#94a3b8',
                           }}
                         >
-                          <span style={{
-                            background: 'rgba(245, 158, 11, 0.16)',
-                            color: '#f59e0b',
-                            padding: '1px 5px',
-                            borderRadius: '3px',
-                            fontWeight: 800,
-                            fontSize: '10.5px',
-                          }}>
-                            Tập {item.episodeNumber}
-                          </span>
-                          <span style={{ color: '#94a3b8', fontSize: '10.5px' }}>
-                            {currentMinutes}:{secs < 10 ? '0' : ''}{secs} / {totalMinutes}p
-                          </span>
-                        </div>
-
-                        <div
-                          style={{
-                            width: '100%',
-                            height: '4px',
-                            background: 'rgba(255, 255, 255, 0.08)',
-                            borderRadius: '999px',
-                            overflow: 'hidden',
-                            marginTop: '10px',
-                          }}
-                        >
-                          <div style={{
-                            width: `${percent}%`,
-                            height: '100%',
-                            background: '#ffffff',
-                            borderRadius: '999px',
-                            boxShadow: '0 0 6px rgba(255, 255, 255, 0.4)',
-                          }} />
+                          <span>{currentMinutes}:{secs < 10 ? '0' : ''}{secs}</span>
+                          <span>{percent}%</span>
                         </div>
                       </div>
                     </Link>

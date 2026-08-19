@@ -984,38 +984,11 @@ input, textarea, select {
 
   /* Continue Watching (History) Scroll Card Responsive */
   .history-scroll-card {
-    width: 240px !important;
-    padding: 8px 10px !important;
-    gap: 10px !important;
-    border-radius: 10px !important;
-  }
-  .history-scroll-thumb {
-    width: 56px !important;
-    height: 78px !important;
-    border-radius: 8px !important;
-  }
-  .history-scroll-play-btn {
-    width: 24px !important;
-    height: 24px !important;
-  }
-  .history-scroll-play-btn svg {
-    width: 10px !important;
-    height: 10px !important;
-  }
-  .history-scroll-title {
-    font-size: 12.5px !important;
-    margin-bottom: 3px !important;
-  }
-  .history-scroll-meta {
-    font-size: 10.5px !important;
-    margin-bottom: 4px !important;
-  }
-  .history-scroll-bar {
-    height: 3.5px !important;
-    margin-bottom: 4px !important;
-  }
-  .history-scroll-action {
-    font-size: 10.5px !important;
+    width: 135px !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    flex-direction: column !important;
+    gap: 0 !important;
   }
 
   /* Search Modal trên Mobile: Cố định maxHeight nhỏ gọn, không kéo dài tràn màn hình */
@@ -1384,8 +1357,9 @@ input, textarea, select {
     border-radius: 12px !important;
   }
   .history-scroll-card {
-    width: 230px !important;
-    margin-right: 12px !important;
+    width: 125px !important;
+    margin-right: 8px !important;
+    flex-direction: column !important;
   }
   .editorial-schedule-grid {
     display: flex !important;
