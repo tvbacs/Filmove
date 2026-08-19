@@ -5,6 +5,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import { useUser } from '@/context/UserContext';
 import { Movie } from '@/types/movie';
 import { Play, Flame, X } from 'lucide-react';
+import { normalizeMovieTitle } from '@/services/movieApi';
 
 interface NewEpisodeInfo {
   movieSlug: string;
@@ -208,7 +209,7 @@ export const NewEpisodeNotification: React.FC = () => {
           textOverflow: 'ellipsis',
           marginBottom: '2px',
         }}>
-          {notification.movieTitle}
+          {normalizeMovieTitle(notification.movieSlug, notification.movieTitle)}
         </h4>
 
         <div style={{ fontSize: '12px', color: '#f59e0b', fontWeight: 700 }}>

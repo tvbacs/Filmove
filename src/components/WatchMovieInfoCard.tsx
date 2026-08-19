@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { Movie } from '@/types/movie';
 import { useUser } from '@/context/UserContext';
+import { normalizeMovieTitle } from '@/services/movieApi';
 import { 
   Info, 
   Star, 
@@ -42,7 +43,7 @@ export const WatchMovieInfoCard: React.FC<WatchMovieInfoCardProps> = ({ movie })
       className="desktop-only-watch-info"
       style={{
         background: 'var(--bg-card)',
-        borderRadius: 'var(--radius-lg)',
+        borderRadius: 'var(--radius-card, 12px)',
         padding: '16px',
         boxShadow: '0 8px 24px rgba(0, 0, 0, 0.5)',
         border: 'none',
@@ -136,7 +137,7 @@ export const WatchMovieInfoCard: React.FC<WatchMovieInfoCardProps> = ({ movie })
             margin: '2px 0 0 0',
             lineHeight: 1.3,
           }}>
-            {movie.title}
+            {normalizeMovieTitle(movie.slug, movie.title)}
           </h4>
 
           {/* Original Title */}

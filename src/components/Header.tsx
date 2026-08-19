@@ -28,7 +28,8 @@ import {
   Check,
   Edit3,
   Square,
-  Trophy
+  Trophy,
+  SlidersHorizontal
 } from 'lucide-react';
 
 export const Header: React.FC = () => {
@@ -140,7 +141,7 @@ export const Header: React.FC = () => {
           backgroundColor: '#14161c',
           backdropFilter: 'none',
           WebkitBackdropFilter: 'none',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+          borderBottom: 'none',
           boxShadow: '0 4px 20px rgba(0, 0, 0, 0.4)',
           transition: 'box-shadow 0.3s ease',
         }}
@@ -212,10 +213,10 @@ export const Header: React.FC = () => {
                   top: 'calc(100% + 12px)',
                   left: '-40px',
                   width: '560px',
-                  background: 'rgba(14, 14, 14, 0.98)',
-                  border: '1px solid rgba(245, 158, 11, 0.3)',
-                  borderRadius: 'var(--radius-lg)',
-                  boxShadow: '0 20px 50px rgba(0, 0, 0, 0.95), 0 0 30px rgba(245, 158, 11, 0.12)',
+                  background: '#151821',
+                  border: 'none',
+                  borderRadius: '12px',
+                  boxShadow: '0 20px 50px rgba(0, 0, 0, 0.9)',
                   padding: '20px',
                   zIndex: 120,
                   backdropFilter: 'blur(24px)',
@@ -402,23 +403,26 @@ export const Header: React.FC = () => {
                       alignItems: 'center',
                       justifyContent: 'center',
                       gap: '8px',
-                      padding: '10px 16px',
+                      padding: '11px 16px',
                       borderRadius: '8px',
-                      background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(217, 119, 6, 0.15))',
-                      border: '1px solid rgba(245, 158, 11, 0.35)',
-                      color: '#f59e0b',
+                      background: 'rgba(255, 255, 255, 0.08)',
+                      border: 'none',
+                      color: '#ffffff',
                       fontSize: '13px',
                       fontWeight: 800,
                       transition: 'all 0.2s',
                       textDecoration: 'none',
+                      boxShadow: 'none',
                     }}
                     onMouseEnter={(e) => {
                       e.currentTarget.style.background = 'linear-gradient(135deg, #f59e0b, #d97706)';
                       e.currentTarget.style.color = '#000000';
+                      e.currentTarget.style.boxShadow = '0 0 16px rgba(245, 158, 11, 0.4)';
                     }}
                     onMouseLeave={(e) => {
-                      e.currentTarget.style.background = 'linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(217, 119, 6, 0.15))';
-                      e.currentTarget.style.color = '#f59e0b';
+                      e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
+                      e.currentTarget.style.color = '#ffffff';
+                      e.currentTarget.style.boxShadow = 'none';
                     }}
                   >
                     <span>Mở Bộ Lọc Phim Đa Năng (3.500+ Phim)</span>
@@ -1275,8 +1279,12 @@ export const Header: React.FC = () => {
               height: '38px',
               minWidth: '38px',
               minHeight: '38px',
+              borderRadius: '8px',
+              border: 'none',
+              background: 'rgba(255, 255, 255, 0.08)',
               color: '#fff',
               flexShrink: 0,
+              cursor: 'pointer',
             }}
             className="mobile-toggle-btn"
           >
@@ -1603,11 +1611,40 @@ export const Header: React.FC = () => {
 
             {/* Navigation Links */}
             <nav style={{ padding: '14px 12px', flex: 1 }}>
+              {/* Nút Bộ Lọc Phim Nổi Bật */}
+              <div style={{ marginBottom: '14px' }}>
+                <Link
+                  href="/filter"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '8px',
+                    width: '100%',
+                    padding: '11px 14px',
+                    borderRadius: '10px',
+                    background: 'rgba(245, 158, 11, 0.12)',
+                    border: '1px solid rgba(245, 158, 11, 0.3)',
+                    color: '#f59e0b',
+                    fontSize: '13.5px',
+                    fontWeight: 800,
+                    textDecoration: 'none',
+                    boxSizing: 'border-box',
+                    transition: 'all 0.2s',
+                  }}
+                >
+                  <SlidersHorizontal size={16} />
+                  <span>Mở Bộ Lọc Phim Đa Năng</span>
+                </Link>
+              </div>
+
               <div style={{ fontSize: '10px', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '1px', padding: '4px 8px', marginBottom: '8px' }}>
                 Điều Hướng
               </div>
               {[
                 { href: '/', icon: <Flame size={16} />, label: 'Trang Chủ' },
+                { href: '/filter', icon: <SlidersHorizontal size={16} />, label: 'Bộ Lọc Phim' },
                 { href: '/schedule', icon: <Calendar size={16} />, label: 'Lịch Chiếu Tuần' },
                 { href: '/watchlist', icon: <Bookmark size={16} />, label: `Thư Viện Phim (${isLoggedIn ? watchlist.length : 0})` },
                 { href: '/history', icon: <History size={16} />, label: 'Lịch Sử Xem' },

@@ -65,13 +65,12 @@ export default function SchedulePage() {
           onClick={() => setScheduleCategory('all')}
           style={{
             padding: '8px 18px',
-            borderRadius: '8px',
+            borderRadius: 'var(--radius-btn, 12px)',
             fontSize: '13px',
             fontWeight: 700,
             background: scheduleCategory === 'all' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'rgba(255, 255, 255, 0.08)',
             color: scheduleCategory === 'all' ? '#000' : '#cbd5e1',
             border: 'none',
-            boxShadow: scheduleCategory === 'all' ? '0 0 14px rgba(245, 158, 11, 0.45)' : 'none',
             cursor: 'pointer',
             transition: 'all 0.2s',
           }}
@@ -83,13 +82,12 @@ export default function SchedulePage() {
           onClick={() => setScheduleCategory('hh3d')}
           style={{
             padding: '8px 18px',
-            borderRadius: '8px',
+            borderRadius: 'var(--radius-btn, 12px)',
             fontSize: '13px',
             fontWeight: 700,
             background: scheduleCategory === 'hh3d' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'rgba(255, 255, 255, 0.08)',
             color: scheduleCategory === 'hh3d' ? '#000' : '#cbd5e1',
             border: 'none',
-            boxShadow: scheduleCategory === 'hh3d' ? '0 0 14px rgba(245, 158, 11, 0.45)' : 'none',
             cursor: 'pointer',
             transition: 'all 0.2s',
           }}
@@ -102,13 +100,12 @@ export default function SchedulePage() {
           onClick={() => setScheduleCategory('anime')}
           style={{
             padding: '8px 18px',
-            borderRadius: '8px',
+            borderRadius: 'var(--radius-btn, 12px)',
             fontSize: '13px',
             fontWeight: 700,
             background: scheduleCategory === 'anime' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'rgba(255, 255, 255, 0.08)',
             color: scheduleCategory === 'anime' ? '#000' : '#cbd5e1',
             border: 'none',
-            boxShadow: scheduleCategory === 'anime' ? '0 0 14px rgba(245, 158, 11, 0.45)' : 'none',
             cursor: 'pointer',
             transition: 'all 0.2s',
           }}
@@ -210,11 +207,10 @@ export default function SchedulePage() {
                 display: 'flex',
                 gap: '14px',
                 padding: '14px',
-                borderRadius: 'var(--radius-lg)',
-                background: '#161616',
-                border: 'none',
+                borderRadius: 'var(--radius-card, 12px)',
+                background: '#1c202c',
+                border: '1px solid rgba(255,255,255,0.06)',
                 alignItems: 'center',
-                boxShadow: '0 8px 24px rgba(0,0,0,0.5)',
                 transition: 'all 0.2s',
               }}
               className="upcoming-card"
@@ -265,7 +261,7 @@ export default function SchedulePage() {
 
               {/* Thông tin phim */}
               <div style={{ flex: 1, minWidth: 0 }}>
-                {/* Giờ phát sóng & Studio */}
+                {/* Giờ phát sóng & Badge tập */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '5px', flexWrap: 'wrap' }}>
                   <div style={{
                     display: 'inline-flex',
@@ -278,7 +274,6 @@ export default function SchedulePage() {
                     borderRadius: '5px',
                     fontSize: '11.5px',
                     fontWeight: 900,
-                    boxShadow: '0 0 10px rgba(245, 158, 11, 0.15)',
                   }}>
                     <Clock size={11.5} color="#fbbf24" />
                     <span>{movie.releaseSchedule?.time || '10:00'}</span>
@@ -289,7 +284,7 @@ export default function SchedulePage() {
                     color: '#34d399',
                     fontWeight: 700,
                   }}>
-                    {movie.currentEpisode > 0 ? `Đang chiếu: Tập ${movie.currentEpisode}` : 'Tập Mới'}
+                    {movie.currentEpisode > 0 ? `Đang chiếu: Tập ${movie.currentEpisode}` : 'Đang phát sóng'}
                   </span>
                 </div>
 
@@ -331,12 +326,12 @@ export default function SchedulePage() {
                       gap: '5px',
                       padding: '5px 12px',
                       borderRadius: '6px',
-                      background: 'linear-gradient(135deg, #f59e0b, #d97706)',
-                      color: '#000',
+                      background: 'rgba(245, 158, 11, 0.15)',
+                      color: '#f59e0b',
                       fontSize: '11.5px',
                       fontWeight: 800,
                       textDecoration: 'none',
-                      boxShadow: '0 2px 8px rgba(245, 158, 11, 0.3)',
+                      border: '1px solid rgba(245, 158, 11, 0.3)',
                     }}
                   >
                     <Play size={11} fill="#000" />

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useUser } from '@/context/UserContext';
 import { History, Play, Trash2, ArrowRight, CheckSquare, Square, Check, X } from 'lucide-react';
+import { normalizeMovieTitle } from '@/services/movieApi';
 
 export default function HistoryPage() {
   const router = useRouter();
@@ -345,7 +346,7 @@ export default function HistoryPage() {
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
                     }}>
-                      {item.movieTitle}
+                      {normalizeMovieTitle(item.movieSlug, item.movieTitle)}
                     </h4>
 
                     {/* Nút Xóa Từng Phim */}

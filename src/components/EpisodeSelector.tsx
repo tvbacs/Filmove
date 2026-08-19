@@ -98,7 +98,7 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
       style={{
         background: 'var(--bg-card)',
         border: 'none',
-        borderRadius: 'var(--radius-lg)',
+        borderRadius: 'var(--radius-card, 12px)',
         padding: '16px 18px',
         marginBottom: '0',
         boxShadow: '0 8px 24px rgba(0, 0, 0, 0.5)',
@@ -111,7 +111,7 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
         <div style={{
           display: 'inline-flex',
           background: 'rgba(0, 0, 0, 0.4)',
-          borderRadius: '8px',
+          borderRadius: 'var(--radius-btn, 12px)',
           padding: '4px',
           gap: '4px',
           marginBottom: '18px',
@@ -131,7 +131,7 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
               color: currentMode === 'thuyet-minh' ? '#000000' : (epHasTM ? '#94a3b8' : '#64748b'),
               background: currentMode === 'thuyet-minh' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'transparent',
               border: 'none',
-              borderRadius: '6px',
+              borderRadius: 'var(--radius-sm, 6px)',
               cursor: epHasTM ? 'pointer' : 'not-allowed',
               opacity: epHasTM ? 1 : 0.45,
               boxShadow: 'none',
@@ -204,7 +204,7 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
 
         {/* Chunk selector buttons */}
         {totalChunks > 1 && (
-          <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
             {Array.from({ length: totalChunks }, (_, i) => {
               const startEp = episodes[i * CHUNK_SIZE]?.episodeNumber ?? (i * CHUNK_SIZE + 1);
               const endEp = episodes[Math.min((i + 1) * CHUNK_SIZE - 1, episodes.length - 1)]?.episodeNumber ?? episodes.length;
@@ -215,8 +215,8 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
                   key={i}
                   onClick={() => setSelectedChunk(i)}
                   style={{
-                    padding: '4px 10px',
-                    borderRadius: '6px',
+                    padding: '3px 8px',
+                    borderRadius: '4px',
                     fontSize: '11px',
                     fontWeight: 700,
                     background: isSelected ? 'linear-gradient(135deg, #f59e0b, #d97706)' : '#141414',
@@ -237,11 +237,11 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
       {/* Episodes Grid */}
       <div style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fill, minmax(56px, 1fr))',
-        gap: '8px',
+        gridTemplateColumns: 'repeat(auto-fill, minmax(50px, 1fr))',
+        gap: '4px',
         maxHeight: '340px',
         overflowY: 'auto',
-        paddingRight: '4px',
+        padding: '6px 4px',
       }}>
         {displayedEpisodes.map((ep) => {
           const isCurrent = ep.episodeNumber === currentEpisodeNumber;

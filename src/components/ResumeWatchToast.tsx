@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import { useUser } from '@/context/UserContext';
 import { Play, History, X, CheckCircle2 } from 'lucide-react';
+import { normalizeMovieTitle } from '@/services/movieApi';
 
 export const ResumeWatchToast: React.FC = () => {
   const { resumeToastItem, setResumeToastItem } = useUser();
@@ -168,7 +169,7 @@ export const ResumeWatchToast: React.FC = () => {
             textOverflow: 'ellipsis',
             margin: 0,
           }}>
-            {resumeToastItem.movieTitle}
+            {normalizeMovieTitle(resumeToastItem.movieSlug, resumeToastItem.movieTitle)}
           </h4>
         </div>
 

@@ -39,11 +39,16 @@ export function formatViewsShort(views: number | undefined): string {
 }
 
 /**
- * Cắt bỏ phần mở ngoặc ( và toàn bộ nội dung phía sau khỏi tên phim
+ * Cắt bỏ phần mở ngoặc ( và toàn bộ nội dung phía sau khỏi tên phim đồng thời chuẩn hóa tên
  * Ví dụ: "Đấu Phá Thương Khung (Phần 5)" -> "Đấu Phá Thương Khung"
  */
 export function formatMovieTitle(title: string | undefined): string {
   if (!title) return '';
-  const idx = title.indexOf('(');
-  return idx !== -1 ? title.substring(0, idx).trim() : title;
+  let clean = title;
+  const lower = clean.toLowerCase();
+  if (lower.includes('chọn ngày phi thăng') || lower.includes('chon ngay phi thang')) {
+    clean = clean.replace(/chọn ngày phi thăng/gi, 'Trạch Nhật Phi Thăng').replace(/chon ngay phi thang/gi, 'Trạch Nhật Phi Thăng');
+  }
+  const idx = clean.indexOf('(');
+  return idx !== -1 ? clean.substring(0, idx).trim() : clean;
 }

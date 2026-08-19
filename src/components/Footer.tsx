@@ -19,7 +19,7 @@ export const Footer: React.FC = () => {
           padding: '14px 18px',
           background: 'rgba(255, 255, 255, 0.02)',
           borderRadius: '10px',
-          border: '1px solid rgba(255, 255, 255, 0.05)',
+          border: 'none',
           marginBottom: '18px',
           fontSize: '12px',
           lineHeight: '1.65',

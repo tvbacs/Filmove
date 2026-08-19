@@ -8,10 +8,23 @@ const API_BASE_URL = 'https://phimapi.com';
 const IMAGE_CDN_URL = 'https://phimimg.com';
 
 // Override tên phim khi API trả về tên dịch sai
-const TITLE_OVERRIDES: Record<string, string> = {
+export const TITLE_OVERRIDES: Record<string, string> = {
   'chon-ngay-phi-thang': 'Trạch Nhật Phi Thăng',
   'trach-nhat-phi-thang': 'Trạch Nhật Phi Thăng',
+  'chon-ngay-phi-thang-3d': 'Trạch Nhật Phi Thăng',
 };
+
+export function normalizeMovieTitle(slug?: string, rawTitle?: string): string {
+  if (slug && TITLE_OVERRIDES[slug]) return TITLE_OVERRIDES[slug];
+  if (!rawTitle) return '';
+  const lower = rawTitle.toLowerCase();
+  if (lower.includes('chọn ngày phi thăng') || lower.includes('chon ngay phi thang')) {
+    return rawTitle
+      .replace(/chọn ngày phi thăng/gi, 'Trạch Nhật Phi Thăng')
+      .replace(/chon ngay phi thang/gi, 'Trạch Nhật Phi Thăng');
+  }
+  return rawTitle;
+}
 
 export interface ApiMovieItem {
   _id: string;
@@ -265,7 +278,7 @@ export async function fetchRealMoviesList(
 
         return {
           id: item._id || `api-${item.slug}`,
-          title: TITLE_OVERRIDES[item.slug] || item.name,
+          title: normalizeMovieTitle(item.slug, item.name),
           originalTitle: item.origin_name || item.name,
           slug: item.slug,
           category: detectedCat,
@@ -333,53 +346,39 @@ const SLUG_ALIASES: Record<string, string> = {
  */
 export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> {
   const targetSlug = SLUG_ALIASES[slug] || slug;
-  const cacheKey = `movie_detail_v3:${targetSlug}`;
+  const cacheKey = `movie_detail_v4:${targetSlug}`;
 
   return cacheOrFetch(cacheKey, async () => {
     const localMovie = getMovieBySlug(targetSlug) || getMovieBySlug(slug);
 
     try {
-      // 1. Fetch từ PhimAPI chính với timeout 3s (cực nhanh: ~200ms)
-      let data: any = null;
-      try {
-        const phimApiRes = await fetch(`${API_BASE_URL}/phim/${targetSlug}`, {
+      // 1. Fetch song song từ cả PhimAPI (KKPhim) và OPhim để tổng hợp đầy đủ các server phát khác nhau
+      const [phimApiRes, ophimRes] = await Promise.allSettled([
+        fetch(`${API_BASE_URL}/phim/${targetSlug}`, {
           next: { revalidate: 1800 },
-          signal: AbortSignal.timeout(3000),
-        });
-        if (phimApiRes.ok) {
-          data = await phimApiRes.json();
-        }
-      } catch (err) {
-        console.warn(`PhimAPI fetch failed for ${targetSlug}:`, err);
-      }
+          signal: AbortSignal.timeout(3500),
+        }).then(r => r.ok ? r.json() : null),
+        fetch(`https://ophim1.com/phim/${targetSlug}`, {
+          next: { revalidate: 1800 },
+          signal: AbortSignal.timeout(3500),
+        }).then(r => r.ok ? r.json() : null),
+      ]);
 
-      // 2. Nếu PhimAPI không có dữ liệu, thử fallback sang OPhim với timeout 2.5s
-      let ophimData: any = null;
-      if (!data?.movie) {
-        try {
-          const ophimRes = await fetch(`https://ophim1.com/phim/${targetSlug}`, {
-            next: { revalidate: 1800 },
-            signal: AbortSignal.timeout(2500),
-          });
-          if (ophimRes.ok) {
-            ophimData = await ophimRes.json();
-          }
-        } catch (err) {
-          console.warn(`OPhim fallback failed for ${targetSlug}:`, err);
-        }
-      }
+      const data = phimApiRes.status === 'fulfilled' ? phimApiRes.value : null;
+      const ophimData = ophimRes.status === 'fulfilled' ? ophimRes.value : null;
 
       const movieData = data?.movie || ophimData?.movie;
       if (!movieData) return localMovie || null;
 
-      // Gom danh sách server từ nguồn thành công
+      // Gom danh sách server từ CẢ 2 NGUỒN ĐỘC LẬP (KKPhim + OPhim)
       const episodesGroup: ApiEpisodeItem[] = [];
       if (data?.episodes && Array.isArray(data.episodes)) {
         episodesGroup.push(...data.episodes);
-      } else if (ophimData?.episodes && Array.isArray(ophimData.episodes)) {
+      }
+      if (ophimData?.episodes && Array.isArray(ophimData.episodes)) {
         ophimData.episodes.forEach((opServer: any) => {
           episodesGroup.push({
-            server_name: opServer.server_name || 'VIP (1080p)',
+            server_name: opServer.server_name || 'Server Dự Phòng (OPhim)',
             server_data: opServer.server_data || [],
           });
         });
@@ -510,6 +509,49 @@ export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> 
 
       formattedEpisodes.sort((a, b) => a.episodeNumber - b.episodeNumber);
 
+      // Chuẩn hóa và làm sạch danh sách nguồn phát cho từng tập:
+      // Phân nhóm theo Bản dịch (Vietsub, Thuyết Minh, Lồng Tiếng) để tránh tạo nút Server 1 / Server 2 ảo từ các CDN mirror trùng lặp
+      formattedEpisodes.forEach((ep) => {
+        const audioMap: Record<string, EpisodeSource> = {};
+
+        ep.sources.forEach((src) => {
+          if (!src.streamUrl) return;
+          const mode = src.audioMode || 'vietsub';
+          const qStr = src.quality || '1080p';
+          
+          // Ưu tiên luồng m3u8 HLS trực tiếp
+          if (!audioMap[mode] || (src.streamUrl.includes('.m3u8') && !audioMap[mode].streamUrl.includes('.m3u8'))) {
+            let label = '';
+            if (mode === 'thuyet-minh') {
+              label = `Thuyết Minh (${qStr})`;
+            } else if (mode === 'long-tieng') {
+              label = `Lồng Tiếng (${qStr})`;
+            } else {
+              label = `Vietsub (${qStr})`;
+            }
+
+            audioMap[mode] = {
+              ...src,
+              serverId: `${mode}-${qStr}`,
+              serverName: label,
+            };
+          }
+        });
+
+        // Thứ tự ưu tiên: Vietsub -> Thuyết Minh -> Lồng Tiếng
+        const finalSources: EpisodeSource[] = [];
+        if (audioMap['vietsub']) finalSources.push(audioMap['vietsub']);
+        if (audioMap['thuyet-minh']) finalSources.push(audioMap['thuyet-minh']);
+        if (audioMap['long-tieng']) finalSources.push(audioMap['long-tieng']);
+
+        ep.sources = finalSources.length > 0 ? finalSources : ep.sources;
+
+        // Cập nhật videoUrl mặc định
+        if (ep.sources.length > 0) {
+          ep.videoUrl = ep.sources[0].streamUrl;
+        }
+      });
+
       const parsedTotal = parseInt(String(movieData.episode_total || '').replace(/\D/g, '') || '0', 10);
       const parsedCurrent = formattedEpisodes.length > 0
         ? formattedEpisodes[formattedEpisodes.length - 1].episodeNumber
@@ -521,7 +563,7 @@ export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> 
 
       return {
         id: movieData._id || `api-${movieData.slug}`,
-        title: movieData.name,
+        title: normalizeMovieTitle(movieData.slug, movieData.name),
         originalTitle: movieData.origin_name || movieData.name,
         slug: movieData.slug,
         category: detectedCat,
@@ -614,7 +656,7 @@ export async function searchRealMovies(keyword: string): Promise<Movie[]> {
 
         return {
           id: item._id || `api-${item.slug}`,
-          title: item.name,
+          title: normalizeMovieTitle(item.slug, item.name),
           originalTitle: item.origin_name || item.name,
           slug: item.slug,
           category: detectedCat,

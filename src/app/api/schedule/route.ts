@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { fetchRealMoviesList, fetchRealMovieDetail } from '@/services/movieApi';
+import { fetchRealMoviesList, fetchRealMovieDetail, normalizeMovieTitle } from '@/services/movieApi';
 import { MOVIES_DATABASE } from '@/data/movies';
 import { Movie } from '@/types/movie';
 import { cacheOrFetch } from '@/lib/redis';
@@ -34,6 +34,7 @@ const TOP_GUARANTEED_SLUGS = [
   'thuong-nguyen-do',
   'su-huynh-a-su-huynh',
   'trach-nhat-phi-thang',
+  'chon-ngay-phi-thang',
   'muc-than-ky',
   'tuyet-the-chien-hon-3d',
   'vo-than-chua-te',
@@ -79,6 +80,7 @@ const KNOWN_SCHEDULE: Record<string, { day: number; time: string; studio: string
   'tien-nghich': { day: 1, time: '10:00', studio: 'Cast Studio', platform: 'Tencent Video' },
   'muc-than': { day: 1, time: '10:00', studio: 'Tencent Video', platform: 'Tencent Video' },
   'trach-nhat': { day: 1, time: '10:00', studio: 'Foch Film', platform: 'Tencent Video' },
+  'chon-ngay': { day: 1, time: '10:00', studio: 'Foch Film', platform: 'Tencent Video' },
   'van-gioi-doc-ton': { day: 1, time: '10:00', studio: 'Ruo Hong Culture', platform: 'Tencent Video' },
   'nghich-thien-chi-ton': { day: 1, time: '10:00', studio: 'Suo Yi Tech', platform: 'Tencent Video' },
   'kiem-dao-de-nhat': { day: 1, time: '10:00', studio: 'Foch Film', platform: 'Tencent Video' },
@@ -232,6 +234,7 @@ export async function GET(request: NextRequest) {
           const meta = getScheduleMeta(movie.slug, movie.category);
           return {
             ...movie,
+            title: normalizeMovieTitle(movie.slug, movie.title),
             studio: movie.studio && !movie.studio.includes('Đang cập nhật') ? movie.studio : meta.studio,
             releaseSchedule: {
               dayOfWeek: meta.day,

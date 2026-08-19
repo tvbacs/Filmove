@@ -6,6 +6,7 @@ import { Movie } from '@/types/movie';
 import { useUser } from '@/context/UserContext';
 import { Star, Bookmark, Info, Eye } from 'lucide-react';
 import { formatViewsShort } from '@/utils/format';
+import { normalizeMovieTitle } from '@/services/movieApi';
 
 interface MovieCardProps {
   movie: Movie;
@@ -217,7 +218,7 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie }) => {
             onMouseEnter={(e) => (e.currentTarget.style.color = '#f59e0b')}
             onMouseLeave={(e) => (e.currentTarget.style.color = '#fff')}
             >
-              {movie.title}
+              {normalizeMovieTitle(movie.slug, movie.title)}
             </h3>
           </Link>
           <div style={{

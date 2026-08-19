@@ -98,7 +98,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
       style={{
         background: 'var(--bg-card)',
         border: 'none',
-        borderRadius: 'var(--radius-lg)',
+        borderRadius: 'var(--radius-card, 12px)',
         padding: '22px 24px',
         boxShadow: '0 8px 24px rgba(0, 0, 0, 0.5)',
         display: 'flex',
@@ -196,7 +196,6 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
           borderRadius: 'var(--radius-md)',
           background: 'rgba(255, 255, 255, 0.03)',
           border: 'none',
-          boxShadow: '0 8px 24px rgba(0,0,0,0.5)',
           marginBottom: '28px',
           flexWrap: 'wrap',
           gap: '14px',
@@ -218,29 +217,24 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
-              padding: '9px 20px',
-              borderRadius: '8px',
-              background: 'linear-gradient(135deg, #f59e0b, #d97706)',
-              color: '#000000',
+              padding: '8px 16px',
+              borderRadius: 'var(--radius-btn-sm, 8px)',
+              background: 'transparent',
+              color: '#f59e0b',
               fontSize: '13px',
               fontWeight: 800,
               border: 'none',
-              boxShadow: '0 0 16px rgba(245, 158, 11, 0.4)',
               cursor: 'pointer',
               transition: 'all 0.2s ease',
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.background = 'linear-gradient(135deg, #fbbf24, #f59e0b)';
-              e.currentTarget.style.transform = 'translateY(-1px)';
-              e.currentTarget.style.boxShadow = '0 0 22px rgba(245, 158, 11, 0.65)';
+              e.currentTarget.style.background = 'rgba(245, 158, 11, 0.12)';
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.background = 'linear-gradient(135deg, #f59e0b, #d97706)';
-              e.currentTarget.style.transform = 'translateY(0)';
-              e.currentTarget.style.boxShadow = '0 0 16px rgba(245, 158, 11, 0.4)';
+              e.currentTarget.style.background = 'transparent';
             }}
           >
-            <LogIn size={15} color="#000000" />
+            <LogIn size={15} color="#f59e0b" />
             <span>Đăng Nhập Ngay</span>
           </button>
         </div>

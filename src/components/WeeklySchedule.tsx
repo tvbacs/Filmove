@@ -78,7 +78,7 @@ export const WeeklySchedule: React.FC = () => {
                 border: isSelected 
                   ? '1px solid rgba(245, 158, 11, 0.5)' 
                   : '1px solid var(--border-subtle)',
-                boxShadow: isSelected ? '0 0 16px rgba(245, 158, 11, 0.3)' : 'none',
+                boxShadow: 'none',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
@@ -218,7 +218,6 @@ export const WeeklySchedule: React.FC = () => {
                     borderRadius: '5px',
                     fontSize: '11px',
                     fontWeight: 800,
-                    boxShadow: '0 0 10px rgba(245, 158, 11, 0.15)',
                   }}>
                     <Clock size={11} color="#fbbf24" />
                     <span>{movie.releaseSchedule?.time || '10:00'}</span>
@@ -253,7 +252,7 @@ export const WeeklySchedule: React.FC = () => {
 
                 <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '8px' }}>
                   {movie.currentEpisode > 0 ? (
-                    <>Tập tiếp theo: <strong style={{ color: '#34d399' }}>Tập {movie.currentEpisode + 1}</strong></>
+                    <>Đang chiếu: <strong style={{ color: '#34d399' }}>Tập {movie.currentEpisode}</strong></>
                   ) : (
                     <span style={{ color: '#34d399' }}>Đang phát sóng</span>
                   )}

@@ -94,7 +94,7 @@ export default async function MovieDetailPage({
             <div className="movie-detail-poster-card" style={{
               width: '230px',
               height: '330px',
-              borderRadius: 'var(--radius-lg)',
+              borderRadius: 'var(--radius-card, 12px)',
               overflow: 'hidden',
               boxShadow: '0 16px 40px rgba(0, 0, 0, 0.85), 0 0 20px rgba(0, 0, 0, 0.5)',
               border: '1px solid rgba(255, 255, 255, 0.12)',
@@ -303,7 +303,7 @@ export default async function MovieDetailPage({
               flexShrink: 0,
               background: 'var(--bg-card)',
               border: 'none',
-              borderRadius: 'var(--radius-lg)',
+              borderRadius: 'var(--radius-card, 12px)',
               padding: '20px',
               fontSize: '13px',
               display: 'flex',

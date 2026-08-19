@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Movie } from '@/types/movie';
 import { useUser } from '@/context/UserContext';
+import { normalizeMovieTitle } from '@/services/movieApi';
 import { 
   ArrowUpRight, 
   Play, 
@@ -963,9 +964,9 @@ export const EditorialHeroSection: React.FC<EditorialHeroSectionProps> = ({
                             textOverflow: 'ellipsis',
                             lineHeight: 1.3,
                           }}
-                          title={item.movieTitle}
+                          title={normalizeMovieTitle(item.movieSlug, item.movieTitle)}
                         >
-                          {item.movieTitle}
+                          {normalizeMovieTitle(item.movieSlug, item.movieTitle)}
                         </h4>
 
                         <div
@@ -1223,13 +1224,13 @@ export const EditorialHeroSection: React.FC<EditorialHeroSectionProps> = ({
                           lineHeight: 1.3,
                           transition: 'color 0.2s ease',
                         }}
-                        title={item.title}
+                        title={normalizeMovieTitle(item.slug, item.title)}
                       >
-                        {item.title}
+                        {normalizeMovieTitle(item.slug, item.title)}
                       </h4>
 
                       <div style={{ fontSize: '11px', color: '#94a3b8', fontWeight: 600 }}>
-                        Tập mới: <span style={{ color: '#cbd5e1', fontWeight: 700 }}>{item.currentEpisode || 1}</span>
+                        Tập mới nhất: <span style={{ color: '#ffffff', fontWeight: 700 }}>Tập {item.currentEpisode || 1}</span>
                       </div>
                     </div>
                   </Link>

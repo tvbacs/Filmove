@@ -4,27 +4,40 @@ import React, { useState, useEffect, Suspense, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Movie } from '@/types/movie';
 import { MovieCard } from '@/components/MovieCard';
-import { Filter, RotateCcw, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Filter, RotateCcw, ChevronLeft, ChevronRight, ArrowUpDown, Calendar, Star, Eye } from 'lucide-react';
 import { useUser } from '@/context/UserContext';
+import { normalizeMovieTitle } from '@/services/movieApi';
 
 // Thể loại thật từ phimapi.com (name hiển thị + slug để gọi API)
 const GENRE_LIST = [
   { name: 'Hành Động', slug: 'hanh-dong' },
   { name: 'Phiêu Lưu', slug: 'phieu-luu' },
   { name: 'Viễn Tưởng', slug: 'vien-tuong' },
-  { name: 'Tâm Lý', slug: 'tam-ly' },
-  { name: 'Chính Kịch', slug: 'chinh-kich' },
+  { name: 'Võ Thuật (Tu Tiên)', slug: 'vo-thuat' },
+  { name: 'Cổ Trang', slug: 'co-trang' },
   { name: 'Hài Hước', slug: 'hai-huoc' },
   { name: 'Tình Cảm', slug: 'tinh-cam' },
-  { name: 'Cổ Trang', slug: 'co-trang' },
-  { name: 'Võ Thuật', slug: 'vo-thuat' },
+  { name: 'Thần Thoại', slug: 'than-thoai' },
+  { name: 'Tâm Lý', slug: 'tam-ly' },
+  { name: 'Chính Kịch', slug: 'chinh-kich' },
   { name: 'Khoa Học', slug: 'khoa-hoc' },
   { name: 'Kinh Dị', slug: 'kinh-di' },
-  { name: 'Thần Thoại', slug: 'than-thoai' },
   { name: 'Học Đường', slug: 'hoc-duong' },
   { name: 'Gia Đình', slug: 'gia-dinh' },
   { name: 'Lịch Sử', slug: 'lich-su' },
   { name: 'Bí Ẩn', slug: 'bi-an' },
+];
+
+const YEAR_LIST = [
+  { id: 'all', label: 'Tất Cả Năm' },
+  { id: '2026', label: '2026' },
+  { id: '2025', label: '2025' },
+  { id: '2024', label: '2024' },
+  { id: '2023', label: '2023' },
+  { id: '2022', label: '2022' },
+  { id: '2021', label: '2021' },
+  { id: '2020', label: '2020' },
+  { id: 'before_2020', label: 'Cũ Hơn' },
 ];
 
 const IMAGE_CDN = 'https://phimimg.com';
@@ -46,23 +59,25 @@ function mapApiItem(item: any): Movie {
   const countryStr = countries.join(' ').toLowerCase();
   const isChinese = countryStr.includes('trung quốc') || countryStr.includes('china');
 
+  const finalTitle = normalizeMovieTitle(item.slug, item.name);
+
   return {
     id: item._id || item.slug,
     slug: item.slug,
-    title: item.name,
+    title: finalTitle,
     originalTitle: item.origin_name || item.name,
     posterUrl: formatImg(item.poster_url || item.thumb_url || ''),
     backdropUrl: formatImg(item.thumb_url || item.poster_url || ''),
     rating: item.tmdb?.vote_average || 8.5,
-    ratingCount: item.tmdb?.vote_count || 0,
+    ratingCount: item.tmdb?.vote_count || 120,
     releaseYear: item.year || 2024,
     genres,
-    overview: `${item.name} (${item.origin_name || ''}).`,
+    overview: `${finalTitle} (${item.origin_name || ''}).`,
     category: isChinese ? 'hh3d' : 'anime',
     status: isCompleted ? 'completed' : 'ongoing',
     totalEpisodes: 0,
     currentEpisode: currentEp,
-    views: item.view || 0,
+    views: typeof item.view === 'number' ? item.view : (item.tmdb?.vote_count ? item.tmdb.vote_count * 150 : 25000),
     director: '',
     studio: '',
     isHot: false,
@@ -82,7 +97,8 @@ function FilterContent() {
   const [category, setCategory] = useState<'all' | 'hh3d' | 'anime'>(initCategory);
   const [genreSlug, setGenreSlug] = useState<string>(initGenre);
   const [status, setStatus] = useState<'all' | 'ongoing' | 'completed'>('all');
-  const [sortBy, setSortBy] = useState<'modified' | 'views' | 'newest'>('modified');
+  const [sortBy, setSortBy] = useState<'modified' | 'views' | 'rating' | 'name_asc' | 'name_desc' | 'year_desc'>('modified');
+  const [releaseYear, setReleaseYear] = useState<string>('all');
   const [currentPage, setCurrentPage] = useState(1);
   const [movies, setMovies] = useState<Movie[]>([]);
   const [totalPages, setTotalPages] = useState(1);
@@ -99,27 +115,25 @@ function FilterContent() {
   // Reset trang khi đổi filter
   useEffect(() => {
     setCurrentPage(1);
-  }, [category, genreSlug, status, sortBy]);
+  }, [category, genreSlug, status, sortBy, releaseYear]);
 
   // Fetch phim từ API theo genre slug thật
   const fetchMovies = useCallback(async () => {
     setIsLoading(true);
     try {
       let url = '';
-      // type param: hoat-hinh cho HH3D, phim-bo hoặc rỗng cho anime/all
       const typeParam = category === 'hh3d' ? 'hoat-hinh' : category === 'anime' ? 'phim-bo' : '';
-      const sortParam = sortBy === 'newest' ? 'year' : sortBy === 'views' ? '_id' : 'modified.time';
+      let sortParam = 'modified.time';
+      if (sortBy === 'year_desc') sortParam = 'year';
+      else if (sortBy === 'views') sortParam = '_id';
 
       if (genreSlug !== 'all') {
-        // Lọc theo thể loại cụ thể
-        url = `${API_BASE}/v1/api/the-loai/${genreSlug}?page=${currentPage}&limit=24&sort_field=${sortParam}`;
+        url = `${API_BASE}/v1/api/the-loai/${genreSlug}?page=${currentPage}&limit=36&sort_field=${sortParam}`;
         if (typeParam) url += `&type=${typeParam}`;
       } else if (typeParam) {
-        // Lọc theo loại phim (hoat-hinh / phim-bo)
-        url = `${API_BASE}/v1/api/danh-sach/${typeParam}?page=${currentPage}&limit=24&sort_field=${sortParam}`;
+        url = `${API_BASE}/v1/api/danh-sach/${typeParam}?page=${currentPage}&limit=36&sort_field=${sortParam}`;
       } else {
-        // Tất cả
-        url = `${API_BASE}/v1/api/danh-sach/phim-bo?page=${currentPage}&limit=24&sort_field=${sortParam}`;
+        url = `${API_BASE}/v1/api/danh-sach/phim-bo?page=${currentPage}&limit=36&sort_field=${sortParam}`;
       }
 
       const res = await fetch(url);
@@ -128,11 +142,34 @@ function FilterContent() {
       if (json.status && Array.isArray(json.data?.items)) {
         let items: Movie[] = json.data.items.map(mapApiItem);
 
-        // Lọc status client-side nếu cần
+        // 1. Lọc status (Đang Chiếu / Hoàn Thành)
         if (status === 'ongoing') {
           items = items.filter(m => m.status === 'ongoing');
         } else if (status === 'completed') {
           items = items.filter(m => m.status === 'completed');
+        }
+
+        // 2. Lọc theo Năm Phát Hành
+        if (releaseYear !== 'all') {
+          if (releaseYear === 'before_2020') {
+            items = items.filter(m => (m.releaseYear || 2024) < 2020);
+          } else {
+            const yNum = parseInt(releaseYear, 10);
+            items = items.filter(m => m.releaseYear === yNum);
+          }
+        }
+
+        // 3. Sắp xếp thông minh (Tên A-Z, Tên Z-A, Đánh giá, Lượt xem, Năm)
+        if (sortBy === 'name_asc') {
+          items.sort((a, b) => a.title.localeCompare(b.title, 'vi'));
+        } else if (sortBy === 'name_desc') {
+          items.sort((a, b) => b.title.localeCompare(a.title, 'vi'));
+        } else if (sortBy === 'rating') {
+          items.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+        } else if (sortBy === 'views') {
+          items.sort((a, b) => (b.views || 0) - (a.views || 0));
+        } else if (sortBy === 'year_desc') {
+          items.sort((a, b) => (b.releaseYear || 0) - (a.releaseYear || 0));
         }
 
         setMovies(items);
@@ -150,7 +187,7 @@ function FilterContent() {
     } finally {
       setIsLoading(false);
     }
-  }, [category, genreSlug, status, sortBy, currentPage]);
+  }, [category, genreSlug, status, sortBy, releaseYear, currentPage]);
 
   useEffect(() => {
     fetchMovies();
@@ -161,20 +198,21 @@ function FilterContent() {
     setGenreSlug('all');
     setStatus('all');
     setSortBy('modified');
+    setReleaseYear('all');
     setCurrentPage(1);
   };
 
   const btnStyle = (active: boolean) => ({
-    padding: '6px 16px',
+    padding: '6px 14px',
     borderRadius: '8px',
-    fontSize: '12px',
+    fontSize: '12.5px',
     fontWeight: 800 as const,
-    background: active ? 'linear-gradient(135deg, #f59e0b, #d97706)' : '#1a1a1a',
-    color: active ? '#000' : 'var(--text-secondary)',
+    background: active ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'rgba(255, 255, 255, 0.07)',
+    color: active ? '#000000' : '#cbd5e1',
     border: 'none',
     cursor: 'pointer' as const,
     boxShadow: active ? '0 0 14px rgba(245, 158, 11, 0.45)' : 'none',
-    transition: 'all 0.2s',
+    transition: 'all 0.15s ease',
   });
 
   return (
@@ -189,37 +227,39 @@ function FilterContent() {
         gap: '12px',
       }}>
         <div>
-          <h1 style={{ fontSize: '22px', fontWeight: 900, color: '#fff', textTransform: 'uppercase' }}>
+          <h1 style={{ fontSize: '22px', fontWeight: 900, color: '#fff', textTransform: 'uppercase', margin: 0, marginBottom: '4px' }}>
             Lọc Phim
           </h1>
-          <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
+          <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0 }}>
             Kho phim hơn 3.500+ bộ phim Anime & Hoạt hình 3D cập nhật liên tục
           </p>
         </div>
 
         <button onClick={handleReset} style={{
           display: 'inline-flex', alignItems: 'center', gap: '6px',
-          padding: '8px 16px', borderRadius: '8px', background: '#121212',
-          border: 'none', color: 'var(--text-secondary)', fontSize: '13px',
-          fontWeight: 700, cursor: 'pointer', boxShadow: '0 2px 8px rgba(0,0,0,0.4)',
-        }}>
+          padding: '8px 16px', borderRadius: '8px', background: '#151821',
+          border: '1px solid rgba(255, 255, 255, 0.06)', color: 'var(--text-secondary)', fontSize: '13px',
+          fontWeight: 700, cursor: 'pointer', boxShadow: '0 4px 16px rgba(0,0,0,0.3)',
+          transition: 'all 0.2s',
+        }}
+        onMouseEnter={(e) => { e.currentTarget.style.color = '#f59e0b'; }}
+        onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-secondary)'; }}
+        >
           <RotateCcw size={14} /> Đặt Lại Bộ Lọc
         </button>
       </div>
 
-      {/* Filter Panel */}
+      {/* KHỐI 1: BỘ LỌC CƠ BẢN (Phân Loại, Thể Loại, Tình Trạng) */}
       <div style={{
-        background: '#121212', borderRadius: 'var(--radius-lg)',
-        padding: '24px', marginBottom: '36px',
-        display: 'flex', flexDirection: 'column', gap: '18px',
-        boxShadow: '0 4px 20px rgba(0,0,0,0.4)',
+        background: 'var(--bg-card)', borderRadius: 'var(--radius-card, 12px)',
+        padding: '20px 24px', marginBottom: '16px',
+        display: 'flex', flexDirection: 'column', gap: '16px',
+        border: 'none',
       }}>
         {/* 1. Phân Loại */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
-          <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-muted)', width: '90px' }}>
-            Phân Loại:
-          </span>
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+        <div className="filter-group-row">
+          <span className="filter-group-label">Phân Loại:</span>
+          <div className="filter-group-pills">
             {[
               { id: 'all', label: 'Tất Cả' },
               { id: 'hh3d', label: 'Hoạt Hình 3D Trung' },
@@ -234,11 +274,9 @@ function FilterContent() {
         </div>
 
         {/* 2. Thể Loại */}
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '16px', flexWrap: 'wrap' }}>
-          <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-muted)', width: '90px', marginTop: '6px' }}>
-            Thể Loại:
-          </span>
-          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', flex: 1 }}>
+        <div className="filter-group-row">
+          <span className="filter-group-label">Thể Loại:</span>
+          <div className="filter-group-pills">
             <button onClick={() => setGenreSlug('all')} style={btnStyle(genreSlug === 'all')}>
               Tất Cả
             </button>
@@ -251,12 +289,10 @@ function FilterContent() {
           </div>
         </div>
 
-        {/* 3. Tình Trạng & Sắp Xếp */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
-          <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-muted)', width: '90px' }}>
-            Tình Trạng:
-          </span>
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+        {/* 3. Tình Trạng */}
+        <div className="filter-group-row">
+          <span className="filter-group-label">Tình Trạng:</span>
+          <div className="filter-group-pills">
             {[
               { id: 'all', label: 'Tất Cả' },
               { id: 'ongoing', label: 'Đang Chiếu' },
@@ -268,14 +304,27 @@ function FilterContent() {
               </button>
             ))}
           </div>
+        </div>
+      </div>
 
-          <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-muted)', marginLeft: '20px' }}>
-            Sắp Xếp:
-          </span>
-          <div style={{ display: 'flex', gap: '8px' }}>
+      {/* KHỐI 2: BỘ LỌC SẮP XẾP & NĂM PHÁT HÀNH (KHỐI RIÊNG PHÍA DƯỚI) */}
+      <div style={{
+        background: 'var(--bg-card)', borderRadius: 'var(--radius-card, 12px)',
+        padding: '20px 24px', marginBottom: '28px',
+        display: 'flex', flexDirection: 'column', gap: '16px',
+        border: 'none',
+      }}>
+        {/* Sắp Xếp Theo: Tên A-Z, Tên Z-A, Lượt xem, Đánh giá, Mới nhất */}
+        <div className="filter-group-row">
+          <span className="filter-group-label">Sắp Xếp:</span>
+          <div className="filter-group-pills">
             {[
               { id: 'modified', label: 'Mới Cập Nhật' },
-              { id: 'newest', label: 'Mới Nhất' },
+              { id: 'views', label: 'Lượt Xem Nhiều' },
+              { id: 'rating', label: 'Đánh Giá Cao' },
+              { id: 'name_asc', label: 'Tên A → Z' },
+              { id: 'name_desc', label: 'Tên Z → A' },
+              { id: 'year_desc', label: 'Năm Mới Nhất' },
             ].map((s) => (
               <button key={s.id} onClick={() => setSortBy(s.id as any)}
                 style={btnStyle(sortBy === s.id)}>
@@ -284,11 +333,24 @@ function FilterContent() {
             ))}
           </div>
         </div>
+
+        {/* Năm Phát Hành */}
+        <div className="filter-group-row">
+          <span className="filter-group-label">Năm:</span>
+          <div className="filter-group-pills">
+            {YEAR_LIST.map((y) => (
+              <button key={y.id} onClick={() => setReleaseYear(y.id)}
+                style={btnStyle(releaseYear === y.id)}>
+                {y.label}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       {/* Results Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-        <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#fff' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+        <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#fff' }}>
           Kết Quả Lọc {totalItems > 0 ? `(${totalItems.toLocaleString()} Phim)` : ''}
         </h3>
         {totalPages > 1 && (
@@ -306,18 +368,15 @@ function FilterContent() {
       ) : movies.length === 0 ? (
         <div style={{
           textAlign: 'center', padding: '60px',
-          background: '#121212', borderRadius: 'var(--radius-lg)',
+          background: 'var(--bg-card)', borderRadius: 'var(--radius-card, 12px)',
           color: 'var(--text-muted)', fontSize: '14px',
+          border: 'none',
         }}>
           Không có bộ phim nào thỏa mãn điều kiện lọc. Vui lòng chọn lại!
         </div>
       ) : (
         <>
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))',
-            gap: '18px',
-          }}>
+          <div className="filter-movies-grid">
             {movies.map((movie) => (
               <MovieCard key={movie.id} movie={movie} />
             ))}

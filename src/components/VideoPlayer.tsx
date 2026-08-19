@@ -27,7 +27,9 @@ import {
   History,
   X,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Lock,
+  Unlock
 } from 'lucide-react';
 
 interface VideoPlayerProps {
@@ -132,6 +134,46 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     }
     showToast(`Đã chọn độ phân giải: ${label}`);
     setIsSettingsMenuOpen(false);
+  };
+
+  const [isScreenLocked, setIsScreenLocked] = useState(false);
+  const [showLockedOverlay, setShowLockedOverlay] = useState(false);
+
+  const toggleScreenLock = async (e?: React.MouseEvent) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    const next = !isScreenLocked;
+    setIsScreenLocked(next);
+
+    if (next) {
+      // 1. Khóa xoay ngang màn hình (Landscape) qua Screen Orientation API
+      try {
+        const orientation = (screen as any)?.orientation || (screen as any)?.mozOrientation || (screen as any)?.msOrientation;
+        if (orientation && typeof orientation.lock === 'function') {
+          await orientation.lock('landscape').catch(() => {});
+        }
+      } catch (err) {
+        console.warn('Screen orientation lock error:', err);
+      }
+      setShowLockedOverlay(true);
+      if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
+      controlsTimeoutRef.current = setTimeout(() => setShowLockedOverlay(false), 3500);
+      showToast('Đã khóa xoay & cử chỉ màn hình');
+    } else {
+      // 2. Mở khóa xoay màn hình
+      try {
+        const orientation = (screen as any)?.orientation || (screen as any)?.mozOrientation || (screen as any)?.msOrientation;
+        if (orientation && typeof orientation.unlock === 'function') {
+          orientation.unlock();
+        }
+      } catch (err) {
+        console.warn('Screen orientation unlock error:', err);
+      }
+      setShowLockedOverlay(false);
+      showToast('Đã mở khóa xoay màn hình');
+    }
   };
 
   const theaterActive = isTheaterMode ?? internalTheater;
@@ -561,7 +603,11 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
     if (video.paused) {
       setHasStartedPlayback(true);
-      video.play().then(() => setIsPlaying(true)).catch(console.error);
+      video.play().then(() => setIsPlaying(true)).catch((err) => {
+        if (err?.name !== 'AbortError') {
+          console.warn('Playback error:', err);
+        }
+      });
     } else {
       video.pause();
       setIsPlaying(false);
@@ -628,6 +674,15 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         (document as any).msFullscreenElement
       );
       setIsFullscreen(isFull);
+      if (!isFull) {
+        setIsScreenLocked(false);
+        try {
+          const orientation = screen.orientation || (screen as any).mozOrientation || (screen as any).msOrientation;
+          if (orientation && typeof orientation.unlock === 'function') {
+            orientation.unlock();
+          }
+        } catch (_) {}
+      }
     };
 
     const video = videoRef.current;
@@ -734,6 +789,14 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       return;
     }
 
+    // Khi màn hình đang bị khóa: Chạm chỉ hiện nút mở khóa nổi, không kích hoạt play/pause hay seek
+    if (isScreenLocked) {
+      setShowLockedOverlay(true);
+      if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
+      controlsTimeoutRef.current = setTimeout(() => setShowLockedOverlay(false), 3500);
+      return;
+    }
+
     if (isMobile) {
       // Trên thiết bị cảm ứng: Chạm vào màn hình để ẩn/hiện điều khiển
       setShowControls((prev) => {
@@ -768,6 +831,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     ) {
       return;
     }
+    if (isScreenLocked) return;
     if (!isMobile) {
       toggleFullscreen();
     }
@@ -844,7 +908,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           zIndex: isLightsOff ? 9995 : (isFullscreen ? 1000 : 1),
           width: '100%',
           backgroundColor: '#000000',
-          borderRadius: isFullscreen ? 0 : '14px',
+          borderRadius: isFullscreen ? 0 : 'var(--radius-card, 12px)',
           overflow: 'hidden',
           border: 'none',
           boxShadow: isLightsOff 
@@ -903,7 +967,11 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
               setHasStartedPlayback(true);
               const video = videoRef.current;
               if (video) {
-                video.play().then(() => setIsPlaying(true)).catch(console.error);
+                video.play().then(() => setIsPlaying(true)).catch((err) => {
+                  if (err?.name !== 'AbortError') {
+                    console.warn('Playback error:', err);
+                  }
+                });
               }
             }}
             style={{
@@ -928,27 +996,27 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             {/* Large Glowing Play Button */}
             <div
               style={{
-                width: '76px',
-                height: '76px',
+                width: '72px',
+                height: '72px',
                 borderRadius: '50%',
                 background: 'linear-gradient(135deg, #f59e0b, #d97706)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                boxShadow: '0 0 45px rgba(245, 158, 11, 0.65), 0 8px 24px rgba(0, 0, 0, 0.8)',
+                boxShadow: '0 6px 20px rgba(0, 0, 0, 0.6), 0 0 12px rgba(245, 158, 11, 0.3)',
                 transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
                 transform: 'scale(1)',
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.transform = 'scale(1.12)';
-                e.currentTarget.style.boxShadow = '0 0 60px rgba(245, 158, 11, 0.9), 0 12px 32px rgba(0, 0, 0, 0.9)';
+                e.currentTarget.style.transform = 'scale(1.08)';
+                e.currentTarget.style.boxShadow = '0 8px 24px rgba(0, 0, 0, 0.75), 0 0 16px rgba(245, 158, 11, 0.45)';
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.transform = 'scale(1)';
-                e.currentTarget.style.boxShadow = '0 0 45px rgba(245, 158, 11, 0.65), 0 8px 24px rgba(0, 0, 0, 0.8)';
+                e.currentTarget.style.boxShadow = '0 6px 20px rgba(0, 0, 0, 0.6), 0 0 12px rgba(245, 158, 11, 0.3)';
               }}
             >
-              <Play size={34} fill="#000000" color="#000000" style={{ transform: 'translateX(3px)' }} />
+              <Play size={32} fill="#000000" color="#000000" style={{ transform: 'translateX(2.5px)' }} />
             </div>
 
             {/* Title & Prompt */}
@@ -1004,13 +1072,13 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           >
             <div
               style={{
-                width: '78px',
-                height: '78px',
+                width: '74px',
+                height: '74px',
                 borderRadius: '50%',
-                background: 'rgba(0, 0, 0, 0.72)',
+                background: 'rgba(0, 0, 0, 0.75)',
                 backdropFilter: 'blur(12px)',
-                border: '2px solid rgba(245, 158, 11, 0.75)',
-                boxShadow: '0 0 32px rgba(245, 158, 11, 0.5)',
+                border: '1.5px solid rgba(245, 158, 11, 0.5)',
+                boxShadow: '0 6px 20px rgba(0, 0, 0, 0.6), 0 0 10px rgba(245, 158, 11, 0.2)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -1065,8 +1133,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
               bottom: '85px',
               left: '20px',
               background: 'rgba(15, 15, 18, 0.96)',
-              border: '1px solid rgba(245, 158, 11, 0.4)',
-              boxShadow: '0 8px 30px rgba(0,0,0,0.9), 0 0 15px rgba(245,158,11,0.2)',
+              border: 'none',
+              boxShadow: '0 8px 30px rgba(0,0,0,0.9), 0 0 15px rgba(245,158,11,0.15)',
               borderRadius: '10px',
               padding: '10px 14px',
               zIndex: 35,
@@ -1231,17 +1299,46 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           </button>
         )}
 
+        {/* Floating Unlock Badge khi đang Khóa màn hình (Nhỏ gọn, không border) */}
+        {isScreenLocked && showLockedOverlay && (
+          <div
+            onClick={toggleScreenLock}
+            style={{
+              position: 'absolute',
+              top: '12px',
+              left: '12px',
+              zIndex: 60,
+              pointerEvents: 'auto',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              background: 'rgba(0, 0, 0, 0.8)',
+              backdropFilter: 'blur(10px)',
+              border: 'none',
+              borderRadius: '999px',
+              padding: '5px 12px',
+              color: '#f59e0b',
+              cursor: 'pointer',
+              boxShadow: '0 4px 16px rgba(0, 0, 0, 0.6)',
+              animation: 'fadeIn 0.2s ease',
+            }}
+          >
+            <Lock size={13} color="#f59e0b" />
+            <span style={{ fontSize: '11px', fontWeight: 700, color: '#ffffff' }}>Màn hình đã khóa (Chạm để mở)</span>
+          </div>
+        )}
+
         {/* 3. Controls Overlay (Các thanh điều khiển trên & dưới, vùng trống trong suốt cho click) */}
         <div 
           style={{
             position: 'absolute',
             inset: 0,
-            background: showControls || !isPlaying ? 'linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0,0,0,0.15) 30%, transparent 60%, rgba(0,0,0,0.6) 100%)' : 'transparent',
+            background: (!isScreenLocked && (showControls || !isPlaying)) ? 'linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0,0,0,0.15) 30%, transparent 60%, rgba(0,0,0,0.6) 100%)' : 'transparent',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
             padding: '16px',
-            opacity: showControls || !isPlaying ? 1 : 0,
+            opacity: (!isScreenLocked && (showControls || !isPlaying)) ? 1 : 0,
             transition: 'opacity 0.3s ease',
             pointerEvents: 'none', // Cho phép click xuyên qua lớp trống vào Click Interceptor Layer
             zIndex: 10,
@@ -1617,6 +1714,28 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   <PictureInPicture2 size={22} color="#ffffff" />
                 </button>
 
+                {/* NÚT KHÓA XOAY & CHẠM MÀN HÌNH (SCREEN ORIENTATION & TOUCH LOCK) */}
+                <button
+                  onClick={toggleScreenLock}
+                  style={{
+                    background: isScreenLocked ? 'rgba(245, 158, 11, 0.25)' : 'none',
+                    border: isScreenLocked ? '1px solid #f59e0b' : 'none',
+                    borderRadius: '6px',
+                    color: isScreenLocked ? '#f59e0b' : '#ffffff',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: '4px',
+                    transition: 'all 0.2s',
+                  }}
+                  onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.15)')}
+                  onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
+                  title={isScreenLocked ? 'Mở khóa xoay & chạm màn hình' : 'Khóa xoay & chạm màn hình khi nằm xem'}
+                >
+                  {isScreenLocked ? <Lock size={20} color="#f59e0b" /> : <Unlock size={20} color="#ffffff" />}
+                </button>
+
                 {/* NÚT TOÀN MÀN HÌNH (FULLSCREEN) */}
                 <button
                   onClick={toggleFullscreen}
@@ -1770,8 +1889,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         )}
       </div>
 
-      {/* KHỐI ĐỔI SERVER / CHẤT LƯỢNG (BỎ BACKGROUND, CĂN GIỮA NÚT CHỌN SERVER) */}
-      {availableSources && availableSources.length > 1 && (
+      {/* KHỐI ĐỔI SERVER / CHẤT LƯỢNG HOẶC HIỆN NHÃN 1 NGUỒN PHÁT KHẢ DỤNG */}
+      {availableSources && availableSources.length > 1 ? (
         <div style={{
           marginTop: '12px',
           padding: '0',
@@ -1831,6 +1950,28 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 </button>
               );
             })}
+          </div>
+        </div>
+      ) : (
+        <div style={{
+          marginTop: '12px',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          width: '100%',
+        }}>
+          <div style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            background: 'rgba(255, 255, 255, 0.04)',
+            border: 'none',
+            padding: '6px 14px',
+            borderRadius: '6px',
+            fontSize: '12px',
+            color: '#94a3b8',
+            fontWeight: 600,
+          }}>
+            <span>Chỉ có 1 nguồn phát khả dụng ({availableSources?.[0]?.serverName || 'Vietsub 1080p'})</span>
           </div>
         </div>
       )}
