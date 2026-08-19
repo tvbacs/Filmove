@@ -193,7 +193,7 @@ export async function toggleWatchlistInDb(userId: string, movieId: string, isAdd
     if (isAdd) {
       const { error } = await supabase
         .from('watchlist')
-        .insert({ user_id: userId, movie_id: movieId });
+        .upsert({ user_id: userId, movie_id: movieId }, { onConflict: 'user_id,movie_id' });
       return !error;
     } else {
       const { error } = await supabase
@@ -206,6 +206,25 @@ export async function toggleWatchlistInDb(userId: string, movieId: string, isAdd
   } catch (err) {
     console.warn('Lỗi cập nhật watchlist Supabase:', err);
     return false;
+  }
+}
+
+/**
+ * Lấy danh sách Watchlist (Phim đã lưu) của User từ Supabase
+ */
+export async function fetchWatchlistFromDb(userId: string): Promise<string[]> {
+  if (!supabase) return [];
+  try {
+    const { data, error } = await supabase
+      .from('watchlist')
+      .select('movie_id')
+      .eq('user_id', userId);
+
+    if (error || !data) return [];
+    return data.map((d: any) => String(d.movie_id)).filter(Boolean);
+  } catch (err) {
+    console.warn('Lỗi tải watchlist từ Supabase:', err);
+    return [];
   }
 }
 

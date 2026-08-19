@@ -266,13 +266,15 @@ export default function SchedulePage() {
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '4px',
-                    background: 'rgba(56, 189, 248, 0.12)',
+                    background: 'rgba(255, 255, 255, 0.08)',
+                    color: '#e2e8f0',
+                    border: '1px solid rgba(255, 255, 255, 0.12)',
                     padding: '2px 8px',
                     borderRadius: '5px',
                     fontSize: '11.5px',
-                    fontWeight: 800,
+                    fontWeight: 700,
                   }}>
-                    <Clock size={11.5}  />
+                    <Clock size={11.5} color="#cbd5e1" />
                     <span>{movie.releaseSchedule?.time || '10:00'}</span>
                   </div>
 

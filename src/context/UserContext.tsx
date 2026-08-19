@@ -13,6 +13,7 @@ import {
   deleteWatchHistoryFromDb,
   clearAllWatchHistoryFromDb,
   toggleWatchlistInDb, 
+  fetchWatchlistFromDb,
   addCommentToDb,
   fetchCommentsFromDb 
 } from '@/lib/supabase';
@@ -324,10 +325,15 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
                                emailName || 
                                'Người Dùng';
 
-        // Lấy profile từ DB và profile từ localStorage/accounts store để merge thông minh
-        const dbProfile = await fetchUserProfileFromDb(user.id);
+        // 1. Tải đồng thời Profile, Watchlist và Watch History từ Supabase DB
+        const [dbProfile, dbWl, dbHist] = await Promise.all([
+          fetchUserProfileFromDb(user.id),
+          fetchWatchlistFromDb(user.id),
+          fetchWatchHistoryFromDb(user.id),
+        ]);
+
         const storedAccount = getAccountFromStore(user.email) || getAccountFromStore(user.id) || getAccountFromStore(emailName) || getAccountFromStore(rawDefaultName);
-        const savedUserStr = localStorage.getItem('filmove_user_profile');
+        const savedUserStr = typeof window !== 'undefined' ? localStorage.getItem('filmove_user_profile') : null;
         let localProfile: UserProfile | null = null;
         if (savedUserStr) {
           try {
@@ -347,6 +353,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const savedSystemId = typeof window !== 'undefined' ? localStorage.getItem('filmove_saved_system_id') : null;
         const savedAvatar = typeof window !== 'undefined' ? localStorage.getItem('filmove_saved_avatar') : null;
 
+        // Điểm Tu Vi EXP: Lấy điểm cao nhất giữa Cloud DB và Local
         const mergedExp = Math.max(
           dbProfile?.cultivationExp || 0,
           storedAccount?.profile?.cultivationExp || 0,
@@ -366,24 +373,24 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         };
 
         const resolvedUsername = cleanName(dbProfile?.username) || 
-                                 cleanName(storedAccount?.profile?.username) || 
                                  cleanName(user.user_metadata?.user_name) || 
                                  cleanName(user.user_metadata?.username) || 
+                                 cleanName(storedAccount?.profile?.username) || 
                                  cleanName(localProfile?.username) || 
                                  emailName || 
                                  rawDefaultName;
 
         const resolvedNickname = cleanName(dbProfile?.nickname) || 
-                                 cleanName(storedAccount?.profile?.nickname) || 
                                  cleanName(user.user_metadata?.full_name) || 
                                  cleanName(user.user_metadata?.name) || 
+                                 cleanName(storedAccount?.profile?.nickname) || 
                                  resolvedUsername;
 
         // Ngày điểm danh: Ưu tiên ngày hôm nay nếu đã điểm danh ở bất kỳ nguồn nào
         const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
-        const mergedCheckinDate = (savedCheckinKey === todayStr || storedAccount?.profile?.dailyCheckinDate === todayStr || dbProfile?.dailyCheckinDate === todayStr || localProfile?.dailyCheckinDate === todayStr)
+        const mergedCheckinDate = (dbProfile?.dailyCheckinDate === todayStr || savedCheckinKey === todayStr || storedAccount?.profile?.dailyCheckinDate === todayStr || localProfile?.dailyCheckinDate === todayStr)
           ? todayStr
-          : (savedCheckinKey || storedAccount?.profile?.dailyCheckinDate || dbProfile?.dailyCheckinDate || localProfile?.dailyCheckinDate || null);
+          : (dbProfile?.dailyCheckinDate || savedCheckinKey || storedAccount?.profile?.dailyCheckinDate || localProfile?.dailyCheckinDate || null);
 
         const mergedConsecutive = Math.max(
           dbProfile?.consecutiveCheckinDays || 0,
@@ -392,29 +399,29 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           typeof window !== 'undefined' ? Number(localStorage.getItem('filmove_checkin_consecutive') || 0) : 0
         );
 
-        // Khung Avatar: Ưu tiên khung người dùng đã chọn (savedFrameId > storedAccount > dbProfile > localProfile)
+        // Khung Avatar: Ưu tiên khung từ Cloud DB (đã trang bị trên PC/thiết bị trước)
         const getValidFrame = (fId?: string) => (fId && fId !== 'none' && fId !== 'default' ? fId : '');
-        const resolvedFrameId = savedFrameId || 
+        const resolvedFrameId = getValidFrame(dbProfile?.avatarFrameId) || 
+                                (savedFrameId && savedFrameId !== 'none' && savedFrameId !== 'default' ? savedFrameId : '') || 
                                 getValidFrame(storedAccount?.profile?.avatarFrameId) || 
-                                getValidFrame(dbProfile?.avatarFrameId) || 
                                 getValidFrame(localProfile?.avatarFrameId) || 
                                 'none';
 
-        const resolvedSystemId = savedSystemId || 
+        const resolvedSystemId = dbProfile?.selectedSystemId || 
+                                 savedSystemId || 
                                  storedAccount?.profile?.selectedSystemId || 
-                                 dbProfile?.selectedSystemId || 
                                  localProfile?.selectedSystemId || 
                                  'dau-pha';
 
-        const resolvedAvatar = storedAccount?.profile?.avatar || 
-                               dbProfile?.avatar || 
+        const resolvedAvatar = dbProfile?.avatar || 
                                user.user_metadata?.avatar_url || 
                                user.user_metadata?.picture || 
+                               storedAccount?.profile?.avatar || 
                                localProfile?.avatar || 
                                savedAvatar || 
                                '';
 
-        let profile: UserProfile = {
+        const profile: UserProfile = {
           username: resolvedUsername,
           nickname: resolvedNickname,
           avatar: resolvedAvatar,
@@ -425,9 +432,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           consecutiveCheckinDays: mergedConsecutive,
         };
 
-        if (!dbProfile) {
-          updateUserProfileInDb(user.id, profile).catch(() => {});
-        }
+        // Luôn đồng bộ Profile hoàn chỉnh lên Supabase DB để các thiết bị khác có dữ liệu mới nhất
+        updateUserProfileInDb(user.id, profile).catch(() => {});
+
         setUserProfile(profile);
         localStorage.setItem('filmove_user_profile', JSON.stringify(profile));
         if (mergedCheckinDate) {
@@ -436,14 +443,51 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (resolvedFrameId && resolvedFrameId !== 'none') {
           localStorage.setItem('filmove_saved_frame_id', resolvedFrameId);
         }
+        localStorage.setItem('filmove_saved_exp', String(mergedExp));
         saveAccountToStore(user.email || user.id || profile.username, profile);
 
-        const hist = await fetchWatchHistoryFromDb(user.id);
-        if (hist) {
-          const sanitized = sanitizeAndLimitWatchHistory(hist);
-          setWatchHistory(sanitized);
-          localStorage.setItem('filmove_watch_history', JSON.stringify(sanitized));
+        // 2. Đồng bộ Thư Viện Phim Đã Lưu (Watchlist) giữa DB và Local
+        let currentLocalWl: string[] = [];
+        try {
+          const raw = localStorage.getItem('filmove_watchlist');
+          if (raw) currentLocalWl = JSON.parse(raw);
+        } catch {}
+
+        const mergedWl = Array.from(new Set([...(dbWl || []), ...(currentLocalWl || [])]));
+        setWatchlist(mergedWl);
+        localStorage.setItem('filmove_watchlist', JSON.stringify(mergedWl));
+
+        // Đẩy các phim đã lưu từ local lên DB nếu chưa có trên Cloud
+        if (dbWl) {
+          const missingInDb = (currentLocalWl || []).filter((id) => !dbWl.includes(id));
+          missingInDb.forEach((mId) => {
+            toggleWatchlistInDb(user.id, mId, true).catch(() => {});
+          });
         }
+
+        // 3. Đồng bộ Lịch Sử Xem (Watch History) giữa DB và Local
+        let currentLocalHist: WatchHistoryItem[] = [];
+        try {
+          const rawH = localStorage.getItem('filmove_watch_history');
+          if (rawH) currentLocalHist = JSON.parse(rawH);
+        } catch {}
+
+        const historyMap = new Map<string, WatchHistoryItem>();
+        (dbHist || []).forEach((h) => {
+          if (h.movieSlug) historyMap.set(h.movieSlug, h);
+        });
+        (currentLocalHist || []).forEach((h) => {
+          if (h.movieSlug) {
+            const existing = historyMap.get(h.movieSlug);
+            if (!existing || new Date(h.lastWatchedAt || 0) > new Date(existing.lastWatchedAt || 0)) {
+              historyMap.set(h.movieSlug, h);
+              saveWatchHistoryToDb(user.id, h).catch(() => {});
+            }
+          }
+        });
+        const sanitizedHistory = sanitizeAndLimitWatchHistory(Array.from(historyMap.values()));
+        setWatchHistory(sanitizedHistory);
+        localStorage.setItem('filmove_watch_history', JSON.stringify(sanitizedHistory));
       };
 
       supabase.auth.getSession().then(({ data: { session } }) => {
@@ -682,6 +726,20 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     showToast('Đã đăng xuất tài khoản thành công.');
   };
 
+  // Helper đảm bảo dữ liệu luôn được ghi lên Supabase Cloud DB ngay cả khi currentUserId đang trong quá trình resolve
+  const syncUpdatesToDb = useCallback((updates: Partial<UserProfile>) => {
+    if (!supabase) return;
+    if (currentUserId) {
+      updateUserProfileInDb(currentUserId, updates).catch(console.warn);
+    } else {
+      supabase.auth.getUser().then(({ data }) => {
+        if (data?.user?.id) {
+          updateUserProfileInDb(data.user.id, updates).catch(console.warn);
+        }
+      }).catch(console.warn);
+    }
+  }, [currentUserId]);
+
   const updateUsername = (newUsername: string) => {
     const trimmed = newUsername.trim();
     if (!trimmed) {
@@ -702,9 +760,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       localStorage.setItem('filmove_user_profile', JSON.stringify(updated));
       localStorage.setItem('filmove_saved_username', trimmed);
       saveAccountToStore(trimmed, updated);
-      if (currentUserId) {
-        updateUserProfileInDb(currentUserId, { username: trimmed, nickname: trimmed });
-      }
+      syncUpdatesToDb({ username: trimmed, nickname: trimmed });
       return updated;
     });
     showToast(`Đã đổi tên thành "${trimmed}" thành công!`);
@@ -729,9 +785,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (prev.username) {
         saveAccountToStore(prev.username, updated);
       }
-      if (currentUserId) {
-        updateUserProfileInDb(currentUserId, { cultivationExp: newExp });
-      }
+      syncUpdatesToDb({ cultivationExp: newExp });
       return updated;
     });
     showToast(`+${amount} Tu Vi EXP! ${reason || ''}`);
@@ -771,13 +825,11 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           if (prev.username) {
             saveAccountToStore(prev.username, updated);
           }
-          if (currentUserId) {
-            updateUserProfileInDb(currentUserId, {
-              selectedSystemId: systemId,
-              cultivationExp: newExp,
-              systemSwitchCount: (prev.systemSwitchCount || 0) + 1,
-            });
-          }
+          syncUpdatesToDb({
+            selectedSystemId: systemId,
+            cultivationExp: newExp,
+            systemSwitchCount: (prev.systemSwitchCount || 0) + 1,
+          });
           return updated;
         });
         showToast(`Đã chuyển đổi sang hệ thống mới (-1.000 Tu Vi EXP)!`);
@@ -795,12 +847,10 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           if (prev.username) {
             saveAccountToStore(prev.username, updated);
           }
-          if (currentUserId) {
-            updateUserProfileInDb(currentUserId, {
-              selectedSystemId: systemId,
-              systemSwitchCount: 1,
-            });
-          }
+          syncUpdatesToDb({
+            selectedSystemId: systemId,
+            systemSwitchCount: 1,
+          });
           return updated;
         });
         showToast('Gia nhập hệ thống tu luyện thành công (Miễn phí lần đầu)!');
@@ -819,9 +869,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (prev.username) {
           saveAccountToStore(prev.username, updated);
         }
-        if (currentUserId) {
-          updateUserProfileInDb(currentUserId, { avatar: avatarUrl });
-        }
+        syncUpdatesToDb({ avatar: avatarUrl });
         return updated;
       });
       showToast('Đã cập nhật ảnh đại diện mới thành công!');
@@ -845,10 +893,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (prev.nickname) {
           saveAccountToStore(prev.nickname, updated);
         }
-        if (currentUserId) {
-          saveAccountToStore(currentUserId, updated);
-          updateUserProfileInDb(currentUserId, { avatarFrameId: frameId }).catch(() => {});
-        }
+        syncUpdatesToDb({ avatarFrameId: frameId });
         return updated;
       });
       showToast(`Đã trang bị "${frame.name}" thành công!`);
@@ -885,14 +930,11 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (prev.nickname) {
           saveAccountToStore(prev.nickname, updated);
         }
-        if (currentUserId) {
-          saveAccountToStore(currentUserId, updated);
-          updateUserProfileInDb(currentUserId, {
-            dailyCheckinDate: today,
-            consecutiveCheckinDays: updatedConsecutive,
-            cultivationExp: updatedExp,
-          }).catch(() => {});
-        }
+        syncUpdatesToDb({
+          dailyCheckinDate: today,
+          consecutiveCheckinDays: updatedConsecutive,
+          cultivationExp: updatedExp,
+        });
         return updated;
       });
       showToast('Điểm danh thành công! Nhận +50 Tu Vi EXP');
@@ -906,6 +948,12 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       localStorage.setItem('filmove_watchlist', JSON.stringify(updated));
       if (currentUserId) {
         toggleWatchlistInDb(currentUserId, movieId, !exists);
+      } else if (supabase) {
+        supabase.auth.getUser().then(({ data }) => {
+          if (data?.user?.id) {
+            toggleWatchlistInDb(data.user.id, movieId, !exists);
+          }
+        }).catch(console.warn);
       }
       showToast(exists ? 'Đã xóa khỏi thư viện phim' : 'Đã lưu vào thư viện phim');
       return updated;
@@ -923,6 +971,12 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       localStorage.setItem('filmove_watch_history', JSON.stringify(updated));
       if (currentUserId) {
         saveWatchHistoryToDb(currentUserId, updatedItem);
+      } else if (supabase) {
+        supabase.auth.getUser().then(({ data }) => {
+          if (data?.user?.id) {
+            saveWatchHistoryToDb(data.user.id, updatedItem);
+          }
+        }).catch(console.warn);
       }
       return updated;
     });
