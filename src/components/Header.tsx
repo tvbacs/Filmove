@@ -137,12 +137,12 @@ export const Header: React.FC = () => {
           right: 0,
           width: '100%',
           zIndex: isMobileMenuOpen ? 999999 : 1000,
-          backgroundColor: isScrolled ? 'rgba(8, 10, 15, 0.92)' : 'transparent',
-          backdropFilter: isScrolled ? 'blur(16px)' : 'none',
-          WebkitBackdropFilter: isScrolled ? 'blur(16px)' : 'none',
-          borderBottom: 'none',
-          boxShadow: isScrolled ? '0 8px 30px rgba(0, 0, 0, 0.65)' : 'none',
-          transition: 'background-color 0.3s ease, backdrop-filter 0.3s ease, -webkit-backdrop-filter 0.3s ease, box-shadow 0.3s ease',
+          backgroundColor: 'rgba(18, 18, 18, 0.95)',
+          backdropFilter: 'blur(16px)',
+          WebkitBackdropFilter: 'blur(16px)',
+          borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+          boxShadow: '0 4px 20px rgba(0, 0, 0, 0.4)',
+          transition: 'box-shadow 0.3s ease',
         }}
       >
       <div className="container" style={{

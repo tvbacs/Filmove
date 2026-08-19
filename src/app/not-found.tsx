@@ -15,7 +15,7 @@ export default function NotFound() {
     <div
       style={{
         minHeight: '92vh',
-        background: '#090a0f',
+        background: '#121212',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',

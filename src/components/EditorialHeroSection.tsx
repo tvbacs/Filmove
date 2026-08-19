@@ -24,6 +24,9 @@ interface EditorialHeroSectionProps {
   isLoading?: boolean;
 }
 
+// Global memory cache cho lịch chiếu để không bao giờ bị load lại/lag khi chuyển trang
+let globalCachedSchedule: Record<number, Movie[]> | null = null;
+
 export const EditorialHeroSection: React.FC<EditorialHeroSectionProps> = ({
   movies = [],
   isLoading = false,
@@ -45,7 +48,9 @@ export const EditorialHeroSection: React.FC<EditorialHeroSectionProps> = ({
     return new Date().getDay();
   });
   const [currentDayOfWeek, setCurrentDayOfWeek] = useState<number>(0);
-  const [weekSchedule, setWeekSchedule] = useState<Record<number, Movie[]>>({});
+  const [weekSchedule, setWeekSchedule] = useState<Record<number, Movie[]>>(() => {
+    return globalCachedSchedule || {};
+  });
 
   useEffect(() => {
     setIsMounted(true);
@@ -53,11 +58,18 @@ export const EditorialHeroSection: React.FC<EditorialHeroSectionProps> = ({
     setSelectedDay(today);
     setCurrentDayOfWeek(today);
 
+    // Nếu đã có cache thì dùng ngay lập tức không cần fetch
+    if (globalCachedSchedule && Object.keys(globalCachedSchedule).length > 0) {
+      setWeekSchedule(globalCachedSchedule);
+      return;
+    }
+
     let isSubscribed = true;
     fetch('/api/schedule?category=all')
       .then((res) => res.json())
       .then((json) => {
         if (isSubscribed && json.success && json.data) {
+          globalCachedSchedule = json.data;
           setWeekSchedule(json.data);
         }
       })
@@ -684,7 +696,7 @@ export const EditorialHeroSection: React.FC<EditorialHeroSectionProps> = ({
           width: '100%',
           padding: '20px 24px',
           borderRadius: '16px',
-          background: 'var(--bg-card, #141722)',
+          background: 'var(--bg-card, #1F1F1F)',
           backdropFilter: 'blur(16px)',
           border: 'none',
           boxShadow: 'none',
@@ -816,16 +828,16 @@ export const EditorialHeroSection: React.FC<EditorialHeroSectionProps> = ({
                           style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                         />
 
-                        {/* Nút Play Overlay */}
+                        {/* Nút Play Overlay - Frosted Glass Tinh Tế */}
                         <div
                           style={{
                             position: 'absolute',
                             inset: 0,
-                            background: 'rgba(0,0,0,0.25)',
+                            background: 'rgba(0,0,0,0.2)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            transition: 'background 0.2s ease',
+                            transition: 'all 0.2s ease',
                           }}
                         >
                           <div
@@ -833,14 +845,16 @@ export const EditorialHeroSection: React.FC<EditorialHeroSectionProps> = ({
                               width: '32px',
                               height: '32px',
                               borderRadius: '50%',
-                              background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+                              background: 'rgba(0, 0, 0, 0.65)',
+                              backdropFilter: 'blur(6px)',
+                              border: '1px solid rgba(255, 255, 255, 0.2)',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
-                              boxShadow: '0 4px 12px rgba(245, 158, 11, 0.5)',
+                              boxShadow: '0 4px 12px rgba(0, 0, 0, 0.5)',
                             }}
                           >
-                            <Play size={13} fill="#000" color="#000" style={{ marginLeft: '2px' }} />
+                            <Play size={13} fill="#ffffff" color="#ffffff" style={{ marginLeft: '2px' }} />
                           </div>
                         </div>
 

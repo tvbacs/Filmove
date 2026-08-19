@@ -1,12 +1,12 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700;900&display=swap');
 
 :root {
-  /* Rich Cinematic Deep Slate Theme (Nền chuyển sắc Xanh & Cam cao cấp) */
-  --bg-primary: #090a0f;
-  --bg-secondary: #0f1118;
-  --bg-card: #141722;
-  --bg-card-hover: #1c2130;
-  --bg-input: #0f1118;
+  /* Clean Dark Theme: Background #121212, Card #1F1F1F */
+  --bg-primary: #121212;
+  --bg-secondary: #181818;
+  --bg-card: #1F1F1F;
+  --bg-card-hover: #292929;
+  --bg-input: #181818;
   --border-subtle: rgba(255, 255, 255, 0.08);
   --border-focus: #f59e0b;
 
@@ -31,9 +31,9 @@
   --radius-lg: 16px;
   --radius-xl: 24px;
 
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.8);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.9);
-  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.95);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.6);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.7);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.85);
 
   --font-main: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -46,13 +46,8 @@
 }
 
 html, body {
-  background-color: #090a0f;
-  background-image: 
-    radial-gradient(ellipse 900px 600px at 10% 8%, rgba(245, 158, 11, 0.04) 0%, transparent 65%),
-    radial-gradient(ellipse 1000px 700px at 90% 12%, rgba(2, 132, 199, 0.045) 0%, transparent 65%),
-    radial-gradient(ellipse 800px 500px at 50% 50%, rgba(245, 158, 11, 0.02) 0%, transparent 70%),
-    linear-gradient(180deg, #0c0d14 0%, #08090d 45%, #050608 100%);
-  background-attachment: fixed;
+  background-color: #121212;
+  background: #121212;
   color: var(--text-primary);
   font-family: var(--font-main);
   min-height: 100vh;
@@ -1405,21 +1400,23 @@ input, textarea, select {
   align-items: center;
   justify-content: center;
   height: 42px;
-  border-radius: 6px;
+  border-radius: 8px;
   font-size: 13px;
   font-weight: 700;
-  background: rgba(255, 255, 255, 0.05);
+  background: #141414;
   color: #94a3b8;
-  border: none;
+  border: 1px solid rgba(255, 255, 255, 0.06);
   text-decoration: none;
-  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+  transition: all 0.18s ease;
   position: relative;
   user-select: none;
 }
 
 .episode-grid-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
+  background: #222222;
   color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.15);
+  transform: translateY(-1px);
 }
 
 .episode-grid-btn.watched {

@@ -178,6 +178,25 @@ function saveAccountToStore(usernameOrEmailOrId: string, profile: UserProfile, h
 
 const INITIAL_COMMENTS: Record<string, CommentItem[]> = {};
 
+function sanitizeAndLimitWatchHistory(items: WatchHistoryItem[]): WatchHistoryItem[] {
+  if (!Array.isArray(items)) return [];
+  // 1. Sắp xếp theo thời gian xem mới nhất
+  const sorted = [...items].sort(
+    (a, b) => new Date(b.lastWatchedAt || 0).getTime() - new Date(a.lastWatchedAt || 0).getTime()
+  );
+  // 2. Gộp theo phim: mỗi phim chỉ giữ 1 card duy nhất là tập mới nhất đang xem
+  const seen = new Set<string>();
+  const unique: WatchHistoryItem[] = [];
+  for (const item of sorted) {
+    if (item.movieSlug && !seen.has(item.movieSlug)) {
+      seen.add(item.movieSlug);
+      unique.push(item);
+    }
+  }
+  // 3. Tối đa 15 phim gần nhất, tự động xóa các mục cũ hơn 15
+  return unique.slice(0, 15);
+}
+
 const UserContext = createContext<UserContextType | undefined>(undefined);
 
 export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -201,13 +220,15 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const savedAuth = localStorage.getItem('filmove_is_logged_in');
       const savedUser = localStorage.getItem('filmove_user_profile');
 
-      // 1. Luôn tải Lịch Sử Xem (Watch History) từ localStorage để khách chưa đăng nhập vẫn xem tiếp được
+      // 1. Luôn tải Lịch Sử Xem (Watch History) từ localStorage, tự động gộp trùng và giới hạn 15 phim
       const savedHistory = localStorage.getItem('filmove_watch_history');
       if (savedHistory) {
         try {
           const parsed = JSON.parse(savedHistory);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            setWatchHistory(parsed.sort((a, b) => new Date(b.lastWatchedAt || 0).getTime() - new Date(a.lastWatchedAt || 0).getTime()));
+            const sanitized = sanitizeAndLimitWatchHistory(parsed);
+            setWatchHistory(sanitized);
+            localStorage.setItem('filmove_watch_history', JSON.stringify(sanitized));
           }
         } catch (e) {
           console.error('Error loading watch history:', e);
@@ -419,9 +440,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
         const hist = await fetchWatchHistoryFromDb(user.id);
         if (hist) {
-          const sorted = hist.sort((a, b) => new Date(b.lastWatchedAt || 0).getTime() - new Date(a.lastWatchedAt || 0).getTime());
-          setWatchHistory(sorted);
-          localStorage.setItem('filmove_watch_history', JSON.stringify(sorted));
+          const sanitized = sanitizeAndLimitWatchHistory(hist);
+          setWatchHistory(sanitized);
+          localStorage.setItem('filmove_watch_history', JSON.stringify(sanitized));
         }
       };
 
@@ -895,12 +916,10 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setWatchHistory((prev) => {
       const now = new Date().toISOString();
       const updatedItem = { ...item, lastWatchedAt: now };
-      // Lọc bỏ mục cũ nếu trùng movieSlug và episodeNumber
-      const filtered = prev.filter(
-        (h) => !(h.movieSlug === updatedItem.movieSlug && h.episodeNumber === updatedItem.episodeNumber)
-      );
-      // ĐƯA PHIM VỪA XEM LÊN ĐẦU TIÊN (INDEX 0) TUYỆT ĐỐI
-      const updated = [updatedItem, ...filtered].slice(0, 40);
+      // 1 phim chỉ giữ 1 card duy nhất (tập mới nhất vừa xem)
+      const filtered = prev.filter((h) => h.movieSlug !== updatedItem.movieSlug);
+      // TỐI ĐA 15 PHIM GẦN NHẤT, CÁC PHIM CŨ HƠN TỰ ĐỘNG BỊ XÓA
+      const updated = [updatedItem, ...filtered].slice(0, 15);
       localStorage.setItem('filmove_watch_history', JSON.stringify(updated));
       if (currentUserId) {
         saveWatchHistoryToDb(currentUserId, updatedItem);

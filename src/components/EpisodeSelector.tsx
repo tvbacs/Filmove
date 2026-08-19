@@ -196,13 +196,13 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
               Đã xem
             </span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-              <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#475569', display: 'inline-block' }} />
+              <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#141414', border: '1px solid rgba(255,255,255,0.2)', display: 'inline-block' }} />
               Chưa xem
             </span>
           </div>
         </div>
 
-        {/* Chunk selector buttons (Không Border) */}
+        {/* Chunk selector buttons */}
         {totalChunks > 1 && (
           <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap' }}>
             {Array.from({ length: totalChunks }, (_, i) => {
@@ -216,12 +216,12 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
                   onClick={() => setSelectedChunk(i)}
                   style={{
                     padding: '4px 10px',
-                    borderRadius: '4px',
+                    borderRadius: '6px',
                     fontSize: '11px',
                     fontWeight: 700,
-                    background: isSelected ? 'linear-gradient(135deg, #f59e0b, #d97706)' : '#101013',
+                    background: isSelected ? 'linear-gradient(135deg, #f59e0b, #d97706)' : '#141414',
                     color: isSelected ? '#000' : '#94a3b8',
-                    border: 'none',
+                    border: isSelected ? 'none' : '1px solid rgba(255, 255, 255, 0.06)',
                     cursor: 'pointer',
                     transition: 'all 0.2s',
                   }}

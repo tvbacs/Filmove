@@ -39,7 +39,7 @@ export const SourceDisclaimerBanner: React.FC = () => {
         zIndex: 9999,
         width: 'calc(100% - 32px)',
         maxWidth: '860px',
-        background: '#141722',
+        background: '#1F1F1F',
         backdropFilter: 'blur(20px)',
         WebkitBackdropFilter: 'blur(20px)',
         border: '1px solid rgba(255, 255, 255, 0.08)',

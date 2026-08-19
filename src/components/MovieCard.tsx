@@ -248,7 +248,7 @@ export const SkeletonMovieCard: React.FC = () => {
         aspectRatio: '3 / 3.4',
         borderRadius: '8px',
         overflow: 'hidden',
-        backgroundColor: '#141722',
+        backgroundColor: '#1F1F1F',
       }}>
         <div className="skeleton-shimmer" style={{ width: '100%', height: '100%' }} />
       </div>

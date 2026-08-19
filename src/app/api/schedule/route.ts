@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { fetchRealMoviesList, fetchRealMovieDetail } from '@/services/movieApi';
 import { MOVIES_DATABASE } from '@/data/movies';
 import { Movie } from '@/types/movie';
+import { cacheOrFetch } from '@/lib/redis';
 
 export const dynamic = 'force-dynamic';
 
@@ -175,103 +176,108 @@ export async function GET(request: NextRequest) {
   const category = (searchParams.get('category') || 'all') as 'all' | 'hh3d' | 'anime';
 
   try {
-    // 1. Fetch song song các phim Top Blockbuster đảm bảo luôn có trong lịch chiếu
-    const topPromises = TOP_GUARANTEED_SLUGS.map(async (slug) => {
-      const liveMovie = await fetchRealMovieDetail(slug);
-      if (liveMovie) return liveMovie;
-      // Fallback từ MOVIES_DATABASE nếu API 404
-      const local = MOVIES_DATABASE.find((m) => m.slug === slug);
-      return local || null;
-    });
+    const fullWeekSchedule = await cacheOrFetch<Record<number, Movie[]>>(
+      `schedule_week_data_${category}`,
+      async () => {
+        // 1. Fetch song song các phim Top Blockbuster đảm bảo luôn có trong lịch chiếu
+        const topPromises = TOP_GUARANTEED_SLUGS.map(async (slug) => {
+          const liveMovie = await fetchRealMovieDetail(slug);
+          if (liveMovie) return liveMovie;
+          const local = MOVIES_DATABASE.find((m) => m.slug === slug);
+          return local || null;
+        });
 
-    // 2. Fetch thêm danh sách phim mới từ API
-    const listPromises = [
-      fetchRealMoviesList('hh3d', 1, 30),
-      fetchRealMoviesList('anime', 1, 30),
-    ];
+        // 2. Fetch thêm danh sách phim mới từ API
+        const listPromises = [
+          fetchRealMoviesList('hh3d', 1, 30),
+          fetchRealMoviesList('anime', 1, 30),
+        ];
 
-    const [topResults, [hh3dRes, animeRes]] = await Promise.all([
-      Promise.allSettled(topPromises),
-      Promise.all(listPromises),
-    ]);
+        const [topResults, [hh3dRes, animeRes]] = await Promise.all([
+          Promise.allSettled(topPromises),
+          Promise.all(listPromises),
+        ]);
 
-    const topMovies: Movie[] = [];
-    topResults.forEach((res) => {
-      if (res.status === 'fulfilled' && res.value) {
-        topMovies.push(res.value);
-      }
-    });
+        const topMovies: Movie[] = [];
+        topResults.forEach((res) => {
+          if (res.status === 'fulfilled' && res.value) {
+            topMovies.push(res.value);
+          }
+        });
 
-    const combinedList = [...topMovies, ...hh3dRes.movies, ...animeRes.movies];
+        const combinedList = [...topMovies, ...hh3dRes.movies, ...animeRes.movies];
 
-    // 3. De-duplicate theo slug
-    const seen = new Set<string>();
-    const uniqueMovies: Movie[] = [];
-    combinedList.forEach((m) => {
-      if (m && m.slug && !seen.has(m.slug)) {
-        seen.add(m.slug);
-        uniqueMovies.push(m);
-      }
-    });
+        // 3. De-duplicate theo slug
+        const seen = new Set<string>();
+        const uniqueMovies: Movie[] = [];
+        combinedList.forEach((m) => {
+          if (m && m.slug && !seen.has(m.slug)) {
+            seen.add(m.slug);
+            uniqueMovies.push(m);
+          }
+        });
 
-    // 4. LỌC: CHỈ LẤY PHIM ĐANG CHIẾU (ONGOING), TUYỆT ĐỐI KHÔNG ĐƯA PHIM ĐÃ HOÀN THÀNH VÀO LỊCH CHIẾU
-    const ongoingMovies = uniqueMovies.filter((m) => {
-      // 1. Trạng thái completed -> Loại bỏ
-      if (m.status === 'completed') return false;
+        // 4. LỌC: CHỈ LẤY PHIM ĐANG CHIẾU (ONGOING)
+        const ongoingMovies = uniqueMovies.filter((m) => {
+          if (m.status === 'completed') return false;
+          if (m.type === 'single' || m.totalEpisodes === 1 || m.slug === 'tru-tien') return false;
+          if (m.totalEpisodes > 1 && m.currentEpisode >= m.totalEpisodes && m.totalEpisodes < 100) return false;
+          const badge = (m.badgeLabel || '').toLowerCase();
+          if (badge.includes('hoàn tất') || badge.includes('full') || badge.includes('trọn bộ 1')) return false;
+          return true;
+        });
 
-      // 2. Phim lẻ, movie chiếu rạp, live-action 1 tập (như tru-tien 2019) -> Loại bỏ
-      if (m.type === 'single' || m.totalEpisodes === 1 || m.slug === 'tru-tien') return false;
+        // 5. Gán releaseSchedule & chuẩn hóa metadata
+        const scheduledList = ongoingMovies.map((movie) => {
+          const meta = getScheduleMeta(movie.slug, movie.category);
+          return {
+            ...movie,
+            studio: movie.studio && !movie.studio.includes('Đang cập nhật') ? movie.studio : meta.studio,
+            releaseSchedule: {
+              dayOfWeek: meta.day,
+              time: meta.time,
+              dayName: DAY_NAMES[meta.day],
+            },
+          };
+        });
 
-      // 3. Phim đã ra đủ tập
-      if (m.totalEpisodes > 1 && m.currentEpisode >= m.totalEpisodes && m.totalEpisodes < 100) return false;
+        // 6. Sắp xếp theo độ hot (Lượt xem + Rating)
+        scheduledList.sort((a, b) => {
+          const scoreA = (a.views || 0) * (a.rating || 8.0);
+          const scoreB = (b.views || 0) * (b.rating || 8.0);
+          return scoreB - scoreA;
+        });
 
-      // 4. Bỏ phim có nhãn hoàn tất trong badgeLabel
-      const badge = (m.badgeLabel || '').toLowerCase();
-      if (badge.includes('hoàn tất') || badge.includes('full') || badge.includes('trọn bộ 1')) return false;
+        // 7. Lọc theo danh mục
+        const filteredByCategory = scheduledList.filter((m) => 
+          category === 'all' || m.category === category
+        );
 
-      return true;
-    });
+        // 8. Nhóm theo toàn bộ 7 ngày trong tuần
+        const weekMap: Record<number, Movie[]> = {};
+        for (let d = 0; d <= 6; d++) {
+          weekMap[d] = filteredByCategory.filter((m) => m.releaseSchedule?.dayOfWeek === d);
+        }
 
-    // 5. Gán releaseSchedule & chuẩn hóa metadata
-    const scheduledList = ongoingMovies.map((movie) => {
-      const meta = getScheduleMeta(movie.slug, movie.category);
-      return {
-        ...movie,
-        studio: movie.studio && !movie.studio.includes('Đang cập nhật') ? movie.studio : meta.studio,
-        releaseSchedule: {
-          dayOfWeek: meta.day,
-          time: meta.time,
-          dayName: DAY_NAMES[meta.day],
-        },
-      };
-    });
-
-    // 6. Sắp xếp theo độ hot (Lượt xem + Rating) để các phim Top luôn đứng đầu mỗi ngày
-    scheduledList.sort((a, b) => {
-      const scoreA = (a.views || 0) * (a.rating || 8.0);
-      const scoreB = (b.views || 0) * (b.rating || 8.0);
-      return scoreB - scoreA;
-    });
-
-    // 7. Lọc theo danh mục
-    const filteredByCategory = scheduledList.filter((m) => 
-      category === 'all' || m.category === category
+        return weekMap;
+      },
+      1800 // Cache 30 phút
     );
 
-    // 8. Nếu yêu cầu ngày cụ thể
+    // Nếu yêu cầu ngày cụ thể
     if (dayStr !== null && !isNaN(Number(dayStr))) {
       const day = Number(dayStr);
-      const dayMovies = filteredByCategory.filter((m) => m.releaseSchedule?.dayOfWeek === day);
-      return NextResponse.json({ success: true, day, total: dayMovies.length, data: dayMovies });
+      const dayMovies = fullWeekSchedule[day] || [];
+      return NextResponse.json(
+        { success: true, day, total: dayMovies.length, data: dayMovies },
+        { headers: { 'Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=86400' } }
+      );
     }
 
-    // 9. Nhóm theo toàn bộ 7 ngày trong tuần
-    const fullWeekSchedule: Record<number, Movie[]> = {};
-    for (let d = 0; d <= 6; d++) {
-      fullWeekSchedule[d] = filteredByCategory.filter((m) => m.releaseSchedule?.dayOfWeek === d);
-    }
-
-    return NextResponse.json({ success: true, data: fullWeekSchedule, total: filteredByCategory.length });
+    return NextResponse.json(
+      { success: true, data: fullWeekSchedule },
+      { headers: { 'Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=86400' } }
+    );
   } catch (error) {
     console.error('Schedule API error:', error);
     return NextResponse.json({ success: false, error: 'Failed to fetch schedule' }, { status: 500 });

@@ -19,7 +19,7 @@ export default function ErrorPage({
     <div
       style={{
         minHeight: '90vh',
-        background: '#090a0f',
+        background: '#121212',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',

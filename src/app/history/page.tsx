@@ -56,43 +56,36 @@ export default function HistoryPage() {
 
   return (
     <div className="container" style={{ paddingTop: '40px', paddingBottom: '60px' }}>
-      {/* Header Bar */}
+      {/* Header Bar - Căn giữa tiêu đề & Tối giản */}
       <div style={{
         display: 'flex',
+        flexDirection: 'column',
         alignItems: 'center',
-        justifyContent: 'space-between',
-        borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-        paddingBottom: '20px',
+        textAlign: 'center',
+        borderBottom: '1px solid var(--border-subtle, rgba(255, 255, 255, 0.08))',
+        paddingBottom: '24px',
         marginBottom: '32px',
-        flexWrap: 'wrap',
         gap: '14px',
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div style={{
-            width: '40px',
-            height: '40px',
-            borderRadius: '10px',
-            background: 'linear-gradient(135deg, #06b6d4, #3b82f6)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: '0 0 15px rgba(6, 182, 212, 0.4)',
+        <div>
+          <h1 style={{
+            fontSize: '24px',
+            fontWeight: 900,
+            color: 'var(--text-primary, #ffffff)',
+            textTransform: 'uppercase',
+            letterSpacing: '0.5px',
+            marginBottom: '6px',
           }}>
-            <History size={22} color="#000" />
-          </div>
-          <div>
-            <h1 style={{ fontSize: '22px', fontWeight: 900, color: '#fff', textTransform: 'uppercase', letterSpacing: '-0.3px' }}>
-              Lịch Sử Xem Phim
-            </h1>
-            <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-              Tiến độ xem dở các tập phim gần đây ({watchHistory.length} tập)
-            </p>
-          </div>
+            Lịch Sử Xem Phim
+          </h1>
+          <p style={{ fontSize: '13px', color: 'var(--text-secondary, #94a3b8)', margin: 0 }}>
+            Tiến độ xem dở các tập phim gần đây ({watchHistory.length} phim)
+          </p>
         </div>
 
         {/* Action Buttons */}
         {watchHistory.length > 0 && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', flexWrap: 'wrap', marginTop: '6px' }}>
             {/* Nút bật/tắt chế độ chọn nhiều */}
             <button
               onClick={() => {
@@ -104,10 +97,10 @@ export default function HistoryPage() {
                 alignItems: 'center',
                 gap: '6px',
                 padding: '8px 16px',
-                borderRadius: 'var(--radius-sm)',
-                background: isSelectMode ? 'rgba(245, 158, 11, 0.2)' : 'rgba(255, 255, 255, 0.08)',
-                border: isSelectMode ? '1px solid #f59e0b' : 'none',
-                color: isSelectMode ? '#f59e0b' : '#cbd5e1',
+                borderRadius: 'var(--radius-sm, 6px)',
+                background: isSelectMode ? 'rgba(255, 255, 255, 0.15)' : 'rgba(255, 255, 255, 0.06)',
+                border: 'none',
+                color: isSelectMode ? '#ffffff' : 'var(--text-secondary, #cbd5e1)',
                 fontSize: '13px',
                 fontWeight: 700,
                 cursor: 'pointer',
@@ -128,7 +121,7 @@ export default function HistoryPage() {
                     alignItems: 'center',
                     gap: '6px',
                     padding: '8px 14px',
-                    borderRadius: 'var(--radius-sm)',
+                    borderRadius: 'var(--radius-sm, 6px)',
                     background: 'rgba(255, 255, 255, 0.08)',
                     border: 'none',
                     color: '#fff',
@@ -149,7 +142,7 @@ export default function HistoryPage() {
                     alignItems: 'center',
                     gap: '6px',
                     padding: '8px 16px',
-                    borderRadius: 'var(--radius-sm)',
+                    borderRadius: 'var(--radius-sm, 6px)',
                     background: selectedKeys.length > 0 ? 'rgba(239, 68, 68, 0.9)' : 'rgba(239, 68, 68, 0.2)',
                     border: 'none',
                     color: selectedKeys.length > 0 ? '#fff' : '#f87171',
@@ -175,8 +168,8 @@ export default function HistoryPage() {
                   alignItems: 'center',
                   gap: '6px',
                   padding: '8px 16px',
-                  borderRadius: 'var(--radius-sm)',
-                  background: 'rgba(239, 68, 68, 0.14)',
+                  borderRadius: 'var(--radius-sm, 6px)',
+                  background: 'rgba(239, 68, 68, 0.12)',
                   border: 'none',
                   color: '#f87171',
                   fontSize: '13px',
@@ -184,8 +177,8 @@ export default function HistoryPage() {
                   cursor: 'pointer',
                   transition: 'all 0.2s',
                 }}
-                onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(239, 68, 68, 0.25)')}
-                onMouseLeave={(e) => (e.currentTarget.style.background = 'rgba(239, 68, 68, 0.14)')}
+                onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(239, 68, 68, 0.22)')}
+                onMouseLeave={(e) => (e.currentTarget.style.background = 'rgba(239, 68, 68, 0.12)')}
               >
                 <Trash2 size={14} /> Xóa Toàn Bộ
               </button>
@@ -253,24 +246,26 @@ export default function HistoryPage() {
                   display: 'flex',
                   gap: '14px',
                   padding: '14px',
-                  borderRadius: 'var(--radius-lg)',
-                  background: isSelected ? 'rgba(245, 158, 11, 0.12)' : '#161616',
-                  border: 'none',
+                  borderRadius: 'var(--radius-lg, 16px)',
+                  background: isSelected ? 'rgba(245, 158, 11, 0.12)' : 'var(--bg-card, #1F1F1F)',
+                  border: isSelected ? '1px solid rgba(245, 158, 11, 0.4)' : 'none',
                   boxShadow: '0 4px 16px rgba(0,0,0,0.4)',
                   alignItems: 'center',
                   position: 'relative',
                   cursor: 'pointer',
-                  transition: 'all 0.2s',
+                  transition: 'all 0.2s ease',
                 }}
                 onMouseEnter={(e) => {
                   if (!isSelectMode) {
                     e.currentTarget.style.transform = 'translateY(-3px)';
-                    e.currentTarget.style.boxShadow = '0 12px 30px rgba(0,0,0,0.8), 0 0 16px rgba(245, 158, 11, 0.15)';
+                    e.currentTarget.style.background = 'var(--bg-card-hover, #292929)';
+                    e.currentTarget.style.boxShadow = '0 8px 24px rgba(0,0,0,0.6)';
                   }
                 }}
                 onMouseLeave={(e) => {
                   if (!isSelectMode) {
                     e.currentTarget.style.transform = 'translateY(0)';
+                    e.currentTarget.style.background = isSelected ? 'rgba(245, 158, 11, 0.12)' : 'var(--bg-card, #1F1F1F)';
                     e.currentTarget.style.boxShadow = '0 4px 16px rgba(0,0,0,0.4)';
                   }
                 }}
@@ -294,23 +289,24 @@ export default function HistoryPage() {
 
                 {/* Poster Thumbnail */}
                 <div style={{
-                  width: '74px',
-                  height: '100px',
+                  width: '70px',
+                  height: '95px',
                   borderRadius: '8px',
                   backgroundImage: `url(${item.posterUrl})`,
                   backgroundSize: 'cover',
                   backgroundPosition: 'center',
-                  backgroundColor: '#000',
+                  backgroundColor: '#181818',
                   flexShrink: 0,
                   position: 'relative',
                   overflow: 'hidden',
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
                 }}>
                   {!isSelectMode && (
                     <div
                       style={{
                         position: 'absolute',
                         inset: 0,
-                        background: 'rgba(0,0,0,0.35)',
+                        background: 'rgba(0,0,0,0.25)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -319,16 +315,18 @@ export default function HistoryPage() {
                       }}
                     >
                       <div style={{
-                        width: '32px',
-                        height: '32px',
+                        width: '28px',
+                        height: '28px',
                         borderRadius: '50%',
-                        background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+                        background: 'rgba(0, 0, 0, 0.65)',
+                        backdropFilter: 'blur(6px)',
+                        border: '1px solid rgba(255, 255, 255, 0.2)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        boxShadow: '0 0 12px rgba(245, 158, 11, 0.7)',
+                        boxShadow: '0 2px 8px rgba(0, 0, 0, 0.5)',
                       }}>
-                        <Play size={14} fill="#000" color="#000" style={{ marginLeft: '1px' }} />
+                        <Play size={12} fill="#ffffff" color="#ffffff" style={{ marginLeft: '1px' }} />
                       </div>
                     </div>
                   )}
@@ -336,13 +334,13 @@ export default function HistoryPage() {
 
                 {/* Details */}
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px' }}>
+                  <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px', marginBottom: '2px' }}>
                     <h4 style={{
                       fontSize: '14px',
                       fontWeight: 800,
-                      color: '#fff',
+                      color: 'var(--text-primary, #ffffff)',
                       lineHeight: 1.3,
-                      marginBottom: '4px',
+                      margin: 0,
                       whiteSpace: 'nowrap',
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
@@ -350,7 +348,7 @@ export default function HistoryPage() {
                       {item.movieTitle}
                     </h4>
 
-                    {/* Nút Xóa Từng Phim (1-Click Trash Icon) khi không ở chế độ chọn nhiều */}
+                    {/* Nút Xóa Từng Phim */}
                     {!isSelectMode && (
                       <button
                         onClick={(e) => {
@@ -360,7 +358,7 @@ export default function HistoryPage() {
                         style={{
                           background: 'none',
                           border: 'none',
-                          color: '#94a3b8',
+                          color: 'var(--text-muted, #64748b)',
                           cursor: 'pointer',
                           padding: '4px',
                           borderRadius: '4px',
@@ -374,7 +372,7 @@ export default function HistoryPage() {
                           e.currentTarget.style.background = 'rgba(239, 68, 68, 0.15)';
                         }}
                         onMouseLeave={(e) => {
-                          e.currentTarget.style.color = '#94a3b8';
+                          e.currentTarget.style.color = 'var(--text-muted, #64748b)';
                           e.currentTarget.style.background = 'none';
                         }}
                         title="Xóa phim này khỏi lịch sử"
@@ -384,17 +382,19 @@ export default function HistoryPage() {
                     )}
                   </div>
 
-                  <div style={{ fontSize: '12px', color: '#f59e0b', fontWeight: 700, marginBottom: '6px' }}>
-                    Tập {item.episodeNumber} • Đã xem {Math.floor(item.currentTimeSeconds / 60)} phút
+                  <div style={{ fontSize: '12px', color: 'var(--text-secondary, #94a3b8)', fontWeight: 600, marginBottom: '6px' }}>
+                    <span style={{ color: 'var(--text-primary, #ffffff)', fontWeight: 700 }}>Tập {item.episodeNumber}</span>
+                    {' '}• Đã xem {Math.floor(item.currentTimeSeconds / 60)} phút
                   </div>
 
                   {/* Progress Bar */}
-                  <div style={{ width: '100%', height: '5px', background: 'rgba(255,255,255,0.08)', borderRadius: '3px', overflow: 'hidden' }}>
+                  <div style={{ width: '100%', height: '4px', background: 'rgba(255,255,255,0.08)', borderRadius: '2px', overflow: 'hidden' }}>
                     <div style={{
                       width: `${Math.min(100, Math.round((item.currentTimeSeconds / (item.durationSeconds || 1)) * 100))}%`,
                       height: '100%',
-                      background: 'linear-gradient(to right, #f59e0b, #fbbf24)',
-                      boxShadow: '0 0 8px rgba(245, 158, 11, 0.6)',
+                      background: '#ffffff',
+                      borderRadius: '2px',
+                      boxShadow: '0 0 6px rgba(255, 255, 255, 0.4)',
                     }} />
                   </div>
                 </div>
