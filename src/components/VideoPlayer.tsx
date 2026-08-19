@@ -27,9 +27,7 @@ import {
   History,
   X,
   ChevronLeft,
-  ChevronRight,
-  Lock,
-  Unlock
+  ChevronRight
 } from 'lucide-react';
 
 interface VideoPlayerProps {
@@ -136,45 +134,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     setIsSettingsMenuOpen(false);
   };
 
-  const [isScreenLocked, setIsScreenLocked] = useState(false);
-  const [showLockedOverlay, setShowLockedOverlay] = useState(false);
 
-  const toggleScreenLock = async (e?: React.MouseEvent) => {
-    if (e) {
-      e.preventDefault();
-      e.stopPropagation();
-    }
-    const next = !isScreenLocked;
-    setIsScreenLocked(next);
-
-    if (next) {
-      // 1. Khóa xoay ngang màn hình (Landscape) qua Screen Orientation API
-      try {
-        const orientation = (screen as any)?.orientation || (screen as any)?.mozOrientation || (screen as any)?.msOrientation;
-        if (orientation && typeof orientation.lock === 'function') {
-          await orientation.lock('landscape').catch(() => {});
-        }
-      } catch (err) {
-        console.warn('Screen orientation lock error:', err);
-      }
-      setShowLockedOverlay(true);
-      if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
-      controlsTimeoutRef.current = setTimeout(() => setShowLockedOverlay(false), 3500);
-      showToast('Đã khóa xoay & cử chỉ màn hình');
-    } else {
-      // 2. Mở khóa xoay màn hình
-      try {
-        const orientation = (screen as any)?.orientation || (screen as any)?.mozOrientation || (screen as any)?.msOrientation;
-        if (orientation && typeof orientation.unlock === 'function') {
-          orientation.unlock();
-        }
-      } catch (err) {
-        console.warn('Screen orientation unlock error:', err);
-      }
-      setShowLockedOverlay(false);
-      showToast('Đã mở khóa xoay màn hình');
-    }
-  };
 
   const theaterActive = isTheaterMode ?? internalTheater;
   const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -674,15 +634,6 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         (document as any).msFullscreenElement
       );
       setIsFullscreen(isFull);
-      if (!isFull) {
-        setIsScreenLocked(false);
-        try {
-          const orientation = screen.orientation || (screen as any).mozOrientation || (screen as any).msOrientation;
-          if (orientation && typeof orientation.unlock === 'function') {
-            orientation.unlock();
-          }
-        } catch (_) {}
-      }
     };
 
     const video = videoRef.current;
@@ -789,14 +740,6 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       return;
     }
 
-    // Khi màn hình đang bị khóa: Chạm chỉ hiện nút mở khóa nổi, không kích hoạt play/pause hay seek
-    if (isScreenLocked) {
-      setShowLockedOverlay(true);
-      if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
-      controlsTimeoutRef.current = setTimeout(() => setShowLockedOverlay(false), 3500);
-      return;
-    }
-
     if (isMobile) {
       // Trên thiết bị cảm ứng: Chạm vào màn hình để ẩn/hiện điều khiển
       setShowControls((prev) => {
@@ -831,7 +774,6 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     ) {
       return;
     }
-    if (isScreenLocked) return;
     if (!isMobile) {
       toggleFullscreen();
     }
@@ -1299,46 +1241,17 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           </button>
         )}
 
-        {/* Floating Unlock Badge khi đang Khóa màn hình (Nhỏ gọn, không border) */}
-        {isScreenLocked && showLockedOverlay && (
-          <div
-            onClick={toggleScreenLock}
-            style={{
-              position: 'absolute',
-              top: '12px',
-              left: '12px',
-              zIndex: 60,
-              pointerEvents: 'auto',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              background: 'rgba(0, 0, 0, 0.8)',
-              backdropFilter: 'blur(10px)',
-              border: 'none',
-              borderRadius: '999px',
-              padding: '5px 12px',
-              color: '#f59e0b',
-              cursor: 'pointer',
-              boxShadow: '0 4px 16px rgba(0, 0, 0, 0.6)',
-              animation: 'fadeIn 0.2s ease',
-            }}
-          >
-            <Lock size={13} color="#f59e0b" />
-            <span style={{ fontSize: '11px', fontWeight: 700, color: '#ffffff' }}>Màn hình đã khóa (Chạm để mở)</span>
-          </div>
-        )}
-
         {/* 3. Controls Overlay (Các thanh điều khiển trên & dưới, vùng trống trong suốt cho click) */}
         <div 
           style={{
             position: 'absolute',
             inset: 0,
-            background: (!isScreenLocked && (showControls || !isPlaying)) ? 'linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0,0,0,0.15) 30%, transparent 60%, rgba(0,0,0,0.6) 100%)' : 'transparent',
+            background: (showControls || !isPlaying) ? 'linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0,0,0,0.15) 30%, transparent 60%, rgba(0,0,0,0.6) 100%)' : 'transparent',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
             padding: '16px',
-            opacity: (!isScreenLocked && (showControls || !isPlaying)) ? 1 : 0,
+            opacity: (showControls || !isPlaying) ? 1 : 0,
             transition: 'opacity 0.3s ease',
             pointerEvents: 'none', // Cho phép click xuyên qua lớp trống vào Click Interceptor Layer
             zIndex: 10,
@@ -1712,28 +1625,6 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   title="Thu nhỏ video về góc màn hình (Picture-in-Picture)"
                 >
                   <PictureInPicture2 size={22} color="#ffffff" />
-                </button>
-
-                {/* NÚT KHÓA XOAY & CHẠM MÀN HÌNH (SCREEN ORIENTATION & TOUCH LOCK) */}
-                <button
-                  onClick={toggleScreenLock}
-                  style={{
-                    background: isScreenLocked ? 'rgba(245, 158, 11, 0.25)' : 'none',
-                    border: isScreenLocked ? '1px solid #f59e0b' : 'none',
-                    borderRadius: '6px',
-                    color: isScreenLocked ? '#f59e0b' : '#ffffff',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    padding: '4px',
-                    transition: 'all 0.2s',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.15)')}
-                  onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
-                  title={isScreenLocked ? 'Mở khóa xoay & chạm màn hình' : 'Khóa xoay & chạm màn hình khi nằm xem'}
-                >
-                  {isScreenLocked ? <Lock size={20} color="#f59e0b" /> : <Unlock size={20} color="#ffffff" />}
                 </button>
 
                 {/* NÚT TOÀN MÀN HÌNH (FULLSCREEN) */}
