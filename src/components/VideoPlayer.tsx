@@ -97,8 +97,27 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const [hasStartedPlayback, setHasStartedPlayback] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [volume, setVolume] = useState(0.8);
-  const [isMuted, setIsMuted] = useState(false);
+  const [volume, setVolume] = useState<number>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const saved = localStorage.getItem('filmove_global_volume');
+        if (saved !== null) {
+          const parsed = parseFloat(saved);
+          if (!isNaN(parsed) && parsed >= 0 && parsed <= 1) return parsed;
+        }
+      } catch {}
+    }
+    return 0.8;
+  });
+  const [isMuted, setIsMuted] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const saved = localStorage.getItem('filmove_global_muted');
+        if (saved !== null) return saved === 'true';
+      } catch {}
+    }
+    return false;
+  });
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isLightsOff, setIsLightsOff] = useState(false);
   const [internalTheater, setInternalTheater] = useState(false);
@@ -115,6 +134,34 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const settingsMenuRef = useRef<HTMLDivElement>(null);
   const [fitMode, setFitMode] = useState<'contain' | 'cover'>('contain');
   const [clickFeedback, setClickFeedback] = useState<{ type: 'play' | 'pause'; id: number } | null>(null);
+
+  // Luôn áp dụng âm lượng đã lưu vào thẻ video khi video element sẵn sàng hoặc volume thay đổi
+  useEffect(() => {
+    if (videoRef.current) {
+      videoRef.current.volume = volume;
+      videoRef.current.muted = isMuted;
+    }
+  }, [volume, isMuted]);
+
+  // Lắng nghe thay đổi âm lượng giữa các tab / trang (cross-tab sync)
+  useEffect(() => {
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === 'filmove_global_volume' && e.newValue !== null) {
+        const parsed = parseFloat(e.newValue);
+        if (!isNaN(parsed) && parsed >= 0 && parsed <= 1) {
+          setVolume(parsed);
+          if (videoRef.current) videoRef.current.volume = parsed;
+        }
+      }
+      if (e.key === 'filmove_global_muted' && e.newValue !== null) {
+        const parsedMuted = e.newValue === 'true';
+        setIsMuted(parsedMuted);
+        if (videoRef.current) videoRef.current.muted = parsedMuted;
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
 
   useEffect(() => {
     if (clickFeedback) {
@@ -583,36 +630,49 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
   const toggleMute = () => {
     const video = videoRef.current;
-    if (!video) return;
-    video.muted = !isMuted;
-    setIsMuted(!isMuted);
+    const newMuted = !isMuted;
+    setIsMuted(newMuted);
+    if (video) {
+      video.muted = newMuted;
+    }
+    try {
+      localStorage.setItem('filmove_global_muted', String(newMuted));
+    } catch {}
   };
 
   const changeVolume = (delta: number) => {
     const video = videoRef.current;
-    if (!video) return;
-    const newVol = Math.max(0, Math.min(1, volume + delta));
-    video.volume = newVol;
+    const newVol = Math.max(0, Math.min(1, Math.round((volume + delta) * 100) / 100));
+    const newMuted = newVol === 0;
+
     setVolume(newVol);
-    if (newVol > 0 && isMuted) {
-      video.muted = false;
-      setIsMuted(false);
+    setIsMuted(newMuted);
+    if (video) {
+      video.volume = newVol;
+      video.muted = newMuted;
     }
+    try {
+      localStorage.setItem('filmove_global_volume', String(newVol));
+      localStorage.setItem('filmove_global_muted', String(newMuted));
+    } catch {}
   };
 
   const handleVolumeSlider = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = parseFloat(e.target.value);
+    const newVol = Math.max(0, Math.min(1, isNaN(val) ? 0.8 : val));
+    const newMuted = newVol === 0;
+
+    setVolume(newVol);
+    setIsMuted(newMuted);
     const video = videoRef.current;
-    if (!video) return;
-    video.volume = val;
-    setVolume(val);
-    if (val === 0) {
-      video.muted = true;
-      setIsMuted(true);
-    } else if (isMuted) {
-      video.muted = false;
-      setIsMuted(false);
+    if (video) {
+      video.volume = newVol;
+      video.muted = newMuted;
     }
+    try {
+      localStorage.setItem('filmove_global_volume', String(newVol));
+      localStorage.setItem('filmove_global_muted', String(newMuted));
+    } catch {}
   };
 
   const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
