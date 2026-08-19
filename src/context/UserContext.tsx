@@ -407,11 +407,20 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
                                 getValidFrame(localProfile?.avatarFrameId) || 
                                 'none';
 
-        const resolvedSystemId = dbProfile?.selectedSystemId || 
-                                 savedSystemId || 
-                                 storedAccount?.profile?.selectedSystemId || 
-                                 localProfile?.selectedSystemId || 
-                                 'dau-pha';
+        // Hệ Thống Tu Luyện: ưu tiên DB, rồi localStorage riêng, rồi local profile, cuối mới fallback default
+        const resolvedSystemId = (dbProfile?.selectedSystemId && dbProfile.selectedSystemId !== '') 
+                                 ? dbProfile.selectedSystemId
+                                 : savedSystemId
+                                 || storedAccount?.profile?.selectedSystemId 
+                                 || localProfile?.selectedSystemId 
+                                 || 'dau-pha';
+
+        // Số lần chuyển hệ: lấy max giữa các nguồn
+        const resolvedSwitchCount = Math.max(
+          dbProfile?.systemSwitchCount || 0,
+          storedAccount?.profile?.systemSwitchCount || 0,
+          localProfile?.systemSwitchCount || 0,
+        );
 
         const resolvedAvatar = dbProfile?.avatar || 
                                user.user_metadata?.avatar_url || 
@@ -430,6 +439,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           selectedSystemId: resolvedSystemId,
           dailyCheckinDate: mergedCheckinDate,
           consecutiveCheckinDays: mergedConsecutive,
+          systemSwitchCount: resolvedSwitchCount,
         };
 
         // Luôn đồng bộ Profile hoàn chỉnh lên Supabase DB để các thiết bị khác có dữ liệu mới nhất
@@ -444,6 +454,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           localStorage.setItem('filmove_saved_frame_id', resolvedFrameId);
         }
         localStorage.setItem('filmove_saved_exp', String(mergedExp));
+        localStorage.setItem('filmove_saved_system_id', resolvedSystemId);
         saveAccountToStore(user.email || user.id || profile.username, profile);
 
         // 2. Đồng bộ Thư Viện Phim Đã Lưu (Watchlist) giữa DB và Local

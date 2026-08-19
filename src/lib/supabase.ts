@@ -45,9 +45,10 @@ export async function fetchUserProfileFromDb(userId: string): Promise<UserProfil
       avatar: data.avatar || '',
       avatarFrameId: data.avatar_frame_id || 'none',
       cultivationExp: data.cultivation_exp || 0,
-      selectedSystemId: data.selected_system_id || 'dau-pha',
+      selectedSystemId: data.selected_system_id || '',
       dailyCheckinDate: data.daily_checkin_date || null,
       consecutiveCheckinDays: data.consecutive_checkin_days || 0,
+      systemSwitchCount: data.system_switch_count || 0,
     };
   } catch (err) {
     console.warn('Lỗi khi tải profile từ Supabase:', err);
@@ -73,6 +74,7 @@ export async function updateUserProfileInDb(userId: string, updates: Partial<Use
     if (updates.selectedSystemId !== undefined) payload.selected_system_id = updates.selectedSystemId;
     if (updates.dailyCheckinDate !== undefined) payload.daily_checkin_date = updates.dailyCheckinDate;
     if (updates.consecutiveCheckinDays !== undefined) payload.consecutive_checkin_days = updates.consecutiveCheckinDays;
+    if (updates.systemSwitchCount !== undefined) payload.system_switch_count = updates.systemSwitchCount;
 
     const { error } = await supabase
       .from('profiles')

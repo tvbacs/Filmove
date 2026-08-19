@@ -10,7 +10,6 @@ import {
   Check, 
   ChevronDown, 
   ChevronUp, 
-  Sparkles, 
   ShieldAlert, 
   Scroll,
   Coins
@@ -534,7 +533,7 @@ export const CultivationModal: React.FC = () => {
               </>
             ) : isFirstTime ? (
               <>
-                <Sparkles size={15} />
+                <Zap size={15} />
                 <span>Gia Nhập Hệ Này (Miễn Phí)</span>
               </>
             ) : canAfford ? (

@@ -10,7 +10,6 @@ import {
   Flame, 
   Zap, 
   Check, 
-  Sparkles, 
   ShieldAlert, 
   Coins, 
   Trophy, 
@@ -418,7 +417,7 @@ export default function CultivationPage() {
                     </>
                   ) : isFirstTime ? (
                     <>
-                      <Sparkles size={14} />
+                      <Zap size={14} />
                       <span>Gia Nhập (Miễn Phí)</span>
                     </>
                   ) : canAfford ? (
