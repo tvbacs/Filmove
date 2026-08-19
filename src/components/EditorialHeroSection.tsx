@@ -696,7 +696,7 @@ export const EditorialHeroSection: React.FC<EditorialHeroSectionProps> = ({
           width: '100%',
           padding: '20px 24px',
           borderRadius: '16px',
-          background: 'var(--bg-card, #1F1F1F)',
+          background: 'var(--bg-card, #1f2127)',
           backdropFilter: 'blur(16px)',
           border: 'none',
           boxShadow: 'none',

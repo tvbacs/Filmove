@@ -1,12 +1,12 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700;900&display=swap');
 
 :root {
-  /* Clean Dark Theme: Background #121212, Card #1F1F1F */
-  --bg-primary: #121212;
-  --bg-secondary: #181818;
-  --bg-card: #1F1F1F;
-  --bg-card-hover: #292929;
-  --bg-input: #181818;
+  /* Modern Cool Slate Theme (Dựa trên #202125 - Sạch, sắc nét, không bị ố nâu) */
+  --bg-primary: #121316;
+  --bg-secondary: #18191d;
+  --bg-card: #1f2127;
+  --bg-card-hover: #282a32;
+  --bg-input: #18191d;
   --border-subtle: rgba(255, 255, 255, 0.08);
   --border-focus: #f59e0b;
 
@@ -46,8 +46,8 @@
 }
 
 html, body {
-  background-color: #121212;
-  background: #121212;
+  background-color: var(--bg-primary, #121316);
+  background: var(--bg-primary, #121316);
   color: var(--text-primary);
   font-family: var(--font-main);
   min-height: 100vh;
