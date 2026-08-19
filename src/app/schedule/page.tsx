@@ -208,8 +208,7 @@ export default function SchedulePage() {
                 gap: '14px',
                 padding: '14px',
                 borderRadius: 'var(--radius-card, 12px)',
-                background: '#1c202c',
-                border: '1px solid rgba(255,255,255,0.06)',
+                background: 'var(--bg-card)',
                 alignItems: 'center',
                 transition: 'all 0.2s',
               }}
@@ -327,14 +326,12 @@ export default function SchedulePage() {
                       padding: '5px 12px',
                       borderRadius: '6px',
                       background: 'rgba(245, 158, 11, 0.15)',
-                      color: '#f59e0b',
                       fontSize: '11.5px',
                       fontWeight: 800,
                       textDecoration: 'none',
-                      border: '1px solid rgba(245, 158, 11, 0.3)',
                     }}
                   >
-                    <Play size={11} fill="#000" />
+                    <Play size={11}  />
                     <span>Xem Tập {movie.currentEpisode || 1}</span>
                   </Link>
 
