@@ -1500,17 +1500,19 @@ input, textarea, select {
   }
 }
 
-/* ================= FILTER MOVIES GRID ================= */
-.filter-movies-grid {
+/* ================= FILTER & WATCHLIST MOVIES GRID ================= */
+.filter-movies-grid,
+.watchlist-movies-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 16px;
 }
 
 @media (max-width: 600px) {
-  .filter-movies-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
+  .filter-movies-grid,
+  .watchlist-movies-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
   }
 }
 

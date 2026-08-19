@@ -658,7 +658,7 @@ export const Header: React.FC = () => {
             }}
             title="Thư viện phim đã lưu"
           >
-            <Bookmark size={16} color="#cbd5e1" fill={isLoggedIn && watchlist.length > 0 ? '#f59e0b' : 'none'} />
+            <Bookmark size={16} color="#cbd5e1" />
             {isLoggedIn && watchlist.length > 0 && (
               <span style={{
                 position: 'absolute',

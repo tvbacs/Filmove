@@ -132,11 +132,7 @@ export default function WatchlistPage() {
           </Link>
         </div>
       ) : (
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))',
-          gap: '18px',
-        }}>
+        <div className="watchlist-movies-grid">
           {savedMovies.map((movie) => (
             <MovieCard key={movie.id} movie={movie} />
           ))}
