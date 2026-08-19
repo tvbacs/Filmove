@@ -325,13 +325,15 @@ export default function SchedulePage() {
                       gap: '5px',
                       padding: '5px 12px',
                       borderRadius: '6px',
-                      background: 'rgba(245, 158, 11, 0.15)',
+                      background: '#f59e0b',
+                      color: '#000000',
                       fontSize: '11.5px',
                       fontWeight: 800,
                       textDecoration: 'none',
+                      boxShadow: '0 2px 8px rgba(245, 158, 11, 0.3)',
                     }}
                   >
-                    <Play size={11}  />
+                    <Play size={11} fill="#000000" color="#000000" />
                     <span>Xem Tập {movie.currentEpisode || 1}</span>
                   </Link>
 

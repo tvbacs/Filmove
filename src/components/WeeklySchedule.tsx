@@ -264,15 +264,19 @@ export const WeeklySchedule: React.FC = () => {
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
-                      gap: '4px',
+                      gap: '5px',
+                      padding: '5px 12px',
+                      borderRadius: '6px',
+                      background: '#f59e0b',
+                      color: '#000000',
                       fontSize: '11.5px',
                       fontWeight: 800,
-                      color: '#f59e0b',
                       textDecoration: 'none',
+                      boxShadow: '0 2px 8px rgba(245, 158, 11, 0.3)',
                     }}
                   >
-                    <Play size={11} fill="#f59e0b" />
-                    <span>Xem tập {movie.currentEpisode || 1}</span>
+                    <Play size={11} fill="#000000" color="#000000" />
+                    <span>Xem Tập {movie.currentEpisode || 1}</span>
                   </Link>
 
                   {movie.views > 0 && (

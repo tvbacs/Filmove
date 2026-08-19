@@ -110,10 +110,10 @@ export const AuthModal: React.FC = () => {
           width: '100%',
           maxWidth: '440px',
           margin: '0 auto',
-          background: '#121212',
+          background: 'var(--bg-card, #1f2127)',
           border: 'none',
-          borderRadius: 'var(--radius-lg)',
-          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.95), 0 0 40px rgba(245, 158, 11, 0.1)',
+          borderRadius: 'var(--radius-card, 12px)',
+          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.95)',
           overflow: 'hidden',
           padding: 0,
         }}
@@ -125,7 +125,7 @@ export const AuthModal: React.FC = () => {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          background: '#161616',
+          background: 'rgba(255, 255, 255, 0.02)',
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <img
@@ -299,7 +299,8 @@ export const AuthModal: React.FC = () => {
               display: 'flex',
               alignItems: 'center',
               gap: '10px',
-              background: '#1a1a1a',
+              background: 'rgba(0, 0, 0, 0.25)',
+              border: '1px solid rgba(255, 255, 255, 0.08)',
               borderRadius: '8px',
               padding: '12px 14px',
             }}>
@@ -332,7 +333,8 @@ export const AuthModal: React.FC = () => {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '10px',
-                background: '#1a1a1a',
+                background: 'rgba(0, 0, 0, 0.25)',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
                 borderRadius: '8px',
                 padding: '12px 14px',
               }}>
@@ -364,7 +366,8 @@ export const AuthModal: React.FC = () => {
               display: 'flex',
               alignItems: 'center',
               gap: '10px',
-              background: '#1a1a1a',
+              background: 'rgba(0, 0, 0, 0.25)',
+              border: '1px solid rgba(255, 255, 255, 0.08)',
               borderRadius: '8px',
               padding: '12px 14px',
             }}>
@@ -425,7 +428,7 @@ export const AuthModal: React.FC = () => {
         {/* Benefits Footer */}
         <div style={{
           padding: '16px 24px',
-          background: 'rgba(0,0,0,0.5)',
+          background: 'rgba(0, 0, 0, 0.25)',
           borderTop: '1px solid rgba(255,255,255,0.06)',
           fontSize: '11.5px',
           display: 'flex',
