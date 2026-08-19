@@ -442,8 +442,23 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           systemSwitchCount: resolvedSwitchCount,
         };
 
-        // Luôn đồng bộ Profile hoàn chỉnh lên Supabase DB để các thiết bị khác có dữ liệu mới nhất
-        updateUserProfileInDb(user.id, profile).catch(() => {});
+        // Chỉ ghi lên DB những fields mà local có giá trị tốt hơn DB
+        // KHÔNG ghi selectedSystemId nếu DB đã có giá trị hợp lệ (tránh overwrite từ thiết bị khác)
+        const dbUpdates: Partial<UserProfile> = {};
+        if (resolvedUsername && resolvedUsername !== (dbProfile?.username || '')) dbUpdates.username = resolvedUsername;
+        if (resolvedNickname && resolvedNickname !== (dbProfile?.nickname || '')) dbUpdates.nickname = resolvedNickname;
+        if (resolvedAvatar && resolvedAvatar !== (dbProfile?.avatar || '')) dbUpdates.avatar = resolvedAvatar;
+        if (resolvedFrameId !== 'none' && resolvedFrameId !== (dbProfile?.avatarFrameId || 'none')) dbUpdates.avatarFrameId = resolvedFrameId;
+        if (mergedExp > (dbProfile?.cultivationExp || 0)) dbUpdates.cultivationExp = mergedExp;
+        // Chỉ ghi selectedSystemId nếu DB chưa có hoặc rỗng (tức là lần đầu login)
+        if (!dbProfile?.selectedSystemId || dbProfile.selectedSystemId === '') dbUpdates.selectedSystemId = resolvedSystemId;
+        if (mergedCheckinDate && mergedCheckinDate !== (dbProfile?.dailyCheckinDate || '')) dbUpdates.dailyCheckinDate = mergedCheckinDate;
+        if (mergedConsecutive > (dbProfile?.consecutiveCheckinDays || 0)) dbUpdates.consecutiveCheckinDays = mergedConsecutive;
+        if (resolvedSwitchCount > (dbProfile?.systemSwitchCount || 0)) dbUpdates.systemSwitchCount = resolvedSwitchCount;
+
+        if (Object.keys(dbUpdates).length > 0) {
+          updateUserProfileInDb(user.id, dbUpdates).catch(() => {});
+        }
 
         setUserProfile(profile);
         localStorage.setItem('filmove_user_profile', JSON.stringify(profile));
