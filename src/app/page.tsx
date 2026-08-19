@@ -77,17 +77,17 @@ export default function HomePage() {
     };
   }, [activeCategory]);
 
-  // 3. Fetch danh sách Phim Phổ Biến (30 phim / trang)
+  // 3. Fetch danh sách Phim Phổ Biến (18 phim / trang - 3 hàng đầy với 6 cột)
   useEffect(() => {
     let isSubscribed = true;
     setIsLoading(true);
 
-    fetch(`/api/movies?category=${activeCategory}&page=${currentPage}&limit=30`)
+    fetch(`/api/movies?category=${activeCategory}&page=${currentPage}&limit=18`)
       .then((res) => res.json())
       .then((json) => {
         if (isSubscribed && json.success && Array.isArray(json.movies)) {
           setPopularMovies(json.movies);
-          setRenderedCount(10); // Khởi đầu 10 phim cho 60fps mượt mà
+          setRenderedCount(12); // Khởi đầu 12 phim = 2 hàng đầy (6 cột)
           if (json.totalPages) setTotalPages(Math.min(20, json.totalPages));
           if (json.totalItems) setTotalItems(json.totalItems);
         }
@@ -112,7 +112,7 @@ export default function HomePage() {
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting) {
-          setRenderedCount((prev) => Math.min(prev + 10, popularMovies.length));
+          setRenderedCount((prev) => Math.min(prev + 6, popularMovies.length));
         }
       },
       { rootMargin: '350px' }
@@ -164,7 +164,7 @@ export default function HomePage() {
           {/* Movie Grid: Render theo từng đợt lũy tiến (Progressive Ingestion) */}
           <div className="movie-grid-auto" style={{ display: 'grid' }}>
             {isLoading ? (
-              Array.from({ length: 10 }).map((_, idx) => (
+              Array.from({ length: 12 }).map((_, idx) => (
                 <SkeletonMovieCard key={`skeleton-load-${idx}`} />
               ))
             ) : popularMovies.length > 0 ? (

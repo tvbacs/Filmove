@@ -68,6 +68,10 @@ export const EditorialHeroSection: React.FC<EditorialHeroSectionProps> = ({
     };
   }, []);
 
+  // Lấy danh sách Top 10 phim thịnh hành
+  const showcaseMovies = movies && movies.length > 0 ? movies.slice(0, 10) : [];
+  const scheduledMovies = weekSchedule[selectedDay] || [];
+
   // Tự động cuộn 10 card thịnh hành mượt mà (dừng khi hover hoặc tương tác)
   useEffect(() => {
     if (isLoading || showcaseMovies.length === 0 || isAutoScrollPaused || isDragging) return;
@@ -93,19 +97,6 @@ export const EditorialHeroSection: React.FC<EditorialHeroSectionProps> = ({
 
     return () => clearInterval(interval);
   }, [isLoading, showcaseMovies.length, isAutoScrollPaused, isDragging]);
-
-  const scheduledMovies = weekSchedule[selectedDay] || [];
-
-  // Lấy danh sách Top 10 phim thịnh hành
-  const showcaseMovies = movies && movies.length > 0 ? movies.slice(0, 10) : [];
-
-  const handleScrollToPopular = (e: React.MouseEvent) => {
-    e.preventDefault();
-    const target = document.getElementById('popular-movies-section');
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
 
   // Cuộn thanh Top 10 sang trái / phải theo độ rộng khung nhìn (5 card/lần)
   const scrollTrack = (direction: 'left' | 'right') => {
@@ -199,244 +190,135 @@ export const EditorialHeroSection: React.FC<EditorialHeroSectionProps> = ({
         zIndex: 1,
       }} />
 
-      <div className="container" style={{ position: 'relative', zIndex: 2 }}>
+      <div className="container" style={{ position: 'relative', zIndex: 2, paddingTop: '4px' }}>
         
-        {/* ================= 1. HERO HEADER: ASYMMETRICAL EDITORIAL COMPOSITION ================= */}
-        <div className="editorial-hero-header" style={{
-          display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1.35fr) minmax(0, 1fr)',
-          gap: '32px',
-          alignItems: 'flex-end',
-          marginBottom: '28px',
-          paddingTop: '12px',
-        }}>
-          
-          {/* Left Column: Bold Editorial Headline (Ẩn trên mobile để tối giản) */}
-          <div className="editorial-hero-headline-col">
-            <div style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              padding: '5px 14px',
-              borderRadius: '9999px',
-              background: 'rgba(255, 255, 255, 0.06)',
-              color: '#cbd5e1',
-              fontSize: '11px',
-              fontWeight: 700,
-              textTransform: 'uppercase',
-              letterSpacing: '0.8px',
-              marginBottom: '14px',
-            }}>
-              <span>Nền Tảng Xem Hoạt Hình 3D & Anime</span>
-            </div>
-
-            <h1 style={{
-              fontSize: 'clamp(28px, 4.2vw, 52px)',
-              fontWeight: 900,
-              color: '#ffffff',
-              lineHeight: 1.12,
-              letterSpacing: '-0.8px',
-              margin: 0,
-              fontFamily: 'var(--font-display)',
-              textTransform: 'uppercase',
-            }}>
-              Thế Giới HH3D <br />
-              <span style={{
-                background: 'linear-gradient(135deg, #ffffff 30%, #f59e0b 100%)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-              }}>
-                & Anime Bất Tận
-              </span>
-            </h1>
-          </div>
-
-          {/* Right Column: Micro-copy & Dual CTA Buttons */}
-          <div style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '18px',
-            paddingBottom: '6px',
-          }}>
-            {/* Khối Chào Mừng Cá Nhân Hóa (Giữ lại trên mobile) */}
-            <div className="editorial-hero-welcome-box">
-              {isLoggedIn ? (
-                <>
-                  <p style={{
-                    fontSize: 'clamp(14px, 1.4vw, 16px)',
-                    fontWeight: 800,
-                    color: '#ffffff',
-                    marginBottom: '4px',
-                    fontFamily: 'var(--font-display)',
-                    letterSpacing: '0.2px',
-                  }}>
-                    Chào <span style={{ color: '#f59e0b', fontWeight: 900 }}>
-                      {(userProfile.username || userProfile.nickname || '')
-                        .replace(/^Đạo Hữu\s*/i, '')
-                        .replace(/^Tân_Đạo_Hữu$/i, '')
-                        .replace(/^Tân Tiến Đạo Hữu$/i, '')
-                        .replace(/^Vô Danh$/i, '')
-                        .replace(/^Đạo Hữu Vô Danh$/i, '')
-                        .trim() || userProfile.username || 'Bạn'}
-                    </span>!
-                  </p>
-                  <p style={{
-                    fontSize: 'clamp(12px, 1.2vw, 13.5px)',
-                    color: '#94a3b8',
-                    lineHeight: 1.55,
-                    margin: 0,
-                  }}>
-                    Chúc bạn có những giây phút xem phim thư giãn và vui vẻ! Đừng quên điểm danh nhận Tu Vi EXP mỗi ngày nhé.
-                  </p>
-                </>
-              ) : (
-                <>
-                  <p style={{
-                    fontSize: 'clamp(14px, 1.4vw, 16px)',
-                    fontWeight: 800,
-                    color: '#ffffff',
-                    marginBottom: '4px',
-                    fontFamily: 'var(--font-display)',
-                    letterSpacing: '0.2px',
-                  }}>
-                    Chào Mừng Bạn Đến Với <span style={{ color: '#f59e0b', fontWeight: 900 }}>Filmove</span>!
-                  </p>
-                  <p style={{
-                    fontSize: 'clamp(12px, 1.2vw, 13.5px)',
-                    color: '#94a3b8',
-                    lineHeight: 1.55,
-                    margin: 0,
-                  }}>
-                    <button
-                      type="button"
-                      onClick={() => setIsAuthModalOpen(true)}
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        padding: 0,
-                        color: '#f59e0b',
-                        fontWeight: 800,
-                        textDecoration: 'underline',
-                        cursor: 'pointer',
-                        fontSize: 'inherit',
-                      }}
-                    >
-                      Đăng Nhập
-                    </button>
-                    {' '}để lưu phim yêu thích, theo dõi lịch sử xem và trải nghiệm đầy đủ tính năng. Chưa có tài khoản?{' '}
-                    <button
-                      type="button"
-                      onClick={() => setIsAuthModalOpen(true)}
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        padding: 0,
-                        color: '#f59e0b',
-                        fontWeight: 800,
-                        textDecoration: 'underline',
-                        cursor: 'pointer',
-                        fontSize: 'inherit',
-                      }}
-                    >
-                      Đăng Ký Miễn Phí
-                    </button>
-                  </p>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* ================= 2. SHOWCASE: TOP 10 PHIM THỊNH HÀNH (SCROLL + GIANT RANK NUMBER) ================= */}
+        {/* ================= 1. SHOWCASE: TOP PHIM NỔI BẬT (SCROLL + GIANT RANK NUMBER) ================= */}
         <div className="editorial-showcase-container" style={{
           position: 'relative',
           width: '100%',
           marginBottom: '16px',
         }}>
-          {/* Header Title for Top 10 */}
+          {/* Header Title for Top Phim Nổi Bật */}
           <div style={{
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             marginBottom: '12px',
           }}>
-            <span style={{
-              fontSize: '13px',
-              fontWeight: 800,
-              color: '#94a3b8',
-              textTransform: 'uppercase',
-              letterSpacing: '0.6px',
-            }}>
-              Top 10 Phim Thịnh Hành
-            </span>
-
-            {/* Nút điều hướng Cuộn Trái / Phải */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsAutoScrollPaused(true);
-                  scrollTrack('left');
-                  setTimeout(() => setIsAutoScrollPaused(false), 4000);
-                }}
-                aria-label="Cuộn sang trái"
-                style={{
-                  width: '28px',
-                  height: '28px',
-                  borderRadius: '50%',
-                  backgroundColor: 'rgba(255, 255, 255, 0.08)',
-                  border: 'none',
-                  color: '#ffffff',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                  transition: 'background 0.2s, color 0.2s',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = 'rgba(245, 158, 11, 0.25)';
-                  e.currentTarget.style.color = '#f59e0b';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.08)';
-                  e.currentTarget.style.color = '#ffffff';
-                }}
-              >
-                <ChevronLeft size={16} />
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsAutoScrollPaused(true);
-                  scrollTrack('right');
-                  setTimeout(() => setIsAutoScrollPaused(false), 4000);
-                }}
-                aria-label="Cuộn sang phải"
-                style={{
-                  width: '28px',
-                  height: '28px',
-                  borderRadius: '50%',
-                  backgroundColor: 'rgba(255, 255, 255, 0.08)',
-                  border: 'none',
-                  color: '#ffffff',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                  transition: 'background 0.2s, color 0.2s',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = 'rgba(245, 158, 11, 0.25)';
-                  e.currentTarget.style.color = '#f59e0b';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.08)';
-                  e.currentTarget.style.color = '#ffffff';
-                }}
-              >
-                <ChevronRight size={16} />
-              </button>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <span style={{
+                fontSize: '14px',
+                fontWeight: 900,
+                background: 'linear-gradient(90deg, #f97316 0%, #facc15 50%, #fb923c 100%)',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                backgroundClip: 'text',
+                textTransform: 'uppercase',
+                letterSpacing: '1.2px',
+                textShadow: 'none',
+                filter: 'drop-shadow(0 0 8px rgba(251, 146, 60, 0.4))',
+              }}>
+                Top Phim Nổi Bật
+              </span>
+              {/* Badge HOT */}
+              <span style={{
+                fontSize: '9px',
+                fontWeight: 800,
+                background: 'linear-gradient(135deg, #ef4444, #f97316)',
+                color: '#fff',
+                padding: '2px 6px',
+                borderRadius: '4px',
+                letterSpacing: '0.8px',
+                boxShadow: '0 2px 8px rgba(239, 68, 68, 0.5)',
+              }}>HOT</span>
             </div>
           </div>
+
+          {/* Nút Cuộn Bên Trái (Floating Left End) */}
+          <button
+            type="button"
+            onClick={() => {
+              setIsAutoScrollPaused(true);
+              scrollTrack('left');
+              setTimeout(() => setIsAutoScrollPaused(false), 4000);
+            }}
+            aria-label="Cuộn sang trái"
+            style={{
+              position: 'absolute',
+              left: '-6px',
+              top: '40%',
+              transform: 'translateY(-50%)',
+              zIndex: 10,
+              width: '36px',
+              height: '36px',
+              borderRadius: '50%',
+              backgroundColor: 'rgba(15, 17, 24, 0.9)',
+              backdropFilter: 'blur(12px)',
+              border: '1px solid rgba(255, 255, 255, 0.15)',
+              color: '#ffffff',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              boxShadow: '0 4px 16px rgba(0, 0, 0, 0.7)',
+              transition: 'all 0.2s',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = 'rgba(245, 158, 11, 0.95)';
+              e.currentTarget.style.color = '#000000';
+              e.currentTarget.style.transform = 'translateY(-50%) scale(1.1)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = 'rgba(15, 17, 24, 0.9)';
+              e.currentTarget.style.color = '#ffffff';
+              e.currentTarget.style.transform = 'translateY(-50%) scale(1)';
+            }}
+          >
+            <ChevronLeft size={20} />
+          </button>
+
+          {/* Nút Cuộn Bên Phải (Floating Right End) */}
+          <button
+            type="button"
+            onClick={() => {
+              setIsAutoScrollPaused(true);
+              scrollTrack('right');
+              setTimeout(() => setIsAutoScrollPaused(false), 4000);
+            }}
+            aria-label="Cuộn sang phải"
+            style={{
+              position: 'absolute',
+              right: '-6px',
+              top: '40%',
+              transform: 'translateY(-50%)',
+              zIndex: 10,
+              width: '36px',
+              height: '36px',
+              borderRadius: '50%',
+              backgroundColor: 'rgba(15, 17, 24, 0.9)',
+              backdropFilter: 'blur(12px)',
+              border: '1px solid rgba(255, 255, 255, 0.15)',
+              color: '#ffffff',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              boxShadow: '0 4px 16px rgba(0, 0, 0, 0.7)',
+              transition: 'all 0.2s',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = 'rgba(245, 158, 11, 0.95)';
+              e.currentTarget.style.color = '#000000';
+              e.currentTarget.style.transform = 'translateY(-50%) scale(1.1)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = 'rgba(15, 17, 24, 0.9)';
+              e.currentTarget.style.color = '#ffffff';
+              e.currentTarget.style.transform = 'translateY(-50%) scale(1)';
+            }}
+          >
+            <ChevronRight size={20} />
+          </button>
 
           {/* Cards Scroll Track (Tự động cuộn + Hỗ trợ vuốt/kéo mượt mà) */}
           <div
@@ -534,8 +416,6 @@ export const EditorialHeroSection: React.FC<EditorialHeroSectionProps> = ({
                       boxSizing: 'border-box',
                       cursor: 'pointer',
                       transform: isHovered ? 'translateY(-4px)' : 'translateY(0)',
-                      transition: 'transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1)',
-                    }}
                       transition: 'transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1)',
                     }}
                   >
@@ -712,15 +592,113 @@ export const EditorialHeroSection: React.FC<EditorialHeroSectionProps> = ({
           </div>
         </div>
 
+        {/* ================= 2. KHỐI CHÀO MỪNG CÁ NHÂN HÓA (ĐẶT DƯỚI THANH CUỘN TOP 10) ================= */}
+        <div className="editorial-hero-welcome-box" style={{
+          marginBottom: '20px',
+          padding: '4px 0',
+          background: 'transparent',
+          border: 'none',
+          boxShadow: 'none',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: '12px',
+        }}>
+          {isLoggedIn ? (
+            <div style={{ flex: 1, minWidth: '240px' }}>
+              <p style={{
+                fontSize: '15px',
+                fontWeight: 800,
+                color: '#ffffff',
+                marginBottom: '4px',
+                fontFamily: 'var(--font-display)',
+                letterSpacing: '0.2px',
+              }}>
+                Chào <span style={{ color: '#f59e0b', fontWeight: 900 }}>
+                  {(userProfile.username || userProfile.nickname || '')
+                    .replace(/^Đạo Hữu\s*/i, '')
+                    .replace(/^Tân_Đạo_Hữu$/i, '')
+                    .replace(/^Tân Tiến Đạo Hữu$/i, '')
+                    .replace(/^Vô Danh$/i, '')
+                    .replace(/^Đạo Hữu Vô Danh$/i, '')
+                    .trim() || userProfile.username || 'Bạn'}
+                </span>!
+              </p>
+              <p style={{
+                fontSize: '13px',
+                color: '#94a3b8',
+                lineHeight: 1.5,
+                margin: 0,
+              }}>
+                Chúc bạn có những giây phút xem phim thư giãn và vui vẻ! Đừng quên điểm danh nhận Tu Vi EXP mỗi ngày nhé.
+              </p>
+            </div>
+          ) : (
+            <div style={{ flex: 1, minWidth: '240px' }}>
+              <p style={{
+                fontSize: '15px',
+                fontWeight: 800,
+                color: '#ffffff',
+                marginBottom: '4px',
+                fontFamily: 'var(--font-display)',
+                letterSpacing: '0.2px',
+              }}>
+                Chào Mừng Bạn Đến Với <span style={{ color: '#f59e0b', fontWeight: 900 }}>Filmove</span>!
+              </p>
+              <p style={{
+                fontSize: '13px',
+                color: '#94a3b8',
+                lineHeight: 1.5,
+                margin: 0,
+              }}>
+                <button
+                  type="button"
+                  onClick={() => setIsAuthModalOpen(true)}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    padding: 0,
+                    color: '#ffffff',
+                    fontWeight: 800,
+                    textDecoration: 'underline',
+                    cursor: 'pointer',
+                    fontSize: 'inherit',
+                  }}
+                >
+                  Đăng Nhập
+                </button>
+                {' '}để lưu phim yêu thích, theo dõi lịch sử xem và trải nghiệm đầy đủ tính năng. Chưa có tài khoản?{' '}
+                <button
+                  type="button"
+                  onClick={() => setIsAuthModalOpen(true)}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    padding: 0,
+                    color: '#ffffff',
+                    fontWeight: 800,
+                    textDecoration: 'underline',
+                    cursor: 'pointer',
+                    fontSize: 'inherit',
+                  }}
+                >
+                  Đăng Ký Miễn Phí
+                </button>
+              </p>
+            </div>
+          )}
+        </div>
+
         {/* ================= 3. BOTTOM: UNIFIED CONTAINER (TIẾP TỤC XEM & LỊCH CHIẾU PHIM) ================= */}
         <div className="editorial-unified-activity-card" style={{
           width: '100%',
           padding: '20px 24px',
           borderRadius: '16px',
-          background: 'rgba(12, 12, 12, 0.85)',
+          background: 'var(--bg-card, #141722)',
           backdropFilter: 'blur(16px)',
-          border: 'none',
-          boxShadow: '0 10px 30px rgba(0,0,0,0.6)',
+          border: '1px solid rgba(255, 255, 255, 0.07)',
+          boxShadow: '0 10px 30px rgba(0,0,0,0.5)',
           display: 'flex',
           flexDirection: 'column',
           gap: '16px',

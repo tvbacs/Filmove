@@ -7,6 +7,12 @@ import { getOptimizedImageUrl } from '@/lib/imageProxy';
 const API_BASE_URL = 'https://phimapi.com';
 const IMAGE_CDN_URL = 'https://phimimg.com';
 
+// Override tên phim khi API trả về tên dịch sai
+const TITLE_OVERRIDES: Record<string, string> = {
+  'chon-ngay-phi-thang': 'Trạch Nhật Phi Thăng',
+  'trach-nhat-phi-thang': 'Trạch Nhật Phi Thăng',
+};
+
 export interface ApiMovieItem {
   _id: string;
   name: string;
@@ -259,7 +265,7 @@ export async function fetchRealMoviesList(
 
         return {
           id: item._id || `api-${item.slug}`,
-          title: item.name,
+          title: TITLE_OVERRIDES[item.slug] || item.name,
           originalTitle: item.origin_name || item.name,
           slug: item.slug,
           category: detectedCat,

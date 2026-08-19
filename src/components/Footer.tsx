@@ -1,113 +1,30 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
-import { Flame, Zap, Heart } from 'lucide-react';
+import React from 'react';
+import { Heart } from 'lucide-react';
 
 export const Footer: React.FC = () => {
   return (
     <footer style={{
       backgroundColor: '#050505',
       borderTop: '1px solid var(--border-subtle)',
-      paddingTop: '50px',
-      paddingBottom: '30px',
-      marginTop: '80px',
+      paddingTop: '28px',
+      paddingBottom: '28px',
+      marginTop: '50px',
       color: 'var(--text-secondary)',
     }}>
       <div className="container">
+        {/* Tuyên bố miễn trừ trách nhiệm */}
         <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-          gap: '36px',
-          marginBottom: '40px',
-        }}>
-          {/* Col 1: About */}
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '9px', marginBottom: '14px' }}>
-              <Link href="/" style={{ display: 'inline-flex', alignItems: 'center' }}>
-                <img
-                  src="/logof.png"
-                  alt="FILMOVE"
-                  style={{
-                    height: '36px',
-                    width: 'auto',
-                    maxHeight: '36px',
-                    objectFit: 'contain',
-                    display: 'block',
-                  }}
-                />
-              </Link>
-            </div>
-            <p style={{ fontSize: '13px', lineHeight: 1.6, color: 'var(--text-muted)', marginBottom: '14px' }}>
-              Nền tảng xem Anime Nhật Bản và Hoạt hình 3D Trung Quốc (Donghua)
-            </p>
-            <div style={{ display: 'flex', gap: '10px' }}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11px', color: '#f59e0b', fontWeight: 700 }}>
-                <Flame size={13} /> HH3D Tu Tiên
-              </span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11px', color: '#818cf8', fontWeight: 700 }}>
-                <Zap size={13} /> Anime Shounen
-              </span>
-            </div>
-          </div>
-
-          {/* Col 2: Navigation */}
-          <div>
-            <h4 style={{ fontSize: '14px', fontWeight: 700, color: '#fff', marginBottom: '16px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-              Khám Phá
-            </h4>
-            <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
-              <li><Link href="/" style={{ transition: 'color 0.2s' }}>Trang Chủ</Link></li>
-              <li><Link href="/schedule" style={{ transition: 'color 0.2s' }}>Lịch Chiếu Tuần</Link></li>
-              <li><Link href="/ranking" style={{ transition: 'color 0.2s' }}>Bảng Phong Thần</Link></li>
-              <li><Link href="/filter" style={{ transition: 'color 0.2s' }}>Bộ Lọc Phim</Link></li>
-              <li><Link href="/watchlist" style={{ transition: 'color 0.2s' }}>Thư Viện Đánh Dấu</Link></li>
-            </ul>
-          </div>
-
-          {/* Col 3: HH3D Top */}
-          <div>
-            <h4 style={{ fontSize: '14px', fontWeight: 700, color: '#f59e0b', marginBottom: '16px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-              Hoạt Hình 3D Hot
-            </h4>
-            <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
-              <li><Link href="/movie/dau-pha-thuong-khung-phan-5">Đấu Phá Thương Khung</Link></li>
-              <li><Link href="/movie/tien-nghich">Tiên Nghịch (Vương Lâm)</Link></li>
-              <li><Link href="/movie/pham-nhan-tu-tien">Phàm Nhân Tu Tiên</Link></li>
-              <li><Link href="/movie/the-gioi-hoan-my">Thế Giới Hoàn Mỹ</Link></li>
-              <li><Link href="/movie/thon-phe-tinh-khong">Thôn Phệ Tinh Không</Link></li>
-            </ul>
-          </div>
-
-          {/* Col 4: Anime Top */}
-          <div>
-            <h4 style={{ fontSize: '14px', fontWeight: 700, color: '#818cf8', marginBottom: '16px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-              Anime Đình Đám
-            </h4>
-            <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
-              <li><Link href="/movie/solo-leveling">Solo Leveling</Link></li>
-              <li><Link href="/movie/jujutsu-kaisen-season-2">Jujutsu Kaisen Mùa 2</Link></li>
-              <li><Link href="/movie/sousou-no-frieren">Sousou no Frieren</Link></li>
-              <li><Link href="/movie/kimetsu-no-yaiba-hashira-training">Kimetsu no Yaiba</Link></li>
-              <li><Link href="/movie/one-piece-egghead">One Piece (Egghead)</Link></li>
-            </ul>
-          </div>
-        </div>
-
-        {/* Nguồn dữ liệu & Tuyên bố miễn trừ trách nhiệm */}
-        <div style={{
-          padding: '16px 20px',
-          background: 'rgba(255, 255, 255, 0.025)',
+          padding: '14px 18px',
+          background: 'rgba(255, 255, 255, 0.02)',
           borderRadius: '10px',
-          border: '1px solid rgba(255, 255, 255, 0.06)',
-          marginBottom: '28px',
+          border: '1px solid rgba(255, 255, 255, 0.05)',
+          marginBottom: '18px',
           fontSize: '12px',
           lineHeight: '1.65',
           color: '#848492',
         }}>
-          <div style={{ marginBottom: '6px', color: '#f59e0b', fontWeight: 800, fontSize: '12.5px' }}>
-            Nguồn Dữ Liệu Video & Tuyên Bố Bản Quyền
-          </div>
           <p style={{ margin: 0 }}>
             Tất cả nội dung video, hình ảnh và lịch phát sóng trên <strong>Filmove</strong> được tổng hợp tự động từ các dịch vụ phát trực tuyến công cộng trên Internet (PhimAPI, Ophim, TMDB...). Filmove hoàn toàn không sở hữu hay trực tiếp lưu trữ bất kỳ tệp video nào trên máy chủ. Mọi bản quyền và quyền sở hữu trí tuệ thuộc về các nhà sản xuất và đơn vị phát hành gốc.
           </p>
@@ -115,7 +32,7 @@ export const Footer: React.FC = () => {
 
         {/* Disclaimer & Copyright */}
         <div style={{
-          paddingTop: '20px',
+          paddingTop: '16px',
           borderTop: '1px solid rgba(255, 255, 255, 0.06)',
           display: 'flex',
           justifyContent: 'space-between',
@@ -126,10 +43,10 @@ export const Footer: React.FC = () => {
           color: 'var(--text-muted)',
         }}>
           <div>
-            © 2026 <strong>FILMOVE</strong> . All rights reserved.
+            © 2026 <strong>FILMOVE</strong>. All rights reserved.
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span>Làm bởi</span> <Heart size={13} color="#ef4444" fill="#ef4444" /> <strong style={{ color: '#ffffff' }}>bac</strong>
+            <span>Made with</span> <Heart size={13} color="#ef4444" fill="#ef4444" /> <span>by</span> <strong style={{ color: '#ffffff' }}>Bac</strong>
           </div>
         </div>
       </div>
