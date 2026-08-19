@@ -57,39 +57,104 @@ export async function fetchUserProfileFromDb(userId: string): Promise<UserProfil
 }
 
 /**
- * Cập nhật Profile / Tu vi EXP lên Supabase
+ * Cập nhật Profile / Tu Vi EXP lên Supabase.
+ *
+ * Không dùng upsert cho update thông thường vì upsert một payload một phần
+ * có thể vô tình ghi đè các cột khác của profile.
  */
-export async function updateUserProfileInDb(userId: string, updates: Partial<UserProfile>): Promise<boolean> {
-  if (!supabase) return false;
+export async function updateUserProfileInDb(
+  userId: string,
+  updates: Partial<UserProfile>
+): Promise<boolean> {
+  if (!supabase || !userId) return false;
+
+  const payload: Record<string, any> = {
+    updated_at: new Date().toISOString(),
+  };
+
+  if (updates.username !== undefined) payload.username = updates.username;
+  if (updates.nickname !== undefined) payload.nickname = updates.nickname;
+  if (updates.avatar !== undefined) payload.avatar = updates.avatar;
+  if (updates.avatarFrameId !== undefined) {
+    payload.avatar_frame_id = updates.avatarFrameId;
+  }
+  if (updates.cultivationExp !== undefined) {
+    payload.cultivation_exp = updates.cultivationExp;
+  }
+  if (updates.selectedSystemId !== undefined) {
+    payload.selected_system_id = updates.selectedSystemId;
+  }
+  if (updates.dailyCheckinDate !== undefined) {
+    payload.daily_checkin_date = updates.dailyCheckinDate;
+  }
+  if (updates.consecutiveCheckinDays !== undefined) {
+    payload.consecutive_checkin_days = updates.consecutiveCheckinDays;
+  }
+  if (updates.systemSwitchCount !== undefined) {
+    payload.system_switch_count = updates.systemSwitchCount;
+  }
+
   try {
-    const payload: Record<string, any> = {
-      id: userId,
-      updated_at: new Date().toISOString(),
-    };
-    if (updates.username !== undefined) payload.username = updates.username;
-    if (updates.nickname !== undefined) payload.nickname = updates.nickname;
-    if (updates.avatar !== undefined) payload.avatar = updates.avatar;
-    if (updates.avatarFrameId !== undefined) payload.avatar_frame_id = updates.avatarFrameId;
-    if (updates.cultivationExp !== undefined) payload.cultivation_exp = updates.cultivationExp;
-    if (updates.selectedSystemId !== undefined) payload.selected_system_id = updates.selectedSystemId;
-    if (updates.dailyCheckinDate !== undefined) payload.daily_checkin_date = updates.dailyCheckinDate;
-    if (updates.consecutiveCheckinDays !== undefined) payload.consecutive_checkin_days = updates.consecutiveCheckinDays;
-    if (updates.systemSwitchCount !== undefined) payload.system_switch_count = updates.systemSwitchCount;
-
-    const { error } = await supabase
+    // Kiểm tra profile có tồn tại không.
+    const { data: existing, error: selectError } = await supabase
       .from('profiles')
-      .upsert(payload, { onConflict: 'id' });
+      .select('id')
+      .eq('id', userId)
+      .maybeSingle();
 
-    if (error) {
-      if ((error as any).code === 'PGRST303' || (error as any).message?.includes('JWT expired')) {
-        supabase.auth.refreshSession().catch(() => {});
-      } else {
-        console.warn('Lỗi upsert profile Supabase:', error.message || error);
-      }
+    if (selectError) {
+      console.warn('Lỗi kiểm tra profile Supabase:', selectError.message);
       return false;
     }
+
+    let error: any = null;
+
+    if (existing) {
+      const result = await supabase
+        .from('profiles')
+        .update(payload)
+        .eq('id', userId);
+
+      error = result.error;
+    } else {
+      const insertPayload = {
+        id: userId,
+        username: updates.username || '',
+        nickname: updates.nickname || updates.username || '',
+        avatar: updates.avatar || '',
+        avatar_frame_id: updates.avatarFrameId || 'none',
+        cultivation_exp: updates.cultivationExp ?? 100,
+        selected_system_id: updates.selectedSystemId || 'dau-pha',
+        daily_checkin_date: updates.dailyCheckinDate ?? null,
+        consecutive_checkin_days: updates.consecutiveCheckinDays ?? 0,
+        system_switch_count: updates.systemSwitchCount ?? 0,
+        updated_at: new Date().toISOString(),
+      };
+
+      const result = await supabase
+        .from('profiles')
+        .insert(insertPayload);
+
+      error = result.error;
+    }
+
+    if (error) {
+      const message = String(error.message || error);
+
+      if (
+        (error as any).code === 'PGRST303' ||
+        message.toLowerCase().includes('jwt expired')
+      ) {
+        await supabase.auth.refreshSession();
+      }
+
+      console.warn('Lỗi lưu profile Supabase:', message);
+      return false;
+    }
+
     return true;
-  } catch (err) {
+  } catch (error: any) {
+    console.warn('Lỗi lưu profile Supabase:', error?.message || error);
     return false;
   }
 }
@@ -368,4 +433,3 @@ export async function fetchLeaderboardFromDb(limit: number = 30): Promise<Array<
     return [];
   }
 }
-

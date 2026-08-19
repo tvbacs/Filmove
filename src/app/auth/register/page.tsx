@@ -90,6 +90,12 @@ export default function RegisterPage() {
         setErrorMsg(res.error || 'Không thể tạo tài khoản');
         return;
       }
+
+      if (res.requiresConfirmation) {
+        setErrorMsg('Đăng ký thành công! Vui lòng kiểm tra Gmail để xác nhận tài khoản trước khi đăng nhập.');
+        return;
+      }
+
       router.replace('/');
     } catch {
       setErrorMsg('Không thể tạo tài khoản. Vui lòng thử lại sau.');
