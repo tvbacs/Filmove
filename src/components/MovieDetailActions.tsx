@@ -11,8 +11,7 @@ interface MovieDetailActionsProps {
 }
 
 export const MovieDetailActions: React.FC<MovieDetailActionsProps> = ({ movie }) => {
-  const { watchlist, toggleWatchlist } = useUser();
-  const isBookmarked = watchlist.includes(movie.id);
+  const { showToast } = useUser();
 
   // Tìm danh sách tập có Thuyết Minh / Lồng Tiếng
   const tmEpisodes = (movie.episodes || []).filter((ep) =>
@@ -24,131 +23,118 @@ export const MovieDetailActions: React.FC<MovieDetailActionsProps> = ({ movie })
   const hasTM = Boolean(movie.hasThuyetMinh || movie.hasLongTieng || tmEpisodes.length > 0);
   const latestTMEpNumber = tmEpisodes.length > 0 
     ? tmEpisodes[tmEpisodes.length - 1].episodeNumber 
-    : movie.currentEpisode;
+    : (movie.currentEpisode || 1);
 
-  const latestVSEpNumber = movie.currentEpisode;
+  const latestVSEpNumber = movie.currentEpisode || 1;
 
   return (
     <div className="movie-detail-actions-container">
-      {hasTM ? (
-        <>
-          {/* Nút 1: Xem Vietsub tập mới nhất */}
-          <Link
-            href={`/watch/${movie.slug}/tap-${latestVSEpNumber}`}
-            onClick={() => {
-              try { localStorage.setItem('filmove_audio_mode', 'vietsub'); } catch (e) {}
-            }}
-            className="movie-action-play-btn"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '6px',
-              padding: '11px 16px',
-              borderRadius: '8px',
-              fontSize: '13.5px',
-              fontWeight: 800,
-              color: '#000000',
-              background: 'linear-gradient(135deg, #f59e0b, #d97706)',
-              boxShadow: '0 0 20px rgba(245, 158, 11, 0.4)',
-              cursor: 'pointer',
-              whiteSpace: 'nowrap',
-              textDecoration: 'none',
-              transition: 'transform 0.15s, box-shadow 0.15s',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.transform = 'translateY(-1px)';
-              e.currentTarget.style.boxShadow = '0 0 26px rgba(245, 158, 11, 0.65)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.transform = 'translateY(0)';
-              e.currentTarget.style.boxShadow = '0 0 20px rgba(245, 158, 11, 0.4)';
-            }}
-          >
-            <Play size={15} fill="#000" style={{ flexShrink: 0 }} />
-            <span>Vietsub: Tập {latestVSEpNumber}</span>
-          </Link>
+      {/* Nút 1: Xem Vietsub tập mới nhất */}
+      <Link
+        href={`/watch/${movie.slug}/tap-${latestVSEpNumber}`}
+        onClick={() => {
+          try { localStorage.setItem('filmove_audio_mode', 'vietsub'); } catch (e) {}
+        }}
+        className="movie-action-play-btn"
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: '6px',
+          padding: '11px 16px',
+          borderRadius: '8px',
+          fontSize: '13.5px',
+          fontWeight: 800,
+          color: '#000000',
+          background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+          boxShadow: '0 0 16px rgba(245, 158, 11, 0.4)',
+          cursor: 'pointer',
+          whiteSpace: 'nowrap',
+          textDecoration: 'none',
+          transition: 'transform 0.15s, box-shadow 0.15s',
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.transform = 'translateY(-1px)';
+          e.currentTarget.style.boxShadow = '0 0 24px rgba(245, 158, 11, 0.65)';
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.transform = 'translateY(0)';
+          e.currentTarget.style.boxShadow = '0 0 16px rgba(245, 158, 11, 0.4)';
+        }}
+      >
+        <Play size={14} fill="#000" style={{ flexShrink: 0 }} />
+        <span>Vietsub: Tập {latestVSEpNumber}</span>
+      </Link>
 
-          {/* Nút 2: Xem Thuyết Minh tập mới nhất */}
-          <Link
-            href={`/watch/${movie.slug}/tap-${latestTMEpNumber}`}
-            onClick={() => {
-              try { localStorage.setItem('filmove_audio_mode', 'thuyet-minh'); } catch (e) {}
-            }}
-            className="movie-action-play-btn"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '6px',
-              padding: '11px 16px',
-              borderRadius: '8px',
-              fontSize: '13.5px',
-              fontWeight: 800,
-              color: '#ffffff',
-              background: 'rgba(255, 255, 255, 0.12)',
-              border: 'none',
-              backdropFilter: 'blur(8px)',
-              boxShadow: '0 4px 16px rgba(0, 0, 0, 0.4)',
-              cursor: 'pointer',
-              whiteSpace: 'nowrap',
-              textDecoration: 'none',
-              transition: 'transform 0.15s, background 0.15s, color 0.15s',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.transform = 'translateY(-1px)';
-              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.22)';
-              e.currentTarget.style.color = '#f59e0b';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.transform = 'translateY(0)';
-              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.12)';
-              e.currentTarget.style.color = '#ffffff';
-            }}
-          >
-            <Play size={15} fill="#ffffff" style={{ flexShrink: 0 }} />
-            <span>Thuyết Minh: Tập {latestTMEpNumber}</span>
-          </Link>
-        </>
-      ) : (
-        /* Chỉ có bản Vietsub */
+      {/* Nút 2: Xem Thuyết Minh tập mới nhất HOẶC Trạng thái Chưa có TM */}
+      {hasTM ? (
         <Link
-          href={`/watch/${movie.slug}/tap-${movie.currentEpisode}`}
+          href={`/watch/${movie.slug}/tap-${latestTMEpNumber}`}
           onClick={() => {
-            try { localStorage.setItem('filmove_audio_mode', 'vietsub'); } catch (e) {}
+            try { localStorage.setItem('filmove_audio_mode', 'thuyet-minh'); } catch (e) {}
           }}
           className="movie-action-play-btn"
           style={{
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: '8px',
-            padding: '12px 20px',
+            gap: '6px',
+            padding: '11px 16px',
             borderRadius: '8px',
-            fontSize: '14px',
-            fontWeight: 900,
-            color: '#000',
-            background: 'linear-gradient(135deg, #f59e0b, #d97706)',
-            boxShadow: '0 0 22px rgba(245, 158, 11, 0.45)',
+            fontSize: '13.5px',
+            fontWeight: 800,
+            color: '#ffffff',
+            background: 'rgba(255, 255, 255, 0.1)',
+            border: '1px solid rgba(255, 255, 255, 0.08)',
+            boxShadow: '0 4px 14px rgba(0, 0, 0, 0.3)',
             cursor: 'pointer',
             whiteSpace: 'nowrap',
             textDecoration: 'none',
-            transition: 'transform 0.2s, box-shadow 0.2s',
+            transition: 'transform 0.15s, background 0.15s, color 0.15s',
           }}
           onMouseEnter={(e) => {
             e.currentTarget.style.transform = 'translateY(-1px)';
-            e.currentTarget.style.boxShadow = '0 0 28px rgba(245, 158, 11, 0.65)';
+            e.currentTarget.style.background = 'rgba(255, 255, 255, 0.18)';
+            e.currentTarget.style.color = '#f59e0b';
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.transform = 'translateY(0)';
-            e.currentTarget.style.boxShadow = '0 0 22px rgba(245, 158, 11, 0.45)';
+            e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)';
+            e.currentTarget.style.color = '#ffffff';
           }}
         >
-          <Play size={16} fill="#000" style={{ flexShrink: 0 }} />
-          <span>Xem Tập {movie.currentEpisode} Mới Nhất</span>
+          <Play size={14} fill="#ffffff" style={{ flexShrink: 0 }} />
+          <span>Thuyết Minh: Tập {latestTMEpNumber}</span>
         </Link>
+      ) : (
+        <button
+          type="button"
+          onClick={() => {
+            if (showToast) showToast(`Phim "${movie.title}" hiện chưa có bản Thuyết Minh`);
+          }}
+          className="movie-action-play-btn"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '6px',
+            padding: '11px 16px',
+            borderRadius: '8px',
+            fontSize: '13px',
+            fontWeight: 600,
+            color: '#64748b',
+            background: 'rgba(255, 255, 255, 0.04)',
+            border: '1px solid rgba(255, 255, 255, 0.06)',
+            cursor: 'not-allowed',
+            whiteSpace: 'nowrap',
+            userSelect: 'none',
+          }}
+          title="Phim hiện chưa có bản Thuyết Minh"
+        >
+          <Play size={13} color="#64748b" style={{ flexShrink: 0, opacity: 0.5 }} />
+          <span>Chưa có Thuyết Minh</span>
+        </button>
       )}
-
     </div>
   );
 };

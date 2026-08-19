@@ -20,37 +20,43 @@ export const SaveMoviePosterButton: React.FC<SaveMoviePosterButtonProps> = ({ mo
         bottom: 0,
         left: 0,
         width: '100%',
-        padding: '12px 0',
+        padding: '11px 0',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: '8px',
-        backgroundColor: isBookmarked ? 'rgba(245, 158, 11, 0.95)' : 'rgba(0, 0, 0, 0.8)',
-        backdropFilter: 'blur(8px)',
-        color: isBookmarked ? '#ffffff' : '#f59e0b',
+        gap: '7px',
+        backgroundColor: isBookmarked ? '#f59e0b' : '#14161c',
+        backgroundImage: isBookmarked ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'none',
+        color: isBookmarked ? '#000000' : '#e2e8f0',
         border: 'none',
-        borderTop: '1px solid rgba(255, 255, 255, 0.1)',
-        fontWeight: 800,
-        fontSize: '14px',
+        borderTop: isBookmarked ? 'none' : '1px solid rgba(255, 255, 255, 0.08)',
+        fontWeight: 700,
+        fontSize: '13.5px',
         cursor: 'pointer',
         zIndex: 10,
-        transition: 'all 0.2s',
+        transition: 'all 0.2s ease',
       }}
       onMouseEnter={(e) => {
         if (!isBookmarked) {
-          e.currentTarget.style.backgroundColor = 'rgba(245, 158, 11, 0.2)';
+          e.currentTarget.style.backgroundColor = '#222530';
+          e.currentTarget.style.color = '#ffffff';
+        } else {
+          e.currentTarget.style.backgroundImage = 'linear-gradient(135deg, #fbbf24, #f59e0b)';
         }
       }}
       onMouseLeave={(e) => {
         if (!isBookmarked) {
-          e.currentTarget.style.backgroundColor = 'rgba(0, 0, 0, 0.8)';
+          e.currentTarget.style.backgroundColor = '#14161c';
+          e.currentTarget.style.color = '#e2e8f0';
+        } else {
+          e.currentTarget.style.backgroundImage = 'linear-gradient(135deg, #f59e0b, #d97706)';
         }
       }}
     >
       {isBookmarked ? (
-        <BookmarkCheck size={16} color="#ffffff" />
+        <BookmarkCheck size={16} color="#000000" strokeWidth={2.5} />
       ) : (
-        <Bookmark size={16} color="#f59e0b" />
+        <Bookmark size={15} color="#f59e0b" />
       )}
       <span>{isBookmarked ? 'Đã Lưu Vào Thư Viện' : 'Lưu Vào Thư Viện'}</span>
     </button>

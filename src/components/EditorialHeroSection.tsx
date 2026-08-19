@@ -189,6 +189,18 @@ export const EditorialHeroSection: React.FC<EditorialHeroSectionProps> = ({
         zIndex: 0,
       }} />
 
+      {/* Background màu đen sâu cho khu vực từ Khung Chào Mừng trở lên đỉnh trang */}
+      <div style={{
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        height: '580px',
+        background: 'linear-gradient(180deg, #07080a 0%, #090a0d 80%, rgba(9, 10, 13, 0) 100%)',
+        zIndex: 0,
+        pointerEvents: 'none',
+      }} />
+
       {/* Top Hairline Separator */}
       <div style={{
         position: 'absolute',
@@ -198,7 +210,7 @@ export const EditorialHeroSection: React.FC<EditorialHeroSectionProps> = ({
         width: '100%',
         maxWidth: '1380px',
         height: '1px',
-        background: 'rgba(255, 255, 255, 0.08)',
+        background: 'rgba(255, 255, 255, 0.06)',
         zIndex: 1,
       }} />
 
