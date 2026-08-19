@@ -490,18 +490,92 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         localStorage.setItem('filmove_watch_history', JSON.stringify(sanitizedHistory));
       };
 
+      let profileChannel: any = null;
+
+      const handleUserSync = (user: any) => {
+        if (user) {
+          syncSessionUser(user);
+          // Lắng nghe Realtime nếu dữ liệu thay đổi từ thiết bị khác
+          if (!profileChannel && supabase) {
+            try {
+              profileChannel = supabase
+                .channel(`profile_realtime_${user.id}`)
+                .on(
+                  'postgres_changes',
+                  {
+                    event: '*',
+                    schema: 'public',
+                    table: 'profiles',
+                    filter: `id=eq.${user.id}`,
+                  },
+                  (payload: any) => {
+                    const newRow = payload.new;
+                    if (newRow) {
+                      setUserProfile((prev) => {
+                        const updated: UserProfile = {
+                          ...prev,
+                          username: newRow.username || prev.username,
+                          nickname: newRow.nickname || prev.nickname,
+                          avatar: newRow.avatar || prev.avatar,
+                          avatarFrameId: newRow.avatar_frame_id || prev.avatarFrameId,
+                          cultivationExp: Math.max(prev.cultivationExp, newRow.cultivation_exp || 0),
+                          selectedSystemId: newRow.selected_system_id || prev.selectedSystemId,
+                          dailyCheckinDate: newRow.daily_checkin_date || prev.dailyCheckinDate,
+                          consecutiveCheckinDays: Math.max(prev.consecutiveCheckinDays, newRow.consecutive_checkin_days || 0),
+                        };
+                        localStorage.setItem('filmove_user_profile', JSON.stringify(updated));
+                        localStorage.setItem('filmove_saved_exp', String(updated.cultivationExp));
+                        if (updated.avatarFrameId && updated.avatarFrameId !== 'none') {
+                          localStorage.setItem('filmove_saved_frame_id', updated.avatarFrameId);
+                        }
+                        return updated;
+                      });
+                    }
+                  }
+                )
+                .subscribe();
+            } catch (e) {
+              console.warn('Realtime channel error:', e);
+            }
+          }
+        }
+      };
+
       supabase.auth.getSession().then(({ data: { session } }) => {
         if (session?.user) {
-          syncSessionUser(session.user);
+          handleUserSync(session.user);
         }
       });
 
       const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-        syncSessionUser(session?.user || null);
+        handleUserSync(session?.user || null);
       });
+
+      // Tự động đồng bộ ngay khi người dùng chuyển sang tab hoặc mở app
+      const onFocus = () => {
+        if (supabase) {
+          supabase.auth.getSession().then(({ data: { session } }) => {
+            if (session?.user) {
+              syncSessionUser(session.user);
+            }
+          });
+        }
+      };
+      window.addEventListener('focus', onFocus);
+      const onVisibility = () => {
+        if (document.visibilityState === 'visible') onFocus();
+      };
+      document.addEventListener('visibilitychange', onVisibility);
 
       return () => {
         subscription.unsubscribe();
+        if (profileChannel && supabase) {
+          try {
+            supabase.removeChannel(profileChannel);
+          } catch {}
+        }
+        window.removeEventListener('focus', onFocus);
+        document.removeEventListener('visibilitychange', onVisibility);
       };
     }
   }, []);

@@ -398,18 +398,21 @@ export const AvatarFrameModal: React.FC = () => {
                         )}
                       </div>
 
-                      {/* Number Label / Title underneath */}
-                      <span style={{
-                        fontSize: '11px',
-                        fontWeight: 700,
-                        color: isPreviewing ? '#f59e0b' : isUnlocked ? '#cbd5e1' : '#64748b',
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        maxWidth: '100%',
-                        textAlign: 'center',
-                      }}>
-                        {frame.iconNumber === 0 ? 'Không dùng' : frame.iconNumber}
+                      {/* Name / Title underneath */}
+                      <span 
+                        title={frame.name}
+                        style={{
+                          fontSize: '10.5px',
+                          fontWeight: 700,
+                          color: isPreviewing ? '#f59e0b' : isUnlocked ? '#cbd5e1' : '#64748b',
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          maxWidth: '100%',
+                          textAlign: 'center',
+                        }}
+                      >
+                        {frame.iconNumber === 0 ? 'Không dùng' : frame.name}
                       </span>
 
                       {/* Equipped Badge */}

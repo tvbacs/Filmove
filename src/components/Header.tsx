@@ -1353,7 +1353,7 @@ export const Header: React.FC = () => {
               <div style={{
                 padding: '18px 20px',
                 borderBottom: '1px solid rgba(255,255,255,0.06)',
-                background: 'linear-gradient(135deg, rgba(245,158,11,0.1), transparent)',
+                background: '#111115',
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
                   <div 
@@ -1518,7 +1518,7 @@ export const Header: React.FC = () => {
                         padding: '8px 10px',
                         borderRadius: '8px',
                         background: 'rgba(255,255,255,0.06)',
-                        border: 'none',
+                        border: '1px solid rgba(255,255,255,0.08)',
                         color: '#ffffff',
                         fontSize: '12px',
                         fontWeight: 700,
@@ -1540,7 +1540,7 @@ export const Header: React.FC = () => {
                         padding: '8px 10px',
                         borderRadius: '8px',
                         background: isCheckedIn ? 'rgba(255,255,255,0.04)' : 'rgba(16,185,129,0.15)',
-                        border: 'none',
+                        border: isCheckedIn ? '1px solid rgba(255,255,255,0.06)' : '1px solid rgba(16,185,129,0.3)',
                         color: isCheckedIn ? '#64748b' : '#34d399',
                         fontSize: '12px',
                         fontWeight: 700,
@@ -1563,22 +1563,22 @@ export const Header: React.FC = () => {
                       width: '100%',
                       padding: '9px 12px',
                       borderRadius: '8px',
-                      background: 'rgba(245,158,11,0.12)',
-                      border: 'none',
-                      color: '#f59e0b',
+                      background: 'rgba(255,255,255,0.05)',
+                      border: '1px solid rgba(255,255,255,0.08)',
+                      color: '#ffffff',
                       fontSize: '12px',
                       fontWeight: 700,
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      gap: '6px',
+                      gap: '8px',
                       textDecoration: 'none',
                       boxSizing: 'border-box',
-                      transition: 'background 0.2s',
+                      transition: 'all 0.2s',
                     }}
                   >
-                    <Swords size={14} />
+                    <Swords size={14} color="#f59e0b" />
                     <span>Đổi Hệ Thống Tu Luyện</span>
                   </Link>
                 </div>
@@ -1624,17 +1624,17 @@ export const Header: React.FC = () => {
                     width: '100%',
                     padding: '11px 14px',
                     borderRadius: '10px',
-                    background: 'rgba(245, 158, 11, 0.12)',
-                    border: '1px solid rgba(245, 158, 11, 0.3)',
-                    color: '#f59e0b',
+                    background: 'rgba(255, 255, 255, 0.06)',
+                    border: '1px solid rgba(255, 255, 255, 0.1)',
+                    color: '#ffffff',
                     fontSize: '13.5px',
-                    fontWeight: 800,
+                    fontWeight: 700,
                     textDecoration: 'none',
                     boxSizing: 'border-box',
                     transition: 'all 0.2s',
                   }}
                 >
-                  <SlidersHorizontal size={16} />
+                  <SlidersHorizontal size={16} color="#f59e0b" />
                   <span>Mở Bộ Lọc Phim Đa Năng</span>
                 </Link>
               </div>

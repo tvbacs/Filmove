@@ -7,486 +7,752 @@ export const AVATAR_FRAMES: AvatarFrame[] = [
     requiredExp: 0,
     borderColor: '#475569',
     glowColor: 'transparent',
-    description: 'Ảnh đại diện nguyên bản, không sử dụng khung viền trang trí.',
+    description: 'Ảnh đại diện nguyên bản, không sử dụng hiệu ứng viền trang trí.',
     category: 'default',
     iconNumber: 0,
     svgArt: '',
   },
   {
     id: 'frame-1',
-    name: 'Tinh Thần Vương Miện',
-    requiredExp: 200,
-    borderColor: '#c084fc',
-    glowColor: 'rgba(192, 132, 252, 0.65)',
-    description: 'Vương miện tím ngân hà kết hợp đôi cánh thiên sứ và ngôi sao lấp lánh.',
+    name: 'Thanh Phong Linh Kiếm',
+    requiredExp: 300,
+    borderColor: '#10b981',
+    glowColor: 'rgba(16, 185, 129, 0.8)',
+    description: 'Song kiếm ngọc bích phong lôi câu chuyển, luồng gió linh khí bao quanh thanh thoát.',
     category: 'rare',
     iconNumber: 1,
     svgArt: `
       <svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#ec4899"/>
-            <stop offset="50%" stop-color="#a855f7"/>
-            <stop offset="100%" stop-color="#6366f1"/>
+          <linearGradient id="g_wind" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#34d399"/>
+            <stop offset="50%" stop-color="#10b981"/>
+            <stop offset="100%" stop-color="#065f46"/>
           </linearGradient>
-          <filter id="f1" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="2" result="blur"/>
-            <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+          <linearGradient id="g_blade" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#ecfdf5"/>
+            <stop offset="50%" stop-color="#a7f3d0"/>
+            <stop offset="100%" stop-color="#34d399"/>
+          </linearGradient>
+          <filter id="f_wind" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="1.5" result="b"/>
+            <feComposite in="SourceGraphic" in2="b" operator="over"/>
           </filter>
         </defs>
-        <!-- Main Circular Ring with gradient -->
-        <circle cx="60" cy="60" r="46" stroke="url(#g1)" stroke-width="4.5" filter="url(#f1)"/>
-        <circle cx="60" cy="60" r="49" stroke="#f472b6" stroke-width="1.5" stroke-dasharray="4 8" opacity="0.8"/>
-        <!-- Top Crown & Stars -->
-        <path d="M60 8 L65 20 L76 14 L70 24 L82 28 L60 22 L38 28 L50 24 L44 14 L55 20 Z" fill="#e879f9" stroke="#fff" stroke-width="1.2"/>
-        <circle cx="60" cy="9" r="3.5" fill="#ffd700" stroke="#fff" stroke-width="1"/>
-        <polygon points="60,2 62,6 66,6 63,9 64,13 60,10 56,13 57,9 54,6 58,6" fill="#fff"/>
-        <!-- Side Wing Accents -->
-        <path d="M12 52 C18 45 24 55 20 66 C14 62 10 58 12 52 Z" fill="#c084fc" opacity="0.9"/>
-        <path d="M108 52 C102 45 96 55 100 66 C106 62 110 58 108 52 Z" fill="#c084fc" opacity="0.9"/>
-        <!-- Bottom Nameplate / Ribbon -->
-        <rect x="42" y="98" width="36" height="15" rx="7.5" fill="url(#g1)" stroke="#ffffff" stroke-width="1.5"/>
-        <circle cx="60" cy="105.5" r="3" fill="#ffffff"/>
-        <!-- Floating Sparkles -->
-        <circle cx="28" cy="28" r="2.5" fill="#f472b6"/>
-        <circle cx="92" cy="28" r="2.5" fill="#38bdf8"/>
-        <circle cx="24" cy="85" r="2" fill="#c084fc"/>
-        <circle cx="96" cy="85" r="2" fill="#e879f9"/>
+        <!-- Wind Slash Outer Ring -->
+        <circle cx="60" cy="60" r="46" stroke="url(#g_wind)" stroke-width="4" filter="url(#f_wind)"/>
+        <circle cx="60" cy="60" r="50" stroke="#6ee7b7" stroke-width="1.2" stroke-dasharray="8 6" opacity="0.8"/>
+        <!-- Spirit Wind Arcs -->
+        <path d="M22 30 C12 45 10 75 24 90" stroke="#a7f3d0" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M98 30 C108 45 110 75 96 90" stroke="#a7f3d0" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- Top Left Flying Spirit Blade -->
+        <g transform="translate(14, 8) rotate(-35)">
+          <path d="M0 0 L5 22 L0 26 L-5 22 Z" fill="url(#g_blade)" stroke="#fff" stroke-width="0.8"/>
+          <line x1="0" y1="2" x2="0" y2="24" stroke="#047857" stroke-width="1"/>
+          <rect x="-4" y="24" width="8" height="2.5" rx="1" fill="#fbbf24"/>
+          <circle cx="0" cy="29" r="2" fill="#10b981" stroke="#fff" stroke-width="0.6"/>
+        </g>
+        <!-- Top Right Flying Spirit Blade -->
+        <g transform="translate(106, 8) rotate(35)">
+          <path d="M0 0 L5 22 L0 26 L-5 22 Z" fill="url(#g_blade)" stroke="#fff" stroke-width="0.8"/>
+          <line x1="0" y1="2" x2="0" y2="24" stroke="#047857" stroke-width="1"/>
+          <rect x="-4" y="24" width="8" height="2.5" rx="1" fill="#fbbf24"/>
+          <circle cx="0" cy="29" r="2" fill="#10b981" stroke="#fff" stroke-width="0.6"/>
+        </g>
+        <!-- Top Center Jade Talisman -->
+        <polygon points="60,6 66,14 60,20 54,14" fill="#34d399" stroke="#fff" stroke-width="1.2"/>
+        <circle cx="60" cy="14" r="2.5" fill="#fef08a"/>
+        <!-- Bottom Jade Tassels & Core -->
+        <circle cx="60" cy="106" r="6" fill="#10b981" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="60" cy="106" r="2.5" fill="#fef08a"/>
+        <path d="M50 102 C55 112 65 112 70 102" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="42" cy="96" r="3.5" fill="#34d399" stroke="#fff" stroke-width="0.8"/>
+        <circle cx="78" cy="96" r="3.5" fill="#34d399" stroke="#fff" stroke-width="0.8"/>
       </svg>
     `,
   },
   {
     id: 'frame-2',
-    name: 'Lục Giác Ma Pháp Sách',
-    requiredExp: 500,
+    name: 'Lục Giác Ma Pháp Trận',
+    requiredExp: 800,
     borderColor: '#38bdf8',
-    glowColor: 'rgba(56, 189, 248, 0.7)',
-    description: 'Vòng ma pháp 6 cánh kết hợp sách cổ ngữ huyền bí phát sáng.',
+    glowColor: 'rgba(56, 189, 248, 0.85)',
+    description: 'Trận đồ ma pháp lục giác bí ẩn, xoay chuyển phù văn nguyên tố cổ ngữ lấp lánh.',
     category: 'rare',
     iconNumber: 2,
     svgArt: `
       <svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="g2" x1="0%" y1="0%" x2="100%" y2="100%">
+          <linearGradient id="g_magic" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stop-color="#38bdf8"/>
-            <stop offset="50%" stop-color="#ec4899"/>
-            <stop offset="100%" stop-color="#eab308"/>
+            <stop offset="50%" stop-color="#818cf8"/>
+            <stop offset="100%" stop-color="#c084fc"/>
           </linearGradient>
+          <filter id="f_magic" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="2" result="b"/>
+            <feComposite in="SourceGraphic" in2="b" operator="over"/>
+          </filter>
         </defs>
-        <!-- Hexagon Star Rune -->
-        <polygon points="60,12 101,36 101,84 60,108 19,84 19,36" stroke="url(#g2)" stroke-width="2.5" stroke-dasharray="6 4" opacity="0.85"/>
-        <polygon points="60,108 101,84 101,36 60,12 19,36 19,84" stroke="#f472b6" stroke-width="1.5" opacity="0.6"/>
-        <!-- Circular Rings -->
-        <circle cx="60" cy="60" r="46" stroke="url(#g2)" stroke-width="3.5"/>
-        <circle cx="60" cy="60" r="42" stroke="#38bdf8" stroke-width="1" opacity="0.7"/>
-        <!-- Top Magic Gem -->
-        <polygon points="60,6 65,14 60,22 55,14" fill="#38bdf8" stroke="#fff" stroke-width="1"/>
-        <circle cx="60" cy="14" r="2.5" fill="#fff"/>
-        <!-- Corner Magic Runes -->
-        <circle cx="95" cy="40" r="4" fill="#ec4899" stroke="#fff" stroke-width="1"/>
-        <circle cx="25" cy="40" r="4" fill="#ec4899" stroke="#fff" stroke-width="1"/>
-        <circle cx="95" cy="80" r="3.5" fill="#38bdf8" stroke="#fff" stroke-width="1"/>
-        <circle cx="25" cy="80" r="3.5" fill="#38bdf8" stroke="#fff" stroke-width="1"/>
-        <!-- Bottom Magic Book -->
-        <path d="M42 96 C48 94 56 94 60 98 C64 94 72 94 78 96 L78 112 C72 109 64 109 60 112 C56 109 48 109 42 112 Z" fill="#c084fc" stroke="#fff" stroke-width="1.5"/>
-        <line x1="60" y1="98" x2="60" y2="112" stroke="#ffd700" stroke-width="1.5"/>
+        <!-- Outer Rotating Hexagon Matrix -->
+        <polygon points="60,8 105,34 105,86 60,112 15,86 15,34" stroke="url(#g_magic)" stroke-width="2.5" stroke-dasharray="6 4" filter="url(#f_magic)"/>
+        <polygon points="60,112 105,86 105,34 60,8 15,34 15,86" stroke="#c084fc" stroke-width="1.2" opacity="0.6"/>
+        <!-- Inner Circular Rings -->
+        <circle cx="60" cy="60" r="46" stroke="url(#g_magic)" stroke-width="4"/>
+        <circle cx="60" cy="60" r="49.5" stroke="#38bdf8" stroke-width="1" stroke-dasharray="3 5" opacity="0.9"/>
+        <!-- 6 Vertex Power Crystals -->
+        <polygon points="60,3 64,9 60,15 56,9" fill="#38bdf8" stroke="#fff" stroke-width="1"/>
+        <polygon points="60,117 64,111 60,105 56,111" fill="#c084fc" stroke="#fff" stroke-width="1"/>
+        <polygon points="107,32 109,38 103,40 101,34" fill="#818cf8" stroke="#fff" stroke-width="0.8"/>
+        <polygon points="13,32 11,38 17,40 19,34" fill="#818cf8" stroke="#fff" stroke-width="0.8"/>
+        <polygon points="107,88 101,86 103,80 109,82" fill="#c084fc" stroke="#fff" stroke-width="0.8"/>
+        <polygon points="13,88 19,86 17,80 11,82" fill="#38bdf8" stroke="#fff" stroke-width="0.8"/>
+        <!-- Arcane Runes & Corner Sigils -->
+        <circle cx="60" cy="9" r="2" fill="#fff"/>
+        <circle cx="60" cy="111" r="2" fill="#fff"/>
+        <circle cx="34" cy="20" r="2" fill="#818cf8"/>
+        <circle cx="86" cy="20" r="2" fill="#818cf8"/>
+        <circle cx="34" cy="100" r="2" fill="#c084fc"/>
+        <circle cx="86" cy="100" r="2" fill="#c084fc"/>
       </svg>
     `,
   },
   {
     id: 'frame-3',
-    name: 'Phong Linh Thần Thú',
-    requiredExp: 1000,
-    borderColor: '#34d399',
-    glowColor: 'rgba(52, 211, 153, 0.7)',
-    description: 'Cú thần phong lôi và xoáy ngọc bích thiên nhiên tươi mát.',
+    name: 'Huyết Nguyệt U Hồn',
+    requiredExp: 1800,
+    borderColor: '#e11d48',
+    glowColor: 'rgba(225, 29, 72, 0.9)',
+    description: 'Vầng trăng máu đỏ rực, đôi cánh dơi ác ma u tối và ngọn lửa linh hồn tà mị.',
     category: 'epic',
     iconNumber: 3,
     svgArt: `
       <svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="g3" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#38bdf8"/>
-            <stop offset="50%" stop-color="#34d399"/>
-            <stop offset="100%" stop-color="#fbbf24"/>
+          <linearGradient id="g_blood" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fb7185"/>
+            <stop offset="40%" stop-color="#e11d48"/>
+            <stop offset="100%" stop-color="#881337"/>
           </linearGradient>
+          <filter id="f_blood" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="2" result="b"/>
+            <feComposite in="SourceGraphic" in2="b" operator="over"/>
+          </filter>
         </defs>
-        <!-- Nature Swirls -->
-        <circle cx="60" cy="60" r="46" stroke="url(#g3)" stroke-width="4.5"/>
-        <path d="M30 20 C45 10 75 12 90 24" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
-        <!-- Top Right Spirit Bird/Owl -->
-        <circle cx="92" cy="24" r="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
-        <circle cx="89" cy="22" r="2.5" fill="#38bdf8"/>
-        <circle cx="95" cy="22" r="2.5" fill="#38bdf8"/>
-        <polygon points="92,25 90,28 94,28" fill="#fbbf24"/>
-        <!-- Bottom Left Leaves & Fruit -->
-        <path d="M14 85 C10 65 30 75 35 95 C20 100 15 95 14 85 Z" fill="#22c55e" opacity="0.9"/>
-        <circle cx="34" cy="98" r="7" fill="#f97316" stroke="#fbbf24" stroke-width="1.5"/>
-        <circle cx="46" cy="103" r="6" fill="#f59e0b" stroke="#fbbf24" stroke-width="1.5"/>
-        <circle cx="22" cy="92" r="5" fill="#10b981"/>
+        <!-- Blood Moon Main Ring -->
+        <circle cx="60" cy="60" r="46" stroke="url(#g_blood)" stroke-width="4.5" filter="url(#f_blood)"/>
+        <!-- Top Demon Horns & Blood Gem -->
+        <path d="M46 16 C38 6 32 4 28 8 C36 14 42 22 48 24 Z" fill="#e11d48" stroke="#fff" stroke-width="1"/>
+        <path d="M74 16 C82 6 88 4 92 8 C84 14 78 22 72 24 Z" fill="#e11d48" stroke="#fff" stroke-width="1"/>
+        <polygon points="60,4 67,14 60,24 53,14" fill="#e11d48" stroke="#ffd700" stroke-width="1.2"/>
+        <circle cx="60" cy="14" r="3" fill="#ffffff"/>
+        <!-- Side Bat Wing Spikes -->
+        <path d="M12 45 C4 55 8 72 20 78 C14 68 15 56 22 48 Z" fill="#881337" stroke="#fb7185" stroke-width="1"/>
+        <path d="M108 45 C116 55 112 72 100 78 C106 68 105 56 98 48 Z" fill="#881337" stroke="#fb7185" stroke-width="1"/>
+        <!-- Bottom Blood Crescent & Soul Skull Talisman -->
+        <path d="M36 100 C48 114 72 114 84 100 C74 106 46 106 36 100 Z" fill="#e11d48" stroke="#ffd700" stroke-width="1"/>
+        <circle cx="60" cy="104" r="4" fill="#881337" stroke="#ffd700" stroke-width="1.2"/>
+        <circle cx="58" cy="103" r="1" fill="#fff"/>
+        <circle cx="62" cy="103" r="1" fill="#fff"/>
+        <!-- Floating Crimson Wisps -->
+        <circle cx="20" cy="30" r="2.5" fill="#fb7185"/>
+        <circle cx="100" cy="30" r="2.5" fill="#fb7185"/>
+        <circle cx="16" cy="88" r="2" fill="#e11d48"/>
+        <circle cx="104" cy="88" r="2" fill="#e11d48"/>
       </svg>
     `,
   },
   {
     id: 'frame-4',
     name: 'Bát Hoang Hỏa Long',
-    requiredExp: 2000,
+    requiredExp: 3500,
     borderColor: '#f97316',
-    glowColor: 'rgba(249, 115, 22, 0.85)',
-    description: 'Thần long xích hỏa cuộn trào bùng cháy uy áp vô song.',
-    category: 'legendary',
+    glowColor: 'rgba(249, 115, 22, 0.95)',
+    description: 'Thần long xích hỏa cuộn trào bùng cháy uy áp, ngậm long châu lửa rực rỡ bát hoang.',
+    category: 'epic',
     iconNumber: 4,
     svgArt: `
       <svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="g4" x1="0%" y1="0%" x2="100%" y2="100%">
+          <linearGradient id="g_dragon" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stop-color="#ef4444"/>
-            <stop offset="40%" stop-color="#f97316"/>
-            <stop offset="80%" stop-color="#eab308"/>
+            <stop offset="35%" stop-color="#f97316"/>
+            <stop offset="75%" stop-color="#eab308"/>
             <stop offset="100%" stop-color="#ffffff"/>
           </linearGradient>
-          <filter id="f4" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="2.5" result="blur"/>
-            <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+          <filter id="f_dragon" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="2.5" result="b"/>
+            <feComposite in="SourceGraphic" in2="b" operator="over"/>
           </filter>
         </defs>
-        <!-- Outer Fire Circle -->
-        <circle cx="60" cy="60" r="47" stroke="url(#g4)" stroke-width="5.5" filter="url(#f4)"/>
-        <!-- Dragon Body Coils & Flames -->
-        <path d="M18 50 C12 35 25 18 45 14 C65 10 95 15 105 35 C115 55 105 85 90 98 C75 110 40 112 25 98 C12 85 24 65 18 50 Z" stroke="#ef4444" stroke-width="3" stroke-dasharray="8 6"/>
-        <!-- Dragon Head at Top Right -->
-        <path d="M86 16 C92 8 106 12 110 24 C104 32 94 28 86 16 Z" fill="#ef4444" stroke="#ffd700" stroke-width="1.5"/>
-        <polygon points="98,14 108,12 104,18" fill="#ffd700"/>
-        <polygon points="106,20 114,22 108,26" fill="#ffd700"/>
-        <circle cx="98" cy="20" r="2.5" fill="#ffffff"/>
-        <!-- Flame Wisps around Perimeter -->
-        <path d="M12 60 C4 55 6 45 15 48 C8 40 16 32 24 38" stroke="#f97316" stroke-width="3" stroke-linecap="round"/>
-        <path d="M108 60 C116 65 114 75 105 72 C112 80 104 88 96 82" stroke="#eab308" stroke-width="3" stroke-linecap="round"/>
-        <path d="M60 110 C50 118 40 114 45 105 C35 108 30 100 38 95" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+        <!-- Blazing Ring Aura -->
+        <circle cx="60" cy="60" r="46.5" stroke="url(#g_dragon)" stroke-width="5" filter="url(#f_dragon)"/>
+        <!-- Dragon Body Coils & Fire Scales -->
+        <path d="M16 52 C10 32 28 14 52 12 C74 10 98 22 106 42 C114 62 104 88 88 100 C70 112 36 110 22 96 C10 82 22 64 16 52 Z" stroke="#ef4444" stroke-width="3.5" stroke-dasharray="7 5"/>
+        <!-- Majestic Dragon Head at Top Right -->
+        <path d="M84 14 C92 4 108 8 112 22 C106 32 94 28 84 14 Z" fill="#ef4444" stroke="#ffd700" stroke-width="1.8"/>
+        <!-- Dragon Horns & Whiskers -->
+        <path d="M96 10 C104 2 114 4 118 8" stroke="#ffd700" stroke-width="2" stroke-linecap="round"/>
+        <path d="M92 16 C84 8 76 10 70 8" stroke="#f97316" stroke-width="1.5" stroke-linecap="round"/>
+        <polygon points="106,18 116,20 110,25" fill="#fbbf24"/>
+        <circle cx="98" cy="18" r="3" fill="#ffffff" stroke="#ef4444" stroke-width="0.8"/>
+        <circle cx="99" cy="18" r="1.5" fill="#ef4444"/>
+        <!-- Dragon Claws at Top Left and Bottom -->
+        <path d="M12 40 L4 34 M14 44 L6 42 M16 48 L10 50" stroke="#ffd700" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- Blazing Dragon Pearl at Bottom Left -->
+        <circle cx="28" cy="98" r="8" fill="#f97316" stroke="#ffd700" stroke-width="2"/>
+        <circle cx="28" cy="98" r="4.5" fill="#fef08a"/>
+        <circle cx="28" cy="98" r="2" fill="#ffffff"/>
+        <!-- Flame Jets around rim -->
+        <path d="M108 62 C116 66 114 78 104 74" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+        <path d="M60 110 C50 118 42 112 46 104" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
       </svg>
     `,
   },
   {
     id: 'frame-5',
-    name: 'Thánh Quang Hoa Cỏ',
-    requiredExp: 3500,
-    borderColor: '#a3e635',
-    glowColor: 'rgba(163, 230, 53, 0.75)',
-    description: 'Vòng sáng xanh ngọc bích điểm hoa cỏ thần tiên và hộp quà hồng.',
+    name: 'Cửu U Ma Tôn',
+    requiredExp: 6000,
+    borderColor: '#a855f7',
+    glowColor: 'rgba(168, 85, 247, 0.95)',
+    description: 'Sừng ma tộc tím thẫm tỏa hắc khí vực sâu, ngọc ma nhãn và ma văn cổ đại bá đạo.',
     category: 'epic',
     iconNumber: 5,
     svgArt: `
       <svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="g5" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#4ade80"/>
-            <stop offset="50%" stop-color="#a3e635"/>
-            <stop offset="100%" stop-color="#fef08a"/>
+          <linearGradient id="g_demon" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#c084fc"/>
+            <stop offset="50%" stop-color="#7c3aed"/>
+            <stop offset="100%" stop-color="#2e1065"/>
           </linearGradient>
+          <filter id="f_demon" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="2.2" result="b"/>
+            <feComposite in="SourceGraphic" in2="b" operator="over"/>
+          </filter>
         </defs>
-        <!-- Luminous Green Glow Aura -->
-        <circle cx="60" cy="60" r="46" stroke="url(#g5)" stroke-width="4.5"/>
-        <circle cx="60" cy="60" r="49" stroke="#bbf7d0" stroke-width="1.5" stroke-dasharray="3 5"/>
-        <!-- Bottom Flower Cluster & Pink Gift Box -->
-        <rect x="22" y="86" width="16" height="16" rx="3" fill="#f43f5e" stroke="#fff" stroke-width="1.5"/>
-        <line x1="30" y1="86" x2="30" y2="102" stroke="#ffd700" stroke-width="2"/>
-        <line x1="22" y1="94" x2="38" y2="94" stroke="#ffd700" stroke-width="2"/>
-        <!-- Flowers -->
-        <circle cx="46" cy="98" r="5" fill="#f472b6" stroke="#fff" stroke-width="1"/>
-        <circle cx="58" cy="102" r="6" fill="#fbbf24" stroke="#fff" stroke-width="1"/>
-        <circle cx="70" cy="98" r="5" fill="#38bdf8" stroke="#fff" stroke-width="1"/>
-        <circle cx="82" cy="94" r="5.5" fill="#ec4899" stroke="#fff" stroke-width="1"/>
-        <!-- Little Sparkles -->
-        <circle cx="20" cy="35" r="3" fill="#fef08a"/>
-        <circle cx="100" cy="40" r="3" fill="#4ade80"/>
+        <!-- Demonic Void Ring -->
+        <circle cx="60" cy="60" r="46" stroke="url(#g_demon)" stroke-width="4.5" filter="url(#f_demon)"/>
+        <circle cx="60" cy="60" r="50" stroke="#e879f9" stroke-width="1.2" stroke-dasharray="4 6" opacity="0.8"/>
+        <!-- Giant Demonic Horns at Top -->
+        <path d="M42 18 C30 4 18 2 12 10 C24 16 34 26 44 28 Z" fill="#7c3aed" stroke="#e879f9" stroke-width="1.5"/>
+        <path d="M78 18 C90 4 102 2 108 10 C96 16 86 26 76 28 Z" fill="#7c3aed" stroke="#e879f9" stroke-width="1.5"/>
+        <!-- Evil Eye Crown Jewel -->
+        <polygon points="60,2 69,12 60,22 51,12" fill="#2e1065" stroke="#e879f9" stroke-width="1.5"/>
+        <ellipse cx="60" cy="12" rx="5" ry="3.5" fill="#f43f5e"/>
+        <circle cx="60" cy="12" r="1.5" fill="#ffffff"/>
+        <!-- Spiked Shoulder Armors -->
+        <polygon points="8,54 20,44 18,66" fill="#7c3aed" stroke="#e879f9" stroke-width="1.2"/>
+        <polygon points="112,54 100,44 102,66" fill="#7c3aed" stroke="#e879f9" stroke-width="1.2"/>
+        <!-- Bottom Demonic Seal Crest -->
+        <polygon points="60,98 74,106 60,118 46,106" fill="#2e1065" stroke="#e879f9" stroke-width="1.5"/>
+        <circle cx="60" cy="107" r="3.5" fill="#f43f5e" stroke="#fff" stroke-width="0.8"/>
+        <!-- Dark Flames on Perimeter -->
+        <circle cx="28" cy="92" r="2.5" fill="#c084fc"/>
+        <circle cx="92" cy="92" r="2.5" fill="#c084fc"/>
       </svg>
     `,
   },
   {
     id: 'frame-6',
-    name: 'Hoa Anh Đào Mộng Ảo',
-    requiredExp: 5000,
-    borderColor: '#f472b6',
-    glowColor: 'rgba(244, 114, 182, 0.8)',
-    description: 'Dải lụa hồng phấn, cánh hoa anh đào và tiểu tiên nữ mộng mị.',
+    name: 'Hải Thần Ba Đào',
+    requiredExp: 10000,
+    borderColor: '#06b6d4',
+    glowColor: 'rgba(6, 182, 212, 0.95)',
+    description: 'Tam xoa kích hoàng kim đại dương, sóng cuộn xanh ngọc và vảy rồng biển lấp lánh.',
     category: 'legendary',
     iconNumber: 6,
     svgArt: `
       <svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="g6" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#fda4af"/>
-            <stop offset="50%" stop-color="#f472b6"/>
-            <stop offset="100%" stop-color="#c084fc"/>
+          <linearGradient id="g_ocean" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="50%" stop-color="#06b6d4"/>
+            <stop offset="100%" stop-color="#0369a1"/>
           </linearGradient>
+          <linearGradient id="g_trident" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#fef08a"/>
+            <stop offset="50%" stop-color="#eab308"/>
+            <stop offset="100%" stop-color="#ca8a04"/>
+          </linearGradient>
+          <filter id="f_ocean" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="2" result="b"/>
+            <feComposite in="SourceGraphic" in2="b" operator="over"/>
+          </filter>
         </defs>
-        <!-- Soft Pink Sakura Ring -->
-        <circle cx="60" cy="60" r="46" stroke="url(#g6)" stroke-width="4"/>
-        <!-- Petals and Feathers flowing -->
-        <path d="M16 85 C8 70 20 60 30 75 C35 85 24 95 16 85 Z" fill="#fda4af" opacity="0.9"/>
-        <path d="M30 100 C20 105 35 118 45 108 Z" fill="#f472b6"/>
-        <!-- Right Fairy Silhouette & Clouds -->
-        <ellipse cx="100" cy="75" rx="12" ry="16" fill="#fbcfe8" opacity="0.85"/>
-        <circle cx="98" cy="64" r="6" fill="#f472b6"/>
-        <!-- Top Floating Star Charms -->
-        <circle cx="45" cy="14" r="3" fill="#fff"/>
-        <circle cx="60" cy="10" r="4" fill="#fb7185"/>
-        <circle cx="75" cy="14" r="3" fill="#fff"/>
-        <!-- Little Petals -->
-        <circle cx="25" cy="30" r="2.5" fill="#fda4af"/>
-        <circle cx="85" cy="25" r="3" fill="#fda4af"/>
+        <!-- Ocean Tidal Rings -->
+        <circle cx="60" cy="60" r="46.5" stroke="url(#g_ocean)" stroke-width="4.5" filter="url(#f_ocean)"/>
+        <circle cx="60" cy="60" r="50.5" stroke="#67e8f9" stroke-width="1.2" stroke-dasharray="6 4" opacity="0.85"/>
+        <!-- Golden Sea Trident at Top -->
+        <g transform="translate(60, 12)">
+          <line x1="0" y1="2" x2="0" y2="16" stroke="url(#g_trident)" stroke-width="2.5"/>
+          <path d="M0 -8 L0 6" stroke="url(#g_trident)" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M-9 -3 C-7 4 -3 6 0 6 C3 6 7 4 9 -3 L9 -4" stroke="url(#g_trident)" stroke-width="2" fill="none"/>
+          <polygon points="0,-10 3,-4 -3,-4" fill="#ffd700"/>
+          <polygon points="-9,-6 -7,-1 -11,-1" fill="#ffd700"/>
+          <polygon points="9,-6 7,-1 11,-1" fill="#ffd700"/>
+          <circle cx="0" cy="6" r="3.5" fill="#06b6d4" stroke="#fff" stroke-width="1"/>
+        </g>
+        <!-- Ocean Wave Dragons on Sides -->
+        <path d="M12 60 C8 42 22 34 26 46 C20 54 18 68 24 78" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+        <path d="M108 60 C112 42 98 34 94 46 C100 54 102 68 96 78" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+        <!-- Bottom Ocean Crest & Sea Pearls -->
+        <path d="M38 100 C50 114 70 114 82 100 C72 106 48 106 38 100 Z" fill="#0284c7" stroke="#67e8f9" stroke-width="1.5"/>
+        <circle cx="60" cy="106" r="5" fill="#67e8f9" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="60" cy="106" r="2" fill="#ffffff"/>
+        <circle cx="44" cy="98" r="3" fill="#bae6fd" stroke="#fff" stroke-width="0.8"/>
+        <circle cx="76" cy="98" r="3" fill="#bae6fd" stroke="#fff" stroke-width="0.8"/>
       </svg>
     `,
   },
   {
     id: 'frame-7',
-    name: 'Hải Thần Ba Đào',
-    requiredExp: 7500,
-    borderColor: '#06b6d4',
-    glowColor: 'rgba(6, 182, 212, 0.8)',
-    description: 'Sóng biển đại dương xanh biếc, tiên cá và dải ngân hà huyền ảo.',
+    name: 'Băng Phách Tuyết Thần',
+    requiredExp: 18000,
+    borderColor: '#67e8f9',
+    glowColor: 'rgba(103, 232, 249, 0.95)',
+    description: 'Vương miện pha lê băng giá vạn năm, tinh thể tuyết kim cương bắc cực tỏa cực quang sắc lạnh.',
     category: 'legendary',
     iconNumber: 7,
     svgArt: `
       <svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="g7" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#0284c7"/>
-            <stop offset="50%" stop-color="#06b6d4"/>
-            <stop offset="100%" stop-color="#67e8f9"/>
+          <linearGradient id="g_frost" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="40%" stop-color="#67e8f9"/>
+            <stop offset="100%" stop-color="#0284c7"/>
           </linearGradient>
+          <filter id="f_frost" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="2" result="b"/>
+            <feComposite in="SourceGraphic" in2="b" operator="over"/>
+          </filter>
         </defs>
-        <!-- Ocean Waves Ring -->
-        <circle cx="60" cy="60" r="46" stroke="url(#g7)" stroke-width="4.5"/>
-        <circle cx="60" cy="60" r="50" stroke="#bae6fd" stroke-width="1.5" stroke-dasharray="5 7"/>
-        <!-- Top Right Stars & Moon -->
-        <polygon points="100,16 103,24 111,24 105,29 107,37 100,32 93,37 95,29 89,24 97,24" fill="#38bdf8" stroke="#fff" stroke-width="1"/>
-        <!-- Bottom Water Swirls & Mermaid Tail -->
-        <path d="M35 100 C50 115 80 110 95 95 C85 92 70 102 55 98 Z" fill="#0284c7" opacity="0.9"/>
-        <path d="M85 85 C95 75 108 80 112 90 C100 95 90 92 85 85 Z" fill="#38bdf8"/>
-        <!-- Bubbles -->
-        <circle cx="20" cy="70" r="4" stroke="#67e8f9" stroke-width="1.5" fill="rgba(103,232,249,0.3)"/>
-        <circle cx="26" cy="55" r="2.5" stroke="#67e8f9" stroke-width="1" fill="rgba(103,232,249,0.3)"/>
+        <!-- Diamond Frost Core Ring -->
+        <circle cx="60" cy="60" r="46.5" stroke="url(#g_frost)" stroke-width="4.5" filter="url(#f_frost)"/>
+        <!-- Top Multi-layered Ice Spikes Crown -->
+        <polygon points="60,2 67,20 60,16 53,20" fill="#e0f2fe" stroke="#fff" stroke-width="1.2"/>
+        <polygon points="45,6 52,22 46,18 40,22" fill="#7dd3fc" stroke="#fff" stroke-width="1"/>
+        <polygon points="75,6 81,22 74,18 69,22" fill="#7dd3fc" stroke="#fff" stroke-width="1"/>
+        <polygon points="32,14 38,26 33,23 28,26" fill="#38bdf8" stroke="#fff" stroke-width="0.8"/>
+        <polygon points="88,14 92,26 87,23 82,26" fill="#38bdf8" stroke="#fff" stroke-width="0.8"/>
+        <!-- Bottom Frost Spikes -->
+        <polygon points="60,118 67,100 60,104 53,100" fill="#e0f2fe" stroke="#fff" stroke-width="1.2"/>
+        <polygon points="44,112 50,98 44,101 38,98" fill="#7dd3fc" stroke="#fff" stroke-width="1"/>
+        <polygon points="76,112 82,98 76,101 70,98" fill="#7dd3fc" stroke="#fff" stroke-width="1"/>
+        <!-- Side Ice Diamonds -->
+        <polygon points="10,60 18,52 24,60 18,68" fill="#bae6fd" stroke="#fff" stroke-width="1.2"/>
+        <polygon points="110,60 102,52 96,60 102,68" fill="#bae6fd" stroke="#fff" stroke-width="1.2"/>
+        <circle cx="18" cy="60" r="2" fill="#fff"/>
+        <circle cx="102" cy="60" r="2" fill="#fff"/>
+        <!-- Glacial Stars -->
+        <circle cx="24" cy="36" r="2" fill="#ffffff"/>
+        <circle cx="96" cy="36" r="2" fill="#ffffff"/>
+        <circle cx="24" cy="84" r="2" fill="#67e8f9"/>
+        <circle cx="96" cy="84" r="2" fill="#67e8f9"/>
       </svg>
     `,
   },
   {
     id: 'frame-8',
-    name: 'Sakura Dạ Điệp',
-    requiredExp: 10000,
-    borderColor: '#fb7185',
-    glowColor: 'rgba(251, 113, 133, 0.8)',
-    description: 'Vòng cành hoa anh đào rực nở cùng bướm đêm dạ quang huyền bí.',
-    category: 'epic',
+    name: 'Vạn Kiếm Quy Tông',
+    requiredExp: 30000,
+    borderColor: '#eab308',
+    glowColor: 'rgba(234, 179, 8, 0.95)',
+    description: 'Kiếm trận hoàng kim tỏa kiếm ý ngút trời, bát đại phi kiếm hộ thể tỏa hào quang rực rỡ.',
+    category: 'legendary',
     iconNumber: 8,
     svgArt: `
       <svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="g8" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#475569"/>
-            <stop offset="50%" stop-color="#fb7185"/>
-            <stop offset="100%" stop-color="#fda4af"/>
+          <linearGradient id="g_sword" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="40%" stop-color="#fde047"/>
+            <stop offset="80%" stop-color="#ca8a04"/>
+            <stop offset="100%" stop-color="#854d0e"/>
           </linearGradient>
+          <filter id="f_sword" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="2.2" result="b"/>
+            <feComposite in="SourceGraphic" in2="b" operator="over"/>
+          </filter>
         </defs>
-        <!-- Branch Ring -->
-        <circle cx="60" cy="60" r="46" stroke="#573a2e" stroke-width="4"/>
-        <!-- Sakura Flowers Around Perimeter -->
-        <circle cx="28" cy="30" r="5.5" fill="#fda4af" stroke="#fff" stroke-width="1"/>
-        <circle cx="48" cy="16" r="6" fill="#fb7185" stroke="#fff" stroke-width="1"/>
-        <circle cx="72" cy="16" r="5" fill="#fda4af" stroke="#fff" stroke-width="1"/>
-        <circle cx="92" cy="30" r="6.5" fill="#fb7185" stroke="#fff" stroke-width="1"/>
-        <circle cx="106" cy="55" r="5.5" fill="#fda4af" stroke="#fff" stroke-width="1"/>
-        <circle cx="100" cy="80" r="6" fill="#fb7185" stroke="#fff" stroke-width="1"/>
-        <circle cx="78" cy="100" r="5.5" fill="#fda4af" stroke="#fff" stroke-width="1"/>
-        <circle cx="45" cy="104" r="6" fill="#fb7185" stroke="#fff" stroke-width="1"/>
-        <circle cx="22" cy="85" r="5" fill="#fda4af" stroke="#fff" stroke-width="1"/>
-        <!-- Golden Butterfly at Top Left -->
-        <path d="M18 28 C10 18 25 12 28 22 C32 12 45 18 36 28 Z" fill="#fbbf24" stroke="#fff" stroke-width="1"/>
+        <!-- Golden Sword Intent Halo -->
+        <circle cx="60" cy="60" r="46.5" stroke="url(#g_sword)" stroke-width="4.5" filter="url(#f_sword)"/>
+        <circle cx="60" cy="60" r="50.5" stroke="#fef08a" stroke-width="1.2" stroke-dasharray="5 7" opacity="0.9"/>
+        <!-- Supreme Center Sky Sword at Top -->
+        <g transform="translate(60, 4)">
+          <path d="M0 0 L4 18 L0 22 L-4 18 Z" fill="url(#g_sword)" stroke="#fff" stroke-width="1"/>
+          <line x1="0" y1="2" x2="0" y2="18" stroke="#ca8a04" stroke-width="1"/>
+          <rect x="-6" y="18" width="12" height="2.5" rx="1" fill="#fde047" stroke="#fff" stroke-width="0.6"/>
+          <circle cx="0" cy="23" r="2.5" fill="#ef4444" stroke="#fff" stroke-width="0.8"/>
+        </g>
+        <!-- 6 Orbital Spirit Swords (3 on Left, 3 on Right) -->
+        <g transform="translate(22, 22) rotate(-45)">
+          <path d="M0 0 L3 14 L0 17 L-3 14 Z" fill="url(#g_sword)" stroke="#fff" stroke-width="0.8"/>
+          <rect x="-4" y="14" width="8" height="2" fill="#ffd700"/>
+        </g>
+        <g transform="translate(98, 22) rotate(45)">
+          <path d="M0 0 L3 14 L0 17 L-3 14 Z" fill="url(#g_sword)" stroke="#fff" stroke-width="0.8"/>
+          <rect x="-4" y="14" width="8" height="2" fill="#ffd700"/>
+        </g>
+        <g transform="translate(10, 60) rotate(-90)">
+          <path d="M0 0 L3 14 L0 17 L-3 14 Z" fill="url(#g_sword)" stroke="#fff" stroke-width="0.8"/>
+          <rect x="-4" y="14" width="8" height="2" fill="#ffd700"/>
+        </g>
+        <g transform="translate(110, 60) rotate(90)">
+          <path d="M0 0 L3 14 L0 17 L-3 14 Z" fill="url(#g_sword)" stroke="#fff" stroke-width="0.8"/>
+          <rect x="-4" y="14" width="8" height="2" fill="#ffd700"/>
+        </g>
+        <!-- Bottom Sword Formation Pedestal -->
+        <g transform="translate(60, 114) rotate(180)">
+          <path d="M0 0 L4 16 L0 20 L-4 16 Z" fill="url(#g_sword)" stroke="#fff" stroke-width="1"/>
+          <rect x="-6" y="16" width="12" height="2.5" rx="1" fill="#fde047" stroke="#fff" stroke-width="0.6"/>
+          <circle cx="0" cy="21" r="2.5" fill="#38bdf8" stroke="#fff" stroke-width="0.8"/>
+        </g>
+        <!-- Golden Sparkles -->
+        <circle cx="36" cy="96" r="2.5" fill="#fef08a"/>
+        <circle cx="84" cy="96" r="2.5" fill="#fef08a"/>
       </svg>
     `,
   },
   {
     id: 'frame-9',
-    name: 'Băng Tinh Tuyết Sương',
-    requiredExp: 15000,
-    borderColor: '#67e8f9',
-    glowColor: 'rgba(103, 232, 249, 0.85)',
-    description: 'Pha lê băng tuyết kim cương bắc cực sắc lạnh và lấp lánh.',
+    name: 'Thái Cổ Lôi Thần',
+    requiredExp: 50000,
+    borderColor: '#6366f1',
+    glowColor: 'rgba(99, 102, 241, 0.95)',
+    description: 'Lôi cổ cửu thiên phát ra sấm sét tím lam cuồng bạo, tích điện hồ quang chấn động đất trời.',
     category: 'legendary',
     iconNumber: 9,
     svgArt: `
       <svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="g9" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#e0f2fe"/>
-            <stop offset="50%" stop-color="#38bdf8"/>
-            <stop offset="100%" stop-color="#0284c7"/>
+          <linearGradient id="g_thunder" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="40%" stop-color="#818cf8"/>
+            <stop offset="80%" stop-color="#6366f1"/>
+            <stop offset="100%" stop-color="#312e81"/>
           </linearGradient>
+          <filter id="f_thunder" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="2.5" result="b"/>
+            <feComposite in="SourceGraphic" in2="b" operator="over"/>
+          </filter>
         </defs>
-        <!-- Ice Spikes Crown at Top -->
-        <polygon points="60,2 66,20 60,16 54,20" fill="#bae6fd" stroke="#fff" stroke-width="1"/>
-        <polygon points="46,6 52,22 46,18 40,22" fill="#7dd3fc" stroke="#fff" stroke-width="1"/>
-        <polygon points="74,6 80,22 74,18 68,22" fill="#7dd3fc" stroke="#fff" stroke-width="1"/>
-        <polygon points="34,14 40,26 34,23 28,26" fill="#38bdf8" stroke="#fff" stroke-width="1"/>
-        <polygon points="86,14 92,26 86,23 80,26" fill="#38bdf8" stroke="#fff" stroke-width="1"/>
-        <!-- Main Diamond Ring -->
-        <circle cx="60" cy="60" r="46" stroke="url(#g9)" stroke-width="4.5"/>
-        <!-- Bottom Ice Spikes & Crystals -->
-        <polygon points="60,118 66,100 60,104 54,100" fill="#bae6fd" stroke="#fff" stroke-width="1"/>
-        <polygon points="44,112 50,98 44,101 38,98" fill="#7dd3fc" stroke="#fff" stroke-width="1"/>
-        <polygon points="76,112 82,98 76,101 70,98" fill="#7dd3fc" stroke="#fff" stroke-width="1"/>
-        <!-- Frost Diamonds -->
-        <polygon points="12,60 18,54 24,60 18,66" fill="#bae6fd" stroke="#fff" stroke-width="1"/>
-        <polygon points="108,60 102,54 96,60 102,66" fill="#bae6fd" stroke="#fff" stroke-width="1"/>
+        <!-- Plasma Electric Core Ring -->
+        <circle cx="60" cy="60" r="46.5" stroke="url(#g_thunder)" stroke-width="4.5" filter="url(#f_thunder)"/>
+        <circle cx="60" cy="60" r="50.5" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="3 5" opacity="0.9"/>
+        <!-- 4 Thunder God Drums / Plasma Orbs -->
+        <g transform="translate(60, 10)">
+          <circle cx="0" cy="0" r="8" fill="#312e81" stroke="#38bdf8" stroke-width="2"/>
+          <circle cx="0" cy="0" r="4" fill="#a5f3fc"/>
+          <polygon points="0,-4 3,1 -3,1" fill="#fff"/>
+        </g>
+        <g transform="translate(60, 110)">
+          <circle cx="0" cy="0" r="8" fill="#312e81" stroke="#818cf8" stroke-width="2"/>
+          <circle cx="0" cy="0" r="4" fill="#c084fc"/>
+        </g>
+        <g transform="translate(10, 60)">
+          <circle cx="0" cy="0" r="7" fill="#312e81" stroke="#38bdf8" stroke-width="1.8"/>
+          <circle cx="0" cy="0" r="3" fill="#a5f3fc"/>
+        </g>
+        <g transform="translate(110, 60)">
+          <circle cx="0" cy="0" r="7" fill="#312e81" stroke="#38bdf8" stroke-width="1.8"/>
+          <circle cx="0" cy="0" r="3" fill="#a5f3fc"/>
+        </g>
+        <!-- Branching High-Voltage Lightning Bolts -->
+        <path d="M48 6 L54 14 L48 18 L58 28" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <path d="M72 6 L66 14 L72 18 L62 28" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <path d="M14 46 L22 50 L18 56 L28 58" stroke="#a5f3fc" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+        <path d="M106 46 L98 50 L102 56 L92 58" stroke="#a5f3fc" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+        <path d="M22 84 L30 80 L28 88 L38 86" stroke="#818cf8" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+        <path d="M98 84 L90 80 L92 88 L82 86" stroke="#818cf8" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+      </svg>
+    `,
+  },
+  {
+    id: 'frame-11',
+    name: 'Hư Không Chúa Tể',
+    requiredExp: 80000,
+    borderColor: '#d946ef',
+    glowColor: 'rgba(217, 70, 239, 0.95)',
+    description: 'Vòng xoáy ngân hà vô tận, vết rách không gian đa chiều và các vì sao tinh vân huyền ảo.',
+    category: 'special',
+    iconNumber: 10,
+    svgArt: `
+      <svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="g_void" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#06b6d4"/>
+            <stop offset="40%" stop-color="#a855f7"/>
+            <stop offset="80%" stop-color="#ec4899"/>
+            <stop offset="100%" stop-color="#3b82f6"/>
+          </linearGradient>
+          <filter id="f_void" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="2.5" result="b"/>
+            <feComposite in="SourceGraphic" in2="b" operator="over"/>
+          </filter>
+        </defs>
+        <!-- Cosmic Dimensional Vortex Ring -->
+        <circle cx="60" cy="60" r="46.5" stroke="url(#g_void)" stroke-width="5" filter="url(#f_void)"/>
+        <!-- Dimensional Spatial Rift Shards -->
+        <polygon points="60,4 66,16 54,16" fill="#06b6d4" stroke="#fff" stroke-width="1"/>
+        <polygon points="40,8 48,18 36,20" fill="#a855f7" stroke="#fff" stroke-width="0.8"/>
+        <polygon points="80,8 72,18 84,20" fill="#a855f7" stroke="#fff" stroke-width="0.8"/>
+        <polygon points="14,40 24,46 16,56" fill="#ec4899" stroke="#fff" stroke-width="0.8"/>
+        <polygon points="106,40 96,46 104,56" fill="#ec4899" stroke="#fff" stroke-width="0.8"/>
+        <polygon points="16,80 26,76 22,90" fill="#06b6d4" stroke="#fff" stroke-width="0.8"/>
+        <polygon points="104,80 94,76 98,90" fill="#06b6d4" stroke="#fff" stroke-width="0.8"/>
+        <!-- Bottom Black Hole Event Horizon Disc -->
+        <ellipse cx="60" cy="108" rx="22" ry="7" fill="#180d2b" stroke="url(#g_void)" stroke-width="2"/>
+        <circle cx="60" cy="108" r="4" fill="#06b6d4" stroke="#fff" stroke-width="1"/>
+        <!-- Orbiting Planets -->
+        <circle cx="28" cy="24" r="3.5" fill="#38bdf8" stroke="#fff" stroke-width="0.8"/>
+        <circle cx="92" cy="24" r="3.5" fill="#ec4899" stroke="#fff" stroke-width="0.8"/>
+        <circle cx="8" cy="66" r="2.5" fill="#fbbf24"/>
+        <circle cx="112" cy="66" r="2.5" fill="#a855f7"/>
+      </svg>
+    `,
+  },
+  {
+    id: 'frame-12',
+    name: 'Kim Thân Bất Diệt',
+    requiredExp: 120000,
+    borderColor: '#ffd700',
+    glowColor: 'rgba(255, 215, 0, 0.95)',
+    description: 'Phật quang phổ chiếu thái dương kim luân, hoa sen vàng và thần giáp bất hoại trường tồn.',
+    category: 'special',
+    iconNumber: 11,
+    svgArt: `
+      <svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="g_gold" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="30%" stop-color="#fde047"/>
+            <stop offset="70%" stop-color="#eab308"/>
+            <stop offset="100%" stop-color="#ca8a04"/>
+          </linearGradient>
+          <filter id="f_gold" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="2.5" result="b"/>
+            <feComposite in="SourceGraphic" in2="b" operator="over"/>
+          </filter>
+        </defs>
+        <!-- 16 Sun Radiance Rays -->
+        <g stroke="#ffd700" stroke-width="2" opacity="0.85" stroke-linecap="round">
+          <line x1="60" y1="4" x2="60" y2="10"/>
+          <line x1="60" y1="110" x2="60" y2="116"/>
+          <line x1="4" y1="60" x2="10" y2="60"/>
+          <line x1="110" y1="60" x2="116" y2="60"/>
+          <line x1="20" y1="20" x2="25" y2="25"/>
+          <line x1="100" y1="20" x2="95" y2="25"/>
+          <line x1="20" y1="100" x2="25" y2="95"/>
+          <line x1="100" y1="100" x2="95" y2="95"/>
+        </g>
+        <!-- Solar Gold Halo Ring -->
+        <circle cx="60" cy="60" r="46.5" stroke="url(#g_gold)" stroke-width="5" filter="url(#f_gold)"/>
+        <!-- Top Imperial Dragon Sun Crown -->
+        <path d="M40 18 C50 6 70 6 80 18 L60 8 Z" fill="url(#g_gold)" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="60" cy="14" r="4.5" fill="#ef4444" stroke="#fff" stroke-width="1.2"/>
+        <circle cx="60" cy="14" r="2" fill="#ffffff"/>
+        <!-- Left & Right Solar Armors -->
+        <polygon points="12,50 20,40 22,60 14,70" fill="url(#g_gold)" stroke="#fff" stroke-width="1"/>
+        <polygon points="108,50 100,40 98,60 106,70" fill="url(#g_gold)" stroke="#fff" stroke-width="1"/>
+        <!-- Bottom Golden Lotus Throne -->
+        <path d="M38 102 C44 94 54 98 60 106 C66 98 76 94 82 102 C74 114 46 114 38 102 Z" fill="url(#g_gold)" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="60" cy="104" r="3.5" fill="#ef4444" stroke="#fff" stroke-width="1"/>
+        <!-- Divine Light Motes -->
+        <circle cx="30" cy="30" r="2.5" fill="#ffffff"/>
+        <circle cx="90" cy="30" r="2.5" fill="#ffffff"/>
+      </svg>
+    `,
+  },
+  {
+    id: 'frame-13',
+    name: 'Viêm Đế Thần Hỏa',
+    requiredExp: 170000,
+    borderColor: '#ef4444',
+    glowColor: 'rgba(239, 68, 68, 1)',
+    description: 'Chúa tể dị hỏa ngưng tụ đôi cánh phượng hoàng ngũ sắc, liên hoa hỏa diễm rực cháy bất diệt.',
+    category: 'special',
+    iconNumber: 12,
+    svgArt: `
+      <svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="g_flame" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fef08a"/>
+            <stop offset="25%" stop-color="#f97316"/>
+            <stop offset="60%" stop-color="#ef4444"/>
+            <stop offset="100%" stop-color="#7f1d1d"/>
+          </linearGradient>
+          <linearGradient id="g_wing_fire" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#fef08a"/>
+            <stop offset="40%" stop-color="#fb923c"/>
+            <stop offset="100%" stop-color="#dc2626"/>
+          </linearGradient>
+          <filter id="f_flame" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="2.8" result="b"/>
+            <feComposite in="SourceGraphic" in2="b" operator="over"/>
+          </filter>
+        </defs>
+        <!-- Primordial Flame Outer Ring -->
+        <circle cx="60" cy="60" r="46.5" stroke="url(#g_flame)" stroke-width="5.5" filter="url(#f_flame)"/>
+        <!-- Giant Phoenix Fire Wings on Left and Right -->
+        <path d="M18 36 C4 24 2 54 12 70 C8 58 14 46 22 42 Z" fill="url(#g_wing_fire)" stroke="#fde047" stroke-width="1.2"/>
+        <path d="M10 48 C0 38 0 64 8 76 C5 66 10 56 16 52 Z" fill="url(#g_wing_fire)"/>
+        <path d="M102 36 C116 24 118 54 108 70 C112 58 106 46 98 42 Z" fill="url(#g_wing_fire)" stroke="#fde047" stroke-width="1.2"/>
+        <path d="M110 48 C120 38 120 64 112 76 C115 66 110 56 104 52 Z" fill="url(#g_wing_fire)"/>
+        <!-- Top Buddha Fury Flame Lotus -->
+        <path d="M48 16 C54 4 66 4 72 16 C66 12 54 12 48 16 Z" fill="#fef08a" stroke="#ef4444" stroke-width="1.5"/>
+        <polygon points="60,2 66,12 60,18 54,12" fill="#ef4444" stroke="#ffd700" stroke-width="1.2"/>
+        <circle cx="60" cy="12" r="3" fill="#fef08a"/>
+        <!-- Bottom Multi-Colored Flame Throne -->
+        <path d="M36 102 C46 116 74 116 84 102 C72 108 48 108 36 102 Z" fill="#ef4444" stroke="#ffd700" stroke-width="1.5"/>
+        <circle cx="60" cy="106" r="6" fill="#f97316" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="60" cy="106" r="3" fill="#fef08a"/>
+        <!-- Fiery Sparks -->
+        <circle cx="28" cy="22" r="2.5" fill="#fde047"/>
+        <circle cx="92" cy="22" r="2.5" fill="#fde047"/>
+        <circle cx="20" cy="88" r="2" fill="#f97316"/>
+        <circle cx="100" cy="88" r="2" fill="#f97316"/>
+      </svg>
+    `,
+  },
+  {
+    id: 'frame-15',
+    name: 'Hồng Mông Tiên Đế',
+    requiredExp: 230000,
+    borderColor: '#ec4899',
+    glowColor: 'rgba(236, 72, 153, 1)',
+    description: 'Vương miện tiên đế hỗn độn khai thiên, âm dương thái cực luân chuyển sinh diệt càn khôn.',
+    category: 'special',
+    iconNumber: 13,
+    svgArt: `
+      <svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="g_emperor" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffd700"/>
+            <stop offset="35%" stop-color="#ec4899"/>
+            <stop offset="70%" stop-color="#8b5cf6"/>
+            <stop offset="100%" stop-color="#38bdf8"/>
+          </linearGradient>
+          <filter id="f_emperor" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="2.8" result="b"/>
+            <feComposite in="SourceGraphic" in2="b" operator="over"/>
+          </filter>
+        </defs>
+        <!-- Primordial Celestial Ring -->
+        <circle cx="60" cy="60" r="46.5" stroke="url(#g_emperor)" stroke-width="5" filter="url(#f_emperor)"/>
+        <circle cx="60" cy="60" r="51" stroke="#f472b6" stroke-width="1.5" stroke-dasharray="5 7" opacity="0.9"/>
+        <!-- Top Imperial Jade-Gold Dragon Crown -->
+        <path d="M42 16 L50 4 L60 12 L70 4 L78 16 L60 18 Z" fill="#ffd700" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="50" cy="4" r="2.5" fill="#ec4899" stroke="#fff" stroke-width="0.8"/>
+        <circle cx="70" cy="4" r="2.5" fill="#38bdf8" stroke="#fff" stroke-width="0.8"/>
+        <circle cx="60" cy="14" r="4" fill="#ec4899" stroke="#fff" stroke-width="1.2"/>
+        <circle cx="60" cy="14" r="1.5" fill="#ffffff"/>
+        <!-- Side Dragon/Phoenix Wings of Primordial Dao -->
+        <path d="M14 44 C4 36 6 62 18 74 C12 60 16 50 24 46 Z" fill="#8b5cf6" stroke="#ffd700" stroke-width="1.2"/>
+        <path d="M106 44 C116 36 114 62 102 74 C108 60 104 50 96 46 Z" fill="#8b5cf6" stroke="#ffd700" stroke-width="1.2"/>
+        <!-- Bottom Rotating Yin-Yang Taiji Diagram -->
+        <circle cx="60" cy="106" r="10" fill="#ffffff" stroke="#ffd700" stroke-width="1.5"/>
+        <path d="M60 96 A5 5 0 0 1 60 106 A5 5 0 0 0 60 116 A10 10 0 0 1 60 96 Z" fill="#1e1b4b"/>
+        <circle cx="60" cy="101" r="1.8" fill="#1e1b4b"/>
+        <circle cx="60" cy="111" r="1.8" fill="#ffffff"/>
+        <!-- 8 Daoist Sparkles -->
+        <circle cx="28" cy="24" r="2.5" fill="#ffd700"/>
+        <circle cx="92" cy="24" r="2.5" fill="#ffd700"/>
+        <circle cx="18" cy="88" r="2" fill="#ec4899"/>
+        <circle cx="102" cy="88" r="2" fill="#38bdf8"/>
       </svg>
     `,
   },
   {
     id: 'frame-10',
     name: 'Chí Tôn Thần Thánh',
-    requiredExp: 20000,
-    borderColor: '#e2e8f0',
-    glowColor: 'rgba(226, 232, 240, 0.9)',
-    description: 'Đôi cánh thiên sứ ngọc trai bạc hoàng gia cao quý thuần khiết.',
-    category: 'legendary',
-    iconNumber: 10,
-    svgArt: `
-      <svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="g10" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#ffffff"/>
-            <stop offset="50%" stop-color="#cbd5e1"/>
-            <stop offset="100%" stop-color="#94a3b8"/>
-          </linearGradient>
-        </defs>
-        <!-- Angel Wing Ring -->
-        <circle cx="60" cy="60" r="46" stroke="url(#g10)" stroke-width="4"/>
-        <!-- Left Angel Wings -->
-        <path d="M16 35 C6 48 8 72 20 85 C14 70 12 50 22 40 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-        <path d="M10 50 C2 60 5 75 14 82 Z" fill="#f1f5f9"/>
-        <!-- Right Angel Wings -->
-        <path d="M104 35 C114 48 112 72 100 85 C106 70 108 50 98 40 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-        <path d="M110 50 C118 60 115 75 106 82 Z" fill="#f1f5f9"/>
-        <!-- Top Holy Tiara -->
-        <path d="M45 18 C55 8 65 8 75 18 L60 10 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-        <circle cx="60" cy="18" r="3.5" fill="#f8fafc" stroke="#38bdf8" stroke-width="1"/>
-        <!-- Bottom Wing Feathers -->
-        <path d="M40 102 C50 112 70 112 80 102 C70 106 50 106 40 102 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-      </svg>
-    `,
-  },
-  {
-    id: 'frame-11',
-    name: 'Phong Diệp Thu Phong',
-    requiredExp: 25000,
-    borderColor: '#ea580c',
-    glowColor: 'rgba(234, 88, 12, 0.8)',
-    description: 'Lá phong mùa thu đỏ vàng rực rỡ và lồng đèn truyền thống.',
-    category: 'special',
-    iconNumber: 11,
-    svgArt: `
-      <svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="60" cy="60" r="46" stroke="#c2410c" stroke-width="4"/>
-        <circle cx="60" cy="60" r="49" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 6"/>
-        <!-- Maple Leaves -->
-        <path d="M18 78 C12 70 20 62 25 70 C28 62 38 68 32 76 C40 80 34 90 26 84 C22 92 14 86 18 78 Z" fill="#ea580c" stroke="#fed7aa" stroke-width="1"/>
-        <circle cx="34" cy="88" r="4" fill="#f97316"/>
-        <circle cx="42" cy="94" r="3.5" fill="#eab308"/>
-      </svg>
-    `,
-  },
-  {
-    id: 'frame-12',
-    name: 'Vòng Nguyệt Quế Noel',
-    requiredExp: 30000,
-    borderColor: '#22c55e',
-    glowColor: 'rgba(34, 197, 94, 0.8)',
-    description: 'Vòng lá thông giáng sinh, nơ đỏ chuông vàng rực rỡ lễ hội.',
-    category: 'special',
-    iconNumber: 12,
-    svgArt: `
-      <svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="60" cy="60" r="46" stroke="#15803d" stroke-width="5" stroke-dasharray="8 4"/>
-        <!-- Top Pine & Bell -->
-        <polygon points="60,8 65,16 55,16" fill="#ffd700"/>
-        <circle cx="56" cy="18" r="4" fill="#ef4444"/>
-        <circle cx="64" cy="18" r="4" fill="#ef4444"/>
-        <!-- Bottom Bow & Santa Bell -->
-        <path d="M50 96 C42 88 42 108 50 102 L60 98 L70 102 C78 108 78 88 70 96 Z" fill="#ef4444" stroke="#ffd700" stroke-width="1"/>
-        <circle cx="60" cy="100" r="4.5" fill="#ffd700"/>
-      </svg>
-    `,
-  },
-  {
-    id: 'frame-13',
-    name: 'Người Tuyết Mùa Đông',
-    requiredExp: 35000,
+    requiredExp: 300000,
     borderColor: '#38bdf8',
-    glowColor: 'rgba(56, 189, 248, 0.85)',
-    description: 'Khung băng giá phủ tuyết trắng và người tuyết nhỏ đáng yêu.',
-    category: 'special',
-    iconNumber: 13,
-    svgArt: `
-      <svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="60" cy="60" r="46" stroke="#0284c7" stroke-width="4.5"/>
-        <path d="M20 50 C24 35 45 16 60 16 C75 16 96 35 100 50" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
-        <!-- Snowman at bottom left -->
-        <circle cx="25" cy="85" r="8" fill="#ffffff" stroke="#38bdf8" stroke-width="1.5"/>
-        <circle cx="25" cy="73" r="6" fill="#ffffff" stroke="#38bdf8" stroke-width="1.5"/>
-        <rect x="21" y="65" width="8" height="3" fill="#ef4444"/>
-        <rect x="23" y="60" width="4" height="5" fill="#ef4444"/>
-        <!-- Snowflakes -->
-        <circle cx="95" cy="80" r="5" fill="#ffffff"/>
-      </svg>
-    `,
-  },
-  {
-    id: 'frame-14',
-    name: 'Giáng Sinh Thánh Ca',
-    requiredExp: 45000,
-    borderColor: '#ef4444',
-    glowColor: 'rgba(239, 68, 68, 0.9)',
-    description: 'Vòng nguyệt quế noel sum vầy cùng ông già Noel phát quà.',
+    glowColor: 'rgba(56, 189, 248, 1)',
+    description: 'Đôi cánh thiên sứ hoàng kim bạch kim đa tầng thần thánh, thánh hạch lam ngọc và vầng quang hoa tối thượng lộng lẫy uy áp vạn giới!',
     category: 'special',
     iconNumber: 14,
     svgArt: `
       <svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="60" cy="60" r="46" stroke="#166534" stroke-width="6"/>
-        <!-- Top Golden Bells -->
-        <path d="M52 14 C48 10 56 6 60 10 L62 18 L48 18 Z" fill="#ffd700" stroke="#fff" stroke-width="1"/>
-        <path d="M68 14 C72 10 64 6 60 10 L58 18 L72 18 Z" fill="#ffd700" stroke="#fff" stroke-width="1"/>
-        <!-- Bottom Santa Claus Mini -->
-        <circle cx="85" cy="90" r="9" fill="#ef4444"/>
-        <circle cx="85" cy="87" r="5" fill="#fed7aa"/>
-        <ellipse cx="85" cy="92" rx="6" ry="4" fill="#ffffff"/>
-        <!-- Red Bow Bottom Left -->
-        <rect x="25" y="85" width="10" height="10" fill="#ef4444" stroke="#ffd700" stroke-width="1"/>
-      </svg>
-    `,
-  },
-  {
-    id: 'frame-15',
-    name: 'Tuần Lộc Giáng Sinh',
-    requiredExp: 60000,
-    borderColor: '#f59e0b',
-    glowColor: 'rgba(245, 158, 11, 0.95)',
-    description: 'Cặp sừng tuần lộc noel đáng yêu, kẹo que kẹo gậy và tất quà rực rỡ.',
-    category: 'legendary',
-    iconNumber: 15,
-    svgArt: `
-      <svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <!-- Candy Cane Ring Striped -->
-        <circle cx="60" cy="60" r="46" stroke="#ef4444" stroke-width="5"/>
-        <circle cx="60" cy="60" r="46" stroke="#ffffff" stroke-width="5" stroke-dasharray="8 8"/>
-        <!-- Top Reindeer Antlers -->
-        <path d="M35 24 C28 12 18 16 16 10 M22 14 C16 12 18 6 12 6" stroke="#b45309" stroke-width="2.5" stroke-linecap="round"/>
-        <path d="M85 24 C92 12 102 16 104 10 M98 14 C104 12 102 6 108 6" stroke="#b45309" stroke-width="2.5" stroke-linecap="round"/>
-        <!-- Candy and Stocking at Bottom Left -->
-        <rect x="18" y="78" width="8" height="14" rx="3" fill="#ef4444" stroke="#fff" stroke-width="1"/>
-        <rect x="16" y="76" width="12" height="4" rx="2" fill="#ffffff"/>
-        <!-- Little Snowman at Bottom Right -->
-        <circle cx="95" cy="85" r="6.5" fill="#ffffff" stroke="#ef4444" stroke-width="1"/>
-        <circle cx="95" cy="76" r="4.5" fill="#ffffff"/>
+        <defs>
+          <linearGradient id="g_supreme_gold" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="30%" stop-color="#fef08a"/>
+            <stop offset="70%" stop-color="#ffd700"/>
+            <stop offset="100%" stop-color="#d97706"/>
+          </linearGradient>
+          <linearGradient id="g_supreme_wing" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="40%" stop-color="#e0f2fe"/>
+            <stop offset="80%" stop-color="#7dd3fc"/>
+            <stop offset="100%" stop-color="#0284c7"/>
+          </linearGradient>
+          <linearGradient id="g_supreme_core" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="50%" stop-color="#38bdf8"/>
+            <stop offset="100%" stop-color="#0369a1"/>
+          </linearGradient>
+          <filter id="f_supreme" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="3.2" result="b"/>
+            <feComposite in="SourceGraphic" in2="b" operator="over"/>
+          </filter>
+        </defs>
+
+        <!-- 1. Outer Radiant Divine Glow Ring -->
+        <circle cx="60" cy="60" r="47" stroke="url(#g_supreme_gold)" stroke-width="5.5" filter="url(#f_supreme)"/>
+        <!-- Inner Shimmering Star Orbit Ring -->
+        <circle cx="60" cy="60" r="51.5" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 6" opacity="0.95"/>
+        <circle cx="60" cy="60" r="44" stroke="#ffffff" stroke-width="1" opacity="0.8"/>
+
+        <!-- 2. LEFT ARCHANGEL WINGS (Triple Layered) -->
+        <!-- Layer 1: Giant Outer Platinum-Gold Wing -->
+        <path d="M18 32 C4 18 2 52 14 74 C10 60 12 45 22 38 Z" fill="url(#g_supreme_wing)" stroke="url(#g_supreme_gold)" stroke-width="1.5"/>
+        <!-- Layer 2: Middle Cyan Energy Feather -->
+        <path d="M12 44 C2 34 2 62 12 78 C9 66 12 54 18 48 Z" fill="#38bdf8" opacity="0.85"/>
+        <!-- Layer 3: Inner Golden Accent Feather -->
+        <path d="M22 36 C14 28 16 50 22 62 Z" fill="url(#g_supreme_gold)"/>
+        <!-- Wingtip Jewel -->
+        <circle cx="14" cy="74" r="2.5" fill="#38bdf8" stroke="#fff" stroke-width="0.8"/>
+
+        <!-- 3. RIGHT ARCHANGEL WINGS (Triple Layered) -->
+        <!-- Layer 1: Giant Outer Platinum-Gold Wing -->
+        <path d="M102 32 C116 18 118 52 106 74 C110 60 108 45 98 38 Z" fill="url(#g_supreme_wing)" stroke="url(#g_supreme_gold)" stroke-width="1.5"/>
+        <!-- Layer 2: Middle Cyan Energy Feather -->
+        <path d="M108 44 C118 34 118 62 108 78 C111 66 108 54 102 48 Z" fill="#38bdf8" opacity="0.85"/>
+        <!-- Layer 3: Inner Golden Accent Feather -->
+        <path d="M98 36 C106 28 104 50 98 62 Z" fill="url(#g_supreme_gold)"/>
+        <!-- Wingtip Jewel -->
+        <circle cx="106" cy="74" r="2.5" fill="#38bdf8" stroke="#fff" stroke-width="0.8"/>
+
+        <!-- 4. TOP CELESTIAL SOVEREIGN DIADEM & CORE JEWEL -->
+        <!-- Arching Royal Crown Structure -->
+        <path d="M38 16 C48 4 72 4 82 16 L60 8 Z" fill="url(#g_supreme_wing)" stroke="url(#g_supreme_gold)" stroke-width="2"/>
+        <!-- Crown Spikes -->
+        <polygon points="46,12 50,2 54,12" fill="#ffd700" stroke="#fff" stroke-width="0.8"/>
+        <polygon points="66,12 70,2 74,12" fill="#ffd700" stroke="#fff" stroke-width="0.8"/>
+        <polygon points="57,6 60,0 63,6" fill="#fff" stroke="#ffd700" stroke-width="0.8"/>
+        <!-- Radiant Central Core Orb (Thánh Hạch Lam Ngọc Tối Thượng) -->
+        <circle cx="60" cy="14" r="7" fill="url(#g_supreme_core)" stroke="#ffd700" stroke-width="2"/>
+        <circle cx="60" cy="14" r="3.5" fill="#ffffff"/>
+        <!-- Radiant Corona Rays around Orb -->
+        <line x1="60" y1="5" x2="60" y2="2" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="51" y1="14" x2="48" y2="14" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="69" y1="14" x2="72" y2="14" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+
+        <!-- 5. BOTTOM SOVEREIGN CREST & SACRED DIAMOND -->
+        <path d="M36 100 C46 116 74 116 84 100 C74 108 46 108 36 100 Z" fill="url(#g_supreme_wing)" stroke="url(#g_supreme_gold)" stroke-width="2"/>
+        <!-- Bottom Diamond Core Shield -->
+        <polygon points="60,98 68,106 60,116 52,106" fill="url(#g_supreme_core)" stroke="#ffd700" stroke-width="1.5"/>
+        <circle cx="60" cy="106" r="2.5" fill="#ffffff"/>
+        <polygon points="42,102 46,108 40,108" fill="#ffd700"/>
+        <polygon points="78,102 74,108 80,108" fill="#ffd700"/>
+
+        <!-- 6. FLOATING CELESTIAL DIAMONDS & STARLIGHT -->
+        <polygon points="26,22 28,18 30,22 28,26" fill="#ffffff" stroke="#38bdf8" stroke-width="0.6"/>
+        <polygon points="94,22 92,18 90,22 92,26" fill="#ffffff" stroke="#38bdf8" stroke-width="0.6"/>
+        <circle cx="18" cy="88" r="2.5" fill="#ffd700"/>
+        <circle cx="102" cy="88" r="2.5" fill="#ffd700"/>
+        <circle cx="6" cy="58" r="2" fill="#38bdf8"/>
+        <circle cx="114" cy="58" r="2" fill="#38bdf8"/>
       </svg>
     `,
   },
