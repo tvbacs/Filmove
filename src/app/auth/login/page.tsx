@@ -36,16 +36,46 @@ export default function LoginPage() {
     );
   }
 
+  const isValidEmail = (value: string) => {
+    return /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(value.trim());
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
-    if (!email.trim()) { setErrorMsg('Vui lòng nhập Email'); return; }
-    if (password.length < 6) { setErrorMsg('Mật khẩu tối thiểu 6 ký tự'); return; }
+
+    const cleanEmail = email.trim();
+
+    if (!cleanEmail) {
+      setErrorMsg('Vui lòng nhập email');
+      return;
+    }
+
+    if (!isValidEmail(cleanEmail)) {
+      setErrorMsg('Email không đúng định dạng');
+      return;
+    }
+
+    if (!password) {
+      setErrorMsg('Vui lòng nhập mật khẩu');
+      return;
+    }
+
+    if (password.length < 6) {
+      setErrorMsg('Mật khẩu phải có ít nhất 6 ký tự');
+      return;
+    }
+
     setIsLoading(true);
     try {
-      const res = await loginWithEmail(email.trim(), password);
-      if (!res.success) setErrorMsg(res.error || 'Email hoặc mật khẩu không chính xác');
-      else router.replace('/');
+      const res = await loginWithEmail(cleanEmail, password);
+      if (!res.success) {
+        setErrorMsg(res.error || 'Email hoặc mật khẩu không chính xác');
+        return;
+      }
+      router.replace('/');
+    } catch {
+      setErrorMsg('Không thể đăng nhập. Vui lòng thử lại sau.');
     } finally {
       setIsLoading(false);
     }

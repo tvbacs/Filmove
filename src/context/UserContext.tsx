@@ -15,7 +15,8 @@ import {
   toggleWatchlistInDb, 
   fetchWatchlistFromDb,
   addCommentToDb,
-  fetchCommentsFromDb 
+  fetchCommentsFromDb,
+  likeCommentInDb
 } from '@/lib/supabase';
 
 interface UserContextType {
@@ -32,6 +33,8 @@ interface UserContextType {
   toggleWatchlist: (movieId: string) => void;
   watchHistory: WatchHistoryItem[];
   saveWatchProgress: (item: WatchHistoryItem) => void;
+  watchedEpisodes: Record<string, number[]>;
+  markEpisodeWatched: (movieSlug: string, episodeNumber: number) => void;
   comments: Record<string, CommentItem[]>;
   loadCommentsForEpisode: (movieSlug: string, episodeNumber: number) => Promise<void>;
   addComment: (movieSlug: string, episodeNumber: number, content: string) => boolean;
@@ -79,12 +82,19 @@ interface SavedAccountData {
   watchlist: string[];
 }
 
+interface UserLocalCache {
+  profile: UserProfile;
+  watchHistory: WatchHistoryItem[];
+  watchlist: string[];
+  watchedEpisodes: Record<string, number[]>;
+}
+
 function getAccountsStore(): Record<string, SavedAccountData> {
   if (typeof window === 'undefined') return {};
   try {
     const raw = localStorage.getItem('filmove_accounts_db');
     return raw ? JSON.parse(raw) : {};
-  } catch (e) {
+  } catch {
     return {};
   }
 }
@@ -97,11 +107,7 @@ function getAccountFromStore(usernameOrEmailOrId: string): SavedAccountData | nu
 
   for (const k in store) {
     const acc = store[k];
-    if (
-      acc.profile?.username?.toLowerCase().trim() === key ||
-      acc.profile?.nickname?.toLowerCase().trim() === key ||
-      k.toLowerCase().trim() === key
-    ) {
+    if (acc.profile?.username?.toLowerCase().trim() === key || k.toLowerCase().trim() === key) {
       return acc;
     }
   }
@@ -113,68 +119,71 @@ function saveAccountToStore(usernameOrEmailOrId: string, profile: UserProfile, h
   try {
     const key = usernameOrEmailOrId.toLowerCase().trim();
     const store = getAccountsStore();
-    const current = store[key] || getAccountFromStore(usernameOrEmailOrId) || {
-      profile,
-      watchHistory: [],
-      watchlist: [],
-    };
-
-    // Đảm bảo không ghi đè khung hợp lệ thành 'none' hoặc 'default'
-    const newFrame = (profile.avatarFrameId && profile.avatarFrameId !== 'none' && profile.avatarFrameId !== 'default') 
-      ? profile.avatarFrameId 
-      : (current.profile?.avatarFrameId && current.profile.avatarFrameId !== 'none' && current.profile.avatarFrameId !== 'default')
-        ? current.profile.avatarFrameId
-        : profile.avatarFrameId || 'none';
-
-    // Đảm bảo không ghi đè ngày điểm danh hôm nay thành null
-    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
-    const newCheckin = (profile.dailyCheckinDate === today || current.profile?.dailyCheckinDate === today)
-      ? today
-      : (profile.dailyCheckinDate || current.profile?.dailyCheckinDate || null);
-
-    const mergedProfile: UserProfile = {
-      ...current.profile,
-      ...profile,
-      avatarFrameId: newFrame,
-      dailyCheckinDate: newCheckin,
-      cultivationExp: Math.max(current.profile?.cultivationExp || 0, profile.cultivationExp || 0),
-      consecutiveCheckinDays: Math.max(current.profile?.consecutiveCheckinDays || 0, profile.consecutiveCheckinDays || 0),
-    };
+    const current = store[key] || { profile, watchHistory: [], watchlist: [] };
 
     const updatedData: SavedAccountData = {
-      profile: mergedProfile,
+      profile: { ...current.profile, ...profile },
       watchHistory: history !== undefined ? history : (current.watchHistory || []),
       watchlist: wl !== undefined ? wl : (current.watchlist || []),
     };
 
     store[key] = updatedData;
-    if (profile.username) {
-      store[profile.username.toLowerCase().trim()] = updatedData;
-    }
-    if (profile.nickname) {
-      store[profile.nickname.toLowerCase().trim()] = updatedData;
-    }
+    if (profile.username) store[profile.username.toLowerCase().trim()] = updatedData;
     localStorage.setItem('filmove_accounts_db', JSON.stringify(store));
-
-    // Lưu các khóa độc lập tối cao (vĩnh viễn không phụ thuộc DB hay login/logout)
-    if (newFrame && newFrame !== 'none') {
-      localStorage.setItem('filmove_saved_frame_id', newFrame);
-    }
-    if (mergedProfile.cultivationExp > 0) {
-      localStorage.setItem('filmove_saved_exp', String(mergedProfile.cultivationExp));
-    }
-    if (newCheckin) {
-      localStorage.setItem('filmove_daily_checkin_date', newCheckin);
-    }
-    if (mergedProfile.selectedSystemId) {
-      localStorage.setItem('filmove_saved_system_id', mergedProfile.selectedSystemId);
-    }
-    if (mergedProfile.avatar) {
-      localStorage.setItem('filmove_saved_avatar', mergedProfile.avatar);
-    }
   } catch (e) {
     console.error('Error saving account to store:', e);
   }
+}
+
+const getUserCacheKey = (userId: string) => `filmove_user_cache_${userId}`;
+
+function getUserLocalCache(userId: string): UserLocalCache | null {
+  if (typeof window === 'undefined' || !userId) return null;
+  try {
+    const raw = localStorage.getItem(getUserCacheKey(userId));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return null;
+    return {
+      profile: parsed.profile || DEFAULT_USER,
+      watchHistory: Array.isArray(parsed.watchHistory) ? parsed.watchHistory : [],
+      watchlist: Array.isArray(parsed.watchlist) ? parsed.watchlist : [],
+      watchedEpisodes: parsed.watchedEpisodes && typeof parsed.watchedEpisodes === 'object'
+        ? parsed.watchedEpisodes
+        : {},
+    };
+  } catch {
+    return null;
+  }
+}
+
+function saveUserLocalCache(userId: string, cache: Partial<UserLocalCache>) {
+  if (typeof window === 'undefined' || !userId) return;
+  try {
+    const current = getUserLocalCache(userId);
+    const next: UserLocalCache = {
+      profile: cache.profile || current?.profile || DEFAULT_USER,
+      watchHistory: cache.watchHistory ?? current?.watchHistory ?? [],
+      watchlist: cache.watchlist ?? current?.watchlist ?? [],
+      watchedEpisodes: cache.watchedEpisodes ?? current?.watchedEpisodes ?? {},
+    };
+    localStorage.setItem(getUserCacheKey(userId), JSON.stringify(next));
+  } catch (e) {
+    console.error('Error saving user cache:', e);
+  }
+}
+
+function clearLegacyGlobalUserKeys() {
+  if (typeof window === 'undefined') return;
+  const legacyKeys = [
+    'filmove_saved_frame_id',
+    'filmove_saved_exp',
+    'filmove_daily_checkin_date',
+    'filmove_saved_system_id',
+    'filmove_saved_avatar',
+    'filmove_checkin_consecutive',
+  ];
+  legacyKeys.forEach((key) => localStorage.removeItem(key));
 }
 
 const INITIAL_COMMENTS: Record<string, CommentItem[]> = {};
@@ -207,6 +216,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [activeCategory, setActiveCategory] = useState<'all' | 'hh3d' | 'anime'>('hh3d');
   const [watchlist, setWatchlist] = useState<string[]>([]);
   const [watchHistory, setWatchHistory] = useState<WatchHistoryItem[]>([]);
+  const [watchedEpisodes, setWatchedEpisodes] = useState<Record<string, number[]>>({});
   const [comments, setComments] = useState<Record<string, CommentItem[]>>(INITIAL_COMMENTS);
   const [isCultivationModalOpen, setIsCultivationModalOpen] = useState(false);
   const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
@@ -221,33 +231,13 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const savedAuth = localStorage.getItem('filmove_is_logged_in');
       const savedUser = localStorage.getItem('filmove_user_profile');
 
-      // 1. Luôn tải Lịch Sử Xem (Watch History) từ localStorage, tự động gộp trùng và giới hạn 15 phim
-      const savedHistory = localStorage.getItem('filmove_watch_history');
-      if (savedHistory) {
-        try {
-          const parsed = JSON.parse(savedHistory);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            const sanitized = sanitizeAndLimitWatchHistory(parsed);
-            setWatchHistory(sanitized);
-            localStorage.setItem('filmove_watch_history', JSON.stringify(sanitized));
-          }
-        } catch (e) {
-          console.error('Error loading watch history:', e);
-        }
-      }
+      // Không tải dữ liệu tài khoản từ các key localStorage global.
+      // Dữ liệu tài khoản sẽ được tải sau khi biết chính xác Supabase user.id.
+      clearLegacyGlobalUserKeys();
 
-      // 2. Luôn tải Danh sách yêu thích (Watchlist) từ localStorage
-      const savedWatchlist = localStorage.getItem('filmove_watchlist');
-      if (savedWatchlist) {
-        try {
-          setWatchlist(JSON.parse(savedWatchlist));
-        } catch (e) {
-          console.error('Error loading watchlist:', e);
-        }
-      }
+      // 1. Kiểm tra trạng thái tài khoản đăng nhập
 
-      // 3. Kiểm tra trạng thái tài khoản đăng nhập
-      if (savedAuth === 'true' && savedUser) {
+      if (!supabase && savedAuth === 'true' && savedUser) {
         try {
           const parsed = JSON.parse(savedUser);
           // Chỉ đăng nhập nếu là tài khoản thật (không phải tài khoản mẫu filmove_user)
@@ -259,11 +249,6 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
             }
             if (!parsed.avatarFrameId) {
               parsed.avatarFrameId = 'none';
-            }
-            // Merge checkin date từ localStorage key riêng (để chống reset khi reload)
-            const savedCheckinKey = localStorage.getItem('filmove_daily_checkin_date');
-            if (savedCheckinKey && !parsed.dailyCheckinDate) {
-              parsed.dailyCheckinDate = savedCheckinKey;
             }
             localStorage.setItem('filmove_user_profile', JSON.stringify(parsed));
             saveAccountToStore(parsed.username, parsed);
@@ -310,6 +295,10 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           setUserProfile(DEFAULT_USER);
           localStorage.removeItem('filmove_is_logged_in');
           localStorage.removeItem('filmove_user_profile');
+          clearLegacyGlobalUserKeys();
+          setWatchlist([]);
+          setWatchHistory([]);
+          setWatchedEpisodes({});
           return;
         }
 
@@ -332,37 +321,12 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           fetchWatchHistoryFromDb(user.id),
         ]);
 
-        const storedAccount = getAccountFromStore(user.email) || getAccountFromStore(user.id) || getAccountFromStore(emailName) || getAccountFromStore(rawDefaultName);
-        const savedUserStr = typeof window !== 'undefined' ? localStorage.getItem('filmove_user_profile') : null;
-        let localProfile: UserProfile | null = null;
-        if (savedUserStr) {
-          try {
-            const parsed = JSON.parse(savedUserStr);
-            if (parsed && parsed.username && parsed.username !== 'filmove_user') {
-              localProfile = parsed;
-            }
-          } catch (e) {
-            console.error(e);
-          }
-        }
+        // Supabase DB là nguồn dữ liệu chính.
+        // localStorage chỉ là cache của ĐÚNG user.id hiện tại, không được merge
+        // với dữ liệu của tài khoản/phiên trước.
+        const localCache = getUserLocalCache(user.id);
+        const localProfile = localCache?.profile || null;
 
-        // Lấy các khóa độc lập vĩnh viễn đã lưu trên máy
-        const savedFrameId = typeof window !== 'undefined' ? localStorage.getItem('filmove_saved_frame_id') : null;
-        const savedExp = typeof window !== 'undefined' ? Number(localStorage.getItem('filmove_saved_exp') || 0) : 0;
-        const savedCheckinKey = typeof window !== 'undefined' ? localStorage.getItem('filmove_daily_checkin_date') : null;
-        const savedSystemId = typeof window !== 'undefined' ? localStorage.getItem('filmove_saved_system_id') : null;
-        const savedAvatar = typeof window !== 'undefined' ? localStorage.getItem('filmove_saved_avatar') : null;
-
-        // Điểm Tu Vi EXP: Lấy điểm cao nhất giữa Cloud DB và Local
-        const mergedExp = Math.max(
-          dbProfile?.cultivationExp || 0,
-          storedAccount?.profile?.cultivationExp || 0,
-          localProfile?.cultivationExp || 0,
-          savedExp,
-          100
-        );
-
-        // Lọc bỏ các tên mặc định cũ (Vô Danh, Tân_Đạo_Hữu...)
         const cleanName = (val?: string) => {
           if (!val) return '';
           const t = val.replace(/^Đạo Hữu\s*/i, '').trim();
@@ -372,148 +336,80 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           return t;
         };
 
-        const resolvedUsername = cleanName(dbProfile?.username) || 
-                                 cleanName(user.user_metadata?.user_name) || 
-                                 cleanName(user.user_metadata?.username) || 
-                                 cleanName(storedAccount?.profile?.username) || 
-                                 cleanName(localProfile?.username) || 
-                                 emailName || 
-                                 rawDefaultName;
+        const resolvedUsername =
+          cleanName(dbProfile?.username) ||
+          cleanName(user.user_metadata?.user_name) ||
+          cleanName(user.user_metadata?.username) ||
+          cleanName(localProfile?.username) ||
+          emailName ||
+          rawDefaultName;
 
-        const resolvedNickname = cleanName(dbProfile?.nickname) || 
-                                 cleanName(user.user_metadata?.full_name) || 
-                                 cleanName(user.user_metadata?.name) || 
-                                 cleanName(storedAccount?.profile?.nickname) || 
-                                 resolvedUsername;
-
-        // Ngày điểm danh: Ưu tiên ngày hôm nay nếu đã điểm danh ở bất kỳ nguồn nào
-        const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
-        const mergedCheckinDate = (dbProfile?.dailyCheckinDate === todayStr || savedCheckinKey === todayStr || storedAccount?.profile?.dailyCheckinDate === todayStr || localProfile?.dailyCheckinDate === todayStr)
-          ? todayStr
-          : (dbProfile?.dailyCheckinDate || savedCheckinKey || storedAccount?.profile?.dailyCheckinDate || localProfile?.dailyCheckinDate || null);
-
-        const mergedConsecutive = Math.max(
-          dbProfile?.consecutiveCheckinDays || 0,
-          storedAccount?.profile?.consecutiveCheckinDays || 0,
-          localProfile?.consecutiveCheckinDays || 0,
-          typeof window !== 'undefined' ? Number(localStorage.getItem('filmove_checkin_consecutive') || 0) : 0
-        );
-
-        // Khung Avatar: Ưu tiên khung từ Cloud DB (đã trang bị trên PC/thiết bị trước)
-        const getValidFrame = (fId?: string) => (fId && fId !== 'none' && fId !== 'default' ? fId : '');
-        const resolvedFrameId = getValidFrame(dbProfile?.avatarFrameId) || 
-                                (savedFrameId && savedFrameId !== 'none' && savedFrameId !== 'default' ? savedFrameId : '') || 
-                                getValidFrame(storedAccount?.profile?.avatarFrameId) || 
-                                getValidFrame(localProfile?.avatarFrameId) || 
-                                'none';
-
-        // Hệ Thống Tu Luyện: ưu tiên DB, rồi localStorage riêng, rồi local profile, cuối mới fallback default
-        const resolvedSystemId = (dbProfile?.selectedSystemId && dbProfile.selectedSystemId !== '') 
-                                 ? dbProfile.selectedSystemId
-                                 : savedSystemId
-                                 || storedAccount?.profile?.selectedSystemId 
-                                 || localProfile?.selectedSystemId 
-                                 || 'dau-pha';
-
-        // Số lần chuyển hệ: lấy max giữa các nguồn
-        const resolvedSwitchCount = Math.max(
-          dbProfile?.systemSwitchCount || 0,
-          storedAccount?.profile?.systemSwitchCount || 0,
-          localProfile?.systemSwitchCount || 0,
-        );
-
-        const resolvedAvatar = dbProfile?.avatar || 
-                               user.user_metadata?.avatar_url || 
-                               user.user_metadata?.picture || 
-                               storedAccount?.profile?.avatar || 
-                               localProfile?.avatar || 
-                               savedAvatar || 
-                               '';
+        const resolvedNickname =
+          cleanName(dbProfile?.nickname) ||
+          cleanName(user.user_metadata?.full_name) ||
+          cleanName(user.user_metadata?.name) ||
+          resolvedUsername;
 
         const profile: UserProfile = {
           username: resolvedUsername,
           nickname: resolvedNickname,
-          avatar: resolvedAvatar,
-          avatarFrameId: resolvedFrameId,
-          cultivationExp: mergedExp,
-          selectedSystemId: resolvedSystemId,
-          dailyCheckinDate: mergedCheckinDate,
-          consecutiveCheckinDays: mergedConsecutive,
-          systemSwitchCount: resolvedSwitchCount,
+          avatar: dbProfile?.avatar || user.user_metadata?.avatar_url || user.user_metadata?.picture || '',
+          avatarFrameId: dbProfile?.avatarFrameId || 'none',
+          cultivationExp: dbProfile?.cultivationExp ?? 100,
+          selectedSystemId: dbProfile?.selectedSystemId || 'dau-pha',
+          dailyCheckinDate: dbProfile?.dailyCheckinDate || null,
+          consecutiveCheckinDays: dbProfile?.consecutiveCheckinDays ?? 0,
+          systemSwitchCount: dbProfile?.systemSwitchCount ?? 0,
         };
 
-        // Chỉ ghi lên DB những fields mà local có giá trị tốt hơn DB
-        // KHÔNG ghi selectedSystemId nếu DB đã có giá trị hợp lệ (tránh overwrite từ thiết bị khác)
+        // Chỉ bổ sung các field còn thiếu trong DB. Không lấy dữ liệu từ local của user khác.
         const dbUpdates: Partial<UserProfile> = {};
         if (resolvedUsername && resolvedUsername !== (dbProfile?.username || '')) dbUpdates.username = resolvedUsername;
         if (resolvedNickname && resolvedNickname !== (dbProfile?.nickname || '')) dbUpdates.nickname = resolvedNickname;
-        if (resolvedAvatar && resolvedAvatar !== (dbProfile?.avatar || '')) dbUpdates.avatar = resolvedAvatar;
-        if (resolvedFrameId !== 'none' && resolvedFrameId !== (dbProfile?.avatarFrameId || 'none')) dbUpdates.avatarFrameId = resolvedFrameId;
-        if (mergedExp > (dbProfile?.cultivationExp || 0)) dbUpdates.cultivationExp = mergedExp;
-        // Chỉ ghi selectedSystemId nếu DB chưa có hoặc rỗng (tức là lần đầu login)
-        if (!dbProfile?.selectedSystemId || dbProfile.selectedSystemId === '') dbUpdates.selectedSystemId = resolvedSystemId;
-        if (mergedCheckinDate && mergedCheckinDate !== (dbProfile?.dailyCheckinDate || '')) dbUpdates.dailyCheckinDate = mergedCheckinDate;
-        if (mergedConsecutive > (dbProfile?.consecutiveCheckinDays || 0)) dbUpdates.consecutiveCheckinDays = mergedConsecutive;
-        if (resolvedSwitchCount > (dbProfile?.systemSwitchCount || 0)) dbUpdates.systemSwitchCount = resolvedSwitchCount;
+        if (profile.avatar && profile.avatar !== (dbProfile?.avatar || '')) dbUpdates.avatar = profile.avatar;
+        if (!dbProfile?.avatarFrameId) dbUpdates.avatarFrameId = profile.avatarFrameId;
+        if (dbProfile?.cultivationExp == null) dbUpdates.cultivationExp = profile.cultivationExp;
+        if (!dbProfile?.selectedSystemId) dbUpdates.selectedSystemId = profile.selectedSystemId;
+        if (!dbProfile?.dailyCheckinDate && profile.dailyCheckinDate) dbUpdates.dailyCheckinDate = profile.dailyCheckinDate;
+        if (dbProfile?.consecutiveCheckinDays == null) dbUpdates.consecutiveCheckinDays = profile.consecutiveCheckinDays;
+        if (dbProfile?.systemSwitchCount == null) dbUpdates.systemSwitchCount = profile.systemSwitchCount;
 
         if (Object.keys(dbUpdates).length > 0) {
-          updateUserProfileInDb(user.id, dbUpdates).catch(() => {});
+          updateUserProfileInDb(user.id, dbUpdates).catch((err) => {
+            console.warn('Không thể cập nhật profile mặc định lên DB:', err);
+          });
         }
 
         setUserProfile(profile);
         localStorage.setItem('filmove_user_profile', JSON.stringify(profile));
-        if (mergedCheckinDate) {
-          localStorage.setItem('filmove_daily_checkin_date', mergedCheckinDate);
-        }
-        if (resolvedFrameId && resolvedFrameId !== 'none') {
-          localStorage.setItem('filmove_saved_frame_id', resolvedFrameId);
-        }
-        localStorage.setItem('filmove_saved_exp', String(mergedExp));
-        localStorage.setItem('filmove_saved_system_id', resolvedSystemId);
-        saveAccountToStore(user.email || user.id || profile.username, profile);
-
-        // 2. Đồng bộ Thư Viện Phim Đã Lưu (Watchlist) giữa DB và Local
-        let currentLocalWl: string[] = [];
-        try {
-          const raw = localStorage.getItem('filmove_watchlist');
-          if (raw) currentLocalWl = JSON.parse(raw);
-        } catch {}
-
-        const mergedWl = Array.from(new Set([...(dbWl || []), ...(currentLocalWl || [])]));
-        setWatchlist(mergedWl);
-        localStorage.setItem('filmove_watchlist', JSON.stringify(mergedWl));
-
-        // Đẩy các phim đã lưu từ local lên DB nếu chưa có trên Cloud
-        if (dbWl) {
-          const missingInDb = (currentLocalWl || []).filter((id) => !dbWl.includes(id));
-          missingInDb.forEach((mId) => {
-            toggleWatchlistInDb(user.id, mId, true).catch(() => {});
-          });
-        }
-
-        // 3. Đồng bộ Lịch Sử Xem (Watch History) giữa DB và Local
-        let currentLocalHist: WatchHistoryItem[] = [];
-        try {
-          const rawH = localStorage.getItem('filmove_watch_history');
-          if (rawH) currentLocalHist = JSON.parse(rawH);
-        } catch {}
-
-        const historyMap = new Map<string, WatchHistoryItem>();
-        (dbHist || []).forEach((h) => {
-          if (h.movieSlug) historyMap.set(h.movieSlug, h);
+        saveUserLocalCache(user.id, {
+          profile,
+          watchlist: dbWl || [],
+          watchHistory: sanitizeAndLimitWatchHistory(dbHist || []),
         });
-        (currentLocalHist || []).forEach((h) => {
-          if (h.movieSlug) {
-            const existing = historyMap.get(h.movieSlug);
-            if (!existing || new Date(h.lastWatchedAt || 0) > new Date(existing.lastWatchedAt || 0)) {
-              historyMap.set(h.movieSlug, h);
-              saveWatchHistoryToDb(user.id, h).catch(() => {});
+
+        // 2. Watchlist: Chỉ dùng DB data của đúng user này (không merge localStorage để tránh lẫn data giữa tài khoản)
+        const finalWl = dbWl || [];
+        setWatchlist(finalWl);
+        saveUserLocalCache(user.id, { watchlist: finalWl });
+
+        // 3. Watch History: Chỉ dùng DB data của đúng user này
+        const sanitizedHistory = sanitizeAndLimitWatchHistory(dbHist || []);
+        setWatchHistory(sanitizedHistory);
+        saveUserLocalCache(user.id, { watchHistory: sanitizedHistory });
+
+        // 3.1 Xây dựng lại watchedEpisodes map từ DB history của user này
+        const episodesMap: Record<string, number[]> = {};
+        sanitizedHistory.forEach((h) => {
+          if (h.movieSlug && h.episodeNumber) {
+            if (!episodesMap[h.movieSlug]) episodesMap[h.movieSlug] = [];
+            if (!episodesMap[h.movieSlug].includes(h.episodeNumber)) {
+              episodesMap[h.movieSlug].push(h.episodeNumber);
             }
           }
         });
-        const sanitizedHistory = sanitizeAndLimitWatchHistory(Array.from(historyMap.values()));
-        setWatchHistory(sanitizedHistory);
-        localStorage.setItem('filmove_watch_history', JSON.stringify(sanitizedHistory));
+        setWatchedEpisodes(episodesMap);
+        saveUserLocalCache(user.id, { watchedEpisodes: episodesMap });
       };
 
       let profileChannel: any = null;
@@ -540,22 +436,53 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
                       setUserProfile((prev) => {
                         const updated: UserProfile = {
                           ...prev,
-                          username: newRow.username || prev.username,
-                          nickname: newRow.nickname || prev.nickname,
-                          avatar: newRow.avatar || prev.avatar,
-                          avatarFrameId: newRow.avatar_frame_id || prev.avatarFrameId,
-                          cultivationExp: Math.max(prev.cultivationExp, newRow.cultivation_exp || 0),
-                          selectedSystemId: newRow.selected_system_id || prev.selectedSystemId,
-                          dailyCheckinDate: newRow.daily_checkin_date || prev.dailyCheckinDate,
-                          consecutiveCheckinDays: Math.max(prev.consecutiveCheckinDays, newRow.consecutive_checkin_days || 0),
+                          username: newRow.username ?? prev.username,
+                          nickname: newRow.nickname ?? prev.nickname,
+                          avatar: newRow.avatar ?? prev.avatar,
+                          avatarFrameId: newRow.avatar_frame_id ?? prev.avatarFrameId,
+                          cultivationExp: newRow.cultivation_exp ?? prev.cultivationExp,
+                          selectedSystemId: newRow.selected_system_id ?? prev.selectedSystemId,
+                          dailyCheckinDate: newRow.daily_checkin_date ?? prev.dailyCheckinDate,
+                          consecutiveCheckinDays: newRow.consecutive_checkin_days ?? prev.consecutiveCheckinDays,
+                          systemSwitchCount: newRow.system_switch_count ?? prev.systemSwitchCount,
                         };
                         localStorage.setItem('filmove_user_profile', JSON.stringify(updated));
-                        localStorage.setItem('filmove_saved_exp', String(updated.cultivationExp));
-                        if (updated.avatarFrameId && updated.avatarFrameId !== 'none') {
-                          localStorage.setItem('filmove_saved_frame_id', updated.avatarFrameId);
-                        }
+                        saveUserLocalCache(user.id, { profile: updated });
                         return updated;
                       });
+                    }
+                  }
+                )
+                .on(
+                  'postgres_changes',
+                  {
+                    event: '*',
+                    schema: 'public',
+                    table: 'watchlist',
+                    filter: `user_id=eq.${user.id}`,
+                  },
+                  async () => {
+                    const dbWl = await fetchWatchlistFromDb(user.id);
+                    if (dbWl) {
+                      setWatchlist(dbWl);
+                      saveUserLocalCache(user.id, { watchlist: dbWl });
+                    }
+                  }
+                )
+                .on(
+                  'postgres_changes',
+                  {
+                    event: '*',
+                    schema: 'public',
+                    table: 'watch_history',
+                    filter: `user_id=eq.${user.id}`,
+                  },
+                  async () => {
+                    const dbHist = await fetchWatchHistoryFromDb(user.id);
+                    if (dbHist) {
+                      const sanitized = sanitizeAndLimitWatchHistory(dbHist);
+                      setWatchHistory(sanitized);
+                      saveUserLocalCache(user.id, { watchHistory: sanitized });
                     }
                   }
                 )
@@ -623,72 +550,161 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return true;
   };
 
+  const validateEmail = (email: string): string | null => {
+    const value = email.trim();
+    if (!value) return 'Vui lòng nhập email!';
+    const emailRegex = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+    if (!emailRegex.test(value)) return 'Email không đúng định dạng!';
+    return null;
+  };
+
+  const validatePassword = (password: string): string | null => {
+    if (!password) return 'Vui lòng nhập mật khẩu!';
+    if (password.length < 6) return 'Mật khẩu phải có ít nhất 6 ký tự!';
+    return null;
+  };
+
   // Đăng nhập bằng Email & Password qua Supabase
   const loginWithEmail = async (email: string, pass: string): Promise<{ success: boolean; error?: string }> => {
+    const cleanEmail = email.trim();
+
+    const emailError = validateEmail(cleanEmail);
+    if (emailError) return { success: false, error: emailError };
+
+    const passwordError = validatePassword(pass);
+    if (passwordError) return { success: false, error: passwordError };
+
     if (supabase) {
       try {
         const { data, error } = await supabase.auth.signInWithPassword({
-          email: email.trim(),
+          email: cleanEmail,
           password: pass,
         });
+
         if (error) {
-          return { success: false, error: error.message };
+          // Không trả error.message của Supabase ra UI.
+          // Không phân biệt email chưa đăng ký hay sai mật khẩu.
+          return {
+            success: false,
+            error: 'Email hoặc mật khẩu không chính xác',
+          };
         }
+
         if (data.user) {
           setIsLoggedIn(true);
           setCurrentUserId(data.user.id);
           localStorage.setItem('filmove_is_logged_in', 'true');
-          // NOTE: syncSessionUser sẽ được onAuthStateChange gọi tự động sau đây,
-          // nên KHÔNG cần set profile thủ công ở đây để tránh race condition.
-          // Chỉ cần lưu checkin key để syncSessionUser tái sử dụng.
+
+          // syncSessionUser sẽ được onAuthStateChange gọi tự động.
           const hist = await fetchWatchHistoryFromDb(data.user.id);
-          setWatchHistory(hist || []);
-          localStorage.setItem('filmove_watch_history', JSON.stringify(hist || []));
-          const displayName = data.user.user_metadata?.user_name || data.user.user_metadata?.username || data.user.email?.split('@')[0] || 'bạn';
+          const safeHist = sanitizeAndLimitWatchHistory(hist || []);
+          setWatchHistory(safeHist);
+          saveUserLocalCache(data.user.id, { watchHistory: safeHist });
+
+          const displayName =
+            data.user.user_metadata?.user_name ||
+            data.user.user_metadata?.username ||
+            data.user.email?.split('@')[0] ||
+            'bạn';
+
           showToast(`Đăng nhập thành công! Chào mừng trở lại, ${displayName}!`);
           return { success: true };
         }
-      } catch (err: any) {
-        return { success: false, error: err.message || 'Lỗi đăng nhập' };
+
+        return {
+          success: false,
+          error: 'Không thể đăng nhập. Vui lòng thử lại.',
+        };
+      } catch (err) {
+        console.error('Login error:', err);
+        return {
+          success: false,
+          error: 'Không thể đăng nhập. Vui lòng thử lại sau.',
+        };
       }
     }
 
     // Local fallback - dùng phần trước @ của email
-    loginUser(email.split('@')[0] || email);
+    loginUser(cleanEmail.split('@')[0] || cleanEmail);
     return { success: true };
   };
 
   // Đăng ký bằng Email & Password qua Supabase
   const registerWithEmail = async (email: string, pass: string, username: string): Promise<{ success: boolean; error?: string }> => {
+    const cleanEmail = email.trim();
+    const cleanUsername = username.trim();
+
+    const emailError = validateEmail(cleanEmail);
+    if (emailError) return { success: false, error: emailError };
+
+    const passwordError = validatePassword(pass);
+    if (passwordError) return { success: false, error: passwordError };
+
+    if (!cleanUsername) return { success: false, error: 'Vui lòng nhập tên người dùng!' };
+    if (cleanUsername.length < 3) return { success: false, error: 'Tên người dùng phải có ít nhất 3 ký tự!' };
+    if (cleanUsername.length > 25) return { success: false, error: 'Tên người dùng tối đa 25 ký tự!' };
+
     if (supabase) {
       try {
         const { data, error } = await supabase.auth.signUp({
-          email: email.trim(),
+          email: cleanEmail,
           password: pass,
           options: {
             data: {
-              username: username.trim() || email.split('@')[0],
-              nickname: username.trim() || email.split('@')[0],
+              username: cleanUsername,
+              nickname: cleanUsername,
             },
           },
         });
+
         if (error) {
-          return { success: false, error: error.message };
+          const message = (error.message || '').toLowerCase();
+
+          if (
+            message.includes('already registered') ||
+            message.includes('user already registered') ||
+            message.includes('already exists')
+          ) {
+            return { success: false, error: 'Email này đã được đăng ký' };
+          }
+
+          if (message.includes('invalid email')) {
+            return { success: false, error: 'Email không đúng định dạng' };
+          }
+
+          if (message.includes('password')) {
+            return { success: false, error: 'Mật khẩu không hợp lệ. Mật khẩu phải có ít nhất 6 ký tự' };
+          }
+
+          return {
+            success: false,
+            error: 'Không thể tạo tài khoản. Vui lòng thử lại.',
+          };
         }
+
         if (data.user) {
           setIsLoggedIn(true);
           setCurrentUserId(data.user.id);
           localStorage.setItem('filmove_is_logged_in', 'true');
-          registerUser(username.trim() || email.split('@')[0]);
+          // onAuthStateChange sẽ gọi syncSessionUser() và tải profile theo user.id.
           return { success: true };
         }
-      } catch (err: any) {
-        return { success: false, error: err.message || 'Lỗi đăng ký' };
+
+        return {
+          success: false,
+          error: 'Không thể tạo tài khoản. Vui lòng thử lại.',
+        };
+      } catch (err) {
+        console.error('Register error:', err);
+        return {
+          success: false,
+          error: 'Không thể tạo tài khoản. Vui lòng thử lại sau.',
+        };
       }
     }
 
     // Local fallback
-    registerUser(username.trim() || email.split('@')[0]);
+    registerUser(cleanUsername || cleanEmail.split('@')[0]);
     return { success: true };
   };
 
@@ -698,7 +714,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: typeof window !== 'undefined' ? window.location.origin : undefined,
+          redirectTo: typeof window !== 'undefined' ? window.location.href : undefined,
         },
       });
       if (error) {
@@ -737,6 +753,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         selectedSystemId: 'dau-pha',
         dailyCheckinDate: null,
         consecutiveCheckinDays: 0,
+        systemSwitchCount: 0,
       };
       setUserProfile(cleanUser);
       setIsLoggedIn(true);
@@ -775,6 +792,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         selectedSystemId: 'dau-pha',
         dailyCheckinDate: null,
         consecutiveCheckinDays: 0,
+        systemSwitchCount: 0,
       };
       setUserProfile(newUser);
       setIsLoggedIn(true);
@@ -799,27 +817,24 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         saveAccountToStore(currentUserId, userProfile, watchHistory, watchlist);
       }
     }
-    // Lưu các key độc lập trước khi đăng xuất để giữ lại cho lần đăng nhập sau
-    if (userProfile.avatarFrameId && userProfile.avatarFrameId !== 'none') {
-      localStorage.setItem('filmove_saved_frame_id', userProfile.avatarFrameId);
-    }
-    if (userProfile.dailyCheckinDate) {
-      localStorage.setItem('filmove_daily_checkin_date', userProfile.dailyCheckinDate);
-    }
-    if (userProfile.cultivationExp > 0) {
-      localStorage.setItem('filmove_saved_exp', String(userProfile.cultivationExp));
-    }
-    if (userProfile.selectedSystemId) {
-      localStorage.setItem('filmove_saved_system_id', userProfile.selectedSystemId);
-    }
+    clearLegacyGlobalUserKeys();
 
     setIsLoggedIn(false);
     setCurrentUserId(null);
     setUserProfile(DEFAULT_USER);
-    // Không xóa filmove_accounts_db và các khóa độc lập để bảo toàn khung avatar và điểm danh khi đăng nhập lại
+    // Xóa toàn bộ dữ liệu user khỏi state
+    setWatchHistory([]);
+    setWatchlist([]);
+    setWatchedEpisodes({});
+    setComments({});
     try {
+      // Xóa dữ liệu user-specific, giữ lại các preference không gắn tài khoản
       localStorage.removeItem('filmove_is_logged_in');
       localStorage.removeItem('filmove_user_profile');
+      // Không xóa cache theo user.id; cache này thuộc đúng tài khoản và
+      // sẽ được dùng làm fallback trong lúc chờ Supabase ở lần đăng nhập sau.
+      clearLegacyGlobalUserKeys();
+      localStorage.removeItem('filmove_comments');
     } catch (e) {
       console.error(e);
     }
@@ -858,8 +873,11 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         nickname: trimmed,
       };
       localStorage.setItem('filmove_user_profile', JSON.stringify(updated));
-      localStorage.setItem('filmove_saved_username', trimmed);
-      saveAccountToStore(trimmed, updated);
+      if (currentUserId) {
+        saveUserLocalCache(currentUserId, { profile: updated });
+      } else {
+        saveAccountToStore(trimmed, updated);
+      }
       syncUpdatesToDb({ username: trimmed, nickname: trimmed });
       return updated;
     });
@@ -881,8 +899,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const newExp = prev.cultivationExp + amount;
       const updated = { ...prev, cultivationExp: newExp };
       localStorage.setItem('filmove_user_profile', JSON.stringify(updated));
-      localStorage.setItem('filmove_saved_exp', String(newExp));
-      if (prev.username) {
+      if (currentUserId) {
+        saveUserLocalCache(currentUserId, { profile: updated });
+      } else if (prev.username) {
         saveAccountToStore(prev.username, updated);
       }
       syncUpdatesToDb({ cultivationExp: newExp });
@@ -920,9 +939,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
             systemSwitchCount: (prev.systemSwitchCount || 0) + 1,
           };
           localStorage.setItem('filmove_user_profile', JSON.stringify(updated));
-          localStorage.setItem('filmove_saved_system_id', systemId);
-          localStorage.setItem('filmove_saved_exp', String(newExp));
-          if (prev.username) {
+          if (currentUserId) {
+            saveUserLocalCache(currentUserId, { profile: updated });
+          } else if (prev.username) {
             saveAccountToStore(prev.username, updated);
           }
           syncUpdatesToDb({
@@ -943,8 +962,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
             systemSwitchCount: 1,
           };
           localStorage.setItem('filmove_user_profile', JSON.stringify(updated));
-          localStorage.setItem('filmove_saved_system_id', systemId);
-          if (prev.username) {
+          if (currentUserId) {
+            saveUserLocalCache(currentUserId, { profile: updated });
+          } else if (prev.username) {
             saveAccountToStore(prev.username, updated);
           }
           syncUpdatesToDb({
@@ -965,8 +985,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUserProfile((prev) => {
         const updated = { ...prev, avatar: avatarUrl };
         localStorage.setItem('filmove_user_profile', JSON.stringify(updated));
-        localStorage.setItem('filmove_saved_avatar', avatarUrl);
-        if (prev.username) {
+        if (currentUserId) {
+          saveUserLocalCache(currentUserId, { profile: updated });
+        } else if (prev.username) {
           saveAccountToStore(prev.username, updated);
         }
         syncUpdatesToDb({ avatar: avatarUrl });
@@ -983,15 +1004,13 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         showToast(`Cần đạt tối thiểu ${frame.requiredExp.toLocaleString()} EXP để mở khóa "${frame.name}"!`);
         return;
       }
-      localStorage.setItem('filmove_saved_frame_id', frameId);
       setUserProfile((prev) => {
         const updated = { ...prev, avatarFrameId: frameId };
         localStorage.setItem('filmove_user_profile', JSON.stringify(updated));
-        if (prev.username) {
+        if (currentUserId) {
+          saveUserLocalCache(currentUserId, { profile: updated });
+        } else if (prev.username) {
           saveAccountToStore(prev.username, updated);
-        }
-        if (prev.nickname) {
-          saveAccountToStore(prev.nickname, updated);
         }
         syncUpdatesToDb({ avatarFrameId: frameId });
         return updated;
@@ -1003,18 +1022,13 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const checkInToday = () => {
     requireAuth(() => {
       const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
-      const savedCheckinKey = typeof window !== 'undefined' ? localStorage.getItem('filmove_daily_checkin_date') : null;
-      if (userProfile.dailyCheckinDate === today || savedCheckinKey === today) {
+      if (userProfile.dailyCheckinDate === today) {
         showToast('Hôm nay bạn đã điểm danh rồi! Hãy quay lại vào ngày mai nhé.');
         return;
       }
 
       const updatedExp = (userProfile.cultivationExp || 0) + 50;
       const updatedConsecutive = (userProfile.consecutiveCheckinDays || 0) + 1;
-
-      localStorage.setItem('filmove_daily_checkin_date', today);
-      localStorage.setItem('filmove_checkin_consecutive', String(updatedConsecutive));
-      localStorage.setItem('filmove_saved_exp', String(updatedExp));
 
       setUserProfile((prev) => {
         const updated = {
@@ -1024,11 +1038,10 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           cultivationExp: updatedExp,
         };
         localStorage.setItem('filmove_user_profile', JSON.stringify(updated));
-        if (prev.username) {
+        if (currentUserId) {
+          saveUserLocalCache(currentUserId, { profile: updated });
+        } else if (prev.username) {
           saveAccountToStore(prev.username, updated);
-        }
-        if (prev.nickname) {
-          saveAccountToStore(prev.nickname, updated);
         }
         syncUpdatesToDb({
           dailyCheckinDate: today,
@@ -1045,7 +1058,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setWatchlist((prev) => {
       const exists = prev.includes(movieId);
       const updated = exists ? prev.filter((id) => id !== movieId) : [...prev, movieId];
-      localStorage.setItem('filmove_watchlist', JSON.stringify(updated));
+      if (currentUserId) {
+        saveUserLocalCache(currentUserId, { watchlist: updated });
+      }
       if (currentUserId) {
         toggleWatchlistInDb(currentUserId, movieId, !exists);
       } else if (supabase) {
@@ -1060,7 +1075,26 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
   };
 
+  const markEpisodeWatched = useCallback((movieSlug: string, episodeNumber: number) => {
+    if (!movieSlug || !episodeNumber) return;
+    setWatchedEpisodes((prev) => {
+      const currentList = prev[movieSlug] || [];
+      if (currentList.includes(episodeNumber)) return prev;
+      const nextList = [...currentList, episodeNumber];
+      const updated = { ...prev, [movieSlug]: nextList };
+      try {
+        if (currentUserId) {
+          saveUserLocalCache(currentUserId, { watchedEpisodes: updated });
+        }
+      } catch {}
+      return updated;
+    });
+  }, [currentUserId]);
+
   const saveWatchProgress = useCallback((item: WatchHistoryItem) => {
+    if (item.movieSlug && item.episodeNumber) {
+      markEpisodeWatched(item.movieSlug, item.episodeNumber);
+    }
     setWatchHistory((prev) => {
       const now = new Date().toISOString();
       const updatedItem = { ...item, lastWatchedAt: now };
@@ -1068,7 +1102,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const filtered = prev.filter((h) => h.movieSlug !== updatedItem.movieSlug);
       // TỐI ĐA 15 PHIM GẦN NHẤT, CÁC PHIM CŨ HƠN TỰ ĐỘNG BỊ XÓA
       const updated = [updatedItem, ...filtered].slice(0, 15);
-      localStorage.setItem('filmove_watch_history', JSON.stringify(updated));
+      if (currentUserId) {
+        saveUserLocalCache(currentUserId, { watchHistory: updated });
+      }
       if (currentUserId) {
         saveWatchHistoryToDb(currentUserId, updatedItem);
       } else if (supabase) {
@@ -1080,7 +1116,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       return updated;
     });
-  }, [currentUserId]);
+  }, [currentUserId, markEpisodeWatched]);
 
   const triggerResumeToast = useCallback((item: WatchHistoryItem) => {
     setResumeToastItem(item);
@@ -1094,7 +1130,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
         return h.movieSlug !== movieSlug;
       });
-      localStorage.setItem('filmove_watch_history', JSON.stringify(updated));
+      if (currentUserId) {
+        saveUserLocalCache(currentUserId, { watchHistory: updated });
+      }
       if (currentUserId) {
         deleteWatchHistoryFromDb(currentUserId, movieSlug, episodeNumber);
       }
@@ -1108,7 +1146,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const updated = prev.filter((h) => 
         !itemsToDelete.some((del) => del.movieSlug === h.movieSlug && del.episodeNumber === h.episodeNumber)
       );
-      localStorage.setItem('filmove_watch_history', JSON.stringify(updated));
+      if (currentUserId) {
+        saveUserLocalCache(currentUserId, { watchHistory: updated });
+      }
       if (currentUserId) {
         itemsToDelete.forEach((del) => {
           deleteWatchHistoryFromDb(currentUserId, del.movieSlug, del.episodeNumber);
@@ -1121,8 +1161,8 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const clearAllHistory = () => {
     setWatchHistory([]);
-    localStorage.removeItem('filmove_watch_history');
     if (currentUserId) {
+      saveUserLocalCache(currentUserId, { watchHistory: [] });
       clearAllWatchHistoryFromDb(currentUserId);
     }
     showToast('Đã xóa toàn bộ lịch sử xem phim');
@@ -1139,8 +1179,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const key = `${movieSlug}-${episodeNumber}`;
     const rankInfo = getUserRankInfo(userProfile.cultivationExp, userProfile.selectedSystemId);
 
+    const tempId = `local-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`;
     const newComment: CommentItem = {
-      id: `comment-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`,
+      id: tempId,
       username: userProfile.username,
       avatar: userProfile.avatar,
       avatarFrameId: userProfile.avatarFrameId,
@@ -1171,7 +1212,16 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         userProfile.avatarFrameId,
         rankInfo.currentTier.name,
         content.trim()
-      );
+      ).then((saved) => {
+        if (saved && saved.id) {
+          setComments((prev) => {
+            const list = prev[key] || [];
+            const replaced = list.map((c) => (c.id === tempId ? saved : c));
+            localStorage.setItem('filmove_comments', JSON.stringify({ ...prev, [key]: replaced }));
+            return { ...prev, [key]: replaced };
+          });
+        }
+      });
     }
 
     addCultivationExp(15, 'Bình luận trao đổi đạo pháp (+15 EXP)');
@@ -1182,40 +1232,75 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const key = `${movieSlug}-${episodeNumber}`;
     try {
       const dbComments = await fetchCommentsFromDb(movieSlug, episodeNumber);
-      if (dbComments && dbComments.length > 0) {
+      if (dbComments) {
+        // Đọc danh sách comment ID mà user đã like
+        let likedIds = new Set<string>();
+        try {
+          const raw = currentUserId ? localStorage.getItem(`filmove_liked_comment_ids_${currentUserId}`) : null;
+          if (raw) likedIds = new Set(JSON.parse(raw));
+        } catch {}
+
+        const parsedDbComments = dbComments.map((c) => ({
+          ...c,
+          isLiked: likedIds.has(c.id),
+        }));
+
         setComments((prev) => {
           const localList = prev[key] || [];
-          // Merge không trùng ID
-          const merged = [...dbComments];
-          localList.forEach((lc) => {
-            if (!merged.some((mc) => mc.id === lc.id)) {
-              merged.push(lc);
-            }
-          });
-          return { ...prev, [key]: merged };
+          // Chỉ giữ lại các comment local đang trong quá trình submit chưa có trên DB
+          const pendingLocals = localList.filter(
+            (lc) => lc.id.startsWith('local-') && !parsedDbComments.some((dc) => dc.content === lc.content && dc.username === lc.username)
+          );
+          const finalComments = [...pendingLocals, ...parsedDbComments];
+          localStorage.setItem('filmove_comments', JSON.stringify({ ...prev, [key]: finalComments }));
+          return { ...prev, [key]: finalComments };
         });
       }
     } catch (e) {
       console.warn('Lỗi tải bình luận tập từ DB:', e);
     }
-  }, []);
+  }, [currentUserId]);
 
   const likeComment = (movieSlug: string, episodeNumber: number, commentId: string) => {
     requireAuth(() => {
       const key = `${movieSlug}-${episodeNumber}`;
       setComments((prev) => {
         const list = prev[key] || [];
+        let targetLikes = 0;
+        let isNowLiked = false;
+
         const updatedList = list.map((c) => {
           if (c.id === commentId) {
-            const isLiked = !c.isLiked;
+            isNowLiked = !c.isLiked;
+            targetLikes = isNowLiked ? (c.likes || 0) + 1 : Math.max(0, (c.likes || 0) - 1);
             return {
               ...c,
-              isLiked,
-              likes: isLiked ? c.likes + 1 : Math.max(0, c.likes - 1),
+              isLiked: isNowLiked,
+              likes: targetLikes,
             };
           }
           return c;
         });
+
+        // Cập nhật comment ID đã like vào localStorage
+        try {
+          const raw = currentUserId ? localStorage.getItem(`filmove_liked_comment_ids_${currentUserId}`) : null;
+          const likedSet = new Set<string>(raw ? JSON.parse(raw) : []);
+          if (isNowLiked) {
+            likedSet.add(commentId);
+          } else {
+            likedSet.delete(commentId);
+          }
+          if (currentUserId) {
+            localStorage.setItem(`filmove_liked_comment_ids_${currentUserId}`, JSON.stringify(Array.from(likedSet)));
+          }
+        } catch {}
+
+        // Ghi số like lên Supabase DB
+        if (commentId && !commentId.startsWith('local-')) {
+          likeCommentInDb(commentId, targetLikes).catch(() => {});
+        }
+
         const updated = { ...prev, [key]: updatedList };
         localStorage.setItem('filmove_comments', JSON.stringify(updated));
         return updated;
@@ -1239,6 +1324,8 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         toggleWatchlist,
         watchHistory,
         saveWatchProgress,
+        watchedEpisodes,
+        markEpisodeWatched,
         removeHistoryItem,
         removeMultipleHistoryItems,
         clearAllHistory,

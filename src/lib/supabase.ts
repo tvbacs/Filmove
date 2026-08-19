@@ -318,6 +318,23 @@ export async function fetchCommentsFromDb(movieSlug: string, episodeNumber: numb
 }
 
 /**
+ * Cập nhật số like cho bình luận trên Supabase
+ */
+export async function likeCommentInDb(commentId: string, likes: number): Promise<boolean> {
+  if (!supabase) return false;
+  try {
+    const { error } = await supabase
+      .from('comments')
+      .update({ likes: likes })
+      .eq('id', commentId);
+    return !error;
+  } catch (err) {
+    console.warn('Lỗi cập nhật like comment Supabase:', err);
+    return false;
+  }
+}
+
+/**
  * Lấy danh sách Bảng Xếp Hạng Tu Tiên từ Supabase Database
  */
 export async function fetchLeaderboardFromDb(limit: number = 30): Promise<Array<{

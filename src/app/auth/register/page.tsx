@@ -37,17 +37,62 @@ export default function RegisterPage() {
     );
   }
 
+  const isValidEmail = (value: string) => {
+    return /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(value.trim());
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
-    if (!username.trim()) { setErrorMsg('Vui lòng nhập Tên tài khoản'); return; }
-    if (!email.trim()) { setErrorMsg('Vui lòng nhập Email'); return; }
-    if (password.length < 6) { setErrorMsg('Mật khẩu tối thiểu 6 ký tự'); return; }
+
+    const cleanUsername = username.trim();
+    const cleanEmail = email.trim();
+
+    if (!cleanUsername) {
+      setErrorMsg('Vui lòng nhập tên tài khoản');
+      return;
+    }
+
+    if (cleanUsername.length < 3) {
+      setErrorMsg('Tên tài khoản phải có ít nhất 3 ký tự');
+      return;
+    }
+
+    if (cleanUsername.length > 25) {
+      setErrorMsg('Tên tài khoản tối đa 25 ký tự');
+      return;
+    }
+
+    if (!cleanEmail) {
+      setErrorMsg('Vui lòng nhập email');
+      return;
+    }
+
+    if (!isValidEmail(cleanEmail)) {
+      setErrorMsg('Email không đúng định dạng');
+      return;
+    }
+
+    if (!password) {
+      setErrorMsg('Vui lòng nhập mật khẩu');
+      return;
+    }
+
+    if (password.length < 6) {
+      setErrorMsg('Mật khẩu phải có ít nhất 6 ký tự');
+      return;
+    }
+
     setIsLoading(true);
     try {
-      const res = await registerWithEmail(email.trim(), password, username.trim());
-      if (!res.success) setErrorMsg(res.error || 'Lỗi khi tạo tài khoản');
-      else router.replace('/');
+      const res = await registerWithEmail(cleanEmail, password, cleanUsername);
+      if (!res.success) {
+        setErrorMsg(res.error || 'Không thể tạo tài khoản');
+        return;
+      }
+      router.replace('/');
+    } catch {
+      setErrorMsg('Không thể tạo tài khoản. Vui lòng thử lại sau.');
     } finally {
       setIsLoading(false);
     }

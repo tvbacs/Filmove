@@ -27,7 +27,15 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
   activeMode,
   onModeChange,
 }) => {
-  const { showToast, watchHistory = [] } = useUser();
+  const { showToast, watchHistory = [], watchedEpisodes = {}, markEpisodeWatched } = useUser();
+
+  // Tự động ghi nhận tập hiện tại vào danh sách các tập đã xem
+  useEffect(() => {
+    if (movieSlug && currentEpisodeNumber && markEpisodeWatched) {
+      markEpisodeWatched(movieSlug, currentEpisodeNumber);
+    }
+  }, [movieSlug, currentEpisodeNumber, markEpisodeWatched]);
+
   const currentEpItem = episodes.find((e) => e.episodeNumber === currentEpisodeNumber);
   const epHasTM = Boolean(
     currentEpItem?.hasThuyetMinh ||
@@ -245,7 +253,8 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
       }}>
         {displayedEpisodes.map((ep) => {
           const isCurrent = ep.episodeNumber === currentEpisodeNumber;
-          const isWatched = watchHistory.some((h) => h.movieSlug === movieSlug && h.episodeNumber === ep.episodeNumber);
+          const isWatched = (watchedEpisodes[movieSlug]?.includes(ep.episodeNumber) ?? false) ||
+                            watchHistory.some((h) => h.movieSlug === movieSlug && h.episodeNumber === ep.episodeNumber);
           const stateClass = isCurrent ? 'current' : isWatched ? 'watched' : '';
 
           return (
