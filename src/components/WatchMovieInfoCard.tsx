@@ -197,7 +197,7 @@ export const WatchMovieInfoCard: React.FC<WatchMovieInfoCardProps> = ({ movie })
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px' }}>
           <Radio size={13} color="#94a3b8" />
           <span style={{ color: 'var(--text-muted)' }}>Bản dịch:</span>
-          <span style={{ color: '#34d399', fontWeight: 700 }}>
+          <span style={{ color: '#ffffff', fontWeight: 700 }}>
             {movie.hasThuyetMinh ? 'Thuyết Minh + Vietsub' : 'Vietsub'}
           </span>
         </div>

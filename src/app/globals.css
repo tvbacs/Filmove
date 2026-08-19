@@ -1090,6 +1090,14 @@ input, textarea, select {
   .mobile-category-badge {
     display: none !important;
   }
+  .movie-detail-genres-row,
+  .movie-detail-duration-row,
+  .movie-detail-year-badge {
+    display: none !important;
+  }
+  .movie-detail-rating-widget {
+    margin-top: 16px !important;
+  }
 
   /* Thông báo bản quyền trên mobile: cho các nút xuống hàng */
   .source-disclaimer-banner {

@@ -89,7 +89,7 @@ export const MovieRatingWidget: React.FC<MovieRatingWidgetProps> = ({
   const hasRatings = rating > 0 && ratingCount > 0;
 
   return (
-    <div style={{
+    <div className="movie-detail-rating-widget" style={{
       display: 'flex',
       alignItems: 'center',
       gap: '16px',

@@ -190,16 +190,23 @@ export default async function MovieDetailPage({
                 </div>
               )}
 
-              {/* Thể Loại (Xuống hàng riêng) */}
-              <div style={{ fontSize: '13px', color: '#cbd5e1', fontWeight: 600, marginBottom: '12px', lineHeight: 1.4 }}>
+              {/* Thể Loại (Xuống hàng riêng - Ẩn trên Mobile để màn hình gọn gàng) */}
+              <div className="movie-detail-genres-row" style={{ fontSize: '13px', color: '#cbd5e1', fontWeight: 600, marginBottom: '12px', lineHeight: 1.4 }}>
                 {movie.genres.join(' • ')}
               </div>
 
-              {/* Thông Tin Thời Lượng */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
+              {/* Thông Tin Thời Lượng (Xấp xỉ trên PC - Ẩn trên Mobile) */}
+              <div className="movie-detail-duration-row" style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '13px', color: '#f59e0b', fontWeight: 600 }}>
                   <Clock size={15} className="mobile-hidden-icon" />
-                  <span>{movie.durationPerEp || '22 phút/tập'}</span>
+                  <span>
+                    {(() => {
+                      const raw = (movie.durationPerEp || '').trim();
+                      if (!raw) return '~20 - 25 phút/tập';
+                      if (raw.startsWith('~') || raw.startsWith('khoảng')) return raw;
+                      return `~${raw}`;
+                    })()}
+                  </span>
                 </div>
               </div>
 
@@ -252,7 +259,7 @@ export default async function MovieDetailPage({
                         <span>Lịch chiếu: <strong style={{ color: '#f59e0b' }}>{movie.releaseSchedule.dayName}</strong> lúc <strong style={{ color: '#ffffff' }}>{movie.releaseSchedule.time}</strong></span>
                       </div>
                     ) : (
-                      <div style={{
+                      <div className="movie-detail-year-badge" style={{
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: '6px',
@@ -279,8 +286,8 @@ export default async function MovieDetailPage({
                       color: '#cbd5e1',
                       fontWeight: 600,
                     }}>
-                      <Tv size={14} color="#34d399" />
-                      <span>Bản dịch: <strong style={{ color: movie.hasThuyetMinh ? '#34d399' : '#f59e0b' }}>{movie.hasThuyetMinh ? 'Vietsub + Thuyết Minh' : 'Vietsub Chuẩn'}</strong></span>
+                      <Tv size={14} color="#94a3b8" />
+                      <span>Bản dịch: <strong style={{ color: '#ffffff' }}>{movie.hasThuyetMinh ? 'Vietsub + Thuyết Minh' : 'Vietsub Chuẩn'}</strong></span>
                     </div>
                   </div>
                 );
