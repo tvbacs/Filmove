@@ -117,7 +117,7 @@ export default function CultivationPage() {
 
       {/* User Status Bar */}
       <div style={{
-        background: '#141414',
+        background: 'var(--bg-card)',
         borderRadius: '12px',
         padding: '14px 18px',
         marginBottom: '24px',
@@ -257,13 +257,12 @@ export default function CultivationPage() {
             <div
               key={sys.id}
               style={{
-                background: '#141414',
+                background: 'var(--bg-card)',
                 borderRadius: '12px',
                 padding: '16px',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',
-                boxShadow: isCurrent ? '0 0 16px rgba(245, 158, 11, 0.2)' : 'none',
                 gap: '12px',
               }}
             >
