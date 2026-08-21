@@ -27,14 +27,14 @@
   --anime-badge: linear-gradient(135deg, #f59e0b, #b45309);
 
   /* Border Radius Tokens */
-  --radius-card: 10px;
-  --radius-btn: 12px;
-  --radius-btn-sm: 8px;
-  --radius-ep: 6px;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 16px;
+  --radius-card: 6px;
+  --radius-btn: 8px;
+  --radius-btn-sm: 6px;
+  --radius-ep: 4px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
   --radius-full: 9999px;
 
   /* Strict 8-Point Grid Spacing Tokens (DESIGN.md) */
@@ -129,7 +129,7 @@ input, textarea, select {
 
 /* Layout Utilities */
 .container {
-  max-width: 1520px;
+  max-width: 1360px;
   margin: 0 auto;
   padding: 0 24px;
 }
@@ -341,7 +341,7 @@ input, textarea, select {
 .movie-card-poster {
   position: relative;
   width: 100%;
-  aspect-ratio: 2 / 3;
+  aspect-ratio: 2 / 2.6;
   overflow: hidden;
   background: var(--bg-primary);
 }
@@ -526,6 +526,172 @@ input, textarea, select {
   height: 100%;
   background: var(--accent-primary);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+/* ================= NEW HOME DESIGN LAYOUT ================= */
+.home-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1.1fr) minmax(260px, 0.95fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+/* Wrapper stretch theo cột trái; nội dung absolute fill + scroll */
+.home-hero-col-wrap {
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+}
+
+.home-hero-col-fill {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.home-hero-col-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+@media (max-width: 1100px) {
+  .home-hero-grid {
+    grid-template-columns: minmax(0, 1.4fr) minmax(200px, 0.9fr);
+  }
+
+  .home-hero-grid > :nth-child(3) {
+    grid-column: 1 / -1;
+  }
+
+  .home-hero-col-wrap {
+    min-height: 360px;
+  }
+}
+
+@media (max-width: 720px) {
+  .home-hero-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .home-hero-grid > :nth-child(3) {
+    grid-column: auto;
+  }
+
+  .home-hero-col-wrap {
+    min-height: 300px;
+  }
+
+  .home-hero-col-fill {
+    position: relative;
+    inset: auto;
+    max-height:260px;
+  }
+}
+
+.home-top-list-scroll {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge legacy */
+}
+
+.home-top-list-scroll::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+.quick-promo-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 800px) {
+  .quick-promo-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.promo-card-item {
+  position: relative;
+  background: var(--bg-secondary, #18191d);
+  border-radius: var(--radius-card);
+  padding: 20px 22px;
+  min-height: 130px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  overflow: hidden;
+  text-decoration: none;
+  border: none;
+  transition: transform 0.25s ease, background 0.25s ease;
+}
+
+.promo-card-wide {
+  min-height: 148px;
+}
+
+.promo-card-item:hover {
+  transform: translateY(-3px);
+  background: #1c1d22;
+}
+
+.promo-card-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.promo-card-bg-shape {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 120px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.carousel-arrow-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.carousel-arrow-btn:hover {
+  background: #f59e0b;
+  color: #000;
+}
+
+.trending-card-item:hover {
+  transform: translateY(-4px);
+}
+
+.trending-card-item:hover .trending-poster-img {
+  transform: scale(1.05);
+}
+
+.continue-watch-card:hover {
+  transform: translateY(-3px);
+}
+
+.continue-watch-card:hover .continue-overlay {
+  background: rgba(0, 0, 0, 0.15);
 }
 
 /* Modal Overlay Animation (Căn Giữa Tuyệt Đối) */

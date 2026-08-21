@@ -126,7 +126,7 @@ export const UpcomingMoviesSection: React.FC = () => {
               style={{
                 background: 'var(--bg-card)',
                 border: 'none',
-                borderRadius: 'var(--radius-lg)',
+                borderRadius: 'var(--radius-card)',
                 overflow: 'hidden',
                 display: 'flex',
                 flexDirection: 'column',
@@ -427,7 +427,7 @@ export const UpcomingMoviesSection: React.FC = () => {
         }}>
           <div style={{
             background: '#121212',
-            borderRadius: 'var(--radius-lg)',
+            borderRadius: 'var(--radius-card)',
             border: 'none',
             boxShadow: '0 24px 60px rgba(0, 0, 0, 0.95), 0 0 50px rgba(0,0,0,0.8)',
             width: '100%',
@@ -497,7 +497,7 @@ export const UpcomingMoviesSection: React.FC = () => {
             <div style={{ padding: '16px' }}>
               {activeTrailerMovie.youtubeTrailerId ? (
                 <div>
-                  <div style={{ position: 'relative', width: '100%', paddingTop: '56.25%', borderRadius: '12px', overflow: 'hidden', backgroundColor: '#000' }}>
+                  <div style={{ position: 'relative', width: '100%', paddingTop: '56.25%', borderRadius: 'var(--radius-card)', overflow: 'hidden', backgroundColor: '#000' }}>
                     <iframe
                       src={`https://www.youtube.com/embed/${activeTrailerMovie.youtubeTrailerId}?autoplay=1&rel=0`}
                       title={`Trailer ${activeTrailerMovie.title}`}

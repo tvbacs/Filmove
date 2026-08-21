@@ -1,0 +1,290 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { Movie } from '@/types/movie';
+import { normalizeMovieTitle } from '@/services/movieApi';
+import { Calendar, ChevronRight, Clock } from 'lucide-react';
+
+const WEEK_DAYS = [
+  { dayIndex: 1, label: 'Thứ 2' },
+  { dayIndex: 2, label: 'Thứ 3' },
+  { dayIndex: 3, label: 'Thứ 4' },
+  { dayIndex: 4, label: 'Thứ 5' },
+  { dayIndex: 5, label: 'Thứ 6' },
+  { dayIndex: 6, label: 'Thứ 7' },
+  { dayIndex: 0, label: 'Chủ Nhật' },
+];
+
+export const WeeklyScheduleSection: React.FC = () => {
+  // Lấy ngày hiện tại trong tuần (0 = CN, 1 = T2, ..., 5 = T6, 6 = T7)
+  const todayDayIndex = new Date().getDay();
+  const [selectedDay, setSelectedDay] = useState<number>(todayDayIndex);
+  const [scheduleData, setScheduleData] = useState<Record<number, Movie[]>>({});
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    let isSubscribed = true;
+    setIsLoading(true);
+
+    fetch('/api/schedule?category=all')
+      .then((res) => res.json())
+      .then((json) => {
+        if (isSubscribed && json.success && json.data) {
+          setScheduleData(json.data);
+        }
+      })
+      .catch((err) => console.error('Failed to load schedule:', err))
+      .finally(() => {
+        if (isSubscribed) setIsLoading(false);
+      });
+
+    return () => {
+      isSubscribed = false;
+    };
+  }, []);
+
+  const currentDayMovies = (scheduleData[selectedDay] || []).slice(0, 12);
+
+  return (
+    <section id="schedule-section" style={{ marginBottom: '48px', scrollMarginTop: '90px' }}>
+      {/* Section Header */}
+      <div style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        flexWrap: 'wrap',
+        gap: '12px',
+        marginBottom: '16px',
+      }}>
+        {/* Title */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <Calendar size={18} color="#f59e0b" />
+          <h2 style={{
+            fontSize: '16px',
+            fontWeight: 800,
+            color: '#fff',
+            letterSpacing: '0.5px',
+            textTransform: 'uppercase',
+            margin: 0,
+          }}>
+            Lịch Chiếu Phim
+          </h2>
+        </div>
+
+        {/* Day Tabs */}
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '6px',
+          flexWrap: 'wrap',
+        }}>
+          {WEEK_DAYS.map((tab) => {
+            const isSelected = selectedDay === tab.dayIndex;
+            return (
+              <button
+                key={tab.dayIndex}
+                onClick={() => setSelectedDay(tab.dayIndex)}
+                style={{
+                  padding: '5px 12px',
+                  borderRadius: 'var(--radius-sm)',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  border: 'none',
+                  background: isSelected ? '#f59e0b' : 'rgba(255,255,255,0.06)',
+                  color: isSelected ? '#000' : 'var(--text-muted)',
+                  boxShadow: isSelected ? '0 0 12px rgba(245, 158, 11, 0.4)' : 'none',
+                  transition: 'all 0.2s ease',
+                }}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+
+          <Link
+            href="/schedule"
+            style={{
+              padding: '5px 10px',
+              fontSize: '12px',
+              color: 'var(--text-muted)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '2px',
+              textDecoration: 'none',
+              transition: 'color 0.2s',
+              marginLeft: '4px',
+            }}
+            onMouseEnter={(e) => (e.currentTarget.style.color = '#f59e0b')}
+            onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--text-muted)')}
+          >
+            Chi tiết <ChevronRight size={13} />
+          </Link>
+        </div>
+      </div>
+
+      {/* Grid danh sách phim của ngày được chọn */}
+      <div
+        className="horizontal-scroll-track"
+        style={{
+          display: 'flex',
+          gap: '14px',
+          overflowX: 'auto',
+          paddingBottom: '8px',
+          scrollbarWidth: 'none',
+          msOverflowStyle: 'none',
+        }}
+      >
+        {isLoading && currentDayMovies.length === 0 ? (
+          Array.from({ length: 6 }).map((_, idx) => (
+            <div
+              key={idx}
+              style={{
+                width: '160px',
+                flexShrink: 0,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '8px',
+              }}
+            >
+              <div style={{
+                width: '100%',
+                aspectRatio: '2 / 2.6',
+                borderRadius: 'var(--radius-card)',
+                backgroundColor: '#18191d',
+                overflow: 'hidden',
+              }}>
+                <div className="skeleton-shimmer" style={{ width: '100%', height: '100%' }} />
+              </div>
+              <div className="skeleton-shimmer" style={{ height: '14px', width: '80%', borderRadius: '4px' }} />
+              <div className="skeleton-shimmer" style={{ height: '10px', width: '50%', borderRadius: '3px' }} />
+            </div>
+          ))
+        ) : currentDayMovies.length === 0 ? (
+          <div style={{
+            width: '100%',
+            padding: '36px 20px',
+            textAlign: 'center',
+            background: 'var(--bg-secondary, #18191d)',
+            borderRadius: 'var(--radius-card)',
+            color: 'var(--text-muted)',
+            fontSize: '13px',
+          }}>
+            Không có phim phát sóng trong ngày này.
+          </div>
+        ) : (
+          currentDayMovies.map((movie) => {
+            const timeStr = movie.releaseSchedule?.time || '10:00';
+            const epText = movie.currentEpisode ? `Tập mới: Tập ${movie.currentEpisode}` : 'Tập mới cập nhật';
+
+            return (
+              <Link
+                key={movie.id || movie.slug}
+                href={`/movie/${movie.slug}`}
+                style={{
+                  width: '160px',
+                  flexShrink: 0,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '8px',
+                  textDecoration: 'none',
+                  position: 'relative',
+                  transition: 'transform 0.25s ease',
+                }}
+                className="trending-card-item"
+              >
+                {/* Poster Container */}
+                <div style={{
+                  position: 'relative',
+                  width: '100%',
+                  aspectRatio: '2 / 2.6',
+                  borderRadius: 'var(--radius-card)',
+                  overflow: 'hidden',
+                  background: '#0c0c0c',
+                  boxShadow: '0 4px 14px rgba(0,0,0,0.5)',
+                }}>
+                  <img
+                    src={movie.posterUrl}
+                    alt={movie.title}
+                    loading="lazy"
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'cover',
+                      display: 'block',
+                      transition: 'transform 0.3s ease',
+                    }}
+                    className="trending-poster-img"
+                  />
+
+                  {/* Top Badges inside poster */}
+                  <div style={{
+                    position: 'absolute',
+                    top: '6px',
+                    left: '6px',
+                    right: '6px',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    zIndex: 2,
+                    pointerEvents: 'none',
+                  }}>
+                    {/* Time Badge */}
+                    <span style={{
+                      fontSize: '10px',
+                      fontWeight: 800,
+                      background: '#f59e0b',
+                      color: '#000',
+                      padding: '2px 6px',
+                      borderRadius: '4px',
+                      boxShadow: '0 2px 6px rgba(0,0,0,0.6)',
+                    }}>
+                      {timeStr}
+                    </span>
+
+                    {/* Category Badge */}
+                    <span style={{
+                      fontSize: '9px',
+                      fontWeight: 800,
+                      background: 'rgba(0,0,0,0.7)',
+                      color: movie.category === 'hh3d' ? '#f59e0b' : '#38bdf8',
+                      padding: '2px 5px',
+                      borderRadius: '3px',
+                      backdropFilter: 'blur(4px)',
+                      textTransform: 'uppercase',
+                    }}>
+                      {movie.category === 'hh3d' ? 'HH3D' : 'ANIME'}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Title & Episode info */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                  <div style={{
+                    fontSize: '13px',
+                    fontWeight: 700,
+                    color: '#fff',
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                  }}
+                  title={movie.title}
+                  >
+                    {normalizeMovieTitle(movie.slug, movie.title)}
+                  </div>
+                  <div style={{
+                    fontSize: '11px',
+                    color: 'var(--text-muted)',
+                  }}>
+                    {epText}
+                  </div>
+                </div>
+              </Link>
+            );
+          })
+        )}
+      </div>
+    </section>
+  );
+};
