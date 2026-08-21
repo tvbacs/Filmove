@@ -189,7 +189,7 @@ export default function HomePage() {
   }, [totalPages, currentPage]);
 
   return (
-    <div style={{ paddingTop: '96px', paddingBottom: '32px' }}>
+    <div className="home-page-container" style={{ paddingTop: '106px', paddingBottom: '32px' }}>
       <div className="container">
         {/* ================= 1. ĐANG HOT HÔM NAY ================= */}
         <HomeHeroSection
@@ -276,7 +276,7 @@ export default function HomePage() {
                         transition: 'all 0.2s ease',
                         border: 'none',
                         background: isActive ? '#f59e0b' : 'rgba(255,255,255,0.06)',
-                        color: isActive ? '#000' : 'var(--text-muted)',
+                        color: isActive ? '#000' : 'var(--text-primary)',
                         boxShadow: isActive ? '0 0 14px rgba(245, 158, 11, 0.4)' : 'none',
                       }}
                     >

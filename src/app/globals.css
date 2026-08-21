@@ -182,8 +182,12 @@ input, textarea, select {
   background: rgba(255,255,255,0.15);
 }
 
-.header-search-bar {
-  width: 180px;
+.desktop-search-bar {
+  display: flex !important;
+}
+
+.mobile-only-search-btn {
+  display: none !important;
 }
 
 /* Desktop Only Icons Responsive */
@@ -195,14 +199,26 @@ input, textarea, select {
   .desktop-left-nav {
     display: none !important;
   }
+  .desktop-search-bar {
+    display: none !important;
+  }
+  .mobile-only-search-btn {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    min-height: 38px !important;
+    border-radius: 8px !important;
+    flex-shrink: 0 !important;
+  }
+  .mobile-only-search-btn:hover {
+    background: rgba(255, 255, 255, 0.15) !important;
+    color: #f59e0b !important;
+  }
   .mobile-toggle-btn {
     display: flex !important;
-  }
-  .header-search-bar {
-    width: 110px !important;
-  }
-  .header-search-bar span {
-    display: none !important;
   }
   .desktop-only-icon {
     display: none !important;
@@ -213,6 +229,16 @@ input, textarea, select {
   .user-header-pill {
     padding: 3px !important;
     gap: 0 !important;
+  }
+}
+
+/* Ẩn Sub-Nav trên Mobile & Tablet */
+@media (max-width: 768px) {
+  .header-subnav-tier {
+    display: none !important;
+  }
+  .home-page-container {
+    padding-top: 48px !important;
   }
 }
 
@@ -572,23 +598,25 @@ input, textarea, select {
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 768px) {
   .home-hero-grid {
     grid-template-columns: 1fr;
   }
 
-  .home-hero-grid > :nth-child(3) {
-    grid-column: auto;
+  /* Ẩn cột Lịch Chiếu Sắp Tới trên điện thoại */
+  .home-hero-schedule-col,
+  .home-hero-grid > .home-hero-schedule-col {
+    display: none !important;
   }
 
   .home-hero-col-wrap {
-    min-height: 300px;
+    min-height: 280px;
   }
 
   .home-hero-col-fill {
     position: relative;
     inset: auto;
-    max-height:260px;
+    max-height: 260px;
   }
 }
 
@@ -807,21 +835,19 @@ input, textarea, select {
   }
 }
 
-/* Header Icon Action Buttons Hover (Không Border, Style Vuông 8px) */
+/* Header Icon Action Buttons Hover */
 .header-icon-btn {
   border: none !important;
-  border-radius: 8px !important;
+  border-radius: 4px !important;
   transition: all 0.2s ease !important;
-  min-width: 38px !important;
-  min-height: 38px !important;
-  width: 38px !important;
   height: 38px !important;
+  min-height: 38px !important;
   flex-shrink: 0 !important;
   box-sizing: border-box !important;
 }
 .header-icon-btn:hover {
   color: #f59e0b !important;
-  background: #1a1a1a !important;
+  background: rgba(255, 255, 255, 0.15) !important;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6) !important;
 }
 .header-icon-btn:hover svg {
@@ -829,18 +855,13 @@ input, textarea, select {
   stroke: #f59e0b !important;
 }
 
-/* Header Login Button Protection (Style Vuông 8px) */
+/* Header Login Button */
 .header-login-btn {
-  min-width: 38px !important;
-  min-height: 38px !important;
-  max-width: 38px !important;
-  max-height: 38px !important;
-  width: 38px !important;
   height: 38px !important;
+  min-height: 38px !important;
   flex-shrink: 0 !important;
   box-sizing: border-box !important;
-  padding: 0 !important;
-  border-radius: 8px !important;
+  border-radius: 4px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;

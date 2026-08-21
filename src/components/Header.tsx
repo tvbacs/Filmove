@@ -138,495 +138,180 @@ export const Header: React.FC = () => {
           right: 0,
           width: '100%',
           zIndex: isMobileMenuOpen ? 999999 : 1000,
-          backgroundColor: '#14161c',
+          backgroundColor: 'var(--bg-primary, #121316)',
           backdropFilter: 'none',
           WebkitBackdropFilter: 'none',
           borderBottom: 'none',
-          boxShadow: '0 4px 20px rgba(0, 0, 0, 0.4)',
-          transition: 'box-shadow 0.3s ease',
+          boxShadow: 'none',
         }}
       >
-      <div className="container" style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        height: '64px',
-        gap: '16px',
-      }}>
-        
-        {/* ================= LEFT SECTION ================= */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '22px' }}>
-          {/* Logo - Hiển thị trực tiếp logo.png không delay/không loading */}
-          <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '9px' }}>
-            <img
-              src="/logo.png"
-              alt="FILMOVE"
-              style={{ height: '34px', width: 'auto', maxHeight: '34px', objectFit: 'contain', display: 'block' }}
-            />
-          </Link>
-
-          {/* Nav Items (Desktop) */}
-          <div className="desktop-left-nav">
-            {/* Trang Chủ */}
-            <Link
-              href="/"
-              className="nav-link-item"
-              style={{
-                fontSize: '14px',
-                fontWeight: pathname === '/' ? 800 : 600,
-                color: pathname === '/' ? '#f59e0b' : 'var(--text-secondary)',
-                padding: '6px 10px',
-                borderRadius: '6px',
-                transition: 'color 0.2s',
-              }}
-            >
-              Trang Chủ
+        {/* ================= TẦNG 1: LOGO + SEARCH BOX CẠNH NHAU + USER ACTIONS ================= */}
+        <div className="container" style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          height: '56px',
+          gap: '12px',
+        }}>
+          {/* LEFT: Logo + Search Box ngay sát cạnh */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flex: '1 1 0', minWidth: 0, overflow: 'hidden' }}>
+            {/* Logo */}
+            <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '9px', flexShrink: 0 }}>
+              <img
+                src="/logo.png"
+                alt="FILMOVE"
+                style={{ height: '34px', width: 'auto', maxHeight: '34px', objectFit: 'contain', display: 'block' }}
+              />
             </Link>
 
-            {/* Thể Loại Mega Dropdown Bao Quát Toàn Diện */}
-            <div ref={genreRef} style={{ position: 'relative' }}>
+            {/* Search Box ngay sát bên phải Logo (Phong cách HHPANDA) - Chỉ hiện trên Desktop */}
+            <div
+              onClick={() => setIsSearchModalOpen(true)}
+              className="header-search-bar desktop-search-bar"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                background: 'rgba(255, 255, 255, 0.07)',
+                border: '1px solid rgba(255, 255, 255, 0.1)',
+                borderRadius: '24px',
+                padding: '7px 16px',
+                maxWidth: '360px',
+                width: '100%',
+                cursor: 'pointer',
+                transition: 'all 0.2s ease',
+                overflow: 'hidden',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.borderColor = 'rgba(245, 158, 11, 0.5)';
+                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.07)';
+              }}
+            >
+              <Search size={15} color="#94a3b8" />
+              <span style={{ fontSize: '13px', color: '#94a3b8', userSelect: 'none', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                Tìm kiếm phim, anime, hoạt hình 3D...
+              </span>
+            </div>
+          </div>
+
+          {/* RIGHT: Bookmark, Check-in, Account Profile (Desktop & Mobile) */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+            {/* Mobile Category Dropdown Selector (Chỉ hiển thị trên Mobile Header) */}
+            <div className="mobile-only-category-dropdown" ref={mobileCategoryRef} style={{ position: 'relative' }}>
               <button
                 suppressHydrationWarning
-                onClick={() => setIsGenreOpen(!isGenreOpen)}
-                className="nav-link-item"
+                onClick={() => setIsMobileCategoryOpen(!isMobileCategoryOpen)}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '5px',
-                  fontSize: '14px',
-                  fontWeight: 600,
-                  color: isGenreOpen ? '#f59e0b' : 'var(--text-secondary)',
-                  padding: '6px 10px',
-                  borderRadius: '6px',
-                  transition: 'color 0.2s',
-                  background: isGenreOpen ? 'rgba(245, 158, 11, 0.1)' : 'transparent',
+                  justifyContent: 'center',
+                  gap: '4px',
+                  height: '38px',
+                  minHeight: '38px',
+                  background: 'rgba(255, 255, 255, 0.08)',
+                  border: 'none',
+                  color: '#ffffff',
+                  fontSize: '12px',
+                  fontWeight: 800,
+                  padding: '0 12px',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  boxShadow: '0 2px 10px rgba(0, 0, 0, 0.4)',
+                  boxSizing: 'border-box',
                 }}
               >
-                <Compass size={15} />
-                <span>Thể Loại</span>
-                <ChevronDown size={14} style={{ transform: isGenreOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
+                <span style={{ color: '#f59e0b' }}>
+                  {activeCategory === 'anime' ? 'Anime' : activeCategory === 'hh3d' ? 'HH3D' : 'Tất Cả'}
+                </span>
+                <ChevronDown size={13} color="#cbd5e1" style={{ transform: isMobileCategoryOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
               </button>
 
-              {isGenreOpen && (
+              {isMobileCategoryOpen && (
                 <div style={{
                   position: 'absolute',
-                  top: 'calc(100% + 12px)',
-                  left: '-40px',
-                  width: '560px',
-                  background: '#151821',
-                  border: 'none',
-                  borderRadius: '12px',
-                  boxShadow: '0 20px 50px rgba(0, 0, 0, 0.9)',
-                  padding: '20px',
-                  zIndex: 120,
-                  backdropFilter: 'blur(24px)',
+                  top: 'calc(100% + 8px)',
+                  right: 0,
+                  background: '#121212',
+                  border: '1px solid rgba(245, 158, 11, 0.3)',
+                  borderRadius: '10px',
+                  boxShadow: '0 12px 30px rgba(0,0,0,0.95), 0 0 15px rgba(245,158,11,0.15)',
+                  padding: '6px',
+                  minWidth: '120px',
+                  zIndex: 150,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '2px',
+                  backdropFilter: 'blur(16px)',
                 }}>
-                  {/* Grid 3 Cột Bao Quát */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1.1fr 1.1fr 1fr', gap: '18px', marginBottom: '16px' }}>
-                    
-                    {/* Cột 1: HH3D Trung */}
-                    <div>
-                      <div style={{
-                        color: '#f59e0b',
-                        fontSize: '11px',
-                        fontWeight: 900,
-                        textTransform: 'uppercase',
-                        marginBottom: '10px',
-                        letterSpacing: '0.5px',
-                      }}>
-                        HH3D Trung Quốc
-                      </div>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                        {[
-                          { name: 'Võ Thuật (Tu Tiên)', slug: 'vo-thuat' },
-                          { name: 'Viễn Tưởng (Huyền Huyễn)', slug: 'vien-tuong' },
-                          { name: 'Kiếm Hiệp', slug: 'vo-thuat' },
-                          { name: 'Cổ Trang', slug: 'co-trang' },
-                          { name: 'Hành Động', slug: 'hanh-dong' },
-                          { name: 'Phiêu Lưu', slug: 'phieu-luu' },
-                          { name: 'Hài Hước', slug: 'hai-huoc' },
-                          { name: 'Thần Thoại', slug: 'than-thoai' },
-                        ].map((g) => (
-                          <Link
-                            key={g.name}
-                            href={`/filter?category=hh3d&genre=${g.slug}`}
-                            onClick={() => setIsGenreOpen(false)}
-                            style={{
-                              padding: '5px 8px',
-                              fontSize: '12px',
-                              fontWeight: 600,
-                              color: '#cbd5e1',
-                              borderRadius: '4px',
-                              transition: 'all 0.15s',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
-                            }}
-                            onMouseEnter={(e) => {
-                              e.currentTarget.style.color = '#f59e0b';
-                              e.currentTarget.style.background = 'rgba(245, 158, 11, 0.12)';
-                              e.currentTarget.style.paddingLeft = '12px';
-                            }}
-                            onMouseLeave={(e) => {
-                              e.currentTarget.style.color = '#cbd5e1';
-                              e.currentTarget.style.background = 'transparent';
-                              e.currentTarget.style.paddingLeft = '8px';
-                            }}
-                          >
-                            <span>{g.name}</span>
-                            <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>→</span>
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Cột 2: Anime Nhật Bản */}
-                    <div>
-                      <div style={{
-                        color: '#f59e0b',
-                        fontSize: '11px',
-                        fontWeight: 900,
-                        textTransform: 'uppercase',
-                        marginBottom: '10px',
-                        letterSpacing: '0.5px',
-                      }}>
-                        Anime Nhật Bản
-                      </div>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                        {[
-                          { name: 'Hành Động (Shounen)', slug: 'hanh-dong' },
-                          { name: 'Chuyển Sinh (Isekai)', slug: 'vien-tuong' },
-                          { name: 'Tâm Lý / Phép Thuật', slug: 'tam-ly' },
-                          { name: 'Học Đường', slug: 'hoc-duong' },
-                          { name: 'Hài Hước', slug: 'hai-huoc' },
-                          { name: 'Tình Cảm (Romance)', slug: 'tinh-cam' },
-                          { name: 'Kinh Dị', slug: 'kinh-di' },
-                          { name: 'Bí Ẩn / Trinh Thám', slug: 'bi-an' },
-                        ].map((g) => (
-                          <Link
-                            key={g.name}
-                            href={`/filter?category=anime&genre=${g.slug}`}
-                            onClick={() => setIsGenreOpen(false)}
-                            style={{
-                              padding: '5px 8px',
-                              fontSize: '12px',
-                              fontWeight: 600,
-                              color: '#cbd5e1',
-                              borderRadius: '4px',
-                              transition: 'all 0.15s',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
-                            }}
-                            onMouseEnter={(e) => {
-                              e.currentTarget.style.color = '#f59e0b';
-                              e.currentTarget.style.background = 'rgba(245, 158, 11, 0.12)';
-                              e.currentTarget.style.paddingLeft = '12px';
-                            }}
-                            onMouseLeave={(e) => {
-                              e.currentTarget.style.color = '#cbd5e1';
-                              e.currentTarget.style.background = 'transparent';
-                              e.currentTarget.style.paddingLeft = '8px';
-                            }}
-                          >
-                            <span>{g.name}</span>
-                            <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>→</span>
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Cột 3: Thể Loại Phổ Biến Khác */}
-                    <div>
-                      <div style={{
-                        color: '#94a3b8',
-                        fontSize: '11px',
-                        fontWeight: 900,
-                        textTransform: 'uppercase',
-                        marginBottom: '10px',
-                        letterSpacing: '0.5px',
-                      }}>
-                        Thể Loại Phổ Biến
-                      </div>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                        {[
-                          { name: 'Phiêu Lưu', slug: 'phieu-luu' },
-                          { name: 'Khoa Học / Viễn Tưởng', slug: 'khoa-hoc' },
-                          { name: 'Viễn Tưởng', slug: 'vien-tuong' },
-                          { name: 'Tâm Lý', slug: 'tam-ly' },
-                          { name: 'Chính Kịch', slug: 'chinh-kich' },
-                          { name: 'Kinh Dị', slug: 'kinh-di' },
-                          { name: 'Gia Đình', slug: 'gia-dinh' },
-                          { name: 'Thể Thao', slug: 'the-thao' },
-                        ].map((g) => (
-                          <Link
-                            key={g.name}
-                            href={`/filter?genre=${g.slug}`}
-                            onClick={() => setIsGenreOpen(false)}
-                            style={{
-                              padding: '5px 8px',
-                              fontSize: '12px',
-                              fontWeight: 600,
-                              color: '#94a3b8',
-                              borderRadius: '4px',
-                              transition: 'all 0.15s',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
-                            }}
-                            onMouseEnter={(e) => {
-                              e.currentTarget.style.color = '#fff';
-                              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
-                              e.currentTarget.style.paddingLeft = '12px';
-                            }}
-                            onMouseLeave={(e) => {
-                              e.currentTarget.style.color = '#94a3b8';
-                              e.currentTarget.style.background = 'transparent';
-                              e.currentTarget.style.paddingLeft = '8px';
-                            }}
-                          >
-                            <span>{g.name}</span>
-                            <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>→</span>
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-
-                  </div>
-
-                  {/* Dưới cùng: Nút Khám Phá Bộ Lọc Nâng Cao */}
-                  <Link
-                    href="/filter"
-                    onClick={() => setIsGenreOpen(false)}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '8px',
-                      padding: '11px 16px',
-                      borderRadius: '8px',
-                      background: 'rgba(255, 255, 255, 0.08)',
-                      border: 'none',
-                      color: '#ffffff',
-                      fontSize: '13px',
-                      fontWeight: 800,
-                      transition: 'all 0.2s',
-                      textDecoration: 'none',
-                      boxShadow: 'none',
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.background = 'linear-gradient(135deg, #f59e0b, #d97706)';
-                      e.currentTarget.style.color = '#000000';
-                      e.currentTarget.style.boxShadow = '0 0 16px rgba(245, 158, 11, 0.4)';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
-                      e.currentTarget.style.color = '#ffffff';
-                      e.currentTarget.style.boxShadow = 'none';
-                    }}
-                  >
-                    <span>Mở Bộ Lọc Phim Đa Năng (3.500+ Phim)</span>
-                    <span>→</span>
-                  </Link>
+                  {[
+                    { key: 'all', label: 'Tất Cả' },
+                    { key: 'anime', label: 'Anime' },
+                    { key: 'hh3d', label: 'HH3D' },
+                  ].map((cat) => (
+                    <button
+                      suppressHydrationWarning
+                      key={cat.key}
+                      onClick={() => {
+                        handleToggleCategory(cat.key as 'hh3d' | 'anime');
+                        setActiveCategory(cat.key as 'hh3d' | 'anime' | 'all');
+                        setIsMobileCategoryOpen(false);
+                      }}
+                      style={{
+                        padding: '7px 12px',
+                        borderRadius: '6px',
+                        fontSize: '12px',
+                        fontWeight: activeCategory === cat.key ? 800 : 600,
+                        background: activeCategory === cat.key ? 'rgba(245, 158, 11, 0.15)' : 'transparent',
+                        color: activeCategory === cat.key ? '#f59e0b' : '#cbd5e1',
+                        border: 'none',
+                        textAlign: 'left',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                      }}
+                    >
+                      <span>{cat.label}</span>
+                      {activeCategory === cat.key && <Check size={12} color="#f59e0b" />}
+                    </button>
+                  ))}
                 </div>
               )}
             </div>
 
-            {/* Lịch Chiếu */}
-            <Link
-              href="/schedule"
-              className="nav-link-item"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '5px',
-                fontSize: '14px',
-                fontWeight: pathname === '/schedule' ? 800 : 600,
-                color: pathname === '/schedule' ? '#f59e0b' : 'var(--text-secondary)',
-                padding: '6px 10px',
-                borderRadius: '6px',
-                transition: 'color 0.2s',
-              }}
-            >
-              <Calendar size={14} />
-              <span>Lịch Chiếu</span>
-            </Link>
-
-            {/* Anime | HH3D Toggle Switcher Button (Đứng sau Lịch Chiếu - Active chỉ chữ cam, không background) */}
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              background: '#121212',
-              borderRadius: '8px',
-              padding: '2px 8px',
-              gap: '4px',
-              marginLeft: '4px',
-            }}>
-              <button
-                suppressHydrationWarning
-                onClick={() => handleToggleCategory('anime')}
-                style={{
-                  padding: '4px 8px',
-                  fontSize: '13px',
-                  fontWeight: activeCategory === 'anime' ? 800 : 600,
-                  color: activeCategory === 'anime' ? '#f59e0b' : 'var(--text-secondary)',
-                  background: 'transparent',
-                  border: 'none',
-                  cursor: 'pointer',
-                  transition: 'color 0.2s',
-                }}
-                onMouseEnter={(e) => {
-                  if (activeCategory !== 'anime') e.currentTarget.style.color = '#f59e0b';
-                }}
-                onMouseLeave={(e) => {
-                  if (activeCategory !== 'anime') e.currentTarget.style.color = 'var(--text-secondary)';
-                }}
-              >
-                Anime
-              </button>
-
-              <span style={{ color: 'rgba(255,255,255,0.2)', fontSize: '11px', fontWeight: 600 }}>|</span>
-
-              <button
-                suppressHydrationWarning
-                onClick={() => handleToggleCategory('hh3d')}
-                style={{
-                  padding: '4px 8px',
-                  fontSize: '13px',
-                  fontWeight: activeCategory === 'hh3d' ? 800 : 600,
-                  color: activeCategory === 'hh3d' ? '#f59e0b' : 'var(--text-secondary)',
-                  background: 'transparent',
-                  border: 'none',
-                  cursor: 'pointer',
-                  transition: 'color 0.2s',
-                }}
-                onMouseEnter={(e) => {
-                  if (activeCategory !== 'hh3d') e.currentTarget.style.color = '#f59e0b';
-                }}
-                onMouseLeave={(e) => {
-                  if (activeCategory !== 'hh3d') e.currentTarget.style.color = 'var(--text-secondary)';
-                }}
-              >
-                HH3D
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* ================= RIGHT SECTION ================= */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
-          {/* Mobile Category Dropdown Selector (Chỉ hiển thị trên Mobile Header) */}
-          <div className="mobile-only-category-dropdown" ref={mobileCategoryRef} style={{ position: 'relative' }}>
+            {/* Mobile Search Icon Button (Nằm bên phải nút chọn Anime/HH3D trên Mobile) */}
             <button
               suppressHydrationWarning
-              onClick={() => setIsMobileCategoryOpen(!isMobileCategoryOpen)}
+              onClick={() => setIsSearchModalOpen(true)}
+              className="mobile-only-search-btn"
               style={{
-                display: 'flex',
+                display: 'none',
                 alignItems: 'center',
                 justifyContent: 'center',
-                gap: '4px',
+                width: '38px',
                 height: '38px',
+                minWidth: '38px',
                 minHeight: '38px',
-                maxHeight: '38px',
-                background: 'rgba(255, 255, 255, 0.08)',
-                border: 'none',
-                color: '#ffffff',
-                fontSize: '12px',
-                fontWeight: 800,
-                padding: '0 11px',
                 borderRadius: '8px',
+                border: 'none',
+                background: 'rgba(255, 255, 255, 0.08)',
+                color: '#cbd5e1',
                 cursor: 'pointer',
                 boxShadow: '0 2px 10px rgba(0, 0, 0, 0.4)',
                 boxSizing: 'border-box',
+                flexShrink: 0,
+                transition: 'all 0.2s',
               }}
+              title="Tìm kiếm phim"
             >
-              <span style={{ color: '#f59e0b' }}>
-                {activeCategory === 'anime' ? 'Anime' : activeCategory === 'hh3d' ? 'HH3D' : 'Tất Cả'}
-              </span>
-              <ChevronDown size={13} color="#cbd5e1" style={{ transform: isMobileCategoryOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
+              <Search size={16} color="#cbd5e1" />
             </button>
 
-            {isMobileCategoryOpen && (
-              <div style={{
-                position: 'absolute',
-                top: 'calc(100% + 8px)',
-                right: 0,
-                background: '#121212',
-                border: '1px solid rgba(245, 158, 11, 0.3)',
-                borderRadius: '10px',
-                boxShadow: '0 12px 30px rgba(0,0,0,0.95), 0 0 15px rgba(245,158,11,0.15)',
-                padding: '6px',
-                minWidth: '120px',
-                zIndex: 150,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '2px',
-                backdropFilter: 'blur(16px)',
-              }}>
-                {[
-                  { key: 'all', label: 'Tất Cả' },
-                  { key: 'anime', label: 'Anime' },
-                  { key: 'hh3d', label: 'HH3D' },
-                ].map((cat) => (
-                  <button
-                    suppressHydrationWarning
-                    key={cat.key}
-                    onClick={() => {
-                      handleToggleCategory(cat.key as 'hh3d' | 'anime');
-                      setActiveCategory(cat.key as 'hh3d' | 'anime' | 'all');
-                      setIsMobileCategoryOpen(false);
-                    }}
-                    style={{
-                      padding: '7px 12px',
-                      borderRadius: '6px',
-                      fontSize: '12px',
-                      fontWeight: activeCategory === cat.key ? 800 : 600,
-                      background: activeCategory === cat.key ? 'rgba(245, 158, 11, 0.15)' : 'transparent',
-                      color: activeCategory === cat.key ? '#f59e0b' : '#cbd5e1',
-                      border: 'none',
-                      textAlign: 'left',
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                    }}
-                  >
-                    <span>{cat.label}</span>
-                    {activeCategory === cat.key && <Check size={12} color="#f59e0b" />}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Search Icon Button */}
-          <button
-            suppressHydrationWarning
-            onClick={() => setIsSearchModalOpen(true)}
-            className="header-icon-btn"
-            title="Tìm kiếm"
-            style={{
-              width: '38px',
-              height: '38px',
-              borderRadius: '8px',
-              background: 'rgba(255, 255, 255, 0.08)',
-              backdropFilter: 'blur(10px)',
-              border: 'none',
-              boxShadow: '0 2px 10px rgba(0, 0, 0, 0.4)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
-              flexShrink: 0,
-              transition: 'all 0.2s',
-            }}
-            onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'; }}
-          >
-            <Search size={16} color="#cbd5e1" />
-          </button>
-
-          {/* Icon Thư Viện Bookmark (Ẩn trên mobile vì đã có trong menu) */}
+            {/* Icon Thư Viện Bookmark (Ẩn trên mobile vì đã có trong menu) */}
           <button
             suppressHydrationWarning
             onClick={() => {
@@ -636,15 +321,19 @@ export const Header: React.FC = () => {
             }}
             className="header-icon-btn desktop-only-icon"
             style={{
-              width: '38px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '8px',
+              padding: '0 18px',
+              minWidth: '110px',
               height: '38px',
-              borderRadius: '8px',
+              borderRadius: '4px',
               background: 'rgba(255, 255, 255, 0.08)',
               backdropFilter: 'blur(10px)',
               border: 'none',
               boxShadow: '0 2px 10px rgba(0, 0, 0, 0.4)',
-              alignItems: 'center',
-              justifyContent: 'center',
+              color: '#cbd5e1',
               position: 'relative',
               flexShrink: 0,
               cursor: 'pointer',
@@ -652,29 +341,28 @@ export const Header: React.FC = () => {
             }}
             onMouseEnter={(e) => {
               e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)';
+              e.currentTarget.style.color = '#f59e0b';
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
+              e.currentTarget.style.color = '#cbd5e1';
             }}
             title="Thư viện phim đã lưu"
           >
-            <Bookmark size={16} color="#cbd5e1" />
+            <Bookmark size={16} />
+            <span style={{ fontSize: '13px', fontWeight: 700, whiteSpace: 'nowrap' }}>
+              Thư Viện
+            </span>
             {isLoggedIn && watchlist.length > 0 && (
               <span style={{
-                position: 'absolute',
-                top: '-4px',
-                right: '-4px',
                 background: '#f59e0b',
                 color: '#000',
-                fontSize: '10px',
+                fontSize: '11px',
                 fontWeight: 900,
-                width: '18px',
-                height: '18px',
-                borderRadius: '6px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow: '0 0 8px rgba(245, 158, 11, 0.6)',
+                padding: '2px 7px',
+                borderRadius: '999px',
+                marginLeft: '4px',
+                boxShadow: '0 0 6px rgba(245, 158, 11, 0.6)',
               }}>
                 {watchlist.length}
               </span>
@@ -688,16 +376,19 @@ export const Header: React.FC = () => {
             disabled={isCheckedIn}
             className="header-icon-btn desktop-only-icon"
             style={{
-              width: '38px',
-              height: '38px',
-              borderRadius: '8px',
-              background: 'rgba(255, 255, 255, 0.08)',
-              backdropFilter: 'blur(10px)',
-              border: 'none',
-              boxShadow: '0 2px 10px rgba(0, 0, 0, 0.4)',
-              color: isCheckedIn ? '#34d399' : '#cbd5e1',
+              display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
+              gap: '8px',
+              padding: '0 18px',
+              minWidth: '125px',
+              height: '38px',
+              borderRadius: '4px',
+              background: isCheckedIn ? 'rgba(52, 211, 153, 0.12)' : 'rgba(255, 255, 255, 0.08)',
+              backdropFilter: 'blur(10px)',
+              border: isCheckedIn ? '1px solid rgba(52, 211, 153, 0.25)' : 'none',
+              boxShadow: '0 2px 10px rgba(0, 0, 0, 0.4)',
+              color: isCheckedIn ? '#34d399' : '#cbd5e1',
               position: 'relative',
               flexShrink: 0,
               cursor: isCheckedIn ? 'default' : 'pointer',
@@ -706,21 +397,28 @@ export const Header: React.FC = () => {
             onMouseEnter={(e) => {
               if (!isCheckedIn) {
                 e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)';
+                e.currentTarget.style.color = '#f59e0b';
               }
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
+              if (!isCheckedIn) {
+                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
+                e.currentTarget.style.color = '#cbd5e1';
+              }
             }}
             title={isCheckedIn ? 'Hôm nay đã điểm danh (+50 EXP)' : 'Điểm danh nhận +50 Tu Vi EXP'}
           >
-            <CalendarCheck size={16} color={isCheckedIn ? '#34d399' : '#cbd5e1'} />
+            <CalendarCheck size={16} color={isCheckedIn ? '#34d399' : 'currentColor'} />
+            <span style={{ fontSize: '13px', fontWeight: 700, whiteSpace: 'nowrap' }}>
+              {isCheckedIn ? 'Đã Điểm Danh' : 'Điểm Danh'}
+            </span>
             {!isCheckedIn && (
               <span style={{
                 position: 'absolute',
-                top: '-2px',
-                right: '-2px',
-                width: '8px',
-                height: '8px',
+                top: '5px',
+                right: '5px',
+                width: '7px',
+                height: '7px',
                 borderRadius: '50%',
                 background: '#f59e0b',
                 boxShadow: '0 0 6px rgba(245, 158, 11, 0.8)',
@@ -731,26 +429,23 @@ export const Header: React.FC = () => {
           {/* User Account / Login Button Gated (Ẩn trên Mobile, chỉ hiện trên Desktop) */}
           <div className="desktop-only-user">
             {isMounted && (!isLoggedIn || !userProfile.username) ? (
-              /* Khi CHƯA ĐĂNG NHẬP HOẶC CHƯA CÓ PROFILE: Nút Icon Đăng Nhập Vuông 8px Vàng Cam */
+              /* Khi CHƯA ĐĂNG NHẬP HOẶC CHƯA CÓ PROFILE: Nút Đăng Nhập rộng rãi */
               <button
                 suppressHydrationWarning
                 onClick={() => setIsAuthModalOpen(true)}
                 className="header-login-btn"
                 style={{
-                  width: '38px',
-                  height: '38px',
-                  minWidth: '38px',
-                  minHeight: '38px',
-                  maxWidth: '38px',
-                  maxHeight: '38px',
-                  borderRadius: '8px',
-                  padding: 0,
-                  boxSizing: 'border-box',
-                  background: 'linear-gradient(135deg, #f59e0b, #d97706)',
-                  color: '#000',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
+                  gap: '8px',
+                  padding: '0 20px',
+                  minWidth: '125px',
+                  height: '38px',
+                  borderRadius: '4px',
+                  boxSizing: 'border-box',
+                  background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+                  color: '#000',
                   boxShadow: '0 0 16px rgba(245, 158, 11, 0.45)',
                   cursor: 'pointer',
                   transition: 'all 0.2s',
@@ -767,7 +462,10 @@ export const Header: React.FC = () => {
                   e.currentTarget.style.transform = 'translateY(0)';
                 }}
               >
-                <LogIn size={18} color="#000" style={{ flexShrink: 0 }} />
+                <LogIn size={16} color="#000" style={{ flexShrink: 0 }} />
+                <span style={{ fontSize: '13px', fontWeight: 800, color: '#000', whiteSpace: 'nowrap' }}>
+                  Đăng Nhập
+                </span>
               </button>
             ) : isMounted && isLoggedIn && userProfile.username ? (
               /* Khi ĐÃ ĐĂNG NHẬP: Profile Avatar + Rank + EXP */
@@ -785,7 +483,7 @@ export const Header: React.FC = () => {
                     backdropFilter: 'blur(10px)',
                     border: 'none',
                     boxShadow: '0 2px 10px rgba(0, 0, 0, 0.4)',
-                    borderRadius: '8px',
+                    borderRadius: '4px',
                     padding: '4px 14px 4px 5px',
                     cursor: 'pointer',
                     userSelect: 'none',
@@ -1294,6 +992,364 @@ export const Header: React.FC = () => {
 
       </div>
 
+      {/* ================= TẦNG 2: THANH MENU ĐIỀU HƯỚNG (GỌN GÀNG CÓ BACKGROUND) ================= */}
+      <div className="container header-subnav-tier" style={{
+        display: 'flex',
+        alignItems: 'center',
+        paddingTop: '2px',
+        paddingBottom: '6px',
+      }}>
+        {/* Khối Sub-Nav có Background kéo dài hết sang phải container */}
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '4px',
+          width: '100%',
+          background: 'rgba(255, 255, 255, 0.05)',
+          border: 'none',
+          borderRadius: '4px',
+          padding: '4px 10px',
+          overflow: 'visible',
+          boxSizing: 'border-box',
+        }}>
+          {/* Trang Chủ */}
+          <Link
+            href="/"
+            className="nav-link-item"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              fontSize: '13px',
+              fontWeight: pathname === '/' ? 800 : 600,
+              color: pathname === '/' ? '#f59e0b' : 'var(--text-secondary)',
+              padding: '5px 12px',
+              borderRadius: '6px',
+              background: 'transparent',
+              transition: 'all 0.2s',
+              whiteSpace: 'nowrap',
+              textDecoration: 'none',
+            }}
+          >
+            <span>Trang Chủ</span>
+          </Link>
+
+          {/* Divider */}
+          <span style={{ color: 'rgba(255,255,255,0.18)', fontSize: '14px', userSelect: 'none', flexShrink: 0 }}>|</span>
+
+          {/* Thể Loại Mega Dropdown */}
+          <div ref={genreRef} style={{ position: 'relative' }}>
+            <button
+              suppressHydrationWarning
+              onClick={() => setIsGenreOpen(!isGenreOpen)}
+              className="nav-link-item"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px',
+                fontSize: '13px',
+                fontWeight: 600,
+                color: isGenreOpen ? '#f59e0b' : 'var(--text-secondary)',
+                padding: '5px 12px',
+                borderRadius: '6px',
+                transition: 'all 0.2s',
+                background: 'transparent',
+                border: 'none',
+                cursor: 'pointer',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <Compass size={14} />
+              <span>Thể Loại</span>
+              <ChevronDown size={13} style={{ transform: isGenreOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
+            </button>
+
+            {isGenreOpen && (
+              <div style={{
+                position: 'absolute',
+                top: 'calc(100% + 8px)',
+                left: 0,
+                width: '560px',
+                background: '#151821',
+                border: 'none',
+                borderRadius: '12px',
+                boxShadow: '0 20px 50px rgba(0, 0, 0, 0.95)',
+                padding: '20px',
+                zIndex: 120,
+                backdropFilter: 'blur(24px)',
+              }}>
+                {/* Grid 3 Cột Bao Quát */}
+                <div style={{ display: 'grid', gridTemplateColumns: '1.1fr 1.1fr 1fr', gap: '18px', marginBottom: '16px' }}>
+                  {/* Cột 1: HH3D Trung */}
+                  <div>
+                    <div style={{ color: '#f59e0b', fontSize: '11px', fontWeight: 900, textTransform: 'uppercase', marginBottom: '10px', letterSpacing: '0.5px' }}>
+                      HH3D Trung Quốc
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                      {[
+                        { name: 'Võ Thuật (Tu Tiên)', slug: 'vo-thuat' },
+                        { name: 'Viễn Tưởng (Huyền Huyễn)', slug: 'vien-tuong' },
+                        { name: 'Kiếm Hiệp', slug: 'vo-thuat' },
+                        { name: 'Cổ Trang', slug: 'co-trang' },
+                        { name: 'Hành Động', slug: 'hanh-dong' },
+                        { name: 'Phiêu Lưu', slug: 'phieu-luu' },
+                        { name: 'Hài Hước', slug: 'hai-huoc' },
+                        { name: 'Thần Thoại', slug: 'than-thoai' },
+                      ].map((g) => (
+                        <Link
+                          key={g.name}
+                          href={`/filter?category=hh3d&genre=${g.slug}`}
+                          onClick={() => setIsGenreOpen(false)}
+                          style={{
+                            padding: '5px 8px',
+                            fontSize: '12px',
+                            fontWeight: 600,
+                            color: '#cbd5e1',
+                            borderRadius: '4px',
+                            transition: 'all 0.15s',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                          }}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.color = '#f59e0b';
+                            e.currentTarget.style.background = 'rgba(245, 158, 11, 0.12)';
+                            e.currentTarget.style.paddingLeft = '12px';
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.color = '#cbd5e1';
+                            e.currentTarget.style.background = 'transparent';
+                            e.currentTarget.style.paddingLeft = '8px';
+                          }}
+                        >
+                          <span>{g.name}</span>
+                          <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>→</span>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Cột 2: Anime Nhật Bản */}
+                  <div>
+                    <div style={{ color: '#f59e0b', fontSize: '11px', fontWeight: 900, textTransform: 'uppercase', marginBottom: '10px', letterSpacing: '0.5px' }}>
+                      Anime Nhật Bản
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                      {[
+                        { name: 'Hành Động (Shounen)', slug: 'hanh-dong' },
+                        { name: 'Chuyển Sinh (Isekai)', slug: 'vien-tuong' },
+                        { name: 'Tâm Lý / Phép Thuật', slug: 'tam-ly' },
+                        { name: 'Học Đường', slug: 'hoc-duong' },
+                        { name: 'Hài Hước', slug: 'hai-huoc' },
+                        { name: 'Tình Cảm (Romance)', slug: 'tinh-cam' },
+                        { name: 'Kinh Dị', slug: 'kinh-di' },
+                        { name: 'Bí Ẩn / Trinh Thám', slug: 'bi-an' },
+                      ].map((g) => (
+                        <Link
+                          key={g.name}
+                          href={`/filter?category=anime&genre=${g.slug}`}
+                          onClick={() => setIsGenreOpen(false)}
+                          style={{
+                            padding: '5px 8px',
+                            fontSize: '12px',
+                            fontWeight: 600,
+                            color: '#cbd5e1',
+                            borderRadius: '4px',
+                            transition: 'all 0.15s',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                          }}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.color = '#f59e0b';
+                            e.currentTarget.style.background = 'rgba(245, 158, 11, 0.12)';
+                            e.currentTarget.style.paddingLeft = '12px';
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.color = '#cbd5e1';
+                            e.currentTarget.style.background = 'transparent';
+                            e.currentTarget.style.paddingLeft = '8px';
+                          }}
+                        >
+                          <span>{g.name}</span>
+                          <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>→</span>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Cột 3: Thể Loại Phổ Biến Khác */}
+                  <div>
+                    <div style={{ color: '#94a3b8', fontSize: '11px', fontWeight: 900, textTransform: 'uppercase', marginBottom: '10px', letterSpacing: '0.5px' }}>
+                      Thể Loại Phổ Biến
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                      {[
+                        { name: 'Phiêu Lưu', slug: 'phieu-luu' },
+                        { name: 'Khoa Học / Viễn Tưởng', slug: 'khoa-hoc' },
+                        { name: 'Viễn Tưởng', slug: 'vien-tuong' },
+                        { name: 'Tâm Lý', slug: 'tam-ly' },
+                        { name: 'Chính Kịch', slug: 'chinh-kich' },
+                        { name: 'Kinh Dị', slug: 'kinh-di' },
+                        { name: 'Gia Đình', slug: 'gia-dinh' },
+                        { name: 'Thể Thao', slug: 'the-thao' },
+                      ].map((g) => (
+                        <Link
+                          key={g.name}
+                          href={`/filter?genre=${g.slug}`}
+                          onClick={() => setIsGenreOpen(false)}
+                          style={{
+                            padding: '5px 8px',
+                            fontSize: '12px',
+                            fontWeight: 600,
+                            color: '#94a3b8',
+                            borderRadius: '4px',
+                            transition: 'all 0.15s',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                          }}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.color = '#fff';
+                            e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
+                            e.currentTarget.style.paddingLeft = '12px';
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.color = '#94a3b8';
+                            e.currentTarget.style.background = 'transparent';
+                            e.currentTarget.style.paddingLeft = '8px';
+                          }}
+                        >
+                          <span>{g.name}</span>
+                          <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>→</span>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Dưới cùng: Nút Khám Phá Bộ Lọc Nâng Cao */}
+                <Link
+                  href="/filter"
+                  onClick={() => setIsGenreOpen(false)}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '8px',
+                    padding: '10px 16px',
+                    borderRadius: '8px',
+                    background: 'rgba(255, 255, 255, 0.08)',
+                    color: '#ffffff',
+                    fontSize: '13px',
+                    fontWeight: 800,
+                    transition: 'all 0.2s',
+                    textDecoration: 'none',
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.background = 'linear-gradient(135deg, #f59e0b, #d97706)';
+                    e.currentTarget.style.color = '#000000';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
+                    e.currentTarget.style.color = '#ffffff';
+                  }}
+                >
+                  <span>Mở Bộ Lọc Phim Đa Năng (3.500+ Phim)</span>
+                  <span>→</span>
+                </Link>
+              </div>
+            )}
+          </div>
+          {/* Divider */}
+          <span style={{ color: 'rgba(255,255,255,0.18)', fontSize: '14px', userSelect: 'none', flexShrink: 0 }}>|</span>
+
+          {/* Lịch Chiếu */}
+          <Link
+            href="/schedule"
+            className="nav-link-item"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              fontSize: '13px',
+              fontWeight: pathname === '/schedule' ? 800 : 600,
+              color: pathname === '/schedule' ? '#f59e0b' : 'var(--text-secondary)',
+              padding: '5px 12px',
+              borderRadius: '6px',
+              background: 'transparent',
+              transition: 'all 0.2s',
+              whiteSpace: 'nowrap',
+              textDecoration: 'none',
+            }}
+          >
+            <Calendar size={13} />
+            <span>Lịch Chiếu</span>
+          </Link>
+
+          {/* Divider */}
+          <span style={{ color: 'rgba(255,255,255,0.18)', fontSize: '14px', userSelect: 'none', flexShrink: 0 }}>|</span>
+
+          {/* Anime | HH3D Toggle Switcher (NẰM BÊN TRÁI CẠNH LỊCH CHIẾU) */}
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            background: 'rgba(255, 255, 255, 0.06)',
+            borderRadius: '6px',
+            padding: '2px 6px',
+            gap: '2px',
+            marginLeft: '4px',
+          }}>
+            <button
+              suppressHydrationWarning
+              onClick={() => handleToggleCategory('anime')}
+              style={{
+                padding: '3px 8px',
+                fontSize: '12px',
+                fontWeight: activeCategory === 'anime' ? 800 : 600,
+                color: activeCategory === 'anime' ? '#f59e0b' : 'var(--text-secondary)',
+                background: 'transparent',
+                border: 'none',
+                cursor: 'pointer',
+                transition: 'color 0.2s',
+              }}
+              onMouseEnter={(e) => {
+                if (activeCategory !== 'anime') e.currentTarget.style.color = '#f59e0b';
+              }}
+              onMouseLeave={(e) => {
+                if (activeCategory !== 'anime') e.currentTarget.style.color = 'var(--text-secondary)';
+              }}
+            >
+              Anime
+            </button>
+
+            <span style={{ color: 'rgba(255,255,255,0.2)', fontSize: '10px' }}>|</span>
+
+            <button
+              suppressHydrationWarning
+              onClick={() => handleToggleCategory('hh3d')}
+              style={{
+                padding: '3px 8px',
+                fontSize: '12px',
+                fontWeight: activeCategory === 'hh3d' ? 800 : 600,
+                color: activeCategory === 'hh3d' ? '#f59e0b' : 'var(--text-secondary)',
+                background: 'transparent',
+                border: 'none',
+                cursor: 'pointer',
+                transition: 'color 0.2s',
+              }}
+              onMouseEnter={(e) => {
+                if (activeCategory !== 'hh3d') e.currentTarget.style.color = '#f59e0b';
+              }}
+              onMouseLeave={(e) => {
+                if (activeCategory !== 'hh3d') e.currentTarget.style.color = 'var(--text-secondary)';
+              }}
+            >
+              HH3D
+            </button>
+          </div>
+        </div>
+      </div>
     </header>
       {isMounted && isMobileMenuOpen && createPortal(
         <>

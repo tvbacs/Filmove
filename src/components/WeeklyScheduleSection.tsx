@@ -93,7 +93,7 @@ export const WeeklyScheduleSection: React.FC = () => {
                   cursor: 'pointer',
                   border: 'none',
                   background: isSelected ? '#f59e0b' : 'rgba(255,255,255,0.06)',
-                  color: isSelected ? '#000' : 'var(--text-muted)',
+                  color: isSelected ? '#000' : 'var(--text-primary)',
                   boxShadow: isSelected ? '0 0 12px rgba(245, 158, 11, 0.4)' : 'none',
                   transition: 'all 0.2s ease',
                 }}

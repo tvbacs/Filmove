@@ -173,7 +173,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
             overflow: 'hidden',
             display: 'flex',
             flexDirection: 'column',
-            minHeight: '400px',
+            minHeight: '350px',
           }}
         >
           <div style={{
@@ -298,18 +298,23 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
             gap: '8px',
             flex: 1,
             minHeight: '160px',
+            minWidth: 0,
           }}>
-            <Link href={`/movie/${currentMovie.slug}`} style={{ textDecoration: 'none' }}>
+            <Link href={`/movie/${currentMovie.slug}`} style={{ textDecoration: 'none', minWidth: 0, overflow: 'hidden' }}>
               <h1 style={{
                 fontSize: 'clamp(14px, 1.7vw, 17px)',
                 fontWeight: 900,
                 color: '#fff',
                 lineHeight: 1.25,
                 margin: 0,
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
                 transition: 'color 0.2s',
               }}
               onMouseEnter={(e) => (e.currentTarget.style.color = '#f59e0b')}
               onMouseLeave={(e) => (e.currentTarget.style.color = '#fff')}
+              title={normalizeMovieTitle(currentMovie.slug, currentMovie.title)}
               >
                 {normalizeMovieTitle(currentMovie.slug, currentMovie.title)}
               </h1>
@@ -338,10 +343,9 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                 color: 'rgba(255,255,255,0.5)',
                 margin: 0,
                 lineHeight: 1.45,
-                display: '-webkit-box',
-                WebkitLineClamp: 2,
-                WebkitBoxOrient: 'vertical',
+                whiteSpace: 'nowrap',
                 overflow: 'hidden',
+                textOverflow: 'ellipsis',
               }}>
                 {currentMovie.overview}
               </p>
@@ -391,7 +395,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                 }}
               >
                 {isBookmarked ? <Check size={12} color="#f59e0b" /> : <Plus size={12} />}
-                {isBookmarked ? 'Đã lưu' : 'Danh sách'}
+                {isBookmarked ? 'Đã lưu' : 'Thư viện'}
               </button>
             </div>
 
@@ -516,8 +520,8 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
           </div>
         </div>
 
-        {/* ================= CỘT 3: LỊCH CHIẾU — cùng height ================= */}
-        <div className="home-hero-col-wrap">
+        {/* ================= CỘT 3: LỊCH CHIẾU — cùng height (ẩn trên mobile) ================= */}
+        <div className="home-hero-col-wrap home-hero-schedule-col">
           <div
             className="home-hero-col-fill"
             style={{
