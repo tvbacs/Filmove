@@ -11,12 +11,25 @@ import { getMoviesByCategory } from '@/data/movies';
 
 import { 
   Flame, 
+  Sparkles,
+  Star,
+  Eye,
   ChevronLeft, 
   ChevronRight 
 } from 'lucide-react';
 
+const HOME_TABS = [
+  { id: 'popular', label: 'Phổ Biến' },
+  { id: 'latest', label: 'Mới Nhất' },
+  { id: 'top_rated', label: 'Đánh Giá Cao' },
+  { id: 'views', label: 'Xem Nhiều' },
+] as const;
+
+type HomeTabId = typeof HOME_TABS[number]['id'];
+
 export default function HomePage() {
   const { activeCategory } = useUser();
+  const [activeTab, setActiveTab] = useState<HomeTabId>('popular');
   const [currentPage, setCurrentPage] = useState(1);
   const [popularMovies, setPopularMovies] = useState<Movie[]>([]);
   const [carouselMovies, setCarouselMovies] = useState<Movie[]>([]);
@@ -25,8 +38,8 @@ export default function HomePage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isCarouselLoading, setIsCarouselLoading] = useState(true);
   
-  // Tối ưu hóa Progressive Chunk Loading: Render trước 10 phim, tải tiếp từng đợt mượt mà khi cuộn
-  const [renderedCount, setRenderedCount] = useState(10);
+  // Tối ưu hóa Progressive Chunk Loading: Render trước 12 phim, tải tiếp từng đợt mượt mà khi cuộn
+  const [renderedCount, setRenderedCount] = useState(12);
   const loadMoreSentinelRef = useRef<HTMLDivElement>(null);
   const popularSectionRef = useRef<HTMLDivElement>(null);
 
@@ -44,10 +57,10 @@ export default function HomePage() {
     }
   }, []);
 
-  // 1. Reset về trang 1 khi chuyển đổi Thể loại (Tất cả / HH3D / Anime)
+  // 1. Reset về trang 1 khi chuyển đổi Thể loại (Tất cả / HH3D / Anime) hoặc Tab
   useEffect(() => {
     setCurrentPage(1);
-  }, [activeCategory]);
+  }, [activeCategory, activeTab]);
 
   // 2. Fetch danh sách Top Siêu Phẩm Hot Nhất cho Editorial Showcase (10 phim)
   useEffect(() => {
@@ -77,12 +90,12 @@ export default function HomePage() {
     };
   }, [activeCategory]);
 
-  // 3. Fetch danh sách Phim Phổ Biến (18 phim / trang - 3 hàng đầy với 6 cột)
+  // 3. Fetch danh sách Phim theo Tab (Phổ Biến / Mới Nhất / Đánh Giá Cao / Xem Nhiều) (18 phim / trang)
   useEffect(() => {
     let isSubscribed = true;
     setIsLoading(true);
 
-    fetch(`/api/movies?category=${activeCategory}&page=${currentPage}&limit=18`)
+    fetch(`/api/movies?category=${activeCategory}&page=${currentPage}&limit=18&sort=${activeTab}`)
       .then((res) => res.json())
       .then((json) => {
         if (isSubscribed && json.success && Array.isArray(json.movies)) {
@@ -100,9 +113,9 @@ export default function HomePage() {
     return () => {
       isSubscribed = false;
     };
-  }, [activeCategory, currentPage]);
+  }, [activeCategory, currentPage, activeTab]);
 
-  // IntersectionObserver: Tự động tải tiếp đợt phim tiếp theo (10 phim mỗi đợt) khi người dùng cuộn đến gần
+  // IntersectionObserver: Tự động tải tiếp đợt phim tiếp theo khi người dùng cuộn đến gần
   useEffect(() => {
     if (renderedCount >= popularMovies.length) return;
 
@@ -124,7 +137,7 @@ export default function HomePage() {
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
-    setRenderedCount(10);
+    setRenderedCount(12);
     if (popularSectionRef.current) {
       popularSectionRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -140,7 +153,7 @@ export default function HomePage() {
 
       <div className="container home-main-container" style={{ marginTop: '24px' }}>
 
-        {/* ================= KHỐI 1: PHIM PHỔ BIẾN (Ở TRÊN) ================= */}
+        {/* ================= KHỐI 1: TABS PHIM (PHỔ BIẾN / MỚI NHẤT / ĐÁNH GIÁ CAO / XEM NHIỀU) ================= */}
         <section id="popular-movies-section" ref={popularSectionRef} style={{ marginBottom: '56px', scrollMarginTop: '90px' }}>
           <div style={{
             display: 'flex',
@@ -152,12 +165,40 @@ export default function HomePage() {
             flexWrap: 'wrap',
             gap: '12px',
           }}>
-            {/* Tiêu đề bên trái */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Flame size={20} color="#ef4444" fill="#ef4444" />
-              <h2 style={{ fontSize: '20px', fontWeight: 900, color: '#fff', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                Phim Phổ Biến
-              </h2>
+            {/* Tabs bên trái */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              {HOME_TABS.map((tab) => {
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => {
+                      if (activeTab !== tab.id) {
+                        setActiveTab(tab.id);
+                        setCurrentPage(1);
+                      }
+                    }}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      padding: '8px 18px',
+                      borderRadius: '24px',
+                      fontSize: '14px',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
+                      border: isActive ? '1px solid #f59e0b' : '1px solid rgba(255,255,255,0.1)',
+                      background: isActive 
+                        ? 'linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(255,255,255,0.04))'
+                        : 'rgba(255,255,255,0.03)',
+                      color: isActive ? '#f59e0b' : 'var(--text-muted)',
+                      boxShadow: isActive ? '0 0 16px rgba(245, 158, 11, 0.25)' : 'none',
+                    }}
+                  >
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -170,7 +211,7 @@ export default function HomePage() {
             ) : popularMovies.length > 0 ? (
               <>
                 {popularMovies.slice(0, renderedCount).map((movie) => (
-                  <MovieCard key={movie.id} movie={movie} />
+                  <MovieCard key={movie.id} movie={movie} displayMode={activeTab} />
                 ))}
                 {renderedCount < popularMovies.length && (
                   <div
@@ -182,7 +223,7 @@ export default function HomePage() {
             ) : (
               /* Fallback dữ liệu để không bao giờ bị mất tăm phần UI */
               getMoviesByCategory(activeCategory).slice(0, 10).map((movie) => (
-                <MovieCard key={movie.id} movie={movie} />
+                <MovieCard key={movie.id} movie={movie} displayMode={activeTab} />
               ))
             )}
           </div>

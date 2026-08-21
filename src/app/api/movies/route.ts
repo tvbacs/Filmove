@@ -168,6 +168,7 @@ export async function GET(request: NextRequest) {
   const page = parseInt(searchParams.get('page') || '1', 10);
   const limit = parseInt(searchParams.get('limit') || '10', 10);
   const isFeatured = searchParams.get('featured') === 'true';
+  const sort = (searchParams.get('sort') || 'popular') as 'popular' | 'latest' | 'top_rated' | 'views';
 
   try {
     // ── FEATURED MODE: Thứ tự cố định chuẩn xác theo danh sách đề cử ──
@@ -220,8 +221,8 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    // ── NORMAL MODE: Trả thẳng, không fetch view riêng từng phim để tăng tốc ──
-    const data = await fetchRealMoviesList(category, page, limit);
+    // ── NORMAL MODE: Trả thẳng, hỗ trợ các tab Phổ Biến / Mới Nhất / Đánh Giá Cao / Xem Nhiều ──
+    const data = await fetchRealMoviesList(category, page, limit, sort);
 
     return NextResponse.json({
       success: true,

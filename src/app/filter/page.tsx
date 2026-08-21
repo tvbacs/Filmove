@@ -49,15 +49,62 @@ function formatImg(url: string): string {
   return `${IMAGE_CDN}${url.startsWith('/') ? url : '/' + url}`;
 }
 
-function mapApiItem(item: any): Movie {
+function detectCategory(
+  name: string,
+  originName: string,
+  categories: any[],
+  countries: any[]
+): 'hh3d' | 'anime' {
+  const text = `${name} ${originName} ${JSON.stringify(categories)} ${JSON.stringify(countries)}`.toLowerCase();
+  
+  if (text.includes('nhật bản') || text.includes('japan') || text.includes('nhat-ban')) {
+    return 'anime';
+  }
+
+  if (
+    text.includes('trung quốc') ||
+    text.includes('china') ||
+    text.includes('trung-quoc') ||
+    text.includes('đài loan') ||
+    text.includes('donghua') ||
+    text.includes('tu tiên') ||
+    text.includes('huyền huyễn') ||
+    text.includes('trùng sinh') ||
+    text.includes('kiếm hiệp') ||
+    text.includes('niên phiên') ||
+    text.includes('thế giới hoàn mỹ') ||
+    text.includes('đấu phá') ||
+    text.includes('tiên nghịch') ||
+    text.includes('vạn giới') ||
+    text.includes('thôn phệ') ||
+    text.includes('già thiên') ||
+    text.includes('mục thần ký') ||
+    text.includes('kiếm lai') ||
+    text.includes('thần ấn') ||
+    text.includes('nhất niệm') ||
+    text.includes('nghịch thiên')
+  ) {
+    return 'hh3d';
+  }
+  return 'anime';
+}
+
+function mapApiItem(item: any, selectedCategory?: 'all' | 'hh3d' | 'anime'): Movie {
   const epStr = item.episode_current || '';
   const isCompleted = epStr.toLowerCase().includes('hoàn') || epStr.toLowerCase().includes('full');
   const nums = epStr.match(/\d+/g);
   const currentEp = nums ? parseInt(nums[nums.length - 1], 10) : 1;
   const genres: string[] = Array.isArray(item.category) ? item.category.map((c: any) => c.name) : [];
   const countries: string[] = Array.isArray(item.country) ? item.country.map((c: any) => c.name) : [];
-  const countryStr = countries.join(' ').toLowerCase();
-  const isChinese = countryStr.includes('trung quốc') || countryStr.includes('china');
+
+  let finalCategory: 'hh3d' | 'anime';
+  if (selectedCategory === 'hh3d') {
+    finalCategory = 'hh3d';
+  } else if (selectedCategory === 'anime') {
+    finalCategory = 'anime';
+  } else {
+    finalCategory = detectCategory(item.name || '', item.origin_name || '', item.category || [], item.country || []);
+  }
 
   const finalTitle = normalizeMovieTitle(item.slug, item.name);
 
@@ -73,7 +120,7 @@ function mapApiItem(item: any): Movie {
     releaseYear: item.year || 2024,
     genres,
     overview: `${finalTitle} (${item.origin_name || ''}).`,
-    category: isChinese ? 'hh3d' : 'anime',
+    category: finalCategory,
     status: isCompleted ? 'completed' : 'ongoing',
     totalEpisodes: 0,
     currentEpisode: currentEp,
@@ -117,30 +164,44 @@ function FilterContent() {
     setCurrentPage(1);
   }, [category, genreSlug, status, sortBy, releaseYear]);
 
-  // Fetch phim từ API theo genre slug thật
+  // Fetch phim từ API chuẩn xác theo phân loại HH3D Trung / Anime Nhật Bản
   const fetchMovies = useCallback(async () => {
     setIsLoading(true);
     try {
       let url = '';
-      const typeParam = category === 'hh3d' ? 'hoat-hinh' : category === 'anime' ? 'phim-bo' : '';
       let sortParam = 'modified.time';
       if (sortBy === 'year_desc') sortParam = 'year';
       else if (sortBy === 'views') sortParam = '_id';
 
+      const countryParam = category === 'hh3d' ? 'trung-quoc' : category === 'anime' ? 'nhat-ban' : '';
+
       if (genreSlug !== 'all') {
         url = `${API_BASE}/v1/api/the-loai/${genreSlug}?page=${currentPage}&limit=36&sort_field=${sortParam}`;
-        if (typeParam) url += `&type=${typeParam}`;
-      } else if (typeParam) {
-        url = `${API_BASE}/v1/api/danh-sach/${typeParam}?page=${currentPage}&limit=36&sort_field=${sortParam}`;
+        if (countryParam) {
+          url += `&country=${countryParam}`;
+        }
       } else {
-        url = `${API_BASE}/v1/api/danh-sach/phim-bo?page=${currentPage}&limit=36&sort_field=${sortParam}`;
+        url = `${API_BASE}/v1/api/the-loai/hoat-hinh?page=${currentPage}&limit=36&sort_field=${sortParam}`;
+        if (countryParam) {
+          url += `&country=${countryParam}`;
+        }
       }
 
       const res = await fetch(url);
       const json = await res.json();
 
       if (json.status && Array.isArray(json.data?.items)) {
-        let items: Movie[] = json.data.items.map(mapApiItem);
+        let rawItems = json.data.items;
+        if (genreSlug !== 'all') {
+          rawItems = rawItems.filter((it: any) => {
+            const isHoatHinh = it.type === 'hoathinh' || 
+              (Array.isArray(it.category) && it.category.some((c: any) => c.slug === 'hoat-hinh' || c.name?.toLowerCase().includes('hoạt hình'))) ||
+              it.slug?.includes('3d') ||
+              it.name?.toLowerCase().includes('3d');
+            return isHoatHinh;
+          });
+        }
+        let items: Movie[] = rawItems.map((it: any) => mapApiItem(it, category));
 
         // 1. Lọc status (Đang Chiếu / Hoàn Thành)
         if (status === 'ongoing') {
@@ -161,7 +222,7 @@ function FilterContent() {
 
         // 3. Sắp xếp thông minh (Tên A-Z, Tên Z-A, Đánh giá, Lượt xem, Năm)
         if (sortBy === 'name_asc') {
-          items.sort((a, b) => a.title.localeCompare(b.title, 'vi'));
+          items.sort((a, b) => a.title.localeCompare(a.title, 'vi'));
         } else if (sortBy === 'name_desc') {
           items.sort((a, b) => b.title.localeCompare(a.title, 'vi'));
         } else if (sortBy === 'rating') {

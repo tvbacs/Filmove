@@ -69,6 +69,7 @@ export type Movie = {
   isHot?: boolean;
   isSpotlight?: boolean;
   badgeLabel?: string;
+  updatedAt?: string;
   seasons?: MovieSeasonPart[];
   episodes: Episode[];
 };

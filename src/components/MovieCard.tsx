@@ -4,21 +4,50 @@ import React from 'react';
 import Link from 'next/link';
 import { Movie } from '@/types/movie';
 import { useUser } from '@/context/UserContext';
-import { Star, Bookmark, Info, Eye } from 'lucide-react';
+import { Star, Bookmark, Info, Eye, Calendar } from 'lucide-react';
 import { formatViewsShort } from '@/utils/format';
 import { normalizeMovieTitle } from '@/services/movieApi';
 
 interface MovieCardProps {
   movie: Movie;
+  displayMode?: 'popular' | 'latest' | 'top_rated' | 'views' | 'default';
 }
 
-export const MovieCard: React.FC<MovieCardProps> = ({ movie }) => {
+function formatUpdateDate(dateStr?: string, fallbackYear?: number): string {
+  if (!dateStr) return `${fallbackYear || 2026}`;
+  try {
+    const d = new Date(dateStr);
+    if (!isNaN(d.getTime())) {
+      const day = String(d.getDate()).padStart(2, '0');
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const year = d.getFullYear();
+      return `${day}/${month}/${year}`;
+    }
+  } catch {}
+  return `${fallbackYear || 2026}`;
+}
+
+export const MovieCard: React.FC<MovieCardProps> = ({ movie, displayMode = 'default' }) => {
   const { watchlist, toggleWatchlist, watchHistory } = useUser();
   const isBookmarked = watchlist.includes(movie.id);
 
   // Check if watched progress exists
   const historyItem = watchHistory.find((h) => h.movieSlug === movie.slug);
   const hasWatched = !!historyItem;
+
+  const episodeBadgeText = React.useMemo(() => {
+    if (movie.status === 'completed') {
+      return movie.totalEpisodes ? `Full (${movie.totalEpisodes} tập)` : 'Hoàn Tất';
+    }
+    if (movie.currentEpisode && movie.currentEpisode > 0) {
+      return `Tập ${movie.currentEpisode}`;
+    }
+    return 'Đang chiếu';
+  }, [movie.status, movie.currentEpisode, movie.totalEpisodes]);
+
+  const updateDateText = React.useMemo(() => {
+    return formatUpdateDate(movie.updatedAt, movie.releaseYear);
+  }, [movie.updatedAt, movie.releaseYear]);
 
   return (
     <div className="movie-card" style={{ display: 'flex', flexDirection: 'column' }}>
@@ -147,38 +176,121 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie }) => {
           </span>
         </Link>
 
-        {/* Bottom Badges inside poster (chỉ Sao rating bên phải) */}
+        {/* Gradient + Tên phim đè lên ảnh phía dưới */}
+        <div style={{
+          position: 'absolute',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          padding: '32px 8px 38px 8px',
+          background: 'linear-gradient(to top, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.3) 55%, transparent 100%)',
+          zIndex: 3,
+          pointerEvents: 'none',
+        }}>
+          <div style={{
+            fontSize: '13px',
+            fontWeight: 800,
+            color: '#fff',
+            lineHeight: 1.3,
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            textShadow: '0 1px 6px rgba(0,0,0,0.9), 0 0 12px rgba(0,0,0,0.7)',
+          }}>
+            {normalizeMovieTitle(movie.slug, movie.title)}
+          </div>
+          <div style={{
+            fontSize: '11px',
+            color: 'rgba(255,255,255,0.65)',
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            marginTop: '2px',
+            textShadow: '0 1px 4px rgba(0,0,0,0.9)',
+          }}>
+            {movie.originalTitle}
+          </div>
+        </div>
+
+        {/* Bottom Badges inside poster: Tập phim bên trái + Thông tin chuyên biệt bên phải */}
         <div style={{
           position: 'absolute',
           bottom: '8px',
           left: '8px',
           right: '8px',
           display: 'flex',
-          justifyContent: 'flex-end',
+          justifyContent: 'space-between',
           alignItems: 'center',
           zIndex: 5,
           pointerEvents: 'none',
         }}>
-          {/* Placeholder để giữ layout */}
-          <span />
-
-          {/* Nhãn Sao bên phải */}
+          {/* Nhãn Tập bên trái - màu vàng */}
           <span style={{
             fontSize: '11px',
-            fontWeight: 800,
+            fontWeight: 700,
             background: 'rgba(0,0,0,0.75)',
             color: '#f59e0b',
             padding: '2px 7px',
             borderRadius: '4px',
             backdropFilter: 'blur(6px)',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '3px',
             border: 'none',
           }}>
-            <Star size={11} fill="#f59e0b" />
-            {movie.rating}
+            {episodeBadgeText}
           </span>
+
+          {/* Nhãn bên phải - trắng */}
+          {displayMode === 'latest' ? (
+            <span style={{
+              fontSize: '11px',
+              fontWeight: 700,
+              background: 'rgba(0,0,0,0.5)',
+              color: '#fff',
+              padding: '2px 7px',
+              borderRadius: '4px',
+              backdropFilter: 'blur(6px)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '3px',
+              border: 'none',
+            }}>
+              <Calendar size={11} color="#fff" />
+              {updateDateText}
+            </span>
+          ) : displayMode === 'views' ? (
+            <span style={{
+              fontSize: '11px',
+              fontWeight: 700,
+              background: 'rgba(0,0,0,0.5)',
+              color: '#fff',
+              padding: '2px 7px',
+              borderRadius: '4px',
+              backdropFilter: 'blur(6px)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '3px',
+              border: 'none',
+            }}>
+              <Eye size={11} color="#fff" />
+              {formatViewsShort(movie.views)}
+            </span>
+          ) : (
+            <span style={{
+              fontSize: '11px',
+              fontWeight: 700,
+              background: 'rgba(0,0,0,0.5)',
+              color: '#fff',
+              padding: '2px 7px',
+              borderRadius: '4px',
+              backdropFilter: 'blur(6px)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '3px',
+              border: 'none',
+            }}>
+              <Star size={11} color="#fff" />
+              {movie.rating}
+            </span>
+          )}
         </div>
 
         {/* Watch Progress bar if watched */}
@@ -188,8 +300,8 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie }) => {
             bottom: 0,
             left: 0,
             right: 0,
-            height: '4px',
-            background: 'rgba(0, 0, 0, 0.5)',
+            height: '3px',
+            background: 'rgba(0, 0, 0, 0.4)',
             zIndex: 6,
           }}>
             <div style={{
@@ -199,40 +311,6 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie }) => {
             }} />
           </div>
         )}
-      </div>
-
-      {/* Info Body */}
-      <div style={{ padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: '3px', flex: 1, justifyContent: 'space-between' }}>
-        <div>
-          <Link href={`/movie/${movie.slug}`}>
-            <h3 style={{
-              fontSize: '13px',
-              fontWeight: 800,
-              color: '#fff',
-              lineHeight: 1.35,
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              transition: 'color 0.2s',
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = '#f59e0b')}
-            onMouseLeave={(e) => (e.currentTarget.style.color = '#fff')}
-            >
-              {normalizeMovieTitle(movie.slug, movie.title)}
-            </h3>
-          </Link>
-          <div style={{
-            fontSize: '11px',
-            color: 'var(--text-muted)',
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-          }}>
-            {movie.originalTitle}
-          </div>
-        </div>
-
-
       </div>
     </div>
   );
@@ -252,12 +330,6 @@ export const SkeletonMovieCard: React.FC = () => {
         backgroundColor: 'var(--bg-card, #1f2127)',
       }}>
         <div className="skeleton-shimmer" style={{ width: '100%', height: '100%' }} />
-      </div>
-
-      {/* Info Skeleton */}
-      <div style={{ padding: '8px 4px 2px 4px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-        <div className="skeleton-shimmer" style={{ height: '13px', width: '85%', borderRadius: '4px' }} />
-        <div className="skeleton-shimmer" style={{ height: '10px', width: '55%', borderRadius: '3px' }} />
       </div>
     </div>
   );

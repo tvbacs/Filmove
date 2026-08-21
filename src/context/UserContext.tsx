@@ -228,17 +228,26 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       if (!mounted) return;
 
-      // Nếu profile chưa tồn tại, tạo profile mặc định cho CHÍNH user.id này.
+      let cachedProfile: UserProfile | null = null;
+      try {
+        const raw = localStorage.getItem(userStorageKey(userId, 'profile'));
+        if (raw) cachedProfile = JSON.parse(raw);
+      } catch {}
+
+      const fallbackExp = Math.max(100, cachedProfile?.cultivationExp || 0);
+      const fallbackSystem = cachedProfile?.selectedSystemId || 'dau-pha';
+
+      // Nếu profile chưa tồn tại trên DB, tạo profile và bảo lưu EXP nếu có trong cache
       const profile: UserProfile = dbProfile || {
-        username: metadataName,
-        nickname: metadataName,
-        avatar: user.user_metadata?.avatar_url || user.user_metadata?.picture || '',
-        avatarFrameId: 'none',
-        cultivationExp: 100,
-        selectedSystemId: 'dau-pha',
-        dailyCheckinDate: null,
-        consecutiveCheckinDays: 0,
-        systemSwitchCount: 0,
+        username: cachedProfile?.username || metadataName,
+        nickname: cachedProfile?.nickname || metadataName,
+        avatar: user.user_metadata?.avatar_url || user.user_metadata?.picture || cachedProfile?.avatar || '',
+        avatarFrameId: cachedProfile?.avatarFrameId || 'none',
+        cultivationExp: fallbackExp,
+        selectedSystemId: fallbackSystem,
+        dailyCheckinDate: cachedProfile?.dailyCheckinDate || null,
+        consecutiveCheckinDays: cachedProfile?.consecutiveCheckinDays || 0,
+        systemSwitchCount: cachedProfile?.systemSwitchCount || 0,
       };
 
       if (!dbProfile) {
@@ -1265,9 +1274,16 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const dbComments = await fetchCommentsFromDb(movieSlug, episodeNumber);
       if (dbComments) {
+        // Đọc danh sách comment ID mà user đã like trên thiết bị này
+        let likedIds = new Set<string>();
+        try {
+          const raw = localStorage.getItem('filmove_liked_comment_ids');
+          if (raw) likedIds = new Set(JSON.parse(raw));
+        } catch {}
+
         const parsedDbComments = dbComments.map((c) => ({
           ...c,
-          isLiked: false,
+          isLiked: likedIds.has(c.id),
         }));
 
         setComments((prev) => {
@@ -1305,6 +1321,18 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
           return c;
         });
+
+        // Cập nhật comment ID đã like vào localStorage
+        try {
+          const raw = localStorage.getItem('filmove_liked_comment_ids');
+          const likedSet = new Set<string>(raw ? JSON.parse(raw) : []);
+          if (isNowLiked) {
+            likedSet.add(commentId);
+          } else {
+            likedSet.delete(commentId);
+          }
+          localStorage.setItem('filmove_liked_comment_ids', JSON.stringify(Array.from(likedSet)));
+        } catch {}
 
         // Ghi số like lên Supabase DB
         if (commentId && !commentId.startsWith('local-')) {

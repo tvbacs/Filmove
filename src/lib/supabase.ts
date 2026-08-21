@@ -35,7 +35,7 @@ export async function fetchUserProfileFromDb(userId: string): Promise<UserProfil
       .from('profiles')
       .select('*')
       .eq('id', userId)
-      .single();
+      .maybeSingle();
 
     if (error || !data) return null;
 
