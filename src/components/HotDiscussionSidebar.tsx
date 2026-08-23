@@ -6,6 +6,8 @@ import { useUser } from '@/context/UserContext';
 import { UserAvatar } from '@/components/UserAvatar';
 import { Flame, Star, MessageCircle, ThumbsUp, ArrowRight, Send, MessageSquare } from 'lucide-react';
 
+import { likeCommentInDb } from '@/lib/supabase';
+
 interface HotComment {
   id: string;
   user: string;
@@ -28,7 +30,7 @@ interface TrendingMovieInfo {
 }
 
 export const HotDiscussionSidebar: React.FC = () => {
-  const { activeCategory, showToast, isLoggedIn, setIsAuthModalOpen, userProfile, addComment } = useUser();
+  const { activeCategory, showToast, isLoggedIn, setIsAuthModalOpen, userProfile, addComment, likeComment } = useUser();
   const [tab, setTab] = useState<'newest' | 'top'>('newest');
   const [movie, setMovie] = useState<TrendingMovieInfo | null>(null);
   const [comments, setComments] = useState<HotComment[]>([]);
@@ -49,7 +51,33 @@ export const HotDiscussionSidebar: React.FC = () => {
         if (isSubscribed && data.success && data.movie) {
           setMovie(data.movie);
           setImgSrc(data.movie.backdropUrl);
-          setComments(data.comments || []);
+
+          let likedIds = new Set<string>();
+          let likesCountMap: Record<string, number> = {};
+          try {
+            const rawLiked = localStorage.getItem('filmove_liked_comment_ids');
+            if (rawLiked) likedIds = new Set(JSON.parse(rawLiked));
+            const rawLikes = localStorage.getItem('filmove_comment_likes_cache');
+            if (rawLikes) likesCountMap = JSON.parse(rawLikes);
+          } catch {}
+
+          const lMap: Record<string, boolean> = {};
+          const cMap: Record<string, number> = {};
+
+          const fetchedComments: HotComment[] = (data.comments || []).map((c: any) => {
+            const isLiked = likedIds.has(c.id);
+            const likes = likesCountMap[c.id] !== undefined ? Math.max(c.likes || 0, likesCountMap[c.id]) : (c.likes || 0);
+            lMap[c.id] = isLiked;
+            cMap[c.id] = likes;
+            return {
+              ...c,
+              likes,
+            };
+          });
+
+          setLikedMap(lMap);
+          setLikeCountMap(cMap);
+          setComments(fetchedComments);
         }
       })
       .catch((err) => console.error('Failed to fetch trending comments:', err))
@@ -63,17 +91,45 @@ export const HotDiscussionSidebar: React.FC = () => {
   }, [activeCategory]);
 
   const handleLike = (commentId: string, baseLikes: number) => {
-    const isLiked = likedMap[commentId];
-    const currentLikes = likeCountMap[commentId] !== undefined ? likeCountMap[commentId] : baseLikes;
-
-    if (isLiked) {
-      setLikedMap((prev) => ({ ...prev, [commentId]: false }));
-      setLikeCountMap((prev) => ({ ...prev, [commentId]: currentLikes - 1 }));
-    } else {
-      setLikedMap((prev) => ({ ...prev, [commentId]: true }));
-      setLikeCountMap((prev) => ({ ...prev, [commentId]: currentLikes + 1 }));
-      if (showToast) showToast('Đã thích bình luận');
+    if (!isLoggedIn) {
+      if (setIsAuthModalOpen) setIsAuthModalOpen(true);
+      if (showToast) showToast('Vui lòng đăng nhập để thích bình luận');
+      return;
     }
+
+    const isLiked = !!likedMap[commentId];
+    const currentLikes = likeCountMap[commentId] !== undefined ? likeCountMap[commentId] : (baseLikes || 0);
+    const targetLikes = isLiked ? Math.max(0, currentLikes - 1) : currentLikes + 1;
+    const newLiked = !isLiked;
+
+    setLikedMap((prev) => ({ ...prev, [commentId]: newLiked }));
+    setLikeCountMap((prev) => ({ ...prev, [commentId]: targetLikes }));
+
+    try {
+      const rawLiked = localStorage.getItem('filmove_liked_comment_ids');
+      const likedSet = new Set<string>(rawLiked ? JSON.parse(rawLiked) : []);
+      if (newLiked) {
+        likedSet.add(commentId);
+      } else {
+        likedSet.delete(commentId);
+      }
+      localStorage.setItem('filmove_liked_comment_ids', JSON.stringify(Array.from(likedSet)));
+
+      const rawLikesMap = localStorage.getItem('filmove_comment_likes_cache');
+      const likesMap: Record<string, number> = rawLikesMap ? JSON.parse(rawLikesMap) : {};
+      likesMap[commentId] = targetLikes;
+      localStorage.setItem('filmove_comment_likes_cache', JSON.stringify(likesMap));
+    } catch {}
+
+    if (commentId && !commentId.startsWith('live-cmt-') && !commentId.startsWith('local-')) {
+      likeCommentInDb(commentId, targetLikes).catch(() => {});
+    }
+
+    if (movie?.slug && likeComment) {
+      likeComment(movie.slug, 0, commentId);
+    }
+
+    if (showToast) showToast(newLiked ? 'Đã thích bình luận' : 'Đã bỏ thích');
   };
 
   const handleCommentSubmit = (e: React.FormEvent) => {
@@ -561,7 +617,7 @@ export const HotDiscussionSidebar: React.FC = () => {
                           }}
                         >
                           <ThumbsUp size={12} color={isLiked ? '#f59e0b' : '#94a3b8'} />
-                          <span>{likesCount}</span>
+                          <span>{typeof likesCount === 'number' ? likesCount : 0}</span>
                         </button>
                       </div>
                     </div>

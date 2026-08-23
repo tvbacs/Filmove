@@ -412,7 +412,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
                       }}
                     >
                       <Heart size={13} fill={c.isLiked ? '#ef4444' : 'none'} />
-                      <span>{c.likes} Thích</span>
+                      <span>{typeof c.likes === 'number' ? c.likes : 0} Thích</span>
                     </button>
                   </div>
                 </div>

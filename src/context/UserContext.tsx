@@ -1294,15 +1294,19 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const dbComments = await fetchCommentsFromDb(movieSlug, episodeNumber);
       if (dbComments) {
-        // Đọc danh sách comment ID mà user đã like trên thiết bị này
+        // Đọc danh sách comment ID mà user đã like và số lượng like đã lưu trên client
         let likedIds = new Set<string>();
+        let likesCountMap: Record<string, number> = {};
         try {
-          const raw = localStorage.getItem('filmove_liked_comment_ids');
-          if (raw) likedIds = new Set(JSON.parse(raw));
+          const rawLiked = localStorage.getItem('filmove_liked_comment_ids');
+          if (rawLiked) likedIds = new Set(JSON.parse(rawLiked));
+          const rawLikesMap = localStorage.getItem('filmove_comment_likes_cache');
+          if (rawLikesMap) likesCountMap = JSON.parse(rawLikesMap);
         } catch {}
 
         const parsedDbComments = dbComments.map((c) => ({
           ...c,
+          likes: likesCountMap[c.id] !== undefined ? Math.max(c.likes || 0, likesCountMap[c.id]) : (c.likes || 0),
           isLiked: likedIds.has(c.id),
         }));
 
@@ -1342,7 +1346,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           return c;
         });
 
-        // Cập nhật comment ID đã like vào localStorage
+        // Cập nhật comment ID đã like và số lượng like vào localStorage
         try {
           const raw = localStorage.getItem('filmove_liked_comment_ids');
           const likedSet = new Set<string>(raw ? JSON.parse(raw) : []);
@@ -1352,6 +1356,11 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
             likedSet.delete(commentId);
           }
           localStorage.setItem('filmove_liked_comment_ids', JSON.stringify(Array.from(likedSet)));
+
+          const rawLikesMap = localStorage.getItem('filmove_comment_likes_cache');
+          const likesMap: Record<string, number> = rawLikesMap ? JSON.parse(rawLikesMap) : {};
+          likesMap[commentId] = targetLikes;
+          localStorage.setItem('filmove_comment_likes_cache', JSON.stringify(likesMap));
         } catch {}
 
         // Ghi số like lên Supabase DB

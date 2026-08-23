@@ -373,7 +373,7 @@ export async function fetchCommentsFromDb(movieSlug: string, episodeNumber: numb
       badgeColor: '#f59e0b',
       content: d.content || '',
       timestamp: new Date(d.created_at).getTime() || Date.now(),
-      likes: d.likes || 0,
+      likes: typeof d.likes === 'number' ? d.likes : (typeof d.likes_count === 'number' ? d.likes_count : 0),
       isLiked: false,
     }));
   } catch (err) {
