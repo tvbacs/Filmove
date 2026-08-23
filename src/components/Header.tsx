@@ -765,9 +765,9 @@ export const Header: React.FC = () => {
                 width: '36px',
                 height: '36px',
                 borderRadius: '6px',
-                background: isCheckedIn ? 'rgba(52, 211, 153, 0.12)' : 'rgba(255, 255, 255, 0.08)',
-                border: isCheckedIn ? '1px solid rgba(52, 211, 153, 0.3)' : 'none',
-                color: isCheckedIn ? '#34d399' : '#e2e8f0',
+                background: 'rgba(255, 255, 255, 0.08)',
+                border: 'none',
+                color: isCheckedIn ? '#10b981' : '#e2e8f0',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -790,7 +790,7 @@ export const Header: React.FC = () => {
               }}
               title={isCheckedIn ? 'Hôm nay đã điểm danh (+50 EXP)' : 'Điểm danh nhận +50 EXP'}
             >
-              <CalendarCheck size={16} color={isCheckedIn ? '#34d399' : 'currentColor'} />
+              <CalendarCheck size={16} color={isCheckedIn ? '#10b981' : 'currentColor'} />
               {!isCheckedIn && (
                 <span
                   style={{
@@ -880,8 +880,8 @@ export const Header: React.FC = () => {
                       >
                         {userProfile.nickname || userProfile.username}
                       </span>
-                      <span style={{ fontSize: '9.5px', color: rankInfo.currentTier.badgeColor || '#f59e0b', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '2px' }}>
-                        {rankInfo.currentTier.name || 'Thành viên'} <ChevronDown size={9} />
+                      <span style={{ fontSize: '9.5px', color: '#f59e0b', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '2px' }}>
+                        {rankInfo.currentTier.name || 'Thành viên'} <ChevronDown size={9} color="#f59e0b" />
                       </span>
                     </div>
                   </div>
