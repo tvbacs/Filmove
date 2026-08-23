@@ -489,8 +489,12 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   // Keyboard Shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      const activeTag = document.activeElement?.tagName.toLowerCase();
-      if (activeTag === 'input' || activeTag === 'textarea') return;
+      const activeEl = document.activeElement;
+      const activeTag = activeEl?.tagName.toLowerCase();
+      const isTimelineSlider = activeTag === 'input' && (activeEl as HTMLInputElement)?.classList?.contains('timeline-slider');
+
+      // Bỏ qua phím tắt khi focus vào ô nhập văn bản (search, comment...), nhưng vẫn xử lý khi click trên timeline slider
+      if ((activeTag === 'input' || activeTag === 'textarea') && !isTimelineSlider) return;
 
       switch (e.code) {
         case 'Space':
@@ -1469,6 +1473,9 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 max={duration || 100}
                 value={currentTime}
                 onChange={handleSeek}
+                onPointerUp={(e) => (e.currentTarget as HTMLElement)?.blur()}
+                onMouseUp={(e) => (e.currentTarget as HTMLElement)?.blur()}
+                onTouchEnd={(e) => (e.currentTarget as HTMLElement)?.blur()}
                 className="timeline-slider"
                 style={{
                   width: '100%',

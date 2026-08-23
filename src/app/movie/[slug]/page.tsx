@@ -35,19 +35,30 @@ export default async function MovieDetailPage({
 }) {
   const { slug } = await params;
   
-  // Fetch song song chi tiết phim và danh sách liên quan để tốc độ load siêu nhanh
-  const [movie, relatedData] = await Promise.all([
-    fetchRealMovieDetail(slug),
-    fetchRealMoviesList('all', 1, 12).catch(() => ({ movies: [], totalPages: 1, totalItems: 0 })),
-  ]);
+  const movie = await fetchRealMovieDetail(slug);
 
   if (!movie) {
     notFound();
   }
 
+  // Fetch danh sách liên quan ĐÚNG THEO DANH MỤC CỦA PHIM (Anime -> Anime, HH3D -> HH3D)
+  const targetCategory = movie.category === 'hh3d' ? 'hh3d' : 'anime';
+  const relatedData = await fetchRealMoviesList(targetCategory, 1, 24).catch(() => ({ movies: [], totalPages: 1, totalItems: 0 }));
+
   const isOngoing = movie.status === 'ongoing';
   const scheduleInfo = getMovieScheduleInfo(movie.slug, movie.category as 'hh3d' | 'anime', movie.title);
-  const relatedMovies = (relatedData?.movies || []).filter((m) => m.slug !== movie.slug).slice(0, 6);
+
+  // Lọc và sắp xếp theo độ tương đồng thể loại, loại bỏ chính phim đang xem
+  const currentGenres = movie.genres || [];
+  const relatedMovies = (relatedData?.movies || [])
+    .filter((m) => m.slug !== movie.slug && m.id !== movie.id && (m.category === movie.category || !movie.category))
+    .map((m) => {
+      const matchScore = (m.genres || []).filter((g) => currentGenres.includes(g)).length;
+      return { movie: m, matchScore };
+    })
+    .sort((a, b) => b.matchScore - a.matchScore)
+    .map((item) => item.movie)
+    .slice(0, 6);
 
   // Nhận diện chất lượng thực tế của phim (Không hiển thị cứng 4K nếu phim không có)
   const has4K = movie.episodes?.some((ep) => 

@@ -11,18 +11,33 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ success: true, total: 0, data: [] });
   }
 
+  const isKamenQuery = query.includes('kamen') || query.includes('kamenraider') || query.includes('kamenrider') || query.includes('hiep si mat na') || query.includes('hiệp sĩ mặt nạ');
+  const searchTerms = isKamenQuery 
+    ? [query, 'kamen rider', 'kamen', 'hiệp sĩ mặt nạ', 'tokusatsu'] 
+    : [query];
+
   // 1. Local database matches
   const localMatches = MOVIES_DATABASE.filter((m) => {
-    const titleMatch = m.title.toLowerCase().includes(query);
-    const origMatch = m.originalTitle.toLowerCase().includes(query);
-    const genreMatch = m.genres.some((g) => g.toLowerCase().includes(query));
-    return titleMatch || origMatch || genreMatch;
+    const titleLower = m.title.toLowerCase();
+    const origLower = m.originalTitle.toLowerCase();
+    const genreLower = m.genres.map((g) => g.toLowerCase());
+    return searchTerms.some((term) => 
+      titleLower.includes(term) || origLower.includes(term) || genreLower.some((g) => g.includes(term))
+    );
   });
 
   // 2. Real API matches
   let apiMatches: any[] = [];
   try {
     apiMatches = await searchRealMovies(query);
+    if (isKamenQuery && apiMatches.length < 5) {
+      const extra = await searchRealMovies('kamen rider');
+      extra.forEach((em) => {
+        if (!apiMatches.some((m) => m.slug === em.slug)) {
+          apiMatches.push(em);
+        }
+      });
+    }
   } catch (e) {
     console.error('API search failed:', e);
   }

@@ -106,7 +106,19 @@ function detectCategory(
 ): 'hh3d' | 'anime' {
   const text = `${name} ${originName} ${JSON.stringify(categories)} ${JSON.stringify(countries)}`.toLowerCase();
   
-  if (text.includes('nhật bản') || text.includes('japan')) {
+  if (
+    text.includes('nhật bản') ||
+    text.includes('japan') ||
+    text.includes('kamen rider') ||
+    text.includes('kamen') ||
+    text.includes('hiệp sĩ mặt nạ') ||
+    text.includes('hiep si mat na') ||
+    text.includes('tokusatsu') ||
+    text.includes('siêu nhân') ||
+    text.includes('sieu nhan') ||
+    text.includes('ultraman') ||
+    text.includes('sentai')
+  ) {
     return 'anime';
   }
 
@@ -142,6 +154,11 @@ export const TOP_POPULAR_ANIME_SLUGS = [
   'thang-cap-mot-minh-phan-2',                           // Solo Leveling (Tôi Thăng Cấp Một Mình)
   'chu-thuat-hoi-chien-phan-2',                          // Chú Thuật Hồi Chiến (Jujutsu Kaisen)
   'dai-chien-titan-phan-1',                              // Đại Chiến Titan (Attack on Titan)
+  'kamen-rider-gavv',                                   // Kamen Rider Gavv
+  'hiep-si-mat-na-dau-truong-tham-vong',                 // Kamen Rider Geats
+  'shin-kamen-rider',                                   // Shin Kamen Rider
+  'kamen-rider-black-sun',                              // Kamen Rider Black Sun
+  'hiep-si-mat-na-saber',                               // Kamen Rider Saber
   'ta-muon-tro-thanh-chua-te-bong-toi-phan-2',           // Chúa Tể Bóng Tối (The Eminence in Shadow)
   'the-gioi-phep-thuat-hac-tam',                         // Black Clover (Thế Giới Phép Thuật)
   'bleach-huyet-chien-ngan-nam-kiep-nan',                // Bleach: Huyết Chiến Ngàn Năm
@@ -711,11 +728,17 @@ export async function searchRealMovies(keyword: string): Promise<Movie[]> {
   const cleanKey = keyword.trim().toLowerCase();
   if (!cleanKey) return [];
 
+  // Chuẩn hóa từ khóa tìm kiếm phổ biến (Kamen Rider, Tokusatsu...)
+  let searchKeyword = keyword.trim();
+  if (cleanKey.includes('kamenraider') || cleanKey.includes('kamenrider')) {
+    searchKeyword = 'kamen rider';
+  }
+
   const cacheKey = `search:${cleanKey}`;
 
   return cacheOrFetch(cacheKey, async () => {
     try {
-      const res = await fetch(`${API_BASE_URL}/v1/api/tim-kiem?keyword=${encodeURIComponent(keyword)}&limit=15`, {
+      const res = await fetch(`${API_BASE_URL}/v1/api/tim-kiem?keyword=${encodeURIComponent(searchKeyword)}&limit=24`, {
         next: { revalidate: 300 },
       });
 
@@ -724,7 +747,7 @@ export async function searchRealMovies(keyword: string): Promise<Movie[]> {
       const data = await res.json();
       const rawItems: ApiMovieItem[] = data?.data?.items || [];
 
-      // Lọc nghiêm ngặt: CHỈ giữ lại phim Hoạt Hình, Anime và HH3D (loại bỏ phim người đóng)
+      // Lọc: Giữ lại Hoạt Hình, Anime, HH3D và Tokusatsu / Kamen Rider / Siêu nhân
       const items = rawItems.filter((item: any) => {
         const typeStr = (item.type || '').toLowerCase();
         const catNames = Array.isArray(item.category)
@@ -734,7 +757,7 @@ export async function searchRealMovies(keyword: string): Promise<Movie[]> {
         const hasAnimationGenre = catNames.some((c: string) =>
           c.includes('hoạt hình') || c.includes('anime') || c.includes('donghua')
         );
-        const nameLower = `${item.name || ''} ${item.origin_name || ''}`.toLowerCase();
+        const nameLower = `${item.name || ''} ${item.origin_name || ''} ${item.slug || ''}`.toLowerCase();
         const hasDonghuaKeywords =
           nameLower.includes('tu tiên') ||
           nameLower.includes('đấu phá') ||
@@ -745,7 +768,18 @@ export async function searchRealMovies(keyword: string): Promise<Movie[]> {
           nameLower.includes('mục thần') ||
           nameLower.includes('nhất niệm');
 
-        return isAnimationType || hasAnimationGenre || hasDonghuaKeywords;
+        const hasTokusatsuKeywords =
+          nameLower.includes('kamen rider') ||
+          nameLower.includes('kamen') ||
+          nameLower.includes('hiệp sĩ mặt nạ') ||
+          nameLower.includes('hiep si mat na') ||
+          nameLower.includes('siêu nhân') ||
+          nameLower.includes('sieu nhan') ||
+          nameLower.includes('ultraman') ||
+          nameLower.includes('sentai') ||
+          nameLower.includes('tokusatsu');
+
+        return isAnimationType || hasAnimationGenre || hasDonghuaKeywords || hasTokusatsuKeywords;
       });
 
       return items.map((item) => {

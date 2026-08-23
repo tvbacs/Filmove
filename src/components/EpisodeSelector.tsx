@@ -27,14 +27,7 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
   activeMode,
   onModeChange,
 }) => {
-  const { showToast, watchHistory = [], watchedEpisodes = {}, markEpisodeWatched } = useUser();
-
-  // Tự động ghi nhận tập hiện tại vào danh sách các tập đã xem
-  useEffect(() => {
-    if (movieSlug && currentEpisodeNumber && markEpisodeWatched) {
-      markEpisodeWatched(movieSlug, currentEpisodeNumber);
-    }
-  }, [movieSlug, currentEpisodeNumber, markEpisodeWatched]);
+  const { showToast } = useUser();
 
   const currentEpItem = episodes.find((e) => e.episodeNumber === currentEpisodeNumber);
   const epHasTM = Boolean(
@@ -199,22 +192,6 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
                 : `Danh Sách Tập (${episodes.length} Tập)`}
             </h3>
           </div>
-
-          {/* Chú thích trạng thái tập */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '11px', color: '#94a3b8', fontWeight: 600 }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-              <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'linear-gradient(135deg, #f59e0b, #d97706)', display: 'inline-block' }} />
-              Đang xem
-            </span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-              <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#38bdf8', display: 'inline-block' }} />
-              Đã xem
-            </span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-              <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#141414', border: '1px solid rgba(255,255,255,0.2)', display: 'inline-block' }} />
-              Chưa xem
-            </span>
-          </div>
         </div>
 
         {/* Chunk selector buttons */}
@@ -263,13 +240,11 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
           }}>
             {displayedEpisodes.map((ep) => {
               const isCurrent = ep.episodeNumber === currentEpisodeNumber;
-              const isWatched = (watchedEpisodes[movieSlug]?.includes(ep.episodeNumber) ?? false) ||
-                                watchHistory.some((h) => h.movieSlug === movieSlug && h.episodeNumber === ep.episodeNumber);
-              const stateClass = isCurrent ? 'current' : isWatched ? 'watched' : '';
+              const stateClass = isCurrent ? 'current' : '';
               const epLabel = isMovie ? 'Bản Full' : ep.episodeNumber;
               const epTitle = isMovie 
-                ? `Bản Full${isCurrent ? ' (Đang xem)' : isWatched ? ' (Đã xem)' : ''}`
-                : `Tập ${ep.episodeNumber}${isCurrent ? ' (Đang xem)' : isWatched ? ' (Đã xem)' : ''}`;
+                ? `Bản Full${isCurrent ? ' (Đang xem)' : ''}`
+                : `Tập ${ep.episodeNumber}${isCurrent ? ' (Đang xem)' : ''}`;
 
               return (
                 <Link

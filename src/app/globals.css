@@ -2030,18 +2030,6 @@ input, textarea, select {
   transform: translateY(-1px);
 }
 
-.episode-grid-btn.watched {
-  background: rgba(56, 189, 248, 0.14);
-  color: #38bdf8;
-  font-weight: 800;
-  border: none;
-}
-
-.episode-grid-btn.watched:hover {
-  background: rgba(56, 189, 248, 0.25);
-  color: #7dd3fc;
-}
-
 .episode-grid-btn.current {
   background: linear-gradient(135deg, #f59e0b, #d97706);
   color: #000000;
