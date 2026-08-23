@@ -108,7 +108,7 @@ export const ResumeWatchToast: React.FC = () => {
         display: 'flex',
         flexDirection: 'column',
         gap: '8px',
-        boxShadow: '0 12px 36px rgba(0, 0, 0, 0.95), 0 0 20px rgba(245, 158, 11, 0.2)',
+        boxShadow: '0 12px 36px rgba(0, 0, 0, 0.85)',
         backdropFilter: 'blur(16px)',
         maxWidth: '310px',
         width: 'calc(100vw - 32px)',
@@ -229,7 +229,7 @@ export const ResumeWatchToast: React.FC = () => {
             alignItems: 'center',
             justifyContent: 'center',
             gap: '4px',
-            boxShadow: '0 2px 8px rgba(245, 158, 11, 0.35)',
+            boxShadow: 'none',
             transition: 'transform 0.15s ease',
           }}
           onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.02)')}

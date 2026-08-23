@@ -305,7 +305,7 @@ export default function HomePage() {
                           border: 'none',
                           background: isActive ? '#f59e0b' : 'rgba(255,255,255,0.06)',
                           color: isActive ? '#000' : 'var(--text-primary)',
-                          boxShadow: isActive ? '0 0 14px rgba(245, 158, 11, 0.4)' : 'none',
+                          boxShadow: isActive ? '0 2px 8px rgba(0, 0, 0, 0.4)' : 'none',
                         }}
                       >
                         {tab.label}
