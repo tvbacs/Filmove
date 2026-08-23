@@ -8,7 +8,7 @@ interface HotCommentDto {
   id: string;
   user: string;
   avatar: string;
-  isVip: boolean;
+  cultivationTier?: string;
   timeAgo: string;
   content: string;
   likes: number;
@@ -92,7 +92,7 @@ export async function GET(request: NextRequest) {
       id: String(c.id),
       user: c.user_name || 'Đạo Hữu',
       avatar: c.user_avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80',
-      isVip: Boolean(c.cultivation_tier && c.cultivation_tier !== 'Phàm Nhân'),
+      cultivationTier: (c.cultivation_tier && c.cultivation_tier !== 'VIP') ? c.cultivation_tier : 'Đạo Hữu',
       timeAgo: timeAgo(c.created_at || Date.now()),
       content: c.content || '',
       likes: c.likes || 0,

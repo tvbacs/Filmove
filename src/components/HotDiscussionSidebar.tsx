@@ -9,7 +9,7 @@ interface HotComment {
   id: string;
   user: string;
   avatar: string;
-  isVip?: boolean;
+  cultivationTier?: string;
   timeAgo: string;
   content: string;
   likes: number;
@@ -91,7 +91,7 @@ export const HotDiscussionSidebar: React.FC = () => {
       id: `live-cmt-${Date.now()}`,
       user: userProfile?.username || userProfile?.nickname || 'Bạn',
       avatar: userProfile?.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80',
-      isVip: (userProfile?.cultivationExp || 0) > 500,
+      cultivationTier: 'Đạo Hữu',
       timeAgo: 'Vừa xong',
       content: inputComment.trim(),
       likes: 1,
@@ -520,18 +520,18 @@ export const HotDiscussionSidebar: React.FC = () => {
                         <span style={{ fontSize: '12.5px', fontWeight: 800, color: '#ffffff' }}>
                           {c.user}
                         </span>
-                        {c.isVip && (
+                        {Boolean(c.cultivationTier && c.cultivationTier !== 'VIP') && (
                           <span
                             style={{
-                              background: 'linear-gradient(135deg, #f59e0b, #d97706)',
-                              color: '#000',
-                              fontSize: '9px',
-                              fontWeight: 900,
-                              padding: '1px 5px',
+                              background: 'rgba(245, 158, 11, 0.15)',
+                              color: '#f59e0b',
+                              fontSize: '9.5px',
+                              fontWeight: 800,
+                              padding: '1px 6px',
                               borderRadius: '3px',
                             }}
                           >
-                            VIP
+                            {c.cultivationTier}
                           </span>
                         )}
                         <span style={{ fontSize: '11px', color: '#64748b', marginLeft: 'auto' }}>

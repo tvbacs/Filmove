@@ -381,7 +381,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
                         borderRadius: '4px',
                         border: 'none',
                       }}>
-                        {c.realmName}
+                        {c.realmName && c.realmName !== 'VIP' ? c.realmName : 'Đạo Hữu'}
                       </span>
                     </div>
 

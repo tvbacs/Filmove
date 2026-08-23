@@ -752,8 +752,8 @@ export const Header: React.FC = () => {
                       >
                         {userProfile.nickname || userProfile.username}
                       </span>
-                      <span style={{ fontSize: '9px', color: '#f59e0b', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '2px' }}>
-                        VIP <ChevronDown size={9} />
+                      <span style={{ fontSize: '9.5px', color: rankInfo.currentTier.badgeColor || '#f59e0b', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '2px' }}>
+                        {rankInfo.currentTier.name || 'Thành viên'} <ChevronDown size={9} />
                       </span>
                     </div>
                   </div>
