@@ -433,7 +433,7 @@ const SLUG_ALIASES: Record<string, string> = {
  */
 export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> {
   const targetSlug = SLUG_ALIASES[slug] || slug;
-  const cacheKey = `movie_detail_v4:${targetSlug}`;
+  const cacheKey = `movie_detail_v5:${targetSlug}`;
 
   return cacheOrFetch(cacheKey, async () => {
     const localMovie = getMovieBySlug(targetSlug) || getMovieBySlug(slug);
@@ -442,12 +442,12 @@ export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> 
       // 1. Fetch song song từ cả PhimAPI (KKPhim) và OPhim để tổng hợp đầy đủ các server phát khác nhau
       const [phimApiRes, ophimRes] = await Promise.allSettled([
         fetch(`${API_BASE_URL}/phim/${targetSlug}`, {
-          next: { revalidate: 1800 },
-          signal: AbortSignal.timeout(3500),
+          next: { revalidate: 60 },
+          signal: AbortSignal.timeout(5000),
         }).then(r => r.ok ? r.json() : null),
         fetch(`https://ophim1.com/phim/${targetSlug}`, {
-          next: { revalidate: 1800 },
-          signal: AbortSignal.timeout(3500),
+          next: { revalidate: 60 },
+          signal: AbortSignal.timeout(5000),
         }).then(r => r.ok ? r.json() : null),
       ]);
 
@@ -701,7 +701,7 @@ export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> 
       console.warn(`Fetch detail for ${slug} failed, returning local:`, error);
       return localMovie || null;
     }
-  }, 1800);
+  }, 60);
 }
 
 /**

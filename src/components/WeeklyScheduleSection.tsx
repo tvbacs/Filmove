@@ -29,6 +29,8 @@ export const WeeklyScheduleSection: React.FC = () => {
   const [startX, setStartX] = useState(0);
   const [scrollLeftPos, setScrollLeftPos] = useState(0);
 
+  const [isDragMoved, setIsDragMoved] = useState(false);
+
   useEffect(() => {
     let isSubscribed = true;
     setIsLoading(true);
@@ -50,23 +52,35 @@ export const WeeklyScheduleSection: React.FC = () => {
     };
   }, [activeCategory]);
 
+  // Cuộn về đầu khi chọn ngày khác
+  const handleSelectDay = (dayIndex: number) => {
+    setSelectedDay(dayIndex);
+    if (scrollRef.current) {
+      scrollRef.current.scrollTo({ left: 0, behavior: 'smooth' });
+    }
+  };
+
   const handleMouseDown = (e: React.MouseEvent) => {
     if (!scrollRef.current) return;
     setIsDragging(true);
+    setIsDragMoved(false);
     setStartX(e.pageX - scrollRef.current.offsetLeft);
     setScrollLeftPos(scrollRef.current.scrollLeft);
   };
 
   const handleMouseMove = (e: React.MouseEvent) => {
     if (!isDragging || !scrollRef.current) return;
-    e.preventDefault();
     const x = e.pageX - scrollRef.current.offsetLeft;
     const walk = (x - startX) * 1.5;
+    if (Math.abs(walk) > 6) {
+      setIsDragMoved(true);
+    }
     scrollRef.current.scrollLeft = scrollLeftPos - walk;
   };
 
   const handleMouseUpOrLeave = () => {
     setIsDragging(false);
+    setTimeout(() => setIsDragMoved(false), 80);
   };
 
   const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
@@ -128,7 +142,7 @@ export const WeeklyScheduleSection: React.FC = () => {
             return (
               <button
                 key={tab.dayIndex}
-                onClick={() => setSelectedDay(tab.dayIndex)}
+                onClick={() => handleSelectDay(tab.dayIndex)}
                 style={{
                   padding: '7px 15px',
                   borderRadius: '4px',
@@ -173,7 +187,7 @@ export const WeeklyScheduleSection: React.FC = () => {
         </div>
       </div>
 
-      {/* Grid danh sách phim của ngày được chọn - Hỗ trợ scroll ngang mượt mà */}
+      {/* Grid danh sách phim của ngày được chọn - Hỗ trợ scroll ngang mượt mà bằng chuột và vuốt chạm mobile */}
       <div
         ref={scrollRef}
         className="horizontal-scroll-track"
@@ -240,6 +254,11 @@ export const WeeklyScheduleSection: React.FC = () => {
               <Link
                 key={movie.id || movie.slug}
                 href={`/movie/${movie.slug}`}
+                onClick={(e) => {
+                  if (isDragMoved) {
+                    e.preventDefault();
+                  }
+                }}
                 style={{
                   width: '160px',
                   flexShrink: 0,
