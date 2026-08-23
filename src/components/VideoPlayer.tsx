@@ -916,14 +916,14 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           boxShadow: isLightsOff 
             ? '0 0 100px rgba(0, 0, 0, 1)' 
             : 'none',
-          aspectRatio: theaterActive ? '21/9' : '16/9',
-          maxHeight: theaterActive ? 'calc(100vh - 180px)' : 'none',
-          minHeight: theaterActive ? '440px' : 'auto',
+          aspectRatio: '16/9',
+          maxHeight: theaterActive ? 'calc(100vh - 140px)' : 'none',
+          minHeight: theaterActive ? '460px' : 'auto',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           userSelect: 'none',
-          transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
+          transition: 'all 0.45s cubic-bezier(0.25, 1, 0.5, 1)',
         }}
       >
         {/* Video Element */}

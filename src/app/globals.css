@@ -265,25 +265,31 @@ input, textarea, select {
   grid-template-areas:
     "player episodes"
     "comments episodes";
-  gap: 20px;
+  gap: 24px;
   align-items: start;
+  transition: all 0.45s cubic-bezier(0.25, 1, 0.5, 1);
 }
 .watch-player-area {
   grid-area: player;
+  width: 100%;
+  transition: all 0.45s cubic-bezier(0.25, 1, 0.5, 1);
 }
 .watch-comments-area {
   grid-area: comments;
+  transition: all 0.45s cubic-bezier(0.25, 1, 0.5, 1);
 }
 .watch-episodes-area {
   grid-area: episodes;
+  transition: all 0.45s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
-.theater-bottom-grid {
-  display: grid;
+/* Chế độ Phóng to Full-width / Rạp Chiếu (Theater Mode) trên Desktop */
+.watch-layout-grid.is-theater-mode {
   grid-template-columns: minmax(0, 1fr) 380px;
-  grid-template-areas: "comments episodes";
-  gap: 20px;
-  align-items: start;
+  grid-template-areas:
+    "player player"
+    "comments episodes";
+  gap: 28px;
 }
 
 /* Base Components & Badges */
@@ -1355,17 +1361,11 @@ input, textarea, select {
   .watch-layout {
     grid-template-columns: 1fr !important;
   }
-  .watch-layout-grid {
+  .watch-layout-grid,
+  .watch-layout-grid.is-theater-mode {
     grid-template-columns: 1fr !important;
     grid-template-areas:
       "player"
-      "episodes"
-      "comments" !important;
-    gap: 20px !important;
-  }
-  .theater-bottom-grid {
-    grid-template-columns: 1fr !important;
-    grid-template-areas:
       "episodes"
       "comments" !important;
     gap: 20px !important;
