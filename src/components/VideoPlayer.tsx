@@ -134,6 +134,9 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const settingsMenuRef = useRef<HTMLDivElement>(null);
   const [fitMode, setFitMode] = useState<'contain' | 'cover'>('contain');
   const [clickFeedback, setClickFeedback] = useState<{ type: 'play' | 'pause'; id: number } | null>(null);
+  const [hoverTimelineTime, setHoverTimelineTime] = useState<number | null>(null);
+  const [hoverTimelinePercent, setHoverTimelinePercent] = useState<number>(0);
+  const [isTimelineHovered, setIsTimelineHovered] = useState<boolean>(false);
 
   // Luôn áp dụng âm lượng đã lưu vào thẻ video khi video element sẵn sàng hoặc volume thay đổi
   useEffect(() => {
@@ -855,9 +858,13 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   };
 
   const formatTime = (sec: number) => {
-    if (isNaN(sec)) return '00:00';
-    const m = Math.floor(sec / 60);
+    if (isNaN(sec) || sec < 0) return '00:00';
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
     const s = Math.floor(sec % 60);
+    if (h > 0) {
+      return `${h}:${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
+    }
     return `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
   };
 
@@ -1393,26 +1400,85 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
               zIndex: 15,
             }}
           >
-            {/* Progress Slider (Thanh Tiến Trình Màu Cam Rực Rỡ Căn Chuẩn Tâm) */}
-            <input
-              type="range"
-              min={0}
-              max={duration || 100}
-              value={currentTime}
-              onChange={handleSeek}
-              className="timeline-slider"
+            {/* Progress Slider (Thanh Tiến Trình Màu Cam Rực Rỡ Căn Chuẩn Tâm + Tooltip Thời Gian Khi Hover) */}
+            <div
               style={{
+                position: 'relative',
                 width: '100%',
-                height: '5px',
-                borderRadius: '3px',
-                appearance: 'none',
-                WebkitAppearance: 'none',
-                background: `linear-gradient(to right, #ff5722 0%, #ff7a00 ${(currentTime / (duration || 1)) * 100}%, rgba(255, 255, 255, 0.22) ${(currentTime / (duration || 1)) * 100}%, rgba(255, 255, 255, 0.22) 100%)`,
-                accentColor: '#ff5722',
-                outline: 'none',
+                display: 'flex',
+                alignItems: 'center',
+                padding: '6px 0',
                 cursor: 'pointer',
               }}
-            />
+              onMouseMove={(e) => {
+                const rect = e.currentTarget.getBoundingClientRect();
+                const clickX = e.clientX - rect.left;
+                const percentage = Math.max(0, Math.min(1, clickX / rect.width));
+                const previewTime = percentage * (duration || 0);
+                setHoverTimelineTime(previewTime);
+                setHoverTimelinePercent(percentage * 100);
+                setIsTimelineHovered(true);
+              }}
+              onMouseEnter={() => setIsTimelineHovered(true)}
+              onMouseLeave={() => {
+                setIsTimelineHovered(false);
+                setHoverTimelineTime(null);
+              }}
+            >
+              {/* Tooltip hiển thị thời gian khi hover (Ví dụ: 15:03 / 24:10) */}
+              {isTimelineHovered && hoverTimelineTime !== null && duration > 0 && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    bottom: 'calc(100% + 8px)',
+                    left: `${hoverTimelinePercent}%`,
+                    transform: 'translateX(-50%)',
+                    background: 'rgba(18, 20, 26, 0.95)',
+                    backdropFilter: 'blur(12px)',
+                    WebkitBackdropFilter: 'blur(12px)',
+                    border: '1px solid rgba(255, 255, 255, 0.15)',
+                    boxShadow: '0 8px 24px rgba(0, 0, 0, 0.85)',
+                    borderRadius: '6px',
+                    padding: '4px 9px',
+                    color: '#ffffff',
+                    fontSize: '12px',
+                    fontWeight: 700,
+                    pointerEvents: 'none',
+                    whiteSpace: 'nowrap',
+                    zIndex: 35,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                    userSelect: 'none',
+                    letterSpacing: '0.2px',
+                  }}
+                >
+                  <span style={{ color: '#ff7a00', fontWeight: 800 }}>{formatTime(hoverTimelineTime)}</span>
+                  <span style={{ color: 'rgba(255, 255, 255, 0.35)' }}>/</span>
+                  <span style={{ color: 'rgba(255, 255, 255, 0.85)' }}>{formatTime(duration)}</span>
+                </div>
+              )}
+
+              <input
+                type="range"
+                min={0}
+                max={duration || 100}
+                value={currentTime}
+                onChange={handleSeek}
+                className="timeline-slider"
+                style={{
+                  width: '100%',
+                  height: '5px',
+                  borderRadius: '3px',
+                  appearance: 'none',
+                  WebkitAppearance: 'none',
+                  background: `linear-gradient(to right, #ff5722 0%, #ff7a00 ${(currentTime / (duration || 1)) * 100}%, rgba(255, 255, 255, 0.22) ${(currentTime / (duration || 1)) * 100}%, rgba(255, 255, 255, 0.22) 100%)`,
+                  accentColor: '#ff5722',
+                  outline: 'none',
+                  cursor: 'pointer',
+                }}
+              />
+            </div>
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               {/* Left Controls: [Play/Pause] - [Lùi 10s] - [Tua 10s] - [Âm Lượng] - [Thời Gian] (Chuẩn ảnh mẫu) */}
