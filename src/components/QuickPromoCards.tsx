@@ -4,27 +4,8 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Play, Users, ChevronRight, Sparkles } from 'lucide-react';
 
-// Danh sách banner Anime chất lượng cao, độ phân giải cao & 100% ổn định
-const RELIABLE_ANIME_BANNERS = [
-  // 1. Solo Leveling - Sung Jinwoo Shadow Monarch
-  'https://images.unsplash.com/photo-1579783902614-a3fb3927b675?w=1600&auto=format&fit=crop&q=85',
-  // 2. Frieren - Beyond Journey\'s End / Fantasy World
-  'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=1600&auto=format&fit=crop&q=85',
-  // 3. Jujutsu Kaisen / Cyberpunk Shibuya
-  'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=1600&auto=format&fit=crop&q=85',
-  // 4. Kimetsu no Yaiba / Demon Slayer Flame
-  'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1600&auto=format&fit=crop&q=85',
-  // 5. Anime Summer Sky & Ocean
-  'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1600&auto=format&fit=crop&q=85',
-  // 6. Anime Night Fireworks & Stars
-  'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1600&auto=format&fit=crop&q=85',
-  // 7. Attack on Titan / Epic Sunset Sky
-  'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=1600&auto=format&fit=crop&q=85',
-  // 8. Makoto Shinkai Summer Clouds
-  'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1600&auto=format&fit=crop&q=85',
-];
-
-const FALLBACK_BANNER = RELIABLE_ANIME_BANNERS[0];
+// Fallback cứng để tránh lỗi khi API chưa trả về
+const FALLBACK_BANNER = 'https://image.tmdb.org/t/p/original/qJeU7KM4nT2C1WpOrwPcSDGFUWE.jpg';
 
 function getCurrentSeasonInfo() {
   const now = new Date();
@@ -64,24 +45,46 @@ function getCurrentSeasonInfo() {
 }
 
 export const QuickPromoCards: React.FC = () => {
+  const [banners, setBanners] = useState<string[]>([FALLBACK_BANNER]);
   const [bannerIndex, setBannerIndex] = useState(0);
   const [seasonInfo, setSeasonInfo] = useState(getCurrentSeasonInfo());
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
-    const randomIdx = Math.floor(Math.random() * RELIABLE_ANIME_BANNERS.length);
-    setBannerIndex(randomIdx);
     setSeasonInfo(getCurrentSeasonInfo());
+
+    // Fetch danh sách anime hot để lấy backdropUrl làm banner
+    fetch('/api/movies?category=anime&limit=12&sort=modified')
+      .then((r) => r.json())
+      .then((data) => {
+        const urls: string[] = (data.movies || data.data || [])
+          .map((m: { backdropUrl?: string; posterUrl?: string }) =>
+            m.backdropUrl || m.posterUrl
+          )
+          .filter(Boolean)
+          .slice(0, 10);
+
+        if (urls.length >= 2) {
+          setBanners(urls);
+          setBannerIndex(Math.floor(Math.random() * urls.length));
+        }
+      })
+      .catch(() => {
+        // giữ fallback nếu API lỗi
+      });
+
     setIsLoaded(true);
-
-    const interval = setInterval(() => {
-      setBannerIndex((prev) => (prev + 1) % RELIABLE_ANIME_BANNERS.length);
-    }, 8000);
-
-    return () => clearInterval(interval);
   }, []);
 
-  const currentBanner = RELIABLE_ANIME_BANNERS[bannerIndex] || FALLBACK_BANNER;
+  useEffect(() => {
+    if (banners.length < 2) return;
+    const interval = setInterval(() => {
+      setBannerIndex((prev) => (prev + 1) % banners.length);
+    }, 6000);
+    return () => clearInterval(interval);
+  }, [banners]);
+
+  const currentBanner = banners[bannerIndex] || FALLBACK_BANNER;
 
   return (
     <section className="quick-promo-section" style={{ marginBottom: '36px' }}>
