@@ -147,8 +147,15 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie, displayMode = 'defa
 export const SkeletonMovieCard: React.FC = () => {
   return (
     <div className="movie-card" style={{ pointerEvents: 'none', background: 'transparent' }}>
-      <div className="movie-card-poster" style={{ borderRadius: 'var(--radius-card)' }}>
+      <div className="movie-card-poster" style={{ borderRadius: 'var(--radius-card)', position: 'relative', overflow: 'hidden' }}>
         <div className="skeleton-shimmer" style={{ width: '100%', height: '100%' }} />
+        {/* Top badge skeleton */}
+        <div style={{ position: 'absolute', top: '8px', left: '8px', width: '46px', height: '18px', borderRadius: '4px', background: 'rgba(0,0,0,0.45)' }} />
+        {/* Bottom title gradient skeleton */}
+        <div style={{ position: 'absolute', bottom: '10px', left: '10px', right: '10px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+          <div style={{ width: '80%', height: '14px', borderRadius: '4px', background: 'rgba(255,255,255,0.15)' }} />
+          <div style={{ width: '50%', height: '10px', borderRadius: '3px', background: 'rgba(255,255,255,0.1)' }} />
+        </div>
       </div>
     </div>
   );

@@ -78,7 +78,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
     const shimmer: React.CSSProperties = {
       background: 'linear-gradient(90deg, #161922 0%, #252a38 50%, #161922 100%)',
       backgroundSize: '400% 100%',
-      animation: 'shimmer 1.6s ease-in-out infinite',
+      animation: 'shimmer 2.6s ease-in-out infinite',
     };
     const bar = (w: string, h: string, r = '4px', extra?: React.CSSProperties): React.CSSProperties => ({
       width: w,
@@ -116,14 +116,14 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
               style={{
                 position: 'relative',
                 width: '100%',
-                aspectRatio: '16/9.5',
+                aspectRatio: '16 / 9.6',
                 borderRadius: '6px',
                 overflow: 'hidden',
                 background: '#12141c',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',
-                padding: '20px',
+                padding: '24px',
                 border: 'none',
               }}
             >
@@ -139,45 +139,61 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
 
               {/* Góc trên: 3 Badges Skeleton */}
               <div style={{ position: 'relative', zIndex: 1, display: 'flex', gap: '8px', alignItems: 'center' }}>
-                <div style={bar('130px', '22px', '4px', { backgroundColor: '#1c202e' })} />
-                <div style={bar('75px', '22px', '4px', { backgroundColor: '#1c202e' })} />
-                <div style={bar('60px', '22px', '4px', { backgroundColor: '#1c202e' })} />
+                <div style={bar('140px', '24px', '4px', { backgroundColor: '#1c202e' })} />
+                <div style={bar('70px', '24px', '4px', { backgroundColor: '#1c202e' })} />
+                <div style={bar('50px', '24px', '4px', { backgroundColor: '#1c202e' })} />
               </div>
 
               {/* Góc dưới: Title, Description, Buttons & Dots */}
               <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 {/* Title */}
-                <div style={bar('55%', '22px', '4px', { backgroundColor: '#202538' })} />
+                <div style={bar('60%', '26px', '4px', { backgroundColor: '#202538' })} />
                 {/* Subtitle / Genre info */}
-                <div style={bar('35%', '13px', '4px')} />
+                <div style={bar('40%', '14px', '4px')} />
                 {/* Description lines */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', marginTop: '2px' }}>
-                  <div style={bar('80%', '11px', '3px')} />
-                  <div style={bar('65%', '11px', '3px')} />
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '2px' }}>
+                  <div style={bar('85%', '12px', '3px')} />
+                  <div style={bar('65%', '12px', '3px')} />
                 </div>
 
                 {/* Action Buttons & Dots */}
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '6px' }}>
                   <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                    <div style={bar('95px', '34px', '4px', { backgroundColor: '#202538' })} />
-                    <div style={bar('90px', '34px', '4px')} />
-                    <div style={bar('80px', '34px', '4px')} />
+                    <div style={bar('100px', '36px', '6px', { backgroundColor: '#202538' })} />
+                    <div style={bar('90px', '36px', '6px')} />
+                    <div style={bar('38px', '36px', '6px')} />
                   </div>
                   {/* Dots indicator */}
-                  <div style={bar('50px', '6px', '3px')} />
+                  <div style={bar('60px', '8px', '4px')} />
                 </div>
               </div>
             </div>
 
+            {/* Cột Phải: 5 Items Xếp Hạng Chuẩn UI */}
             <div className="home-hero-right-col" style={{ position: 'relative', minWidth: 0, minHeight: 0, height: '100%' }}>
               <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', gap: '8px', overflow: 'hidden' }}>
-                {Array.from({ length: 6 }).map((_, i) => (
-                  <div key={i} style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-                    <div style={bar('20px', '22px', '4px')} />
-                    <div style={bar('48px', '48px', '6px', { backgroundColor: '#181c28' })} />
-                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                      <div style={bar('70%', '13px', '4px', { backgroundColor: '#1c202e' })} />
-                      <div style={bar('40%', '11px')} />
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <div
+                    key={i}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '14px',
+                      padding: '10px 14px',
+                      borderRadius: '8px',
+                      background: 'rgba(255, 255, 255, 0.03)',
+                      boxSizing: 'border-box',
+                    }}
+                  >
+                    <div style={bar('28px', '28px', '4px', { backgroundColor: '#1a1d28', flexShrink: 0 })} />
+                    <div style={bar('56px', '56px', '6px', { backgroundColor: '#181c28', flexShrink: 0 })} />
+                    <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      <div style={bar('75%', '15px', '4px', { backgroundColor: '#1c202e' })} />
+                      <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                        <div style={bar('45px', '12px', '3px')} />
+                        <div style={bar('55px', '12px', '3px')} />
+                        <div style={bar('40px', '12px', '3px')} />
+                      </div>
                     </div>
                   </div>
                 ))}

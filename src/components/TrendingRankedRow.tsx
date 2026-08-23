@@ -110,16 +110,37 @@ export const TrendingRankedRow: React.FC<TrendingRankedRowProps> = ({
               }}
             >
               <div style={{
+                position: 'relative',
                 width: '100%',
                 aspectRatio: '2 / 2.85',
                 backgroundColor: '#18191d',
                 overflow: 'hidden',
               }}>
                 <div className="skeleton-shimmer" style={{ width: '100%', height: '100%' }} />
+                {/* Rank badge skeleton */}
+                <div style={{
+                  position: 'absolute',
+                  top: '0',
+                  left: '0',
+                  width: '32px',
+                  height: '24px',
+                  borderRadius: '0 0 var(--radius-sm) 0',
+                  background: 'rgba(0, 0, 0, 0.45)',
+                }} />
+                {/* Rating badge skeleton */}
+                <div style={{
+                  position: 'absolute',
+                  bottom: '8px',
+                  right: '8px',
+                  width: '36px',
+                  height: '18px',
+                  borderRadius: '4px',
+                  background: 'rgba(0, 0, 0, 0.55)',
+                }} />
               </div>
               <div style={{ padding: '8px 10px 10px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <div className="skeleton-shimmer" style={{ height: '14px', width: '80%', borderRadius: '4px' }} />
-                <div className="skeleton-shimmer" style={{ height: '10px', width: '50%', borderRadius: '3px' }} />
+                <div className="skeleton-shimmer" style={{ height: '14px', width: '85%', borderRadius: '4px' }} />
+                <div className="skeleton-shimmer" style={{ height: '11px', width: '55%', borderRadius: '3px' }} />
               </div>
             </div>
           ))
