@@ -56,6 +56,17 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
   const currentMovie = heroList[currentIndex] || heroList[0];
   const isBookmarked = currentMovie ? watchlist.includes(currentMovie.id) : false;
 
+  const currentTitleRaw = currentMovie ? normalizeMovieTitle(currentMovie.slug, currentMovie.title) : '';
+  const cleanTitle = currentTitleRaw.split(/[\(（]/)[0].replace(/[\(\)（）]/g, '').trim();
+  const extractedParen = currentMovie?.title?.match(/[\(（]([^\)）]+)[\)）]/)?.[1]?.trim() || '';
+  const rawOrigin = currentMovie?.originalTitle?.trim() || '';
+  const subTitle =
+    rawOrigin && rawOrigin.toLowerCase() !== cleanTitle.toLowerCase()
+      ? rawOrigin
+      : extractedParen && extractedParen.toLowerCase() !== cleanTitle.toLowerCase()
+      ? extractedParen
+      : '';
+
   const nextSlide = () => {
     if (heroList.length === 0) return;
     setCurrentIndex((prev) => (prev + 1) % heroList.length);
@@ -452,7 +463,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                 {/* Movie Title */}
                 <h3
                   style={{
-                    fontSize: '21px',
+                    fontSize: '30px',
                     fontWeight: 900,
                     color: '#ffffff',
                     lineHeight: 1.25,
@@ -463,8 +474,27 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  {normalizeMovieTitle(currentMovie.slug, currentMovie.title)}
+                  {cleanTitle}
                 </h3>
+
+                {/* Tên Phụ / Tên Gốc / Tên Tiếng Anh / Romaji */}
+                {subTitle && (
+                  <div
+                    style={{
+                      fontSize: '13px',
+                      color: '#cbd5e1',
+                      fontWeight: 600,
+                      marginTop: '1px',
+                      marginBottom: '2px',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                      textShadow: '0 1px 4px rgba(0,0,0,0.85)',
+                    }}
+                  >
+                    {subTitle}
+                  </div>
+                )}
 
                 {/* Sub Metadata: Year • Genres • Rating */}
                 <div
