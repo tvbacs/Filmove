@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 import { getMovieBySlug, getMoviesByCategory } from '@/data/movies';
+import { fetchRealMovieDetail } from '@/services/movieApi';
 
 export const dynamic = 'force-dynamic';
 
@@ -95,11 +96,19 @@ export async function GET(request: NextRequest) {
       targetMovieSlug = categoryMovies[0].slug;
     }
 
-    // 4. Lấy thông tin chi tiết phim
-    let movieDetail = getMovieBySlug(targetMovieSlug);
-    if (!movieDetail && categoryMovies.length > 0) {
-      movieDetail = categoryMovies[0];
-      targetMovieSlug = movieDetail.slug;
+    // 4. Lấy thông tin chi tiết phim thật Dynamic từ live API
+    let movieDetail: any = null;
+    if (targetMovieSlug) {
+      try {
+        movieDetail = await fetchRealMovieDetail(targetMovieSlug);
+      } catch (err) {
+        console.warn(`Fetch real movie detail for ${targetMovieSlug} failed:`, err);
+      }
+    }
+
+    if (!movieDetail) {
+      movieDetail = getMovieBySlug(targetMovieSlug) || categoryMovies[0];
+      targetMovieSlug = movieDetail?.slug || targetMovieSlug;
     }
 
     // 5. Lấy danh sách bình luận thật của phim từ DB (KHÔNG DÙNG DỮ LIỆU ẢO/MOCK)
@@ -122,7 +131,7 @@ export async function GET(request: NextRequest) {
     const backdropImage =
       movieDetail?.backdropUrl ||
       movieDetail?.posterUrl ||
-      'https://phimimg.com/upload/vod/20240310-1/d61250d0c1670917fd783a1b48cbb29c.jpg';
+      'https://phimimg.com/upload/vod/20250530-1/9c37d265d1409b9652a7a7afeb35fd6f.jpg';
 
     return NextResponse.json({
       success: true,
