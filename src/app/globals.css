@@ -258,68 +258,40 @@ input, textarea, select {
   }
 }
 
-/* Watch Layout (Desktop: Player + Comments bên trái, Episodes bên phải) */
-/* Dùng FLEXBOX để sidebar có thể trượt ngang mượt mà khi vào Theater Mode */
+/* Watch Layout Responsive Grid (Desktop: Player + Comments bên trái, Episodes bên phải; Mobile: Player -> Episodes -> Comments) */
 .watch-layout-grid {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-areas:
+    "player episodes"
+    "comments episodes";
   gap: 24px;
   align-items: start;
-}
-
-/* Cột trái: player + comments */
-.watch-player-area,
-.watch-comments-area {
-  /* Chiếm phần còn lại sau sidebar */
-  flex: 1 1 0;
-  min-width: 0;
+  transition: all 0.45s cubic-bezier(0.25, 1, 0.5, 1);
 }
 .watch-player-area {
-  grid-area: unset;
+  grid-area: player;
   width: 100%;
+  transition: all 0.45s cubic-bezier(0.25, 1, 0.5, 1);
 }
 .watch-comments-area {
-  grid-area: unset;
-  /* comments nằm dưới player — vì ta wrap, sẽ tự chiếm full row khi cần */
-  flex-basis: 100%;
-  /* Ẩn đi khi theater mode để bố cục gọn, nhưng để lại chỗ ở đây */
+  grid-area: comments;
+  width: 100%;
+  transition: all 0.45s cubic-bezier(0.25, 1, 0.5, 1);
 }
-
-/* Sidebar episodes */
 .watch-episodes-area {
-  grid-area: unset;
-  /* Rộng cố định 360px khi chế độ thường */
-  flex: 0 0 360px;
-  width: 360px;
-  max-width: 360px;
-  overflow: hidden;
-  transition:
-    flex-basis 0.5s cubic-bezier(0.4, 0, 0.2, 1),
-    max-width 0.5s cubic-bezier(0.4, 0, 0.2, 1),
-    opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  opacity: 1;
+  grid-area: episodes;
+  width: 100%;
+  transition: all 0.45s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
-/* ===== Theater Mode: Sidebar trượt sang phải và thu lại ===== */
-.watch-layout-grid.is-theater-mode .watch-episodes-area {
-  flex-basis: 0;
-  max-width: 0;
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* Trong theater mode, player vẫn flex: 1 → tự mở rộng chiếm chỗ trống */
-.watch-layout-grid.is-theater-mode .watch-player-area {
-  /* Không cần override, flex: 1 tự giãn ra */
-}
-
-/* Bố cục dọc cho player + comments */
-.watch-player-col {
-  flex: 1 1 0;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
+/* Chế độ Phóng to Full-width / Rạp Chiếu (Theater Mode) trên Desktop */
+.watch-layout-grid.is-theater-mode {
+  grid-template-columns: minmax(0, 1fr) 380px;
+  grid-template-areas:
+    "player player"
+    "comments episodes";
+  gap: 28px;
 }
 
 /* Base Components & Badges */
@@ -1397,18 +1369,31 @@ input, textarea, select {
     gap: 12px !important;
   }
 
-  /* Watch layout: 1 cột hoàn toàn - Thứ tự: Player -> Episodes -> Comments */
+  /* Watch layout: 1 cột hoàn toàn - Thứ tự chuẩn trên Mobile: Player (1) -> Danh Sách Tập & Info (2) -> Bình Luận (3 - Dưới cùng) */
   .watch-layout {
     grid-template-columns: 1fr !important;
   }
   .watch-layout-grid,
   .watch-layout-grid.is-theater-mode {
-    grid-template-columns: 1fr !important;
-    grid-template-areas:
-      "player"
-      "episodes"
-      "comments" !important;
+    display: flex !important;
+    flex-direction: column !important;
     gap: 20px !important;
+  }
+  .watch-player-area {
+    order: 1 !important;
+    width: 100% !important;
+    grid-area: unset !important;
+  }
+  .watch-episodes-area {
+    order: 2 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    grid-area: unset !important;
+  }
+  .watch-comments-area {
+    order: 3 !important;
+    width: 100% !important;
+    grid-area: unset !important;
   }
 
   /* Episode selector: không sticky */

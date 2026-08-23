@@ -151,39 +151,27 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
         );
       })()}
 
-      {/* KHUNG BỐ CỤC XEM PHIM — Flexbox: cột trái (player+comments) + cột phải (sidebar) */}
+      {/* KHUNG BỐ CỤC XEM PHIM (Desktop: Player + Episodes bên phải + Comments bên dưới; Mobile: Player -> Episodes -> Comments dưới cùng) */}
       <div className={`watch-layout-grid ${isTheaterMode ? 'is-theater-mode' : ''}`}>
-
-        {/* ---- Cột Trái: Player + Bình Luận ---- */}
-        <div className="watch-player-col">
-          {/* 1. Khu Vực Video Player */}
-          <div className="watch-player-area">
-            <VideoPlayer
-              key={`${movie.slug}-${currentEp.episodeNumber}-${effectiveAudioMode}`}
-              movieSlug={movie.slug}
-              movieTitle={movie.title}
-              posterUrl={movie.posterUrl}
-              backdropUrl={movie.backdropUrl || currentEp.thumbnailUrl || movie.posterUrl}
-              episode={currentEp}
-              sources={activeSources}
-              prevEpisode={prevEpisode}
-              nextEpisode={nextEpisode}
-              hasNextEpisode={!!nextEpisode}
-              isTheaterMode={isTheaterMode}
-              onToggleTheaterMode={() => setIsTheaterMode((prev) => !prev)}
-            />
-          </div>
-
-          {/* 2. Khu Vực Bình Luận */}
-          <div className="watch-comments-area">
-            <CommentSection
-              movieSlug={movie.slug}
-              episodeNumber={episodeNumber}
-            />
-          </div>
+        {/* 1. Khu Vực Video Player */}
+        <div className="watch-player-area">
+          <VideoPlayer
+            key={`${movie.slug}-${currentEp.episodeNumber}-${effectiveAudioMode}`}
+            movieSlug={movie.slug}
+            movieTitle={movie.title}
+            posterUrl={movie.posterUrl}
+            backdropUrl={movie.backdropUrl || currentEp.thumbnailUrl || movie.posterUrl}
+            episode={currentEp}
+            sources={activeSources}
+            prevEpisode={prevEpisode}
+            nextEpisode={nextEpisode}
+            hasNextEpisode={!!nextEpisode}
+            isTheaterMode={isTheaterMode}
+            onToggleTheaterMode={() => setIsTheaterMode((prev) => !prev)}
+          />
         </div>
 
-        {/* ---- Cột Phải: Chọn Tập & Thông Tin Phim (trượt ẩn khi theater mode) ---- */}
+        {/* 2. Khu Vực Cột Phải: Chọn Tập & Thông Tin Phim */}
         <div className="watch-episodes-area">
           <div className="episode-sticky" style={{ position: 'sticky', top: '80px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
             <EpisodeSelector
@@ -200,6 +188,14 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
             {/* Khối Thông Tin Phim */}
             <WatchMovieInfoCard movie={movie} />
           </div>
+        </div>
+
+        {/* 3. Khu Vực Bình Luận (Nằm dưới Player trên Desktop, dưới cùng trên Mobile) */}
+        <div className="watch-comments-area">
+          <CommentSection
+            movieSlug={movie.slug}
+            episodeNumber={episodeNumber}
+          />
         </div>
       </div>
     </div>
