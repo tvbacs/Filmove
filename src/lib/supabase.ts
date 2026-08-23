@@ -349,6 +349,7 @@ export async function addCommentToDb(
 
 /**
  * Lấy danh sách bình luận từ Supabase cho một phim / tập
+ * Đếm likes từ bảng comment_likes (không phụ thuộc vào cột likes trực tiếp trong comments)
  */
 export async function fetchCommentsFromDb(movieSlug: string, episodeNumber: number): Promise<CommentItem[]> {
   if (!supabase) return [];
@@ -362,6 +363,24 @@ export async function fetchCommentsFromDb(movieSlug: string, episodeNumber: numb
 
     if (error || !data) return [];
 
+    // Đếm số likes thực từ bảng comment_likes (đã có RLS policy đúng)
+    const commentIds = data.map((d: any) => d.id);
+    let likesCountMap: Record<string, number> = {};
+    if (commentIds.length > 0) {
+      try {
+        const { data: likesData } = await supabase
+          .from('comment_likes')
+          .select('comment_id')
+          .in('comment_id', commentIds);
+        if (likesData) {
+          for (const l of likesData) {
+            const key = String(l.comment_id);
+            likesCountMap[key] = (likesCountMap[key] || 0) + 1;
+          }
+        }
+      } catch {}
+    }
+
     return data.map((d: any) => ({
       id: String(d.id),
       username: d.user_name || 'Đạo Hữu Ẩn Danh',
@@ -373,7 +392,10 @@ export async function fetchCommentsFromDb(movieSlug: string, episodeNumber: numb
       badgeColor: '#f59e0b',
       content: d.content || '',
       timestamp: new Date(d.created_at).getTime() || Date.now(),
-      likes: typeof d.likes === 'number' ? d.likes : (typeof d.likes_count === 'number' ? d.likes_count : 0),
+      // Ưu tiên count từ comment_likes, fallback về cột likes cũ trong comments
+      likes: likesCountMap[String(d.id)] !== undefined
+        ? likesCountMap[String(d.id)]
+        : (typeof d.likes === 'number' ? d.likes : 0),
       isLiked: false,
     }));
   } catch (err) {
@@ -383,18 +405,56 @@ export async function fetchCommentsFromDb(movieSlug: string, episodeNumber: numb
 }
 
 /**
- * Cập nhật số like cho bình luận trên Supabase
+ * Lấy danh sách comment_id đã like của 1 user từ Supabase
  */
-export async function likeCommentInDb(commentId: string, likes: number): Promise<boolean> {
-  if (!supabase) return false;
+export async function fetchUserLikedCommentIds(userId: string): Promise<Set<string>> {
+  if (!supabase || !userId) return new Set();
   try {
-    const { error } = await supabase
-      .from('comments')
-      .update({ likes: likes })
-      .eq('id', commentId);
-    return !error;
+    const { data, error } = await supabase
+      .from('comment_likes')
+      .select('comment_id')
+      .eq('user_id', userId);
+    if (error || !data) return new Set();
+    return new Set(data.map((d: any) => String(d.comment_id)));
+  } catch {
+    return new Set();
+  }
+}
+
+/**
+ * Like hoặc Unlike bình luận — sử dụng bảng comment_likes (đã có RLS policy đúng)
+ * @param commentId - ID bình luận
+ * @param userId - UUID người dùng đã đăng nhập
+ * @param isLiking - true = thêm like, false = bỏ like
+ */
+export async function likeCommentInDb(commentId: string, userId: string, isLiking: boolean): Promise<boolean> {
+  if (!supabase || !userId) return false;
+  try {
+    if (isLiking) {
+      const { error } = await supabase
+        .from('comment_likes')
+        .insert({ user_id: userId, comment_id: Number(commentId) });
+      if (error) {
+        // Bỏ qua lỗi duplicate (user đã like rồi)
+        if (error.code !== '23505') {
+          console.warn('Lỗi thêm like comment:', error.message, error.code);
+        }
+        return false;
+      }
+    } else {
+      const { error } = await supabase
+        .from('comment_likes')
+        .delete()
+        .eq('user_id', userId)
+        .eq('comment_id', Number(commentId));
+      if (error) {
+        console.warn('Lỗi xóa like comment:', error.message, error.code);
+        return false;
+      }
+    }
+    return true;
   } catch (err) {
-    console.warn('Lỗi cập nhật like comment Supabase:', err);
+    console.warn('Lỗi cập nhật like comment Supabase (exception):', err);
     return false;
   }
 }

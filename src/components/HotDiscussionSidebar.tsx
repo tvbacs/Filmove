@@ -6,7 +6,7 @@ import { useUser } from '@/context/UserContext';
 import { UserAvatar } from '@/components/UserAvatar';
 import { Flame, Star, MessageCircle, ThumbsUp, ArrowRight, Send, MessageSquare } from 'lucide-react';
 
-import { likeCommentInDb } from '@/lib/supabase';
+import { likeCommentInDb, fetchUserLikedCommentIds } from '@/lib/supabase';
 
 interface HotComment {
   id: string;
@@ -47,18 +47,20 @@ export const HotDiscussionSidebar: React.FC = () => {
 
     fetch(`/api/trending-comments?category=${activeCategory}`)
       .then((res) => res.json())
-      .then((data) => {
+      .then(async (data) => {
         if (isSubscribed && data.success && data.movie) {
           setMovie(data.movie);
           setImgSrc(data.movie.backdropUrl);
 
           let likedIds = new Set<string>();
-          let likesCountMap: Record<string, number> = {};
           try {
-            const rawLiked = localStorage.getItem('filmove_liked_comment_ids');
-            if (rawLiked) likedIds = new Set(JSON.parse(rawLiked));
-            const rawLikes = localStorage.getItem('filmove_comment_likes_cache');
-            if (rawLikes) likesCountMap = JSON.parse(rawLikes);
+            if (userProfile?.id) {
+              likedIds = await fetchUserLikedCommentIds(userProfile.id);
+              localStorage.setItem('filmove_liked_comment_ids', JSON.stringify(Array.from(likedIds)));
+            } else {
+              const rawLiked = localStorage.getItem('filmove_liked_comment_ids');
+              if (rawLiked) likedIds = new Set(JSON.parse(rawLiked));
+            }
           } catch {}
 
           const lMap: Record<string, boolean> = {};
@@ -66,7 +68,7 @@ export const HotDiscussionSidebar: React.FC = () => {
 
           const fetchedComments: HotComment[] = (data.comments || []).map((c: any) => {
             const isLiked = likedIds.has(c.id);
-            const likes = likesCountMap[c.id] !== undefined ? Math.max(c.likes || 0, likesCountMap[c.id]) : (c.likes || 0);
+            const likes = typeof c.likes === 'number' ? c.likes : 0;
             lMap[c.id] = isLiked;
             cMap[c.id] = likes;
             return {
@@ -88,10 +90,10 @@ export const HotDiscussionSidebar: React.FC = () => {
     return () => {
       isSubscribed = false;
     };
-  }, [activeCategory]);
+  }, [activeCategory, userProfile?.id]);
 
   const handleLike = (commentId: string, baseLikes: number) => {
-    if (!isLoggedIn) {
+    if (!isLoggedIn || !userProfile?.id) {
       if (setIsAuthModalOpen) setIsAuthModalOpen(true);
       if (showToast) showToast('Vui lòng đăng nhập để thích bình luận');
       return;
@@ -114,19 +116,10 @@ export const HotDiscussionSidebar: React.FC = () => {
         likedSet.delete(commentId);
       }
       localStorage.setItem('filmove_liked_comment_ids', JSON.stringify(Array.from(likedSet)));
-
-      const rawLikesMap = localStorage.getItem('filmove_comment_likes_cache');
-      const likesMap: Record<string, number> = rawLikesMap ? JSON.parse(rawLikesMap) : {};
-      likesMap[commentId] = targetLikes;
-      localStorage.setItem('filmove_comment_likes_cache', JSON.stringify(likesMap));
     } catch {}
 
     if (commentId && !commentId.startsWith('live-cmt-') && !commentId.startsWith('local-')) {
-      likeCommentInDb(commentId, targetLikes).catch(() => {});
-    }
-
-    if (movie?.slug && likeComment) {
-      likeComment(movie.slug, 0, commentId);
+      likeCommentInDb(commentId, userProfile.id, newLiked).catch(() => {});
     }
 
     if (showToast) showToast(newLiked ? 'Đã thích bình luận' : 'Đã bỏ thích');

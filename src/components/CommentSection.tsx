@@ -88,7 +88,9 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
     if (diff < 60) return 'Vừa xong';
     if (diff < 3600) return `${Math.floor(diff / 60)} phút trước`;
     if (diff < 86400) return `${Math.floor(diff / 3600)} giờ trước`;
-    return `${Math.floor(diff / 86400)} ngày trước`;
+    if (diff < 86400 * 30) return `${Math.floor(diff / 86400)} ngày trước`;
+    if (diff < 86400 * 365) return `${Math.floor(diff / (86400 * 30))} tháng trước`;
+    return `${Math.floor(diff / (86400 * 365))} năm trước`;
   };
 
   return (

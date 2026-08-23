@@ -22,8 +22,9 @@ function timeAgo(dateStringOrTimestamp: string | number): string {
   if (diffSec < 60) return 'Vừa xong';
   if (diffSec < 3600) return `${Math.floor(diffSec / 60)} phút trước`;
   if (diffSec < 86400) return `${Math.floor(diffSec / 3600)} giờ trước`;
-  if (diffSec < 604800) return `${Math.floor(diffSec / 86400)} ngày trước`;
-  return 'Gần đây';
+  if (diffSec < 86400 * 30) return `${Math.floor(diffSec / 86400)} ngày trước`;
+  if (diffSec < 86400 * 365) return `${Math.floor(diffSec / (86400 * 30))} tháng trước`;
+  return `${Math.floor(diffSec / (86400 * 365))} năm trước`;
 }
 
 export async function GET(request: NextRequest) {
@@ -33,6 +34,8 @@ export async function GET(request: NextRequest) {
 
     // 1. Phân tích bình luận thực tế từ bảng comments trong Supabase
     let dbComments: any[] = [];
+    const likesCountMap: Record<string, number> = {};
+
     if (supabase) {
       try {
         const { data, error } = await supabase
@@ -42,6 +45,22 @@ export async function GET(request: NextRequest) {
 
         if (!error && Array.isArray(data)) {
           dbComments = data;
+
+          const commentIds = data.map((d: any) => d.id);
+          if (commentIds.length > 0) {
+            try {
+              const { data: likesData } = await supabase
+                .from('comment_likes')
+                .select('comment_id')
+                .in('comment_id', commentIds);
+              if (likesData) {
+                for (const l of likesData) {
+                  const key = String(l.comment_id);
+                  likesCountMap[key] = (likesCountMap[key] || 0) + 1;
+                }
+              }
+            } catch {}
+          }
         }
       } catch (err) {
         console.warn('Lỗi query comments từ Supabase:', err);
@@ -95,7 +114,9 @@ export async function GET(request: NextRequest) {
       cultivationTier: (c.cultivation_tier && c.cultivation_tier !== 'VIP') ? c.cultivation_tier : 'Đạo Hữu',
       timeAgo: timeAgo(c.created_at || Date.now()),
       content: c.content || '',
-      likes: c.likes || 0,
+      likes: likesCountMap[String(c.id)] !== undefined
+        ? likesCountMap[String(c.id)]
+        : (typeof c.likes === 'number' ? c.likes : 0),
     }));
 
     const backdropImage =

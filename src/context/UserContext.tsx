@@ -16,6 +16,7 @@ import {
   fetchWatchlistFromDb,
   addCommentToDb,
   fetchCommentsFromDb,
+  fetchUserLikedCommentIds,
   likeCommentInDb
 } from '@/lib/supabase';
 
@@ -258,16 +259,20 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const fallbackSystem = cachedProfile?.selectedSystemId || 'dau-pha';
 
       // Nếu profile chưa tồn tại trên DB, tạo profile và bảo lưu EXP nếu có trong cache
-      const profile: UserProfile = dbProfile || {
-        username: cachedProfile?.username || metadataName,
-        nickname: cachedProfile?.nickname || metadataName,
-        avatar: user.user_metadata?.avatar_url || user.user_metadata?.picture || cachedProfile?.avatar || '',
-        avatarFrameId: cachedProfile?.avatarFrameId || 'none',
-        cultivationExp: fallbackExp,
-        selectedSystemId: fallbackSystem,
-        dailyCheckinDate: cachedProfile?.dailyCheckinDate || null,
-        consecutiveCheckinDays: cachedProfile?.consecutiveCheckinDays || 0,
-        systemSwitchCount: cachedProfile?.systemSwitchCount || 0,
+      const profile: UserProfile = {
+        ...(dbProfile || {
+          username: cachedProfile?.username || metadataName,
+          nickname: cachedProfile?.nickname || metadataName,
+          avatar: user.user_metadata?.avatar_url || user.user_metadata?.picture || cachedProfile?.avatar || '',
+          avatarFrameId: cachedProfile?.avatarFrameId || 'none',
+          cultivationExp: fallbackExp,
+          selectedSystemId: fallbackSystem,
+          dailyCheckinDate: cachedProfile?.dailyCheckinDate || null,
+          consecutiveCheckinDays: cachedProfile?.consecutiveCheckinDays || 0,
+          systemSwitchCount: cachedProfile?.systemSwitchCount || 0,
+        }),
+        id: userId,
+        userId: userId,
       };
 
       if (!dbProfile) {
@@ -1294,19 +1299,23 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const dbComments = await fetchCommentsFromDb(movieSlug, episodeNumber);
       if (dbComments) {
-        // Đọc danh sách comment ID mà user đã like và số lượng like đã lưu trên client
+        // Đọc danh sách comment ID mà user đã like từ DB (nếu đã đăng nhập)
         let likedIds = new Set<string>();
-        let likesCountMap: Record<string, number> = {};
         try {
-          const rawLiked = localStorage.getItem('filmove_liked_comment_ids');
-          if (rawLiked) likedIds = new Set(JSON.parse(rawLiked));
-          const rawLikesMap = localStorage.getItem('filmove_comment_likes_cache');
-          if (rawLikesMap) likesCountMap = JSON.parse(rawLikesMap);
+          const userId = userProfile?.id;
+          if (userId) {
+            likedIds = await fetchUserLikedCommentIds(userId);
+            // Đồng bộ localStorage
+            localStorage.setItem('filmove_liked_comment_ids', JSON.stringify(Array.from(likedIds)));
+          } else {
+            // Fallback localStorage nếu chưa đăng nhập
+            const rawLiked = localStorage.getItem('filmove_liked_comment_ids');
+            if (rawLiked) likedIds = new Set(JSON.parse(rawLiked));
+          }
         } catch {}
 
         const parsedDbComments = dbComments.map((c) => ({
           ...c,
-          likes: likesCountMap[c.id] !== undefined ? Math.max(c.likes || 0, likesCountMap[c.id]) : (c.likes || 0),
           isLiked: likedIds.has(c.id),
         }));
 
@@ -1323,15 +1332,15 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch (e) {
       console.warn('Lỗi tải bình luận tập từ DB:', e);
     }
-  }, []);
+  }, [userProfile?.id]);
 
   const likeComment = (movieSlug: string, episodeNumber: number, commentId: string) => {
     requireAuth(() => {
       const key = `${movieSlug}-${episodeNumber}`;
       setComments((prev) => {
         const list = prev[key] || [];
-        let targetLikes = 0;
         let isNowLiked = false;
+        let targetLikes = 0;
 
         const updatedList = list.map((c) => {
           if (c.id === commentId) {
@@ -1346,26 +1355,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           return c;
         });
 
-        // Cập nhật comment ID đã like và số lượng like vào localStorage
-        try {
-          const raw = localStorage.getItem('filmove_liked_comment_ids');
-          const likedSet = new Set<string>(raw ? JSON.parse(raw) : []);
-          if (isNowLiked) {
-            likedSet.add(commentId);
-          } else {
-            likedSet.delete(commentId);
-          }
-          localStorage.setItem('filmove_liked_comment_ids', JSON.stringify(Array.from(likedSet)));
-
-          const rawLikesMap = localStorage.getItem('filmove_comment_likes_cache');
-          const likesMap: Record<string, number> = rawLikesMap ? JSON.parse(rawLikesMap) : {};
-          likesMap[commentId] = targetLikes;
-          localStorage.setItem('filmove_comment_likes_cache', JSON.stringify(likesMap));
-        } catch {}
-
-        // Ghi số like lên Supabase DB
-        if (commentId && !commentId.startsWith('local-')) {
-          likeCommentInDb(commentId, targetLikes).catch(() => {});
+        // Ghi like lên Supabase DB qua bảng comment_likes (có RLS policy đúng)
+        if (commentId && !commentId.startsWith('local-') && userProfile?.id) {
+          likeCommentInDb(commentId, userProfile.id, isNowLiked).catch(() => {});
         }
 
         const updated = { ...prev, [key]: updatedList };
