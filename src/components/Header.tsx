@@ -626,7 +626,7 @@ export const Header: React.FC = () => {
                       textAlign: 'left',
                     }}
                   >
-                    <span>🇯🇵 Anime Nhật Bản</span>
+                    <span>Anime Nhật Bản</span>
                     {activeCategory === 'anime' && <Check size={14} color="#38bdf8" />}
                   </button>
 
@@ -650,7 +650,7 @@ export const Header: React.FC = () => {
                       textAlign: 'left',
                     }}
                   >
-                    <span>🇨🇳 Hoạt Hình 3D</span>
+                    <span>Hoạt Hình 3D</span>
                     {activeCategory === 'hh3d' && <Check size={14} color="#f59e0b" />}
                   </button>
 
@@ -674,7 +674,7 @@ export const Header: React.FC = () => {
                       textAlign: 'left',
                     }}
                   >
-                    <span>🎬 Tất Cả Phim</span>
+                    <span>Tất Cả Phim</span>
                     {activeCategory === 'all' && <Check size={14} color="#ffffff" />}
                   </button>
                 </div>
