@@ -2,17 +2,29 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Play, Users, ChevronRight } from 'lucide-react';
+import { Play, Users, ChevronRight, Sparkles } from 'lucide-react';
 
-const RANDOM_ANIME_BANNERS = [
-  'https://images.unsplash.com/photo-1579783902614-a3fb3927b675?w=1600&auto=format&fit=crop&q=80', // Solo Leveling
-  'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1600&auto=format&fit=crop&q=80', // Jujutsu Kaisen
-  'https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?w=1600&auto=format&fit=crop&q=80', // Frieren
-  'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1600&auto=format&fit=crop&q=80', // Kimetsu no Yaiba
-  'https://phimimg.com/upload/vod/20240310-1/d61250d0c1670917fd783a1b48cbb29c.jpg',               // One Piece
-  'https://phimimg.com/upload/vod/20251005-1/ecd8450b64e6a6b4efb36f406942864a.jpg',               // SPY x FAMILY
-  'https://phimimg.com/upload/vod/20250102-1/a4452e3663ed4c4439218795eef657f1.jpg',               // Blue Lock
+// Danh sách banner Anime chất lượng cao, độ phân giải cao & 100% ổn định
+const RELIABLE_ANIME_BANNERS = [
+  // 1. Solo Leveling - Sung Jinwoo Shadow Monarch
+  'https://images.unsplash.com/photo-1579783902614-a3fb3927b675?w=1600&auto=format&fit=crop&q=85',
+  // 2. Frieren - Beyond Journey\'s End / Fantasy World
+  'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=1600&auto=format&fit=crop&q=85',
+  // 3. Jujutsu Kaisen / Cyberpunk Shibuya
+  'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=1600&auto=format&fit=crop&q=85',
+  // 4. Kimetsu no Yaiba / Demon Slayer Flame
+  'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1600&auto=format&fit=crop&q=85',
+  // 5. Anime Summer Sky & Ocean
+  'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1600&auto=format&fit=crop&q=85',
+  // 6. Anime Night Fireworks & Stars
+  'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1600&auto=format&fit=crop&q=85',
+  // 7. Attack on Titan / Epic Sunset Sky
+  'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=1600&auto=format&fit=crop&q=85',
+  // 8. Makoto Shinkai Summer Clouds
+  'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1600&auto=format&fit=crop&q=85',
 ];
+
+const FALLBACK_BANNER = RELIABLE_ANIME_BANNERS[0];
 
 function getCurrentSeasonInfo() {
   const now = new Date();
@@ -52,14 +64,24 @@ function getCurrentSeasonInfo() {
 }
 
 export const QuickPromoCards: React.FC = () => {
-  const [randomBanner, setRandomBanner] = useState(RANDOM_ANIME_BANNERS[0]);
+  const [bannerIndex, setBannerIndex] = useState(0);
   const [seasonInfo, setSeasonInfo] = useState(getCurrentSeasonInfo());
+  const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
-    const idx = Math.floor(Math.random() * RANDOM_ANIME_BANNERS.length);
-    setRandomBanner(RANDOM_ANIME_BANNERS[idx]);
+    const randomIdx = Math.floor(Math.random() * RELIABLE_ANIME_BANNERS.length);
+    setBannerIndex(randomIdx);
     setSeasonInfo(getCurrentSeasonInfo());
+    setIsLoaded(true);
+
+    const interval = setInterval(() => {
+      setBannerIndex((prev) => (prev + 1) % RELIABLE_ANIME_BANNERS.length);
+    }, 8000);
+
+    return () => clearInterval(interval);
   }, []);
+
+  const currentBanner = RELIABLE_ANIME_BANNERS[bannerIndex] || FALLBACK_BANNER;
 
   return (
     <section className="quick-promo-section" style={{ marginBottom: '36px' }}>
@@ -76,7 +98,7 @@ export const QuickPromoCards: React.FC = () => {
             gap: '8px',
             flex: 1,
             zIndex: 2,
-            maxWidth: '58%',
+            maxWidth: '60%',
             position: 'relative',
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -89,7 +111,11 @@ export const QuickPromoCards: React.FC = () => {
                 borderRadius: '4px',
                 letterSpacing: '0.5px',
                 textTransform: 'uppercase',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
               }}>
+                <Sparkles size={11} />
                 {seasonInfo.badge}
               </span>
             </div>
@@ -106,7 +132,7 @@ export const QuickPromoCards: React.FC = () => {
             </h3>
             <p style={{
               fontSize: '12px',
-              color: 'rgba(255,255,255,0.7)',
+              color: 'rgba(255,255,255,0.75)',
               margin: 0,
               lineHeight: 1.5,
             }}>
@@ -124,15 +150,15 @@ export const QuickPromoCards: React.FC = () => {
               fontWeight: 800,
               width: 'fit-content',
               border: '1.5px solid rgba(255,255,255,0.2)',
-              background: 'rgba(0, 0, 0, 0.4)',
-              backdropFilter: 'blur(4px)',
+              background: 'rgba(0, 0, 0, 0.45)',
+              backdropFilter: 'blur(6px)',
             }}>
               <Play size={12} fill="#fff" />
               Khám phá ngay
             </div>
           </div>
 
-          {/* Random Anime Banner bên phải */}
+          {/* Anime Season Banner bên phải với Gradient mượt mà */}
           <div
             className="promo-card-visual"
             style={{
@@ -140,26 +166,36 @@ export const QuickPromoCards: React.FC = () => {
               right: 0,
               top: 0,
               bottom: 0,
-              width: '52%',
+              width: '56%',
               zIndex: 1,
               overflow: 'hidden',
             }}
           >
             <img
-              src={randomBanner}
-              alt="Anime Summer Banner"
+              key={currentBanner}
+              src={currentBanner}
+              alt="Anime Season Banner"
+              loading="lazy"
+              onError={(e) => {
+                const target = e.currentTarget as HTMLImageElement;
+                if (target.src !== FALLBACK_BANNER) {
+                  target.src = FALLBACK_BANNER;
+                }
+              }}
               style={{
                 width: '100%',
                 height: '100%',
                 objectFit: 'cover',
                 objectPosition: 'center',
-                filter: 'brightness(0.85)',
+                filter: 'brightness(0.9)',
+                transition: 'opacity 0.5s ease',
+                opacity: isLoaded ? 1 : 0,
               }}
             />
             <div style={{
               position: 'absolute',
               inset: 0,
-              background: 'linear-gradient(90deg, var(--bg-secondary, #18191d) 0%, rgba(24,25,29,0.8) 25%, rgba(24,25,29,0.25) 60%, transparent 100%)',
+              background: 'linear-gradient(90deg, var(--bg-secondary, #18191d) 0%, rgba(24,25,29,0.85) 30%, rgba(24,25,29,0.3) 65%, transparent 100%)',
             }} />
           </div>
         </Link>

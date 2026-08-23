@@ -202,6 +202,11 @@ input, textarea, select {
   display: flex !important;
 }
 
+/* Mobile category dropdown: ẩn trên desktop, hiện trên mobile */
+.mobile-only-category-dropdown {
+  display: none;
+}
+
 @media (max-width: 960px) {
   .desktop-left-nav {
     display: none !important;
@@ -236,6 +241,10 @@ input, textarea, select {
   .user-header-pill {
     padding: 3px !important;
     gap: 0 !important;
+  }
+  /* Hiển thị dropdown chọn thể loại trên mobile */
+  .mobile-only-category-dropdown {
+    display: block !important;
   }
 }
 

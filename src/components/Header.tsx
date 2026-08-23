@@ -56,10 +56,12 @@ export const Header: React.FC = () => {
   const [isGenreOpen, setIsGenreOpen] = useState(false);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isMobileCategoryOpen, setIsMobileCategoryOpen] = useState(false);
   const [isEditingName, setIsEditingName] = useState(false);
   const [tempName, setTempName] = useState('');
   const genreRef = useRef<HTMLDivElement>(null);
   const accountRef = useRef<HTMLDivElement>(null);
+  const mobileCategoryRef = useRef<HTMLDivElement>(null);
 
   // Desktop Search Dropdown State
   const [searchQuery, setSearchQuery] = useState('');
@@ -125,14 +127,17 @@ export const Header: React.FC = () => {
       if (searchContainerRef.current && !searchContainerRef.current.contains(event.target as Node)) {
         setIsSearchOpen(false);
       }
+      if (mobileCategoryRef.current && !mobileCategoryRef.current.contains(event.target as Node)) {
+        setIsMobileCategoryOpen(false);
+      }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const handleToggleCategory = (cat: 'hh3d' | 'anime') => {
+  const handleToggleCategory = (cat: 'all' | 'hh3d' | 'anime') => {
     setActiveCategory(cat);
-    if (pathname !== '/') router.push('/');
+    if (pathname !== '/' && !pathname.startsWith('/filter')) router.push('/');
   };
 
   return (
@@ -549,6 +554,129 @@ export const Header: React.FC = () => {
                       Không tìm thấy phim phù hợp
                     </div>
                   )}
+                </div>
+              )}
+            </div>
+
+            {/* Mobile Category Dropdown Selector (Anime / HH3D / Tất Cả) */}
+            <div ref={mobileCategoryRef} className="mobile-only-category-dropdown" style={{ position: 'relative' }}>
+              <button
+                onClick={() => setIsMobileCategoryOpen(!isMobileCategoryOpen)}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  height: '36px',
+                  padding: '0 10px',
+                  borderRadius: '6px',
+                  background: activeCategory === 'anime'
+                    ? 'rgba(56, 189, 248, 0.16)'
+                    : activeCategory === 'hh3d'
+                      ? 'rgba(245, 158, 11, 0.16)'
+                      : 'rgba(255, 255, 255, 0.08)',
+                  border: 'none',
+                  color: activeCategory === 'anime' ? '#38bdf8' : activeCategory === 'hh3d' ? '#f59e0b' : '#ffffff',
+                  fontSize: '12.5px',
+                  fontWeight: 800,
+                  cursor: 'pointer',
+                  transition: 'all 0.2s ease',
+                }}
+                title="Chọn thể loại: Anime / Hoạt Hình 3D"
+              >
+                <span>{activeCategory === 'anime' ? 'Anime' : activeCategory === 'hh3d' ? 'HH3D' : 'Tất Cả'}</span>
+                <ChevronDown size={13} style={{ transform: isMobileCategoryOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
+              </button>
+
+              {isMobileCategoryOpen && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: 'calc(100% + 6px)',
+                    right: 0,
+                    minWidth: '160px',
+                    background: '#15171e',
+                    borderRadius: '8px',
+                    boxShadow: '0 12px 36px rgba(0,0,0,0.9)',
+                    padding: '6px',
+                    zIndex: 999999,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '4px',
+                    border: '1px solid rgba(255, 255, 255, 0.08)',
+                    backdropFilter: 'blur(16px)',
+                  }}
+                >
+                  <button
+                    onClick={() => {
+                      handleToggleCategory('anime');
+                      setIsMobileCategoryOpen(false);
+                    }}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '8px 12px',
+                      borderRadius: '6px',
+                      fontSize: '12.5px',
+                      fontWeight: activeCategory === 'anime' ? 800 : 600,
+                      color: activeCategory === 'anime' ? '#38bdf8' : '#cbd5e1',
+                      background: activeCategory === 'anime' ? 'rgba(56, 189, 248, 0.14)' : 'transparent',
+                      border: 'none',
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                    }}
+                  >
+                    <span>🇯🇵 Anime Nhật Bản</span>
+                    {activeCategory === 'anime' && <Check size={14} color="#38bdf8" />}
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      handleToggleCategory('hh3d');
+                      setIsMobileCategoryOpen(false);
+                    }}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '8px 12px',
+                      borderRadius: '6px',
+                      fontSize: '12.5px',
+                      fontWeight: activeCategory === 'hh3d' ? 800 : 600,
+                      color: activeCategory === 'hh3d' ? '#f59e0b' : '#cbd5e1',
+                      background: activeCategory === 'hh3d' ? 'rgba(245, 158, 11, 0.14)' : 'transparent',
+                      border: 'none',
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                    }}
+                  >
+                    <span>🇨🇳 Hoạt Hình 3D</span>
+                    {activeCategory === 'hh3d' && <Check size={14} color="#f59e0b" />}
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      handleToggleCategory('all');
+                      setIsMobileCategoryOpen(false);
+                    }}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '8px 12px',
+                      borderRadius: '6px',
+                      fontSize: '12.5px',
+                      fontWeight: activeCategory === 'all' ? 800 : 600,
+                      color: activeCategory === 'all' ? '#ffffff' : '#94a3b8',
+                      background: activeCategory === 'all' ? 'rgba(255, 255, 255, 0.12)' : 'transparent',
+                      border: 'none',
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                    }}
+                  >
+                    <span>🎬 Tất Cả Phim</span>
+                    {activeCategory === 'all' && <Check size={14} color="#ffffff" />}
+                  </button>
                 </div>
               )}
             </div>
@@ -1249,8 +1377,79 @@ export const Header: React.FC = () => {
               </div>
             ) : null}
 
+            {/* Category Segmented Switcher (Anime / HH3D / Tất Cả) trong Mobile Drawer */}
+            <div style={{ padding: '14px 14px 4px 14px' }}>
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: '1fr 1fr 1fr',
+                background: 'rgba(0, 0, 0, 0.4)',
+                borderRadius: '8px',
+                padding: '3px',
+                gap: '3px',
+                border: '1px solid rgba(255, 255, 255, 0.06)',
+              }}>
+                <button
+                  onClick={() => {
+                    handleToggleCategory('anime');
+                    setIsMobileMenuOpen(false);
+                  }}
+                  style={{
+                    padding: '8px 4px',
+                    fontSize: '12px',
+                    fontWeight: 800,
+                    borderRadius: '6px',
+                    border: 'none',
+                    background: activeCategory === 'anime' ? '#38bdf8' : 'transparent',
+                    color: activeCategory === 'anime' ? '#000000' : '#94a3b8',
+                    cursor: 'pointer',
+                    transition: 'all 0.15s ease',
+                  }}
+                >
+                  Anime
+                </button>
+                <button
+                  onClick={() => {
+                    handleToggleCategory('hh3d');
+                    setIsMobileMenuOpen(false);
+                  }}
+                  style={{
+                    padding: '8px 4px',
+                    fontSize: '12px',
+                    fontWeight: 800,
+                    borderRadius: '6px',
+                    border: 'none',
+                    background: activeCategory === 'hh3d' ? '#f59e0b' : 'transparent',
+                    color: activeCategory === 'hh3d' ? '#000000' : '#94a3b8',
+                    cursor: 'pointer',
+                    transition: 'all 0.15s ease',
+                  }}
+                >
+                  HH3D
+                </button>
+                <button
+                  onClick={() => {
+                    handleToggleCategory('all');
+                    setIsMobileMenuOpen(false);
+                  }}
+                  style={{
+                    padding: '8px 4px',
+                    fontSize: '12px',
+                    fontWeight: 800,
+                    borderRadius: '6px',
+                    border: 'none',
+                    background: activeCategory === 'all' ? 'rgba(255, 255, 255, 0.2)' : 'transparent',
+                    color: activeCategory === 'all' ? '#ffffff' : '#94a3b8',
+                    cursor: 'pointer',
+                    transition: 'all 0.15s ease',
+                  }}
+                >
+                  Tất Cả
+                </button>
+              </div>
+            </div>
+
             {/* Nút Mở Bộ Lọc Phim Đa Năng */}
-            <div style={{ padding: '12px 14px 4px 14px' }}>
+            <div style={{ padding: '8px 14px 4px 14px' }}>
               <Link
                 href="/filter"
                 onClick={() => setIsMobileMenuOpen(false)}
