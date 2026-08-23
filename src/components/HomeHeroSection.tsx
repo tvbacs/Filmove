@@ -105,7 +105,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'minmax(0, 1.35fr) minmax(0, 1fr)',
+              gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr)',
               gap: '20px',
               alignItems: 'stretch',
             }}
@@ -116,8 +116,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
               style={{
                 position: 'relative',
                 width: '100%',
-                aspectRatio: '16 / 9.6',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 overflow: 'hidden',
                 background: '#12141c',
                 display: 'flex',
@@ -125,6 +124,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                 justifyContent: 'space-between',
                 padding: '24px',
                 border: 'none',
+                minHeight: '410px',
               }}
             >
               {/* Shimmer background */}
@@ -170,34 +170,32 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
             </div>
 
             {/* Cột Phải: 5 Items Xếp Hạng Chuẩn UI */}
-            <div className="home-hero-right-col" style={{ position: 'relative', minWidth: 0, minHeight: 0, height: '100%' }}>
-              <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', gap: '8px', overflow: 'hidden' }}>
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <div
-                    key={i}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '14px',
-                      padding: '10px 14px',
-                      borderRadius: '8px',
-                      background: 'rgba(255, 255, 255, 0.03)',
-                      boxSizing: 'border-box',
-                    }}
-                  >
-                    <div style={bar('28px', '28px', '4px', { backgroundColor: '#1a1d28', flexShrink: 0 })} />
-                    <div style={bar('56px', '56px', '6px', { backgroundColor: '#181c28', flexShrink: 0 })} />
-                    <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                      <div style={bar('75%', '15px', '4px', { backgroundColor: '#1c202e' })} />
-                      <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                        <div style={bar('45px', '12px', '3px')} />
-                        <div style={bar('55px', '12px', '3px')} />
-                        <div style={bar('40px', '12px', '3px')} />
-                      </div>
+            <div className="home-hero-right-col" style={{ minWidth: 0, width: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '8px' }}>
+              {Array.from({ length: 5 }).map((_, i) => (
+                <div
+                  key={i}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '12px',
+                    padding: '9px 12px',
+                    borderRadius: '8px',
+                    background: 'rgba(255, 255, 255, 0.03)',
+                    boxSizing: 'border-box',
+                  }}
+                >
+                  <div style={bar('24px', '24px', '4px', { backgroundColor: '#1a1d28', flexShrink: 0 })} />
+                  <div style={bar('52px', '52px', '6px', { backgroundColor: '#181c28', flexShrink: 0 })} />
+                  <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    <div style={bar('75%', '15px', '4px', { backgroundColor: '#1c202e' })} />
+                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                      <div style={bar('45px', '12px', '3px')} />
+                      <div style={bar('55px', '12px', '3px')} />
+                      <div style={bar('40px', '12px', '3px')} />
                     </div>
                   </div>
-                ))}
-              </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>
@@ -246,12 +244,13 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
           </h2>
         </div>
 
-        {/* ================= GRID 2 CỘT TỶ LỆ CÂN ĐỐI (1.35fr : 1fr) ================= */}
+        {/* ================= GRID 2 CỘT TỶ LỆ CÂN ĐỐI (1.72fr : 1fr) ================= */}
+        {/* ================= GRID 2 CỘT TỶ LỆ CÂN ĐỐI (2fr : 1fr) ================= */}
         <div
           className="home-hero-grid-2col"
           style={{
             display: 'grid',
-            gridTemplateColumns: 'minmax(0, 1.35fr) minmax(0, 1fr)',
+            gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr)',
             gap: '20px',
             alignItems: 'stretch',
           }}
@@ -262,11 +261,11 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
               style={{
                 position: 'relative',
                 width: '100%',
-                aspectRatio: '16 / 9.6',
-                borderRadius: '6px',
+                borderRadius: '8px',
                 overflow: 'hidden',
                 background: '#0a0a0c',
                 height: '100%',
+                minHeight: '410px',
               }}
             >
               {/* Backdrop Image */}
@@ -638,7 +637,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
             </div>
           </div>
 
-          {/* ================= CỘT PHẢI: 10 ITEMS ================= */}
+          {/* ================= CỘT PHẢI: DANH SÁCH TOP 10 PHIM HOT ================= */}
           <div
             className="home-hero-right-col"
             style={{
@@ -650,7 +649,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
               background: 'transparent',
             }}
           >
-            {/* Danh sách 10 Item Xếp Hạng - Kích thước rộng rãi, thoáng đãng */}
+            {/* Danh sách 10 Item Xếp Hạng - Có thể cuộn mượt mà xem trọn vẹn top 10 */}
             <div
               className="home-hero-top-list"
               style={{
@@ -662,7 +661,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                 overflowY: 'auto',
                 scrollbarWidth: 'none',
                 msOverflowStyle: 'none',
-                paddingRight: '0px',
+                paddingRight: '2px',
               }}
             >
               {top10List.map((m, idx) => {
@@ -677,13 +676,14 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                     style={{
                       display: 'flex',
                       alignItems: 'center',
-                      gap: '14px',
-                      padding: '10px 14px',
+                      gap: '12px',
+                      padding: '9px 12px',
                       borderRadius: '8px',
                       background: 'rgba(255, 255, 255, 0.03)',
                       textDecoration: 'none',
                       transition: 'all 0.15s ease',
                       boxSizing: 'border-box',
+                      flexShrink: 0,
                     }}
                     onMouseEnter={(e) => {
                       e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
@@ -697,8 +697,8 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                     {/* Số thứ tự nghệ thuật (Không border, chữ to đậm) */}
                     <span
                       style={{
-                        width: '28px',
-                        fontSize: '22px',
+                        width: '24px',
+                        fontSize: '20px',
                         fontWeight: 900,
                         fontStyle: 'italic',
                         textAlign: 'center',
@@ -716,8 +716,8 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                     {/* Poster Thumbnail */}
                     <div
                       style={{
-                        width: '56px',
-                        height: '56px',
+                        width: '52px',
+                        height: '52px',
                         borderRadius: '6px',
                         overflow: 'hidden',
                         flexShrink: 0,
@@ -741,7 +741,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <h4
                         style={{
-                          fontSize: '14px',
+                          fontSize: '15px',
                           fontWeight: 700,
                           color: '#ffffff',
                           margin: '0 0 5px 0',

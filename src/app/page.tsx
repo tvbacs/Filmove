@@ -213,7 +213,7 @@ export default function HomePage() {
   }, [totalPages, currentPage]);
 
   return (
-    <div className="home-page-container" style={{ paddingTop: '76px', paddingBottom: '32px' }}>
+    <div className="home-page-container" style={{ paddingTop: '56px', paddingBottom: '32px' }}>
       <div className="container">
         {/* ================= 1. ĐANG HOT HÔM NAY ================= */}
         <HomeHeroSection

@@ -719,7 +719,7 @@ input, textarea, select {
 /* ================= HOME MAIN 2-COLUMN SPLIT LAYOUT ================= */
 .home-main-split-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 390px;
+  grid-template-columns: minmax(0, 1fr) 340px;
   gap: 28px;
   align-items: start;
 }
@@ -749,7 +749,7 @@ input, textarea, select {
 
 @media (max-width: 1280px) {
   .home-main-split-layout {
-    grid-template-columns: minmax(0, 1fr) 350px;
+    grid-template-columns: minmax(0, 1fr) 305px;
     gap: 20px;
   }
 }
