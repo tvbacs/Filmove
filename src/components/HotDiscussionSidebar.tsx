@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useUser } from '@/context/UserContext';
+import { UserAvatar } from '@/components/UserAvatar';
 import { Flame, Star, MessageCircle, ThumbsUp, ArrowRight, Send, MessageSquare } from 'lucide-react';
 
 interface HotComment {
@@ -90,7 +91,7 @@ export const HotDiscussionSidebar: React.FC = () => {
     const newCommentItem: HotComment = {
       id: `live-cmt-${Date.now()}`,
       user: userProfile?.username || userProfile?.nickname || 'Bạn',
-      avatar: userProfile?.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80',
+      avatar: userProfile?.avatar || '',
       cultivationTier: 'Đạo Hữu',
       timeAgo: 'Vừa xong',
       content: inputComment.trim(),
@@ -410,17 +411,13 @@ export const HotDiscussionSidebar: React.FC = () => {
               marginBottom: '16px',
             }}
           >
-            {isLoggedIn && userProfile?.avatar && (
-              <img
-                src={userProfile.avatar}
-                alt=""
-                style={{
-                  width: '24px',
-                  height: '24px',
-                  borderRadius: '50%',
-                  objectFit: 'cover',
-                  flexShrink: 0,
-                }}
+            {isLoggedIn && (
+              <UserAvatar
+                avatarUrl={userProfile?.avatar}
+                username={userProfile?.username || userProfile?.nickname || 'Bạn'}
+                frameId={userProfile?.avatarFrameId}
+                size={24}
+                showGlow={false}
               />
             )}
             <input
@@ -500,18 +497,12 @@ export const HotDiscussionSidebar: React.FC = () => {
                       alignItems: 'flex-start',
                     }}
                   >
-                    {/* User Avatar */}
-                    <img
-                      src={c.avatar}
-                      alt=""
-                      style={{
-                        width: '34px',
-                        height: '34px',
-                        borderRadius: '50%',
-                        objectFit: 'cover',
-                        flexShrink: 0,
-                        border: 'none',
-                      }}
+                    {/* User Avatar with Initial Letter Fallback */}
+                    <UserAvatar
+                      avatarUrl={c.avatar}
+                      username={c.user}
+                      size={34}
+                      showGlow={false}
                     />
 
                     {/* Comment Content Block */}

@@ -17,9 +17,9 @@
   /* Unified Golden Amber Accent */
   --accent-primary: #f59e0b;
   --accent-primary-hover: #d97706;
-  --accent-glow: rgba(245, 158, 11, 0.45);
+  --accent-glow: rgba(0, 0, 0, 0.4);
   --accent-gold: #f59e0b;
-  --accent-gold-glow: rgba(245, 158, 11, 0.45);
+  --accent-gold-glow: rgba(0, 0, 0, 0.4);
   --accent-red: #ef4444;
   --accent-emerald: #10b981;
 
@@ -408,7 +408,7 @@ input, textarea, select {
 
 .movie-card:hover {
   transform: translateY(-4px) scale(1.03);
-  box-shadow: 0 10px 26px rgba(0,0,0,0.8), 0 0 16px var(--accent-glow);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85);
 }
 
 .movie-card:hover .movie-poster-img {
@@ -495,14 +495,24 @@ input, textarea, select {
 }
 
 .movie-card-overlay-btn {
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--accent-primary), var(--accent-primary-hover));
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 20px var(--accent-glow);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.movie-card:hover .movie-card-overlay-btn {
+  transform: scale(1.08);
+  background: rgba(0, 0, 0, 0.8);
+  border-color: rgba(255, 255, 255, 0.4);
 }
 
 .movie-card-overlay-label {

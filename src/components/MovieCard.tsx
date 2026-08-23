@@ -82,13 +82,10 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie, displayMode = 'defa
         </button>
 
         {/* Detail Overlay Link */}
-        <Link href={`/movie/${movie.slug}`} className="movie-card-overlay">
+        <Link href={`/movie/${movie.slug}`} className="movie-card-overlay" title={`Xem chi tiết: ${movie.title}`}>
           <div className="movie-card-overlay-btn">
-            <Info size={22} color="#000" />
+            <Info size={22} color="#ffffff" />
           </div>
-          <span className="movie-card-overlay-label">
-            Xem Chi Tiết
-          </span>
         </Link>
 
         {/* Gradient + Tên phim đè lên ảnh phía dưới */}

@@ -91,7 +91,7 @@ export async function GET(request: NextRequest) {
     const formattedComments: HotCommentDto[] = targetMovieDbComments.map((c) => ({
       id: String(c.id),
       user: c.user_name || 'Đạo Hữu',
-      avatar: c.user_avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80',
+      avatar: c.user_avatar || '',
       cultivationTier: (c.cultivation_tier && c.cultivation_tier !== 'VIP') ? c.cultivation_tier : 'Đạo Hữu',
       timeAgo: timeAgo(c.created_at || Date.now()),
       content: c.content || '',
