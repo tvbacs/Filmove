@@ -181,63 +181,58 @@ function SeasonPageContent({ slug }: { slug: string }) {
   return (
     <div style={{ paddingTop: '24px', paddingBottom: '70px' }}>
       <div className="container">
-        {/* ================= HERO HEADER BANNER ================= */}
+        {/* ================= HERO HEADER BANNER (Phẳng, không đóng khung hộp) ================= */}
         <div
           style={{
             position: 'relative',
-            borderRadius: '16px',
-            overflow: 'hidden',
-            padding: '36px 32px',
-            marginBottom: '32px',
-            background: 'linear-gradient(135deg, #18191d 0%, #1f2937 50%, #0f172a 100%)',
-            border: 'none',
-            boxShadow: '0 12px 36px rgba(0, 0, 0, 0.4)',
+            padding: '20px 0 28px 0',
+            marginBottom: '20px',
           }}
         >
-          {/* Decorative background glow */}
+          {/* Ambient Glow */}
           <div
             style={{
               position: 'absolute',
-              top: '-40px',
-              right: '-40px',
-              width: '320px',
-              height: '320px',
+              top: '-60px',
+              left: '0',
+              width: '450px',
+              height: '250px',
               borderRadius: '50%',
-              background: `radial-gradient(circle, ${currentSeason.color}35 0%, transparent 70%)`,
-              filter: 'blur(40px)',
+              background: `radial-gradient(circle, ${currentSeason.color}25 0%, transparent 70%)`,
+              filter: 'blur(50px)',
               pointerEvents: 'none',
             }}
           />
 
-          <div style={{ position: 'relative', zIndex: 2, maxWidth: '780px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
+          <div style={{ position: 'relative', zIndex: 2 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
               <span
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '6px',
+                  gap: '5px',
                   background: currentSeason.gradient,
                   color: '#000',
                   fontSize: '11px',
                   fontWeight: 900,
-                  padding: '4px 12px',
-                  borderRadius: '999px',
-                  letterSpacing: '0.6px',
+                  padding: '3px 10px',
+                  borderRadius: '4px',
+                  letterSpacing: '0.5px',
                   textTransform: 'uppercase',
                 }}
               >
-                <SeasonIcon size={13} fill="#000" />
+                <SeasonIcon size={12} fill="#000" />
                 {currentSeason.name.toUpperCase()} {year}
               </span>
             </div>
 
             <h1
               style={{
-                fontSize: '32px',
+                fontSize: '28px',
                 fontWeight: 900,
                 color: '#ffffff',
-                letterSpacing: '-0.5px',
-                margin: '0 0 12px 0',
+                letterSpacing: '-0.4px',
+                margin: '0 0 8px 0',
                 lineHeight: 1.25,
               }}
             >
@@ -246,62 +241,26 @@ function SeasonPageContent({ slug }: { slug: string }) {
 
             <p
               style={{
-                fontSize: '14px',
-                color: 'rgba(255, 255, 255, 0.75)',
-                lineHeight: 1.6,
-                margin: '0 0 20px 0',
+                fontSize: '13.5px',
+                color: 'rgba(255, 255, 255, 0.7)',
+                lineHeight: 1.5,
+                margin: '0 0 16px 0',
               }}
             >
               Khám phá trọn bộ các bộ Anime của {currentSeason.name} {year}. Cập nhật tập mới nhất mỗi tuần.
             </p>
 
-            {/* Quick stats badges */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  background: 'rgba(255, 255, 255, 0.08)',
-                  padding: '6px 14px',
-                  borderRadius: '8px',
-                  fontSize: '12px',
-                  color: '#fff',
-                  fontWeight: 700,
-                }}
-              >
+            {/* Quick stats (Inline không viền hộp) */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '20px', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', color: '#cbd5e1', fontWeight: 600 }}>
                 <Layers size={14} color={currentSeason.color} />
-                <span>{movies.length || 50}+ Bộ Anime</span>
+                <span><strong style={{ color: '#fff' }}>{movies.length || 60}+</strong> Bộ Anime</span>
               </div>
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  background: 'rgba(255, 255, 255, 0.08)',
-                  padding: '6px 14px',
-                  borderRadius: '8px',
-                  fontSize: '12px',
-                  color: '#fff',
-                  fontWeight: 700,
-                }}
-              >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', color: '#cbd5e1', fontWeight: 600 }}>
                 <Star size={14} color="#f59e0b" fill="#f59e0b" />
-                <span>Đánh giá trung bình: 9.6/10</span>
+                <span>Đánh giá trung bình: <strong style={{ color: '#f59e0b' }}>9.6/10</strong></span>
               </div>
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  background: 'rgba(255, 255, 255, 0.08)',
-                  padding: '6px 14px',
-                  borderRadius: '8px',
-                  fontSize: '12px',
-                  color: '#fff',
-                  fontWeight: 700,
-                }}
-              >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', color: '#cbd5e1', fontWeight: 600 }}>
                 <Calendar size={14} color="#38bdf8" />
                 <span>Cập nhật Vietsub mỗi ngày</span>
               </div>
@@ -309,17 +268,13 @@ function SeasonPageContent({ slug }: { slug: string }) {
           </div>
         </div>
 
-        {/* ================= FILTER CONTROLS & SEARCH BAR ================= */}
+        {/* ================= FILTER CONTROLS & SEARCH BAR (Phẳng, không hộp bọc ngoài) ================= */}
         <div
           style={{
-            background: 'var(--bg-secondary, #18191d)',
-            borderRadius: '12px',
-            padding: '16px 20px',
-            marginBottom: '28px',
-            border: 'none',
+            marginBottom: '24px',
             display: 'flex',
             flexDirection: 'column',
-            gap: '16px',
+            gap: '14px',
           }}
         >
           {/* Top Row: Search & Sort */}
@@ -336,12 +291,12 @@ function SeasonPageContent({ slug }: { slug: string }) {
             <div
               style={{
                 position: 'relative',
-                flex: '1 1 280px',
-                maxWidth: '420px',
+                flex: '1 1 260px',
+                maxWidth: '380px',
               }}
             >
               <Search
-                size={16}
+                size={15}
                 style={{
                   position: 'absolute',
                   left: '12px',
@@ -361,12 +316,13 @@ function SeasonPageContent({ slug }: { slug: string }) {
                 placeholder={`Tìm anime trong ${currentSeason.name} ${year}...`}
                 style={{
                   width: '100%',
-                  padding: '9px 14px 9px 36px',
-                  borderRadius: '8px',
-                  background: 'rgba(255, 255, 255, 0.06)',
+                  height: '36px',
+                  padding: '0 14px 0 34px',
+                  borderRadius: '4px',
+                  background: 'rgba(255, 255, 255, 0.07)',
                   border: 'none',
                   color: '#fff',
-                  fontSize: '13px',
+                  fontSize: '12.5px',
                   outline: 'none',
                   boxSizing: 'border-box',
                 }}
@@ -397,14 +353,14 @@ function SeasonPageContent({ slug }: { slug: string }) {
                     }}
                     style={{
                       padding: '6px 12px',
-                      borderRadius: '6px',
+                      borderRadius: '4px',
                       fontSize: '12px',
                       fontWeight: sortBy === opt.id ? 800 : 600,
                       background: sortBy === opt.id ? currentSeason.color : 'rgba(255, 255, 255, 0.06)',
-                      color: sortBy === opt.id ? '#000000' : 'var(--text-secondary)',
+                      color: sortBy === opt.id ? '#000000' : '#cbd5e1',
                       border: 'none',
                       cursor: 'pointer',
-                      transition: 'all 0.2s',
+                      transition: 'all 0.15s',
                     }}
                   >
                     {opt.label}
@@ -432,16 +388,16 @@ function SeasonPageContent({ slug }: { slug: string }) {
                   key={tab.id}
                   onClick={() => handleTabChange(tab.id)}
                   style={{
-                    padding: '6px 14px',
-                    borderRadius: '8px',
+                    padding: '6px 13px',
+                    borderRadius: '4px',
                     fontSize: '12px',
                     fontWeight: active ? 800 : 600,
                     background: active ? currentSeason.gradient : 'rgba(255, 255, 255, 0.05)',
-                    color: active ? '#000000' : 'var(--text-secondary)',
+                    color: active ? '#000000' : '#cbd5e1',
                     border: 'none',
                     cursor: 'pointer',
                     whiteSpace: 'nowrap',
-                    transition: 'all 0.2s',
+                    transition: 'all 0.15s',
                     flexShrink: 0,
                   }}
                 >

@@ -8,24 +8,53 @@ import { Filter, RotateCcw, ChevronLeft, ChevronRight, ArrowUpDown, Calendar, St
 import { useUser } from '@/context/UserContext';
 import { normalizeMovieTitle } from '@/services/movieApi';
 
-// Thể loại thật từ phimapi.com (name hiển thị + slug để gọi API)
-const GENRE_LIST = [
-  { name: 'Hành Động', slug: 'hanh-dong' },
-  { name: 'Phiêu Lưu', slug: 'phieu-luu' },
-  { name: 'Viễn Tưởng', slug: 'vien-tuong' },
-  { name: 'Võ Thuật (Tu Tiên)', slug: 'vo-thuat' },
-  { name: 'Cổ Trang', slug: 'co-trang' },
-  { name: 'Hài Hước', slug: 'hai-huoc' },
-  { name: 'Tình Cảm', slug: 'tinh-cam' },
-  { name: 'Thần Thoại', slug: 'than-thoai' },
-  { name: 'Tâm Lý', slug: 'tam-ly' },
-  { name: 'Chính Kịch', slug: 'chinh-kich' },
-  { name: 'Khoa Học', slug: 'khoa-hoc' },
-  { name: 'Kinh Dị', slug: 'kinh-di' },
-  { name: 'Học Đường', slug: 'hoc-duong' },
-  { name: 'Gia Đình', slug: 'gia-dinh' },
-  { name: 'Lịch Sử', slug: 'lich-su' },
-  { name: 'Bí Ẩn', slug: 'bi-an' },
+// ════════════════════════════════════════════════════════════════════════════
+// DANH SÁCH THỂ LOẠI RIÊNG BIỆT CHO HOẠT HÌNH 3D & ANIME NHẬT BẢN
+// ════════════════════════════════════════════════════════════════════════════
+const HH3D_GENRES = [
+  { name: 'Võ Thuật (Tu Tiên)', slug: 'vo-thuat', keywords: ['tu tiên', 'võ thuật', 'tiên hiệp', 'tu chân'] },
+  { name: 'Viễn Tưởng (Huyền Huyễn)', slug: 'vien-tuong', keywords: ['huyền huyễn', 'viễn tưởng', 'dị giới'] },
+  { name: 'Kiếm Hiệp', slug: 'kiem-hiep', keywords: ['kiếm hiệp', 'giang hồ', 'kiếm'] },
+  { name: 'Cổ Trang', slug: 'co-trang', keywords: ['cổ trang', 'hoàng gia', 'cung đình'] },
+  { name: 'Trùng Sinh / Tái Sinh', slug: 'trung-sinh', keywords: ['trùng sinh', 'tái sinh', 'trọng sinh'] },
+  { name: 'Hành Động', slug: 'hanh-dong', keywords: ['hành động', 'action'] },
+  { name: 'Phiêu Lưu', slug: 'phieu-luu', keywords: ['phiêu lưu', 'adventure'] },
+  { name: 'Hài Hước', slug: 'hai-huoc', keywords: ['hài hước', 'comedy'] },
+  { name: 'Thần Thoại', slug: 'than-thoai', keywords: ['thần thoại', 'thần linh', 'yêu ma'] },
+];
+
+const ANIME_GENRES = [
+  { name: 'Isekai (Chuyển Sinh)', slug: 'isekai', keywords: ['isekai', 'chuyển sinh', 'trọng sinh', 'thế giới khác', 'tái sinh'] },
+  { name: 'Hành Động (Shounen)', slug: 'hanh-dong', keywords: ['hành động', 'shounen', 'action'] },
+  { name: 'Phép Thuật (Fantasy)', slug: 'phep-thuat', keywords: ['phép thuật', 'fantasy', 'ma pháp', 'ma thuật'] },
+  { name: 'Học Đường', slug: 'hoc-duong', keywords: ['học đường', 'school', 'học sinh'] },
+  { name: 'Tình Cảm (Romance)', slug: 'tinh-cam', keywords: ['tình cảm', 'romance', 'lãng mạn', 'hẹn hò'] },
+  { name: 'Trinh Thám / Bí Ẩn', slug: 'trinh-tham', keywords: ['trinh thám', 'bí ẩn', 'mystery', 'thám tử'] },
+  { name: 'Đời Thường (Slice of Life)', slug: 'doi-thuong', keywords: ['đời thường', 'slice of life', 'hài hước'] },
+  { name: 'Kinh Dị (Horror)', slug: 'kinh-di', keywords: ['kinh dị', 'horror', 'rùng rợn', 'quái vật'] },
+  { name: 'Khoa Học Viễn Tưởng (Sci-Fi)', slug: 'khoa-hoc', keywords: ['khoa học', 'sci-fi', 'viễn tưởng', 'robot', 'mecha'] },
+  { name: 'Thể Thao', slug: 'the-thao', keywords: ['thể thao', 'sports', 'bóng đá', 'bóng chuyền', 'bóng rổ'] },
+  { name: 'Phiêu Lưu', slug: 'phieu-luu', keywords: ['phiêu lưu', 'adventure'] },
+  { name: 'Hài Hước', slug: 'hai-huoc', keywords: ['hài hước', 'comedy'] },
+];
+
+const ALL_GENRES = [
+  { name: 'Isekai (Chuyển Sinh)', slug: 'isekai', keywords: ['isekai', 'chuyển sinh', 'trọng sinh', 'thế giới khác'] },
+  { name: 'Võ Thuật (Tu Tiên)', slug: 'vo-thuat', keywords: ['tu tiên', 'võ thuật', 'tiên hiệp'] },
+  { name: 'Hành Động (Shounen)', slug: 'hanh-dong', keywords: ['hành động', 'shounen', 'action'] },
+  { name: 'Phép Thuật (Fantasy)', slug: 'phep-thuat', keywords: ['phép thuật', 'fantasy', 'ma pháp'] },
+  { name: 'Viễn Tưởng (Huyền Huyễn)', slug: 'vien-tuong', keywords: ['huyền huyễn', 'viễn tưởng'] },
+  { name: 'Kiếm Hiệp', slug: 'kiem-hiep', keywords: ['kiếm hiệp', 'giang hồ'] },
+  { name: 'Cổ Trang', slug: 'co-trang', keywords: ['cổ trang'] },
+  { name: 'Học Đường', slug: 'hoc-duong', keywords: ['học đường', 'school'] },
+  { name: 'Tình Cảm (Romance)', slug: 'tinh-cam', keywords: ['tình cảm', 'romance'] },
+  { name: 'Trinh Thám / Bí Ẩn', slug: 'trinh-tham', keywords: ['trinh thám', 'bí ẩn'] },
+  { name: 'Hài Hước', slug: 'hai-huoc', keywords: ['hài hước', 'comedy'] },
+  { name: 'Phiêu Lưu', slug: 'phieu-luu', keywords: ['phiêu lưu', 'adventure'] },
+  { name: 'Kinh Dị (Horror)', slug: 'kinh-di', keywords: ['kinh dị', 'horror'] },
+  { name: 'Khoa Học', slug: 'khoa-hoc', keywords: ['khoa học', 'sci-fi'] },
+  { name: 'Thần Thoại', slug: 'than-thoai', keywords: ['thần thoại'] },
+  { name: 'Thể Thao', slug: 'the-thao', keywords: ['thể thao', 'sports'] },
 ];
 
 const YEAR_LIST = [
@@ -137,12 +166,11 @@ function FilterContent() {
   const searchParams = useSearchParams();
   const { activeCategory } = useUser();
 
-  // Khởi tạo category từ searchParams hoặc context header
-  const initCategory = (searchParams.get('category') as 'all' | 'hh3d' | 'anime') || activeCategory || 'all';
-  const initGenre = searchParams.get('genre') || 'all';
+  const urlCategory = searchParams.get('category') as 'all' | 'hh3d' | 'anime' | null;
+  const urlGenre = searchParams.get('genre');
 
-  const [category, setCategory] = useState<'all' | 'hh3d' | 'anime'>(initCategory);
-  const [genreSlug, setGenreSlug] = useState<string>(initGenre);
+  const [category, setCategory] = useState<'all' | 'hh3d' | 'anime'>(urlCategory || activeCategory || 'all');
+  const [genreSlug, setGenreSlug] = useState<string>(urlGenre || 'all');
   const [status, setStatus] = useState<'all' | 'ongoing' | 'completed'>('all');
   const [sortBy, setSortBy] = useState<'modified' | 'views' | 'rating' | 'name_asc' | 'name_desc' | 'year_desc'>('modified');
   const [releaseYear, setReleaseYear] = useState<string>('all');
@@ -152,12 +180,18 @@ function FilterContent() {
   const [totalItems, setTotalItems] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Đồng bộ category từ header context khi mới vào trang
+  // Đồng bộ searchParams URL khi người dùng vào từ link Header hoặc link ngoài
   useEffect(() => {
-    if (activeCategory && activeCategory !== 'all') {
-      setCategory(activeCategory);
+    if (urlCategory) {
+      setCategory(urlCategory);
     }
-  }, []);
+    if (urlGenre) {
+      setGenreSlug(urlGenre);
+    }
+  }, [urlCategory, urlGenre]);
+
+  // Lấy danh sách thể loại hiển thị tương ứng với Category đang chọn
+  const activeGenreList = category === 'hh3d' ? HH3D_GENRES : category === 'anime' ? ANIME_GENRES : ALL_GENRES;
 
   // Reset trang khi đổi filter
   useEffect(() => {
@@ -175,7 +209,19 @@ function FilterContent() {
 
       const countryParam = category === 'hh3d' ? 'trung-quoc' : category === 'anime' ? 'nhat-ban' : '';
 
-      if (genreSlug !== 'all') {
+      // Kiểm tra xem genreSlug có phải là thể loại đặc thù (Isekai, Phép thuật, Kiếm hiệp, Trùng sinh)
+      const specialKeywords: Record<string, string[]> = {
+        'isekai': ['isekai', 'chuyển sinh', 'trọng sinh', 'thế giới khác', 'tái sinh'],
+        'phep-thuat': ['phép thuật', 'fantasy', 'ma pháp', 'ma thuật'],
+        'trung-sinh': ['trùng sinh', 'tái sinh', 'trọng sinh'],
+        'kiem-hiep': ['kiếm hiệp', 'giang hồ', 'võ hiệp'],
+        'trinh-tham': ['trinh thám', 'thám tử', 'bí ẩn'],
+        'doi-thuong': ['đời thường', 'slice of life'],
+      };
+
+      const isSpecialGenre = Boolean(specialKeywords[genreSlug]);
+
+      if (genreSlug !== 'all' && !isSpecialGenre) {
         url = `${API_BASE}/v1/api/the-loai/${genreSlug}?page=${currentPage}&limit=36&sort_field=${sortParam}`;
         if (countryParam) {
           url += `&country=${countryParam}`;
@@ -192,7 +238,15 @@ function FilterContent() {
 
       if (json.status && Array.isArray(json.data?.items)) {
         let rawItems = json.data.items;
-        if (genreSlug !== 'all') {
+
+        // Nếu là thể loại đặc thù như Isekai / Tu Tiên / Phép thuật, lọc thông minh theo keywords
+        if (isSpecialGenre && specialKeywords[genreSlug]) {
+          const kwList = specialKeywords[genreSlug];
+          rawItems = rawItems.filter((it: any) => {
+            const fullText = `${it.name || ''} ${it.origin_name || ''} ${JSON.stringify(it.category || [])}`.toLowerCase();
+            return kwList.some((kw) => fullText.includes(kw));
+          });
+        } else if (genreSlug !== 'all') {
           rawItems = rawItems.filter((it: any) => {
             const isHoatHinh = it.type === 'hoathinh' || 
               (Array.isArray(it.category) && it.category.some((c: any) => c.slug === 'hoat-hinh' || c.name?.toLowerCase().includes('hoạt hình'))) ||
@@ -201,6 +255,7 @@ function FilterContent() {
             return isHoatHinh;
           });
         }
+
         let items: Movie[] = rawItems.map((it: any) => mapApiItem(it, category));
 
         // 1. Lọc status (Đang Chiếu / Hoàn Thành)
@@ -222,7 +277,7 @@ function FilterContent() {
 
         // 3. Sắp xếp thông minh (Tên A-Z, Tên Z-A, Đánh giá, Lượt xem, Năm)
         if (sortBy === 'name_asc') {
-          items.sort((a, b) => a.title.localeCompare(a.title, 'vi'));
+          items.sort((a, b) => a.title.localeCompare(b.title, 'vi'));
         } else if (sortBy === 'name_desc') {
           items.sort((a, b) => b.title.localeCompare(a.title, 'vi'));
         } else if (sortBy === 'rating') {
@@ -237,7 +292,7 @@ function FilterContent() {
         const pagination = json.data?.params?.pagination;
         if (pagination) {
           setTotalPages(Math.min(50, Math.ceil(pagination.totalItems / pagination.totalItemsPerPage)));
-          setTotalItems(pagination.totalItems);
+          setTotalItems(items.length > 0 ? (pagination.totalItems || items.length) : 0);
         }
       } else {
         setMovies([]);
@@ -264,20 +319,19 @@ function FilterContent() {
   };
 
   const btnStyle = (active: boolean) => ({
-    padding: '6px 14px',
-    borderRadius: '8px',
+    padding: '7px 14px',
+    borderRadius: '4px',
     fontSize: '12.5px',
-    fontWeight: 800 as const,
-    background: active ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'rgba(255, 255, 255, 0.07)',
+    fontWeight: active ? (800 as const) : (600 as const),
+    background: active ? '#f59e0b' : 'rgba(255, 255, 255, 0.06)',
     color: active ? '#000000' : '#cbd5e1',
     border: 'none',
     cursor: 'pointer' as const,
-    boxShadow: active ? '0 0 14px rgba(245, 158, 11, 0.45)' : 'none',
     transition: 'all 0.15s ease',
   });
 
   return (
-    <div className="container" style={{ paddingTop: '40px', paddingBottom: '60px' }}>
+    <div className="container" style={{ paddingTop: '32px', paddingBottom: '60px' }}>
       {/* Title */}
       <div style={{
         display: 'flex',
@@ -298,13 +352,13 @@ function FilterContent() {
 
         <button onClick={handleReset} style={{
           display: 'inline-flex', alignItems: 'center', gap: '6px',
-          padding: '8px 16px', borderRadius: '8px', background: '#151821',
-          border: '1px solid rgba(255, 255, 255, 0.06)', color: 'var(--text-secondary)', fontSize: '13px',
-          fontWeight: 700, cursor: 'pointer', boxShadow: '0 4px 16px rgba(0,0,0,0.3)',
+          padding: '8px 16px', borderRadius: '4px', background: 'rgba(255, 255, 255, 0.08)',
+          border: 'none', color: '#cbd5e1', fontSize: '13px',
+          fontWeight: 700, cursor: 'pointer',
           transition: 'all 0.2s',
         }}
         onMouseEnter={(e) => { e.currentTarget.style.color = '#f59e0b'; }}
-        onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-secondary)'; }}
+        onMouseLeave={(e) => { e.currentTarget.style.color = '#cbd5e1'; }}
         >
           <RotateCcw size={14} /> Đặt Lại Bộ Lọc
         </button>
@@ -312,7 +366,7 @@ function FilterContent() {
 
       {/* KHỐI 1: BỘ LỌC CƠ BẢN (Phân Loại, Thể Loại, Tình Trạng) */}
       <div style={{
-        background: 'var(--bg-card)', borderRadius: 'var(--radius-card, 12px)',
+        background: 'var(--bg-card)', borderRadius: '6px',
         padding: '20px 24px', marginBottom: '16px',
         display: 'flex', flexDirection: 'column', gap: '16px',
         border: 'none',
@@ -322,9 +376,9 @@ function FilterContent() {
           <span className="filter-group-label">Phân Loại:</span>
           <div className="filter-group-pills">
             {[
-              { id: 'all', label: 'Tất Cả' },
-              { id: 'hh3d', label: 'Hoạt Hình 3D Trung' },
               { id: 'anime', label: 'Anime Nhật Bản' },
+              { id: 'hh3d', label: 'Hoạt Hình 3D Trung' },
+              { id: 'all', label: 'Tất Cả' },
             ].map((c) => (
               <button key={c.id} onClick={() => { setCategory(c.id as any); setGenreSlug('all'); }}
                 style={btnStyle(category === c.id)}>
@@ -334,21 +388,65 @@ function FilterContent() {
           </div>
         </div>
 
-        {/* 2. Thể Loại */}
-        <div className="filter-group-row">
-          <span className="filter-group-label">Thể Loại:</span>
-          <div className="filter-group-pills">
-            <button onClick={() => setGenreSlug('all')} style={btnStyle(genreSlug === 'all')}>
-              Tất Cả
-            </button>
-            {GENRE_LIST.map((g) => (
-              <button key={g.slug} onClick={() => setGenreSlug(g.slug)}
-                style={btnStyle(genreSlug === g.slug)}>
-                {g.name}
+        {/* 2. Thể Loại Riêng Biệt Cho Từng Loại */}
+        {category === 'anime' ? (
+          <div className="filter-group-row">
+            <span className="filter-group-label" style={{ color: '#38bdf8' }}>Thể Loại Anime:</span>
+            <div className="filter-group-pills">
+              <button onClick={() => setGenreSlug('all')} style={btnStyle(genreSlug === 'all')}>
+                Tất Cả Anime
               </button>
-            ))}
+              {ANIME_GENRES.map((g) => (
+                <button key={g.slug} onClick={() => setGenreSlug(g.slug)}
+                  style={btnStyle(genreSlug === g.slug)}>
+                  {g.name}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        ) : category === 'hh3d' ? (
+          <div className="filter-group-row">
+            <span className="filter-group-label" style={{ color: '#f59e0b' }}>Thể Loại HH3D:</span>
+            <div className="filter-group-pills">
+              <button onClick={() => setGenreSlug('all')} style={btnStyle(genreSlug === 'all')}>
+                Tất Cả HH3D
+              </button>
+              {HH3D_GENRES.map((g) => (
+                <button key={g.slug} onClick={() => setGenreSlug(g.slug)}
+                  style={btnStyle(genreSlug === g.slug)}>
+                  {g.name}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <>
+            {/* Khi chọn Tất Cả: Tách 2 dòng riêng biệt rõ ràng không gộp chung */}
+            <div className="filter-group-row">
+              <span className="filter-group-label" style={{ color: '#38bdf8' }}>Thể Loại Anime:</span>
+              <div className="filter-group-pills">
+                {ANIME_GENRES.map((g) => (
+                  <button key={g.slug} onClick={() => { setCategory('anime'); setGenreSlug(g.slug); }}
+                    style={btnStyle(genreSlug === g.slug)}>
+                    {g.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="filter-group-row">
+              <span className="filter-group-label" style={{ color: '#f59e0b' }}>Thể Loại HH3D:</span>
+              <div className="filter-group-pills">
+                {HH3D_GENRES.map((g) => (
+                  <button key={g.slug} onClick={() => { setCategory('hh3d'); setGenreSlug(g.slug); }}
+                    style={btnStyle(genreSlug === g.slug)}>
+                    {g.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
 
         {/* 3. Tình Trạng */}
         <div className="filter-group-row">

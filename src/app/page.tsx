@@ -358,19 +358,24 @@ export default function HomePage() {
                     disabled={currentPage === 1}
                     style={{
                       padding: '8px 16px',
-                      borderRadius: 'var(--radius-sm)',
+                      borderRadius: '4px',
                       fontSize: '13px',
                       fontWeight: 700,
                       background:
-                        currentPage === 1 ? 'rgba(255, 255, 255, 0.03)' : 'rgba(255, 255, 255, 0.08)',
+                        currentPage === 1 ? 'rgba(255, 255, 255, 0.02)' : 'rgba(255, 255, 255, 0.08)',
                       border: 'none',
-                      color: currentPage === 1 ? 'var(--text-muted)' : '#ffffff',
+                      color: currentPage === 1 ? 'rgba(255, 255, 255, 0.2)' : '#cbd5e1',
                       cursor: currentPage === 1 ? 'not-allowed' : 'pointer',
                       display: 'flex',
                       alignItems: 'center',
                       gap: '4px',
-                      boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
-                      transition: 'all 0.2s ease',
+                      transition: 'all 0.15s ease',
+                    }}
+                    onMouseEnter={(e) => {
+                      if (currentPage !== 1) e.currentTarget.style.color = '#f59e0b';
+                    }}
+                    onMouseLeave={(e) => {
+                      if (currentPage !== 1) e.currentTarget.style.color = '#cbd5e1';
                     }}
                   >
                     <ChevronLeft size={16} /> Trước
@@ -394,21 +399,24 @@ export default function HomePage() {
                         key={`page-${page}`}
                         onClick={() => handlePageChange(page)}
                         style={{
-                          width: '38px',
-                          height: '38px',
-                          borderRadius: 'var(--radius-sm)',
+                          width: '36px',
+                          height: '36px',
+                          borderRadius: '4px',
                           fontSize: '13px',
-                          fontWeight: 800,
+                          fontWeight: isActive ? 800 : 600,
                           background: isActive
-                            ? 'linear-gradient(135deg, #f59e0b, #d97706)'
-                            : 'rgba(255, 255, 255, 0.08)',
+                            ? '#f59e0b'
+                            : 'rgba(255, 255, 255, 0.06)',
                           border: 'none',
-                          color: isActive ? '#000' : '#ffffff',
-                          boxShadow: isActive
-                            ? '0 0 16px rgba(245, 158, 11, 0.5)'
-                            : '0 2px 8px rgba(0,0,0,0.3)',
+                          color: isActive ? '#000000' : '#cbd5e1',
                           cursor: 'pointer',
-                          transition: 'all 0.2s ease',
+                          transition: 'all 0.15s ease',
+                        }}
+                        onMouseEnter={(e) => {
+                          if (!isActive) e.currentTarget.style.color = '#f59e0b';
+                        }}
+                        onMouseLeave={(e) => {
+                          if (!isActive) e.currentTarget.style.color = '#cbd5e1';
                         }}
                       >
                         {page}
@@ -421,21 +429,26 @@ export default function HomePage() {
                     disabled={currentPage === totalPages}
                     style={{
                       padding: '8px 16px',
-                      borderRadius: 'var(--radius-sm)',
+                      borderRadius: '4px',
                       fontSize: '13px',
                       fontWeight: 700,
                       background:
                         currentPage === totalPages
-                          ? 'rgba(255, 255, 255, 0.03)'
+                          ? 'rgba(255, 255, 255, 0.02)'
                           : 'rgba(255, 255, 255, 0.08)',
                       border: 'none',
-                      color: currentPage === totalPages ? 'var(--text-muted)' : '#ffffff',
+                      color: currentPage === totalPages ? 'rgba(255, 255, 255, 0.2)' : '#cbd5e1',
                       cursor: currentPage === totalPages ? 'not-allowed' : 'pointer',
                       display: 'flex',
                       alignItems: 'center',
                       gap: '4px',
-                      boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
-                      transition: 'all 0.2s ease',
+                      transition: 'all 0.15s ease',
+                    }}
+                    onMouseEnter={(e) => {
+                      if (currentPage !== totalPages) e.currentTarget.style.color = '#f59e0b';
+                    }}
+                    onMouseLeave={(e) => {
+                      if (currentPage !== totalPages) e.currentTarget.style.color = '#cbd5e1';
                     }}
                   >
                     Sau <ChevronRight size={16} />

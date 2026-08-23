@@ -198,232 +198,29 @@ export const Header: React.FC = () => {
                 Trang chủ
               </Link>
 
-              {/* Thể loại Dropdown */}
-              <div ref={genreRef} style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
-                <button
-                  onClick={() => setIsGenreOpen(!isGenreOpen)}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    height: '36px',
-                    lineHeight: 1,
-                    gap: '4px',
-                    fontSize: '13.5px',
-                    fontWeight: 600,
-                    color: isGenreOpen ? '#f59e0b' : '#cbd5e1',
-                    background: 'transparent',
-                    border: 'none',
-                    cursor: 'pointer',
-                    padding: 0,
-                    transition: 'color 0.2s',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.color = '#f59e0b')}
-                  onMouseLeave={(e) => {
-                    if (!isGenreOpen) e.currentTarget.style.color = '#cbd5e1';
-                  }}
-                >
-                  <span>Thể loại</span>
-                  <ChevronDown size={13} style={{ transform: isGenreOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
-                </button>
-
-                {isGenreOpen && (
-                  <div style={{
-                    position: 'absolute',
-                    top: 'calc(100% + 14px)',
-                    left: 0,
-                    width: '560px',
-                    background: '#151821',
-                    border: 'none',
-                    borderRadius: '12px',
-                    boxShadow: '0 20px 50px rgba(0, 0, 0, 0.95)',
-                    padding: '20px',
-                    zIndex: 120,
-                    backdropFilter: 'blur(24px)',
-                  }}>
-                    {/* Grid 3 Cột Bao Quát */}
-                    <div style={{ display: 'grid', gridTemplateColumns: '1.1fr 1.1fr 1fr', gap: '18px', marginBottom: '16px' }}>
-                      {/* Cột 1: HH3D Trung */}
-                      <div>
-                        <div style={{ color: '#f59e0b', fontSize: '11px', fontWeight: 900, textTransform: 'uppercase', marginBottom: '10px', letterSpacing: '0.5px' }}>
-                          HH3D Trung Quốc
-                        </div>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                          {[
-                            { name: 'Võ Thuật (Tu Tiên)', slug: 'vo-thuat' },
-                            { name: 'Viễn Tưởng (Huyền Huyễn)', slug: 'vien-tuong' },
-                            { name: 'Kiếm Hiệp', slug: 'vo-thuat' },
-                            { name: 'Cổ Trang', slug: 'co-trang' },
-                            { name: 'Hành Động', slug: 'hanh-dong' },
-                            { name: 'Phiêu Lưu', slug: 'phieu-luu' },
-                            { name: 'Hài Hước', slug: 'hai-huoc' },
-                            { name: 'Thần Thoại', slug: 'than-thoai' },
-                          ].map((g) => (
-                            <Link
-                              key={g.name}
-                              href={`/filter?category=hh3d&genre=${g.slug}`}
-                              onClick={() => setIsGenreOpen(false)}
-                              style={{
-                                padding: '5px 8px',
-                                fontSize: '12px',
-                                fontWeight: 600,
-                                color: '#cbd5e1',
-                                borderRadius: '4px',
-                                transition: 'all 0.15s',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'space-between',
-                                textDecoration: 'none',
-                              }}
-                              onMouseEnter={(e) => {
-                                e.currentTarget.style.color = '#f59e0b';
-                                e.currentTarget.style.background = 'rgba(245, 158, 11, 0.12)';
-                                e.currentTarget.style.paddingLeft = '12px';
-                              }}
-                              onMouseLeave={(e) => {
-                                e.currentTarget.style.color = '#cbd5e1';
-                                e.currentTarget.style.background = 'transparent';
-                                e.currentTarget.style.paddingLeft = '8px';
-                              }}
-                            >
-                              <span>{g.name}</span>
-                              <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>→</span>
-                            </Link>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Cột 2: Anime Nhật */}
-                      <div>
-                        <div style={{ color: '#3b82f6', fontSize: '11px', fontWeight: 900, textTransform: 'uppercase', marginBottom: '10px', letterSpacing: '0.5px' }}>
-                          Anime Nhật Bản
-                        </div>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                          {[
-                            { name: 'Hành Động (Shounen)', slug: 'hanh-dong' },
-                            { name: 'Isekai (Chuyển Sinh)', slug: 'isekai' },
-                            { name: 'Phép Thuật (Fantasy)', slug: 'phep-thuat' },
-                            { name: 'Học Đường', slug: 'hoc-duong' },
-                            { name: 'Tình Cảm (Romance)', slug: 'tinh-cam' },
-                            { name: 'Trinh Thám / Bí Ẩn', slug: 'trinh-tham' },
-                            { name: 'Kinh Dị (Horror)', slug: 'kinh-di' },
-                            { name: 'Đời Thường', slug: 'doi-thuong' },
-                          ].map((g) => (
-                            <Link
-                              key={g.name}
-                              href={`/filter?category=anime&genre=${g.slug}`}
-                              onClick={() => setIsGenreOpen(false)}
-                              style={{
-                                padding: '5px 8px',
-                                fontSize: '12px',
-                                fontWeight: 600,
-                                color: '#cbd5e1',
-                                borderRadius: '4px',
-                                transition: 'all 0.15s',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'space-between',
-                                textDecoration: 'none',
-                              }}
-                              onMouseEnter={(e) => {
-                                e.currentTarget.style.color = '#f59e0b';
-                                e.currentTarget.style.background = 'rgba(245, 158, 11, 0.12)';
-                                e.currentTarget.style.paddingLeft = '12px';
-                              }}
-                              onMouseLeave={(e) => {
-                                e.currentTarget.style.color = '#cbd5e1';
-                                e.currentTarget.style.background = 'transparent';
-                                e.currentTarget.style.paddingLeft = '8px';
-                              }}
-                            >
-                              <span>{g.name}</span>
-                              <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>→</span>
-                            </Link>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Cột 3: Phổ Biến Khác */}
-                      <div>
-                        <div style={{ color: '#94a3b8', fontSize: '11px', fontWeight: 900, textTransform: 'uppercase', marginBottom: '10px', letterSpacing: '0.5px' }}>
-                          Thể Loại Khác
-                        </div>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                          {[
-                            { name: 'Phiêu Lưu', slug: 'phieu-luu' },
-                            { name: 'Khoa Học Viễn Tưởng', slug: 'khoa-hoc' },
-                            { name: 'Tâm Lý', slug: 'tam-ly' },
-                            { name: 'Chính Kịch', slug: 'chinh-kich' },
-                            { name: 'Gia Đình', slug: 'gia-dinh' },
-                            { name: 'Thể Thao', slug: 'the-thao' },
-                          ].map((g) => (
-                            <Link
-                              key={g.name}
-                              href={`/filter?genre=${g.slug}`}
-                              onClick={() => setIsGenreOpen(false)}
-                              style={{
-                                padding: '5px 8px',
-                                fontSize: '12px',
-                                fontWeight: 600,
-                                color: '#94a3b8',
-                                borderRadius: '4px',
-                                transition: 'all 0.15s',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'space-between',
-                                textDecoration: 'none',
-                              }}
-                              onMouseEnter={(e) => {
-                                e.currentTarget.style.color = '#fff';
-                                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
-                                e.currentTarget.style.paddingLeft = '12px';
-                              }}
-                              onMouseLeave={(e) => {
-                                e.currentTarget.style.color = '#94a3b8';
-                                e.currentTarget.style.background = 'transparent';
-                                e.currentTarget.style.paddingLeft = '8px';
-                              }}
-                            >
-                              <span>{g.name}</span>
-                              <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>→</span>
-                            </Link>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Dưới cùng: Nút Khám Phá Bộ Lọc Nâng Cao */}
-                    <Link
-                      href="/filter"
-                      onClick={() => setIsGenreOpen(false)}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: '8px',
-                        padding: '10px 16px',
-                        borderRadius: '8px',
-                        background: 'rgba(255, 255, 255, 0.08)',
-                        color: '#ffffff',
-                        fontSize: '13px',
-                        fontWeight: 800,
-                        transition: 'all 0.2s',
-                        textDecoration: 'none',
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.background = 'linear-gradient(135deg, #f59e0b, #d97706)';
-                        e.currentTarget.style.color = '#000000';
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
-                        e.currentTarget.style.color = '#ffffff';
-                      }}
-                    >
-                      <span>Mở Bộ Lọc Phim Đa Năng</span>
-                      <span>→</span>
-                    </Link>
-                  </div>
-                )}
-              </div>
+              {/* 2. Lọc phim */}
+              <Link
+                href="/filter"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  height: '36px',
+                  lineHeight: 1,
+                  fontSize: '13.5px',
+                  fontWeight: (pathname === '/filter' || pathname.startsWith('/genre')) ? 800 : 600,
+                  color: (pathname === '/filter' || pathname.startsWith('/genre')) ? '#f59e0b' : '#cbd5e1',
+                  textDecoration: 'none',
+                  transition: 'color 0.2s ease',
+                }}
+                onMouseEnter={(e) => {
+                  if (pathname !== '/filter' && !pathname.startsWith('/genre')) e.currentTarget.style.color = '#f59e0b';
+                }}
+                onMouseLeave={(e) => {
+                  if (pathname !== '/filter' && !pathname.startsWith('/genre')) e.currentTarget.style.color = '#cbd5e1';
+                }}
+              >
+                Lọc phim
+              </Link>
 
               {/* 3. Lịch chiếu */}
               <Link
