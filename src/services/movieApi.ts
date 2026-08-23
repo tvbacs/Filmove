@@ -200,13 +200,66 @@ export const TOP_POPULAR_HH3D_SLUGS = [
   'tu-la-vo-than-phan-2',               // #21 Tu La Võ Thần
 ];
 
+const REMOTE_PAGE_SIZE = 24;
+
+async function fetchRemoteCategoryItems(
+  country: string,
+  startIndex: number,
+  count: number,
+  sortQuery: string
+): Promise<{ items: ApiMovieItem[]; totalItems: number }> {
+  const startRemotePage = Math.max(1, Math.floor(startIndex / REMOTE_PAGE_SIZE) + 1);
+  const endRemotePage = Math.max(startRemotePage, Math.floor((startIndex + count - 1) / REMOTE_PAGE_SIZE) + 1);
+
+  const pagesToFetch = Array.from(
+    { length: endRemotePage - startRemotePage + 1 },
+    (_, i) => startRemotePage + i
+  );
+
+  const responses = await Promise.all(
+    pagesToFetch.map(async (p) => {
+      try {
+        const res = await fetch(
+          `${API_BASE_URL}/v1/api/danh-sach/hoat-hinh?country=${country}&page=${p}${sortQuery}`,
+          { next: { revalidate: 1800 } }
+        );
+        if (res.ok) {
+          const json = await res.json();
+          return {
+            items: (json?.data?.items || []) as ApiMovieItem[],
+            totalItems: (json?.data?.params?.pagination?.totalItems || 0) as number,
+          };
+        }
+      } catch (err) {
+        console.warn(`Lỗi fetch trang ${p} phim ${country}:`, err);
+      }
+      return { items: [], totalItems: 0 };
+    })
+  );
+
+  const mergedItems: ApiMovieItem[] = [];
+  let maxTotalItems = 0;
+  for (const r of responses) {
+    mergedItems.push(...r.items);
+    if (r.totalItems > maxTotalItems) maxTotalItems = r.totalItems;
+  }
+
+  const offset = Math.max(0, startIndex - (startRemotePage - 1) * REMOTE_PAGE_SIZE);
+  const resultItems = mergedItems.slice(offset, offset + count);
+
+  return {
+    items: resultItems,
+    totalItems: maxTotalItems,
+  };
+}
+
 /**
  * Fetch real Hoạt Hình & Anime list from API với Redis / In-Memory Cache
  */
 export async function fetchRealMoviesList(
   category: 'all' | 'hh3d' | 'anime' = 'all',
   page: number = 1,
-  limit: number = 10,
+  limit: number = 15,
   sortBy: 'popular' | 'latest' | 'top_rated' | 'views' = 'popular'
 ): Promise<{ movies: Movie[]; totalPages: number; totalItems: number }> {
   const cacheKey = `movies_list:${category}:${page}:${limit}:${sortBy}`;
@@ -217,59 +270,40 @@ export async function fetchRealMoviesList(
       let totalPages = 20;
       let totalItems = 0;
 
-      let sortField = 'modified.time';
+      let sortField = '_id';
       if (sortBy === 'views') sortField = '_id';
-      else if (sortBy === 'latest') sortField = 'modified.time';
+      else if (sortBy === 'latest') sortField = 'year';
+      else if (sortBy === 'popular') sortField = 'modified.time';
 
-      const sortQuery = `&sort_field=${sortField}`;
+      const sortQuery = `&sort_field=${sortField}&sort_type=desc`;
+      const startIndex = Math.max(0, (page - 1) * limit);
 
       if (category === 'hh3d') {
-        // Chỉ lấy phim Hoạt hình 3D Trung Quốc (HH3D) từ danh sách Hoạt Hình chuẩn
-        const res = await fetch(`${API_BASE_URL}/v1/api/danh-sach/hoat-hinh?country=trung-quoc&page=${page}&limit=${limit}${sortQuery}`, {
-          next: { revalidate: 1800 },
-        });
-        if (res.ok) {
-          const data = await res.json();
-          items = data?.data?.items || [];
-          const pg = data?.data?.params?.pagination;
-          if (pg) { totalPages = pg.totalPages || 20; totalItems = pg.totalItems || 0; }
-        }
+        const res = await fetchRemoteCategoryItems('trung-quoc', startIndex, limit, sortQuery);
+        items = res.items;
+        totalItems = res.totalItems;
+        totalPages = Math.max(1, Math.ceil(totalItems / limit));
       } else if (category === 'anime') {
-        // Chỉ lấy Anime Nhật Bản từ danh sách Hoạt Hình chuẩn (100% Anime, không chứa phim người đóng)
-        const res = await fetch(`${API_BASE_URL}/v1/api/danh-sach/hoat-hinh?country=nhat-ban&page=${page}&limit=${limit}${sortQuery}`, {
-          next: { revalidate: 1800 },
-        });
-        if (res.ok) {
-          const data = await res.json();
-          items = data?.data?.items || [];
-          const pg = data?.data?.params?.pagination;
-          if (pg) { totalPages = pg.totalPages || 20; totalItems = pg.totalItems || 0; }
-        }
+        const res = await fetchRemoteCategoryItems('nhat-ban', startIndex, limit, sortQuery);
+        items = res.items;
+        totalItems = res.totalItems;
+        totalPages = Math.max(1, Math.ceil(totalItems / limit));
       } else {
-        // Tất cả: Lấy song song 50% HH3D Trung Quốc và 50% Anime Nhật Bản từ kho Hoạt Hình chuẩn
-        const half = Math.ceil(limit / 2);
+        const halfLimit = Math.ceil(limit / 2);
+        const halfStartIndex = Math.max(0, (page - 1) * halfLimit);
         const [hhRes, animeRes] = await Promise.all([
-          fetch(`${API_BASE_URL}/v1/api/danh-sach/hoat-hinh?country=trung-quoc&page=${page}&limit=${half}${sortQuery}`, { next: { revalidate: 1800 } }),
-          fetch(`${API_BASE_URL}/v1/api/danh-sach/hoat-hinh?country=nhat-ban&page=${page}&limit=${half}${sortQuery}`, { next: { revalidate: 1800 } }),
+          fetchRemoteCategoryItems('trung-quoc', halfStartIndex, halfLimit, sortQuery),
+          fetchRemoteCategoryItems('nhat-ban', halfStartIndex, halfLimit, sortQuery),
         ]);
-        const [hhData, animeData] = await Promise.all([
-          hhRes.ok ? hhRes.json() : { data: { items: [] } },
-          animeRes.ok ? animeRes.json() : { data: { items: [] } },
-        ]);
-        const hhItems: ApiMovieItem[] = hhData?.data?.items || [];
-        const animeItems: ApiMovieItem[] = animeData?.data?.items || [];
         const merged: ApiMovieItem[] = [];
-        const maxLen = Math.max(hhItems.length, animeItems.length);
+        const maxLen = Math.max(hhRes.items.length, animeRes.items.length);
         for (let i = 0; i < maxLen; i++) {
-          if (i < hhItems.length) merged.push(hhItems[i]);
-          if (i < animeItems.length) merged.push(animeItems[i]);
+          if (i < hhRes.items.length) merged.push(hhRes.items[i]);
+          if (i < animeRes.items.length) merged.push(animeRes.items[i]);
         }
         items = merged.slice(0, limit);
-        const hhPg = hhData?.data?.params?.pagination;
-        const animePg = animeData?.data?.params?.pagination;
-        const totalItemsCombined = (hhPg?.totalItems || 0) + (animePg?.totalItems || 0);
-        totalPages = Math.max(1, Math.ceil(totalItemsCombined / limit));
-        totalItems = totalItemsCombined;
+        totalItems = hhRes.totalItems + animeRes.totalItems;
+        totalPages = Math.max(1, Math.ceil(totalItems / limit));
       }
 
       const mappedMovies: Movie[] = items.map((item: any) => {
@@ -335,12 +369,12 @@ export async function fetchRealMoviesList(
         };
       });
 
-      // Sắp xếp phim chuẩn xác theo tab đã chọn
+      // Sắp xếp phim chuẩn xác theo tab đã chọn (Mới Nhất theo năm/thời gian ra mắt phim)
       if (sortBy === 'latest') {
         mappedMovies.sort((a, b) => {
-          const timeA = a.updatedAt ? new Date(a.updatedAt).getTime() : 0;
-          const timeB = b.updatedAt ? new Date(b.updatedAt).getTime() : 0;
-          return timeB - timeA;
+          const yearDiff = (b.releaseYear || 0) - (a.releaseYear || 0);
+          if (yearDiff !== 0) return yearDiff;
+          return (b.views || 0) - (a.views || 0);
         });
       } else if (sortBy === 'top_rated') {
         mappedMovies.sort((a, b) => (b.rating || 0) - (a.rating || 0));
@@ -348,10 +382,17 @@ export async function fetchRealMoviesList(
         mappedMovies.sort((a, b) => (b.views || 0) - (a.views || 0));
       }
 
+      const seenSlugs = new Set<string>();
+      const uniqueMappedMovies = mappedMovies.filter((m) => {
+        if (!m.slug || seenSlugs.has(m.slug)) return false;
+        seenSlugs.add(m.slug);
+        return true;
+      });
+
       return {
-        movies: mappedMovies,
+        movies: uniqueMappedMovies,
         totalPages,
-        totalItems: totalItems || mappedMovies.length,
+        totalItems: totalItems || uniqueMappedMovies.length,
       };
     } catch (error) {
       console.warn('API fetch failed, falling back to local dataset:', error);

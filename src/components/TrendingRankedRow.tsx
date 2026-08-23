@@ -36,7 +36,7 @@ export const TrendingRankedRow: React.FC<TrendingRankedRowProps> = ({
   const displayList = movies.slice(0, 12);
 
   return (
-    <section style={{ marginBottom: '38px', position: 'relative' }}>
+    <section className="trending-ranked-section" style={{ marginBottom: '38px', position: 'relative' }}>
       {/* Section Header */}
       <div style={{
         display: 'flex',

@@ -49,10 +49,15 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
   
   const [internalMode, setInternalMode] = useState<'thuyet-minh' | 'vietsub'>(() => {
     if (typeof window !== 'undefined') {
+      const urlMode = new URLSearchParams(window.location.search).get('mode');
+      if (urlMode === 'vietsub') return 'vietsub';
+      if (urlMode === 'thuyet-minh' && epHasTM) return 'thuyet-minh';
+
       const saved = localStorage.getItem('filmove_audio_mode');
       if (saved === 'thuyet-minh' && epHasTM) return 'thuyet-minh';
+      if (saved === 'vietsub') return 'vietsub';
     }
-    return epHasTM ? 'thuyet-minh' : 'vietsub';
+    return 'vietsub';
   });
 
   // Nếu tập hiện tại không có Thuyết Minh, luôn hiển thị tab Vietsub là active

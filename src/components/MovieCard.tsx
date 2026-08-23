@@ -112,7 +112,7 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie, displayMode = 'defa
           {displayMode === 'latest' ? (
             <span className="badge-info-pill">
               <Calendar size={11} color="currentColor" />
-              {updateDateText}
+              {movie.releaseYear || 2024}
             </span>
           ) : displayMode === 'views' ? (
             <span className="badge-info-pill">

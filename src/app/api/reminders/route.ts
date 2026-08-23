@@ -2,16 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getFromCache, setInCache } from '@/lib/redis';
 
 const REMINDERS_CACHE_KEY = 'filmove_reminders_db';
-let memoryReminders: Record<string, number> = {
-  'up-01': 1420,
-  'up-02': 2850,
-  'up-03': 1890,
-  'up-04': 950,
-  'up-05': 820,
-  'up-06': 1140,
-  'up-07': 760,
-  'up-08': 1630,
-};
+let memoryReminders: Record<string, number> = {};
 
 async function getRemindersData(): Promise<Record<string, number>> {
   const cached = await getFromCache<Record<string, number>>(REMINDERS_CACHE_KEY);
@@ -24,7 +15,7 @@ async function saveRemindersData(data: Record<string, number>): Promise<void> {
   await setInCache(REMINDERS_CACHE_KEY, data, 86400 * 30); // 30 ngày
 }
 
-// GET: Lấy toàn bộ số lượt nhắc tôi thật
+// GET: Lấy toàn bộ số lượt nhắc tôi thật (100% động từ người dùng bấm)
 export async function GET() {
   const data = await getRemindersData();
   return NextResponse.json({
@@ -59,7 +50,8 @@ export async function POST(request: NextRequest) {
       movieId,
       count: data[movieId],
     });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  } catch (error) {
+    console.error('Error handling reminder:', error);
+    return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

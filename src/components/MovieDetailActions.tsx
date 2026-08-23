@@ -31,7 +31,7 @@ export const MovieDetailActions: React.FC<MovieDetailActionsProps> = ({ movie })
     <div className="movie-detail-actions-container">
       {/* Nút 1: Xem Vietsub tập mới nhất */}
       <Link
-        href={`/watch/${movie.slug}/tap-${latestVSEpNumber}`}
+        href={`/watch/${movie.slug}/tap-${latestVSEpNumber}?mode=vietsub`}
         onClick={() => {
           try { localStorage.setItem('filmove_audio_mode', 'vietsub'); } catch (e) {}
         }}
@@ -69,7 +69,7 @@ export const MovieDetailActions: React.FC<MovieDetailActionsProps> = ({ movie })
       {/* Nút 2: Xem Thuyết Minh tập mới nhất HOẶC Trạng thái Chưa có TM */}
       {hasTM ? (
         <Link
-          href={`/watch/${movie.slug}/tap-${latestTMEpNumber}`}
+          href={`/watch/${movie.slug}/tap-${latestTMEpNumber}?mode=thuyet-minh`}
           onClick={() => {
             try { localStorage.setItem('filmove_audio_mode', 'thuyet-minh'); } catch (e) {}
           }}

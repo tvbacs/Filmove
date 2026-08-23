@@ -19,7 +19,7 @@ export const WelcomeGreetingBanner: React.FC = () => {
   const { isLoggedIn, userProfile, setIsAuthModalOpen } = useUser();
 
   return (
-    <section style={{ marginBottom: '28px', marginTop: '4px' }}>
+    <section className="welcome-greeting-section" style={{ marginBottom: '28px', marginTop: '4px' }}>
       {isLoggedIn ? (
         <div>
           <p style={{

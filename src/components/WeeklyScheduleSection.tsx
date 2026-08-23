@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Movie } from '@/types/movie';
+import { useUser } from '@/context/UserContext';
 import { normalizeMovieTitle } from '@/services/movieApi';
 import { Calendar, ChevronRight, Clock } from 'lucide-react';
 
@@ -17,17 +18,22 @@ const WEEK_DAYS = [
 ];
 
 export const WeeklyScheduleSection: React.FC = () => {
+  const { activeCategory } = useUser();
   // Lấy ngày hiện tại trong tuần (0 = CN, 1 = T2, ..., 5 = T6, 6 = T7)
   const todayDayIndex = new Date().getDay();
   const [selectedDay, setSelectedDay] = useState<number>(todayDayIndex);
   const [scheduleData, setScheduleData] = useState<Record<number, Movie[]>>({});
   const [isLoading, setIsLoading] = useState(true);
+  const scrollRef = React.useRef<HTMLDivElement>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const [startX, setStartX] = useState(0);
+  const [scrollLeftPos, setScrollLeftPos] = useState(0);
 
   useEffect(() => {
     let isSubscribed = true;
     setIsLoading(true);
 
-    fetch('/api/schedule?category=all')
+    fetch(`/api/schedule?category=${activeCategory}`)
       .then((res) => res.json())
       .then((json) => {
         if (isSubscribed && json.success && json.data) {
@@ -42,12 +48,45 @@ export const WeeklyScheduleSection: React.FC = () => {
     return () => {
       isSubscribed = false;
     };
-  }, []);
+  }, [activeCategory]);
 
-  const currentDayMovies = (scheduleData[selectedDay] || []).slice(0, 12);
+  const handleMouseDown = (e: React.MouseEvent) => {
+    if (!scrollRef.current) return;
+    setIsDragging(true);
+    setStartX(e.pageX - scrollRef.current.offsetLeft);
+    setScrollLeftPos(scrollRef.current.scrollLeft);
+  };
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!isDragging || !scrollRef.current) return;
+    e.preventDefault();
+    const x = e.pageX - scrollRef.current.offsetLeft;
+    const walk = (x - startX) * 1.5;
+    scrollRef.current.scrollLeft = scrollLeftPos - walk;
+  };
+
+  const handleMouseUpOrLeave = () => {
+    setIsDragging(false);
+  };
+
+  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    if (!scrollRef.current) return;
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      scrollRef.current.scrollLeft += e.deltaY;
+    }
+  };
+
+  const currentDayMovies = scheduleData[selectedDay] || [];
+
+  const sectionTitle =
+    activeCategory === 'anime'
+      ? 'Lịch Chiếu Anime'
+      : activeCategory === 'hh3d'
+      ? 'Lịch Chiếu Hoạt Hình 3D'
+      : 'Lịch Chiếu Phim';
 
   return (
-    <section id="schedule-section" style={{ marginBottom: '48px', scrollMarginTop: '90px' }}>
+    <section id="schedule-section" className="schedule-section" style={{ marginBottom: '48px', scrollMarginTop: '90px' }}>
       {/* Section Header */}
       <div style={{
         display: 'flex',
@@ -68,7 +107,7 @@ export const WeeklyScheduleSection: React.FC = () => {
             textTransform: 'uppercase',
             margin: 0,
           }}>
-            Lịch Chiếu Phim
+            {sectionTitle}
           </h2>
         </div>
 
@@ -76,8 +115,13 @@ export const WeeklyScheduleSection: React.FC = () => {
         <div style={{
           display: 'flex',
           alignItems: 'center',
-          gap: '6px',
-          flexWrap: 'wrap',
+          gap: '8px',
+          overflowX: 'auto',
+          maxWidth: '100%',
+          scrollbarWidth: 'none',
+          msOverflowStyle: 'none',
+          WebkitOverflowScrolling: 'touch',
+          paddingBottom: '2px',
         }}>
           {WEEK_DAYS.map((tab) => {
             const isSelected = selectedDay === tab.dayIndex;
@@ -86,12 +130,14 @@ export const WeeklyScheduleSection: React.FC = () => {
                 key={tab.dayIndex}
                 onClick={() => setSelectedDay(tab.dayIndex)}
                 style={{
-                  padding: '5px 12px',
-                  borderRadius: 'var(--radius-sm)',
-                  fontSize: '12px',
+                  padding: '7px 15px',
+                  borderRadius: '4px',
+                  fontSize: '13px',
                   fontWeight: 700,
                   cursor: 'pointer',
                   border: 'none',
+                  whiteSpace: 'nowrap',
+                  flexShrink: 0,
                   background: isSelected ? '#f59e0b' : 'rgba(255,255,255,0.06)',
                   color: isSelected ? '#000' : 'var(--text-primary)',
                   boxShadow: isSelected ? '0 0 12px rgba(245, 158, 11, 0.4)' : 'none',
@@ -106,27 +152,36 @@ export const WeeklyScheduleSection: React.FC = () => {
           <Link
             href="/schedule"
             style={{
-              padding: '5px 10px',
-              fontSize: '12px',
+              padding: '7px 12px',
+              fontSize: '13px',
+              fontWeight: 600,
               color: 'var(--text-muted)',
               display: 'flex',
               alignItems: 'center',
-              gap: '2px',
+              gap: '3px',
               textDecoration: 'none',
               transition: 'color 0.2s',
               marginLeft: '4px',
+              whiteSpace: 'nowrap',
+              flexShrink: 0,
             }}
             onMouseEnter={(e) => (e.currentTarget.style.color = '#f59e0b')}
             onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--text-muted)')}
           >
-            Chi tiết <ChevronRight size={13} />
+            Chi tiết <ChevronRight size={14} />
           </Link>
         </div>
       </div>
 
-      {/* Grid danh sách phim của ngày được chọn */}
+      {/* Grid danh sách phim của ngày được chọn - Hỗ trợ scroll ngang mượt mà */}
       <div
+        ref={scrollRef}
         className="horizontal-scroll-track"
+        onMouseDown={handleMouseDown}
+        onMouseMove={handleMouseMove}
+        onMouseUp={handleMouseUpOrLeave}
+        onMouseLeave={handleMouseUpOrLeave}
+        onWheel={handleWheel}
         style={{
           display: 'flex',
           gap: '14px',
@@ -134,6 +189,9 @@ export const WeeklyScheduleSection: React.FC = () => {
           paddingBottom: '8px',
           scrollbarWidth: 'none',
           msOverflowStyle: 'none',
+          WebkitOverflowScrolling: 'touch',
+          cursor: isDragging ? 'grabbing' : 'grab',
+          userSelect: isDragging ? 'none' : 'auto',
         }}
       >
         {isLoading && currentDayMovies.length === 0 ? (

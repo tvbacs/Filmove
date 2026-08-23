@@ -189,13 +189,15 @@ export async function GET(request: NextRequest) {
           return local || null;
         });
 
-        // 2. Fetch thêm danh sách phim mới từ API
+        // 2. Fetch thêm danh sách phong phú từ API (nhiều trang)
         const listPromises = [
-          fetchRealMoviesList('hh3d', 1, 30),
-          fetchRealMoviesList('anime', 1, 30),
+          fetchRealMoviesList('hh3d', 1, 50),
+          fetchRealMoviesList('hh3d', 2, 50),
+          fetchRealMoviesList('anime', 1, 50),
+          fetchRealMoviesList('anime', 2, 50),
         ];
 
-        const [topResults, [hh3dRes, animeRes]] = await Promise.all([
+        const [topResults, [hh3dRes1, hh3dRes2, animeRes1, animeRes2]] = await Promise.all([
           Promise.allSettled(topPromises),
           Promise.all(listPromises),
         ]);
@@ -207,7 +209,15 @@ export async function GET(request: NextRequest) {
           }
         });
 
-        const combinedList = [...topMovies, ...hh3dRes.movies, ...animeRes.movies];
+        // Nạp toàn bộ kho phim nội bộ MOVIES_DATABASE + API
+        const combinedList = [
+          ...topMovies,
+          ...MOVIES_DATABASE,
+          ...hh3dRes1.movies,
+          ...hh3dRes2.movies,
+          ...animeRes1.movies,
+          ...animeRes2.movies,
+        ];
 
         // 3. De-duplicate theo slug
         const seen = new Set<string>();
@@ -231,6 +241,16 @@ export async function GET(request: NextRequest) {
 
         // 5. Gán releaseSchedule & chuẩn hóa metadata
         const scheduledList = ongoingMovies.map((movie) => {
+          if (movie.releaseSchedule && movie.releaseSchedule.dayOfWeek !== undefined) {
+            return {
+              ...movie,
+              title: normalizeMovieTitle(movie.slug, movie.title),
+              releaseSchedule: {
+                ...movie.releaseSchedule,
+                dayName: DAY_NAMES[movie.releaseSchedule.dayOfWeek],
+              },
+            };
+          }
           const meta = getScheduleMeta(movie.slug, movie.category);
           return {
             ...movie,

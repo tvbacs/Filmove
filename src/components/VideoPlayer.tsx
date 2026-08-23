@@ -1667,6 +1667,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 </div>
 
                 {/* NÚT THU NHỎ VỀ GÓC (PICTURE-IN-PICTURE) */}
+                {/* NÚT THU NHỎ VỀ GÓC (PICTURE-IN-PICTURE) */}
                 <button
                   onClick={togglePictureInPicture}
                   style={{
@@ -1686,6 +1687,29 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 >
                   <PictureInPicture2 size={22} color="#ffffff" />
                 </button>
+
+                {/* NÚT PHÓNG TO FULL WIDTH / CHẾ ĐỘ RẠP (THEATER MODE) */}
+                {!isMobile && (
+                  <button
+                    onClick={toggleTheater}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      color: theaterActive ? '#f59e0b' : '#ffffff',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      padding: '4px',
+                      transition: 'transform 0.2s, color 0.2s',
+                    }}
+                    onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.15)')}
+                    onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
+                    title={theaterActive ? 'Thu nhỏ khung xem (T)' : 'Phóng to full width (T)'}
+                  >
+                    <RectangleHorizontal size={22} color={theaterActive ? '#f59e0b' : '#ffffff'} />
+                  </button>
+                )}
 
                 {/* NÚT TOÀN MÀN HÌNH (FULLSCREEN) */}
                 <button
@@ -1922,7 +1946,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             color: '#94a3b8',
             fontWeight: 600,
           }}>
-            <span>Chỉ có 1 nguồn phát khả dụng ({availableSources?.[0]?.serverName || 'Vietsub 1080p'})</span>
+            <span>Chỉ có 1 luồng phát khả dụng</span>
           </div>
         </div>
       )}

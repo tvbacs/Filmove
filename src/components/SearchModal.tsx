@@ -124,7 +124,7 @@ export const SearchModal: React.FC = () => {
             alignItems: 'center',
             gap: '8px',
             padding: '12px 14px',
-            borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+            borderBottom: 'none',
             boxSizing: 'border-box',
           }}>
             {/* Nút Bộ Lọc (Icon Phễu) */}
@@ -176,8 +176,8 @@ export const SearchModal: React.FC = () => {
                   border: 'none',
                   outline: 'none',
                   color: '#0f172a',
-                  fontSize: '16px',
-                  fontWeight: 600,
+                  fontSize: '13px',
+                  fontWeight: 500,
                   width: '100%',
                 }}
               />
@@ -364,7 +364,7 @@ export const SearchModal: React.FC = () => {
             alignItems: 'center',
             gap: '10px',
             padding: '14px 18px',
-            borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+            borderBottom: 'none',
             background: '#1a1a20',
             flexShrink: 0,
           }}>

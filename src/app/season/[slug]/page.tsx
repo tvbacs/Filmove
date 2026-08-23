@@ -190,7 +190,7 @@ function SeasonPageContent({ slug }: { slug: string }) {
             padding: '36px 32px',
             marginBottom: '32px',
             background: 'linear-gradient(135deg, #18191d 0%, #1f2937 50%, #0f172a 100%)',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
+            border: 'none',
             boxShadow: '0 12px 36px rgba(0, 0, 0, 0.4)',
           }}
         >
@@ -316,7 +316,7 @@ function SeasonPageContent({ slug }: { slug: string }) {
             borderRadius: '12px',
             padding: '16px 20px',
             marginBottom: '28px',
-            border: '1px solid rgba(255, 255, 255, 0.06)',
+            border: 'none',
             display: 'flex',
             flexDirection: 'column',
             gap: '16px',
@@ -364,7 +364,7 @@ function SeasonPageContent({ slug }: { slug: string }) {
                   padding: '9px 14px 9px 36px',
                   borderRadius: '8px',
                   background: 'rgba(255, 255, 255, 0.06)',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  border: 'none',
                   color: '#fff',
                   fontSize: '13px',
                   outline: 'none',
@@ -502,7 +502,7 @@ function SeasonPageContent({ slug }: { slug: string }) {
               padding: '60px 20px',
               background: 'var(--bg-secondary, #18191d)',
               borderRadius: '12px',
-              border: '1px dashed rgba(255, 255, 255, 0.1)',
+              border: 'none',
             }}
           >
             <SeasonIcon size={36} color={currentSeason.color} style={{ margin: '0 auto 12px' }} />

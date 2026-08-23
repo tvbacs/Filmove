@@ -172,7 +172,27 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfile>(DEFAULT_USER);
-  const [activeCategory, setActiveCategory] = useState<'all' | 'hh3d' | 'anime'>('hh3d');
+  const [activeCategory, setActiveCategoryState] = useState<'all' | 'hh3d' | 'anime'>('anime');
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const saved = localStorage.getItem('filmove_category');
+        if (saved === 'anime' || saved === 'hh3d' || saved === 'all') {
+          setActiveCategoryState(saved);
+        }
+      } catch {}
+    }
+  }, []);
+
+  const setActiveCategory = useCallback((cat: 'all' | 'hh3d' | 'anime') => {
+    setActiveCategoryState(cat);
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem('filmove_category', cat);
+      } catch {}
+    }
+  }, []);
   const [watchlist, setWatchlist] = useState<string[]>([]);
   const [watchHistory, setWatchHistory] = useState<WatchHistoryItem[]>([]);
   const [watchedEpisodes, setWatchedEpisodes] = useState<Record<string, number[]>>({});

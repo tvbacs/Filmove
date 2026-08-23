@@ -186,6 +186,13 @@ input, textarea, select {
   display: flex !important;
 }
 
+.header-search-bar input::placeholder {
+  font-size: 13px !important;
+  color: #94a3b8 !important;
+  opacity: 0.8 !important;
+  font-weight: 500 !important;
+}
+
 .mobile-only-search-btn {
   display: none !important;
 }
@@ -584,40 +591,79 @@ input, textarea, select {
   overflow-y: auto;
 }
 
-@media (max-width: 1100px) {
-  .home-hero-grid {
-    grid-template-columns: minmax(0, 1.4fr) minmax(200px, 0.9fr);
-  }
-
-  .home-hero-grid > :nth-child(3) {
-    grid-column: 1 / -1;
-  }
-
-  .home-hero-col-wrap {
-    min-height: 360px;
-  }
+.home-hero-grid-2col {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+  gap: 26px;
 }
 
 @media (max-width: 768px) {
-  .home-hero-grid {
-    grid-template-columns: 1fr;
-  }
-
-  /* Ẩn cột Lịch Chiếu Sắp Tới trên điện thoại */
-  .home-hero-schedule-col,
-  .home-hero-grid > .home-hero-schedule-col {
+  #hero-section,
+  .home-hero-section-wrapper {
     display: none !important;
   }
 
-  .home-hero-col-wrap {
-    min-height: 280px;
+  .home-page-container {
+    padding-top: 86px !important;
+    padding-bottom: 24px !important;
   }
 
-  .home-hero-col-fill {
-    position: relative;
-    inset: auto;
-    max-height: 260px;
+  .welcome-greeting-section {
+    margin-bottom: 20px !important;
+    margin-top: 4px !important;
   }
+
+  /* section 36 -> 20 */
+  .quick-promo-section {
+    margin-bottom: 20px !important;
+  }
+
+  /* section 38 -> 20 */
+  .trending-ranked-section,
+  .continue-watching-section {
+    margin-bottom: 20px !important;
+  }
+
+  /* section 48 -> 20 */
+  #schedule-section,
+  .schedule-section {
+    margin-bottom: 20px !important;
+  }
+
+  /* section 56 -> 0 */
+  #popular-movies-section,
+  .popular-movies-section {
+    margin-bottom: 0 !important;
+  }
+
+  .mobile-upcoming-bottom #upcoming-section {
+    margin-top: 20px !important;
+    margin-bottom: 20px !important;
+  }
+}
+
+@media (max-width: 960px) {
+  .home-hero-grid-2col {
+    grid-template-columns: 1fr !important;
+    gap: 20px !important;
+    padding: 16px !important;
+  }
+  .home-hero-right-col {
+    position: relative !important;
+    height: 420px !important;
+    min-height: 420px !important;
+  }
+}
+
+.home-hero-top-list {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.home-hero-top-list::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
 }
 
 .home-top-list-scroll {
@@ -640,6 +686,54 @@ input, textarea, select {
 @media (max-width: 800px) {
   .quick-promo-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ================= HOME MAIN 2-COLUMN SPLIT LAYOUT ================= */
+.home-main-split-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 390px;
+  gap: 28px;
+  align-items: start;
+}
+
+.home-main-left-col {
+  min-width: 0;
+  width: 100%;
+}
+
+.home-main-right-col {
+  position: sticky;
+  top: 90px;
+  width: 100%;
+}
+
+.home-main-left-col .movie-grid-auto {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  gap: 14px;
+}
+
+@media (min-width: 1300px) {
+  .home-main-left-col .movie-grid-auto {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+@media (max-width: 1280px) {
+  .home-main-split-layout {
+    grid-template-columns: minmax(0, 1fr) 350px;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .home-main-split-layout {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .home-main-right-col {
+    display: none !important;
   }
 }
 
@@ -708,6 +802,37 @@ input, textarea, select {
 
 .trending-card-item:hover {
   transform: translateY(-4px);
+}
+
+/* Upcoming Trailer Sidebar vs Mobile Bottom placement */
+.desktop-upcoming-wrapper {
+  display: block;
+}
+
+.mobile-upcoming-bottom {
+  display: none;
+}
+
+.upcoming-trailer-list-container {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+@media (max-width: 1024px) {
+  .desktop-upcoming-wrapper {
+    display: none !important;
+  }
+  .mobile-upcoming-bottom {
+    display: block !important;
+    margin-top: 36px;
+    margin-bottom: 24px;
+  }
+  .mobile-upcoming-bottom .upcoming-trailer-list-container {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 12px !important;
+  }
 }
 
 .trending-card-item:hover .trending-poster-img {

@@ -1,0 +1,124 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { supabase } from '@/lib/supabase';
+import { getMovieBySlug, getMoviesByCategory } from '@/data/movies';
+
+export const dynamic = 'force-dynamic';
+
+interface HotCommentDto {
+  id: string;
+  user: string;
+  avatar: string;
+  isVip: boolean;
+  timeAgo: string;
+  content: string;
+  likes: number;
+}
+
+function timeAgo(dateStringOrTimestamp: string | number): string {
+  const timestamp = typeof dateStringOrTimestamp === 'number'
+    ? dateStringOrTimestamp
+    : new Date(dateStringOrTimestamp).getTime();
+  const diffSec = Math.floor((Date.now() - timestamp) / 1000);
+  if (diffSec < 60) return 'Vừa xong';
+  if (diffSec < 3600) return `${Math.floor(diffSec / 60)} phút trước`;
+  if (diffSec < 86400) return `${Math.floor(diffSec / 3600)} giờ trước`;
+  if (diffSec < 604800) return `${Math.floor(diffSec / 86400)} ngày trước`;
+  return 'Gần đây';
+}
+
+export async function GET(request: NextRequest) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const category = searchParams.get('category') || 'anime';
+
+    // 1. Phân tích bình luận thực tế từ bảng comments trong Supabase
+    let dbComments: any[] = [];
+    if (supabase) {
+      try {
+        const { data, error } = await supabase
+          .from('comments')
+          .select('id, movie_slug, user_name, user_avatar, content, likes, created_at, cultivation_tier')
+          .order('created_at', { ascending: false });
+
+        if (!error && Array.isArray(data)) {
+          dbComments = data;
+        }
+      } catch (err) {
+        console.warn('Lỗi query comments từ Supabase:', err);
+      }
+    }
+
+    // 2. Gom nhóm đếm số lượng bình luận thật theo movie_slug
+    const commentCountMap: Record<string, number> = {};
+    for (const c of dbComments) {
+      if (c.movie_slug) {
+        commentCountMap[c.movie_slug] = (commentCountMap[c.movie_slug] || 0) + 1;
+      }
+    }
+
+    // 3. Lọc danh sách phim thuộc thể loại yêu cầu
+    const categoryMovies = getMoviesByCategory(category as any);
+    
+    // Tìm phim có nhiều bình luận thật nhất trong DB
+    let targetMovieSlug = '';
+    let maxDbComments = 0;
+
+    for (const m of categoryMovies) {
+      const count = commentCountMap[m.slug] || 0;
+      if (count > maxDbComments) {
+        maxDbComments = count;
+        targetMovieSlug = m.slug;
+      }
+    }
+
+    // Nếu chưa có phim nào có bình luận trong DB, chọn phim đầu tiên trong danh mục
+    if (!targetMovieSlug && categoryMovies.length > 0) {
+      targetMovieSlug = categoryMovies[0].slug;
+    }
+
+    // 4. Lấy thông tin chi tiết phim
+    let movieDetail = getMovieBySlug(targetMovieSlug);
+    if (!movieDetail && categoryMovies.length > 0) {
+      movieDetail = categoryMovies[0];
+      targetMovieSlug = movieDetail.slug;
+    }
+
+    // 5. Lấy danh sách bình luận thật của phim từ DB (KHÔNG DÙNG DỮ LIỆU ẢO/MOCK)
+    const targetMovieDbComments = dbComments.filter(
+      (c) => c.movie_slug === targetMovieSlug
+    );
+
+    const formattedComments: HotCommentDto[] = targetMovieDbComments.map((c) => ({
+      id: String(c.id),
+      user: c.user_name || 'Đạo Hữu',
+      avatar: c.user_avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80',
+      isVip: Boolean(c.cultivation_tier && c.cultivation_tier !== 'Phàm Nhân'),
+      timeAgo: timeAgo(c.created_at || Date.now()),
+      content: c.content || '',
+      likes: c.likes || 0,
+    }));
+
+    const backdropImage =
+      movieDetail?.backdropUrl ||
+      movieDetail?.posterUrl ||
+      'https://phimimg.com/upload/vod/20240310-1/d61250d0c1670917fd783a1b48cbb29c.jpg';
+
+    return NextResponse.json({
+      success: true,
+      movie: {
+        title: movieDetail?.title || 'Phim Sôi Nổi',
+        subTitle: movieDetail?.originalTitle || movieDetail?.overview?.slice(0, 60) || '',
+        slug: targetMovieSlug,
+        rating: movieDetail?.rating || 9.8,
+        episodeText: movieDetail?.currentEpisode ? `Tập ${movieDetail.currentEpisode}` : 'Tập Mới',
+        year: movieDetail?.releaseYear || 2024,
+        backdropUrl: backdropImage,
+        todayCommentsCount: formattedComments.length.toString(),
+      },
+      comments: formattedComments,
+    });
+  } catch (error) {
+    console.error('Lỗi API trending-comments:', error);
+    return NextResponse.json({ success: false, error: 'Internal Server Error' }, { status: 500 });
+  }
+}

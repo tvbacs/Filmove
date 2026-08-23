@@ -59,6 +59,7 @@ export type Movie = {
   backdropUrl: string;
   trailerUrl?: string;
   overview: string;
+  description?: string;
   rating: number;
   ratingCount: number;
   views: number;
@@ -67,6 +68,7 @@ export type Movie = {
   director?: string;
   durationPerEp?: string;
   isHot?: boolean;
+  country?: string;
   isSpotlight?: boolean;
   badgeLabel?: string;
   updatedAt?: string;
@@ -85,10 +87,14 @@ export type UpcomingMovie = {
   backdropUrl: string;
   trailerVideoUrl: string; // HLS / MP4 test video for smooth player
   youtubeTrailerId?: string;
-  expectedRelease: string; // e.g. "Tháng 10/2024", "Quý 1/2025"
+  expectedRelease: string; // e.g. "Tháng 10/2026", "Quý 1/2026"
+  releaseDateText?: string; // e.g. "04-10-2026", "10-2026", "2026", "20XX"
+  rating?: number;
+  views?: number;
+  countdownDate?: string;
   studio: string;
   overview: string;
-  hypeCount: number; // Số người hóng
+  hypeCount?: number; // Số người hóng
 };
 
 export type WatchHistoryItem = {

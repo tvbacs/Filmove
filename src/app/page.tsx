@@ -8,6 +8,7 @@ import { QuickPromoCards } from '@/components/QuickPromoCards';
 import { TrendingRankedRow } from '@/components/TrendingRankedRow';
 import { ContinueWatchingRow } from '@/components/ContinueWatchingRow';
 import { WeeklyScheduleSection } from '@/components/WeeklyScheduleSection';
+import { HotDiscussionSidebar } from '@/components/HotDiscussionSidebar';
 import { MovieCard, SkeletonMovieCard } from '@/components/MovieCard';
 import { UpcomingMoviesSection } from '@/components/UpcomingMoviesSection';
 import { Movie } from '@/types/movie';
@@ -38,9 +39,11 @@ export default function HomePage() {
   const [isFeaturedLoading, setIsFeaturedLoading] = useState(true);
   const [isHotTodayLoading, setIsHotTodayLoading] = useState(true);
 
-  const [renderedCount, setRenderedCount] = useState(12);
+  const [renderedCount, setRenderedCount] = useState(15);
   const loadMoreSentinelRef = useRef<HTMLDivElement>(null);
   const popularSectionRef = useRef<HTMLDivElement>(null);
+  // Tập hợp slug đã hiển thị — lọc trùng lặp across pages (không reset khi đổi trang)
+  const seenSlugsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -57,9 +60,10 @@ export default function HomePage() {
     }
   }, []);
 
-  // Reset về trang 1 khi chuyển đổi Category hoặc Tab
+  // Reset về trang 1 và xóa slug cache khi chuyển đổi Category hoặc Tab
   useEffect(() => {
     setCurrentPage(1);
+    seenSlugsRef.current = new Set();
   }, [activeCategory, activeTab]);
 
   // 1. Top HH3D / Anime — danh sách curated cứng (featured top 10)
@@ -90,19 +94,31 @@ export default function HomePage() {
     };
   }, [activeCategory]);
 
-  // 2. Đang Hot Hôm Nay — ưu tiên lượt xem + đánh giá cao
+  // 2. Đang Hot Hôm Nay — phim vừa cập nhật + đánh giá cao
   useEffect(() => {
     let isSubscribed = true;
     setIsHotTodayLoading(true);
 
-    fetch(`/api/movies?category=${activeCategory}&page=1&limit=20&sort=views`)
-      .then((res) => res.json())
-      .then((json) => {
-        if (!isSubscribed || !json.success || !Array.isArray(json.movies)) return;
+    // Fetch 2 trang song song để có pool phim đủ lớn, tránh lặp
+    Promise.all([
+      fetch(`/api/movies?category=${activeCategory}&page=1&limit=20&sort=popular`).then((r) => r.json()),
+      fetch(`/api/movies?category=${activeCategory}&page=2&limit=20&sort=popular`).then((r) => r.json()),
+    ])
+      .then(([json1, json2]) => {
+        if (!isSubscribed) return;
+        const all: Movie[] = [];
+        const seenHot = new Set<string>();
+        for (const m of [...(json1.movies || []), ...(json2.movies || [])]) {
+          if (!m.slug || seenHot.has(m.slug)) continue;
+          seenHot.add(m.slug);
+          all.push(m);
+        }
+        if (all.length === 0) return;
 
-        const ranked = [...json.movies].sort((a: Movie, b: Movie) => {
-          const scoreA = (a.views || 0) + (a.rating || 0) * 200000;
-          const scoreB = (b.views || 0) + (b.rating || 0) * 200000;
+        // Sắp xếp giảm dần theo điểm hot (rating cao và lượt xem/đánh giá)
+        const ranked = all.sort((a: Movie, b: Movie) => {
+          const scoreA = (a.rating || 8.0) * 1000 + (a.views || 0) * 0.01;
+          const scoreB = (b.rating || 8.0) * 1000 + (b.views || 0) * 0.01;
           return scoreB - scoreA;
         });
 
@@ -118,17 +134,25 @@ export default function HomePage() {
     };
   }, [activeCategory]);
 
-  // 3. Fetch Tab Movies (Khám phá)
+  // 3. Fetch Tab Movies (Khám phá) — lọc trùng slug client-side qua tất cả trang
   useEffect(() => {
     let isSubscribed = true;
     setIsLoading(true);
 
-    fetch(`/api/movies?category=${activeCategory}&page=${currentPage}&limit=18&sort=${activeTab}`)
+    // Fetch nhiều hơn cần (limit=40) để sau khi lọc trùng vẫn đủ 15 phim hiển thị
+    fetch(`/api/movies?category=${activeCategory}&page=${currentPage}&limit=40&sort=${activeTab}`)
       .then((res) => res.json())
       .then((json) => {
         if (isSubscribed && json.success && Array.isArray(json.movies)) {
-          setPopularMovies(json.movies);
-          setRenderedCount(12);
+          // Lọc các phim chưa từng xuất hiện ở bất kỳ trang nào trước (seenSlugsRef tích lũy)
+          const fresh = json.movies.filter((m: Movie) => {
+            if (!m.slug || seenSlugsRef.current.has(m.slug)) return false;
+            seenSlugsRef.current.add(m.slug);
+            return true;
+          });
+
+          setPopularMovies(fresh.slice(0, 15));
+          setRenderedCount(15);
           if (json.totalPages) setTotalPages(Math.min(20, json.totalPages));
           if (json.totalItems) setTotalItems(json.totalItems);
         }
@@ -189,7 +213,7 @@ export default function HomePage() {
   }, [totalPages, currentPage]);
 
   return (
-    <div className="home-page-container" style={{ paddingTop: '106px', paddingBottom: '32px' }}>
+    <div className="home-page-container" style={{ paddingTop: '76px', paddingBottom: '32px' }}>
       <div className="container">
         {/* ================= 1. ĐANG HOT HÔM NAY ================= */}
         <HomeHeroSection
@@ -204,221 +228,236 @@ export default function HomePage() {
         {/* ================= 2. 2 THẺ QUICK PROMO ================= */}
         <QuickPromoCards />
 
-        {/* ================= 3. TOP ANIME / HH3D ================= */}
-        <TrendingRankedRow
-          movies={featuredTopMovies}
-          isLoading={isFeaturedLoading && featuredTopMovies.length === 0}
-        />
+        {/* ================= BỐ CỤC CHÍNH 2 CỘT ================= */}
+        <div className="home-main-split-layout">
+          {/* CỘT TRÁI: Top Anime/HH3D + Tiếp Tục Xem + Lịch Chiếu + Khám Phá Phim */}
+          <div className="home-main-left-col">
+            {/* 3. Top Anime / HH3D (10 Card) */}
+            <TrendingRankedRow
+              movies={featuredTopMovies}
+              isLoading={isFeaturedLoading && featuredTopMovies.length === 0}
+            />
 
-        {/* ================= 4. TIẾP TỤC XEM ================= */}
-        <ContinueWatchingRow />
+            {/* 4. Tiếp Tục Xem */}
+            <ContinueWatchingRow />
 
-        {/* ================= 5. LỊCH CHIẾU PHIM 7 NGÀY ================= */}
-        <WeeklyScheduleSection />
+            {/* 5. Lịch Chiếu Phim 7 Ngày */}
+            <WeeklyScheduleSection />
 
-        {/* ================= 6. KHÁM PHÁ THEO TAB ================= */}
-        <section
-          id="popular-movies-section"
-          ref={popularSectionRef}
-          style={{ marginBottom: '56px', scrollMarginTop: '90px' }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              borderBottom: '1px solid rgba(255,255,255,0.08)',
-              paddingBottom: '14px',
-              marginBottom: '20px',
-              flexWrap: 'wrap',
-              gap: '12px',
-            }}
-          >
-            {/* Tiêu đề & Tabs */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <LayoutGrid size={18} color="#f59e0b" />
-                <h2
-                  style={{
-                    fontSize: '16px',
-                    fontWeight: 800,
-                    color: '#fff',
-                    letterSpacing: '0.5px',
-                    textTransform: 'uppercase',
-                    margin: 0,
-                  }}
-                >
-                  Khám Phá Phim
-                </h2>
-              </div>
-
-              {/* Tab Pills */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                {HOME_TABS.map((tab) => {
-                  const isActive = activeTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      onClick={() => {
-                        if (activeTab !== tab.id) {
-                          setActiveTab(tab.id);
-                          setCurrentPage(1);
-                        }
-                      }}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        padding: '6px 16px',
-                        borderRadius: 'var(--radius-full)',
-                        fontSize: '13px',
-                        fontWeight: 700,
-                        cursor: 'pointer',
-                        transition: 'all 0.2s ease',
-                        border: 'none',
-                        background: isActive ? '#f59e0b' : 'rgba(255,255,255,0.06)',
-                        color: isActive ? '#000' : 'var(--text-primary)',
-                        boxShadow: isActive ? '0 0 14px rgba(245, 158, 11, 0.4)' : 'none',
-                      }}
-                    >
-                      {tab.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          {/* Movie Grid */}
-          <div className="movie-grid-auto" style={{ display: 'grid' }}>
-            {isLoading ? (
-              Array.from({ length: 12 }).map((_, idx) => (
-                <SkeletonMovieCard key={`skeleton-load-${idx}`} />
-              ))
-            ) : popularMovies.length > 0 ? (
-              <>
-                {popularMovies.slice(0, renderedCount).map((movie) => (
-                  <MovieCard key={movie.id} movie={movie} displayMode={activeTab} />
-                ))}
-                {renderedCount < popularMovies.length && (
-                  <div
-                    ref={loadMoreSentinelRef}
-                    style={{ gridColumn: '1 / -1', height: '20px', pointerEvents: 'none' }}
-                  />
-                )}
-              </>
-            ) : (
-              getMoviesByCategory(activeCategory)
-                .slice(0, 12)
-                .map((movie) => (
-                  <MovieCard key={movie.id} movie={movie} displayMode={activeTab} />
-                ))
-            )}
-          </div>
-
-          {/* Pagination */}
-          {totalPages > 1 && (
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                gap: '8px',
-                marginTop: '36px',
-              }}
+            {/* Khám Phá Theo Tab */}
+            <section
+              id="popular-movies-section"
+              className="popular-movies-section"
+              ref={popularSectionRef}
+              style={{ marginBottom: '56px', scrollMarginTop: '90px' }}
             >
-              <button
-                onClick={() => handlePageChange(currentPage - 1)}
-                disabled={currentPage === 1}
+              <div
                 style={{
-                  padding: '8px 16px',
-                  borderRadius: 'var(--radius-sm)',
-                  fontSize: '13px',
-                  fontWeight: 700,
-                  background:
-                    currentPage === 1 ? 'rgba(255, 255, 255, 0.03)' : 'rgba(255, 255, 255, 0.08)',
-                  border: 'none',
-                  color: currentPage === 1 ? 'var(--text-muted)' : '#ffffff',
-                  cursor: currentPage === 1 ? 'not-allowed' : 'pointer',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '4px',
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
-                  transition: 'all 0.2s ease',
+                  justifyContent: 'space-between',
+                  borderBottom: 'none',
+                  paddingBottom: '14px',
+                  marginBottom: '20px',
+                  flexWrap: 'wrap',
+                  gap: '12px',
                 }}
               >
-                <ChevronLeft size={16} /> Trước
-              </button>
-
-              {paginationPages.map((page, idx) => {
-                if (typeof page === 'string') {
-                  return (
-                    <span
-                      key={`dots-${idx}`}
-                      style={{ color: 'var(--text-muted)', padding: '0 4px', fontWeight: 800 }}
-                    >
-                      ...
-                    </span>
-                  );
-                }
-
-                const isActive = currentPage === page;
-                return (
-                  <button
-                    key={`page-${page}`}
-                    onClick={() => handlePageChange(page)}
+                {/* Tiêu đề bên trái */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <LayoutGrid size={18} color="#f59e0b" />
+                  <h2
                     style={{
-                      width: '38px',
-                      height: '38px',
+                      fontSize: '16px',
+                      fontWeight: 800,
+                      color: '#fff',
+                      letterSpacing: '0.5px',
+                      textTransform: 'uppercase',
+                      margin: 0,
+                    }}
+                  >
+                    Khám Phá Phim
+                  </h2>
+                </div>
+
+                {/* Các nút Tab bên phải (Làm vuông góc) */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  {HOME_TABS.map((tab) => {
+                    const isActive = activeTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        onClick={() => {
+                          if (activeTab !== tab.id) {
+                            setActiveTab(tab.id);
+                            setCurrentPage(1);
+                          }
+                        }}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          padding: '6px 14px',
+                          borderRadius: '4px',
+                          fontSize: '13px',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                          transition: 'all 0.2s ease',
+                          border: 'none',
+                          background: isActive ? '#f59e0b' : 'rgba(255,255,255,0.06)',
+                          color: isActive ? '#000' : 'var(--text-primary)',
+                          boxShadow: isActive ? '0 0 14px rgba(245, 158, 11, 0.4)' : 'none',
+                        }}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Movie Grid */}
+              <div className="movie-grid-auto" style={{ display: 'grid' }}>
+                {isLoading ? (
+                  Array.from({ length: 15 }).map((_, idx) => (
+                    <SkeletonMovieCard key={`skeleton-load-${idx}`} />
+                  ))
+                ) : popularMovies.length > 0 ? (
+                  <>
+                    {popularMovies.slice(0, renderedCount).map((movie) => (
+                      <MovieCard key={movie.id} movie={movie} displayMode={activeTab} />
+                    ))}
+                    {renderedCount < popularMovies.length && (
+                      <div
+                        ref={loadMoreSentinelRef}
+                        style={{ gridColumn: '1 / -1', height: '20px', pointerEvents: 'none' }}
+                      />
+                    )}
+                  </>
+                ) : (
+                  getMoviesByCategory(activeCategory)
+                    .slice(0, 15)
+                    .map((movie) => (
+                      <MovieCard key={movie.id} movie={movie} displayMode={activeTab} />
+                    ))
+                )}
+              </div>
+
+              {/* Pagination */}
+              {totalPages > 1 && (
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    gap: '8px',
+                    marginTop: '36px',
+                  }}
+                >
+                  <button
+                    onClick={() => handlePageChange(currentPage - 1)}
+                    disabled={currentPage === 1}
+                    style={{
+                      padding: '8px 16px',
                       borderRadius: 'var(--radius-sm)',
                       fontSize: '13px',
-                      fontWeight: 800,
-                      background: isActive
-                        ? 'linear-gradient(135deg, #f59e0b, #d97706)'
-                        : 'rgba(255, 255, 255, 0.08)',
+                      fontWeight: 700,
+                      background:
+                        currentPage === 1 ? 'rgba(255, 255, 255, 0.03)' : 'rgba(255, 255, 255, 0.08)',
                       border: 'none',
-                      color: isActive ? '#000' : '#ffffff',
-                      boxShadow: isActive
-                        ? '0 0 16px rgba(245, 158, 11, 0.5)'
-                        : '0 2px 8px rgba(0,0,0,0.3)',
-                      cursor: 'pointer',
+                      color: currentPage === 1 ? 'var(--text-muted)' : '#ffffff',
+                      cursor: currentPage === 1 ? 'not-allowed' : 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                      boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
                       transition: 'all 0.2s ease',
                     }}
                   >
-                    {page}
+                    <ChevronLeft size={16} /> Trước
                   </button>
-                );
-              })}
 
-              <button
-                onClick={() => handlePageChange(currentPage + 1)}
-                disabled={currentPage === totalPages}
-                style={{
-                  padding: '8px 16px',
-                  borderRadius: 'var(--radius-sm)',
-                  fontSize: '13px',
-                  fontWeight: 700,
-                  background:
-                    currentPage === totalPages
-                      ? 'rgba(255, 255, 255, 0.03)'
-                      : 'rgba(255, 255, 255, 0.08)',
-                  border: 'none',
-                  color: currentPage === totalPages ? 'var(--text-muted)' : '#ffffff',
-                  cursor: currentPage === totalPages ? 'not-allowed' : 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
-                  transition: 'all 0.2s ease',
-                }}
-              >
-                Sau <ChevronRight size={16} />
-              </button>
+                  {paginationPages.map((page, idx) => {
+                    if (typeof page === 'string') {
+                      return (
+                        <span
+                          key={`dots-${idx}`}
+                          style={{ color: 'var(--text-muted)', padding: '0 4px', fontWeight: 800 }}
+                        >
+                          ...
+                        </span>
+                      );
+                    }
+
+                    const isActive = currentPage === page;
+                    return (
+                      <button
+                        key={`page-${page}`}
+                        onClick={() => handlePageChange(page)}
+                        style={{
+                          width: '38px',
+                          height: '38px',
+                          borderRadius: 'var(--radius-sm)',
+                          fontSize: '13px',
+                          fontWeight: 800,
+                          background: isActive
+                            ? 'linear-gradient(135deg, #f59e0b, #d97706)'
+                            : 'rgba(255, 255, 255, 0.08)',
+                          border: 'none',
+                          color: isActive ? '#000' : '#ffffff',
+                          boxShadow: isActive
+                            ? '0 0 16px rgba(245, 158, 11, 0.5)'
+                            : '0 2px 8px rgba(0,0,0,0.3)',
+                          cursor: 'pointer',
+                          transition: 'all 0.2s ease',
+                        }}
+                      >
+                        {page}
+                      </button>
+                    );
+                  })}
+
+                  <button
+                    onClick={() => handlePageChange(currentPage + 1)}
+                    disabled={currentPage === totalPages}
+                    style={{
+                      padding: '8px 16px',
+                      borderRadius: 'var(--radius-sm)',
+                      fontSize: '13px',
+                      fontWeight: 700,
+                      background:
+                        currentPage === totalPages
+                          ? 'rgba(255, 255, 255, 0.03)'
+                          : 'rgba(255, 255, 255, 0.08)',
+                      border: 'none',
+                      color: currentPage === totalPages ? 'var(--text-muted)' : '#ffffff',
+                      cursor: currentPage === totalPages ? 'not-allowed' : 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                      boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
+                      transition: 'all 0.2s ease',
+                    }}
+                  >
+                    Sau <ChevronRight size={16} />
+                  </button>
+                </div>
+              )}
+            </section>
+          </div>
+
+          {/* CỘT PHẢI (DESKTOP): Khối Bình Luận Sôi Nổi (Ở TRÊN) + Phim Sắp Chiếu Trailer (Ở DƯỚI) */}
+          <div className="home-main-right-col">
+            <HotDiscussionSidebar />
+            <div className="desktop-upcoming-wrapper">
+              <UpcomingMoviesSection />
             </div>
-          )}
-        </section>
+          </div>
+        </div>
 
-        {/* ================= 7. PHIM SẮP CHIẾU ================= */}
-        <UpcomingMoviesSection />
+        {/* PHIM SẮP CHIẾU (MOBILE): Hiện ở dưới cùng của toàn bộ trang */}
+        <div className="mobile-upcoming-bottom">
+          <UpcomingMoviesSection />
+        </div>
       </div>
     </div>
   );

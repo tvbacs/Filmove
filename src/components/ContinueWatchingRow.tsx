@@ -23,7 +23,7 @@ export const ContinueWatchingRow: React.FC = () => {
   }
 
   return (
-    <section style={{ marginBottom: '38px', position: 'relative' }}>
+    <section className="continue-watching-section" style={{ marginBottom: '38px', position: 'relative' }}>
       {/* Section Header */}
       <div style={{
         display: 'flex',

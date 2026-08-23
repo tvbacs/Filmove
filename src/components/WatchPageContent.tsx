@@ -39,18 +39,43 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
 
   const [audioMode, setAudioMode] = useState<'thuyet-minh' | 'vietsub'>(() => {
     if (typeof window !== 'undefined') {
+      const urlMode = new URLSearchParams(window.location.search).get('mode');
+      if (urlMode === 'vietsub') return 'vietsub';
+      if (urlMode === 'thuyet-minh' && epHasTM) return 'thuyet-minh';
+
       const saved = localStorage.getItem('filmove_audio_mode');
-      if (saved === 'thuyet-minh' && movieHasTM && epHasTM) return 'thuyet-minh';
+      if (saved === 'thuyet-minh' && epHasTM) return 'thuyet-minh';
+      if (saved === 'vietsub') return 'vietsub';
     }
-    return (movieHasTM && epHasTM) ? 'thuyet-minh' : 'vietsub';
+    return 'vietsub';
   });
 
-  // Tự động chuyển về Vietsub nếu tập hiện tại không có bản Thuyết Minh / Lồng Tiếng
+  const handleAudioModeChange = (mode: 'thuyet-minh' | 'vietsub') => {
+    setAudioMode(mode);
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem('filmove_audio_mode', mode);
+      } catch (e) {}
+    }
+  };
+
+  // Đồng bộ lại audioMode khi thay đổi search params hoặc chuyển tập
   React.useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const urlMode = new URLSearchParams(window.location.search).get('mode');
+      if (urlMode === 'vietsub') {
+        setAudioMode('vietsub');
+        return;
+      }
+      if (urlMode === 'thuyet-minh' && epHasTM) {
+        setAudioMode('thuyet-minh');
+        return;
+      }
+    }
     if (audioMode === 'thuyet-minh' && !epHasTM) {
       setAudioMode('vietsub');
     }
-  }, [epHasTM, audioMode]);
+  }, [epHasTM, currentEp]);
 
   const effectiveAudioMode = (audioMode === 'thuyet-minh' && epHasTM) ? 'thuyet-minh' : 'vietsub';
 
@@ -157,7 +182,7 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
                   hasThuyetMinh={movieHasTM}
                   hasVietsub={movie.hasVietsub}
                   activeMode={audioMode}
-                  onModeChange={setAudioMode}
+                  onModeChange={handleAudioModeChange}
                 />
 
                 {/* Khối Thông Tin Phim */}
@@ -205,7 +230,7 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
                 hasThuyetMinh={movieHasTM}
                 hasVietsub={movie.hasVietsub}
                 activeMode={audioMode}
-                onModeChange={setAudioMode}
+                onModeChange={handleAudioModeChange}
               />
 
               {/* Khối Thông Tin Phim Nằm Bên Phải */}

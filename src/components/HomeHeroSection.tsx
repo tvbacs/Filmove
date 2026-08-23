@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Movie } from '@/types/movie';
 import { useUser } from '@/context/UserContext';
 import { normalizeMovieTitle } from '@/services/movieApi';
@@ -13,7 +14,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Flame,
-  ArrowRight,
+  Info,
 } from 'lucide-react';
 
 interface HomeHeroSectionProps {
@@ -22,26 +23,18 @@ interface HomeHeroSectionProps {
   isLoading?: boolean;
 }
 
-interface ScheduleItem {
-  movie: Movie;
-  label: string;
-  time: string;
-}
-
 export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
   movies = [],
   topHotMovies = [],
   isLoading = false,
 }) => {
-  const { watchlist, toggleWatchlist } = useUser();
+  const router = useRouter();
+  const { watchlist, toggleWatchlist, requireAuth } = useUser();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
-  const [scheduleItems, setScheduleItems] = useState<ScheduleItem[]>([]);
   const autoPlayRef = useRef<NodeJS.Timeout | null>(null);
 
-  const heroList = movies.slice(0, 6);
-
-  // Gộp nguồn để luôn đủ 10 item; rank 2–11 (featured #1 ở cột trái)
+  // Lọc và sắp xếp chuẩn danh sách 10 phim hot nhất theo điểm Đánh Giá (Rating cao nhất lên đầu)
   const rankedPool = (() => {
     const seen = new Set<string>();
     const pool: Movie[] = [];
@@ -51,13 +44,15 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
       seen.add(key);
       pool.push(m);
     }
-    return pool;
+    return pool.sort((a, b) => {
+      const scoreA = (a.rating || 8.0) * 1000 + (a.ratingCount || a.views || 0) * 0.01;
+      const scoreB = (b.rating || 8.0) * 1000 + (b.ratingCount || b.views || 0) * 0.01;
+      return scoreB - scoreA;
+    });
   })();
-  const topList = rankedPool.length >= 11
-    ? rankedPool.slice(1, 11)
-    : rankedPool.slice(0, 10);
-  const rankStart = rankedPool.length >= 11 ? 2 : 1;
 
+  const heroList = rankedPool.slice(0, 6);
+  const top10List = rankedPool.slice(0, 10);
   const currentMovie = heroList[currentIndex] || heroList[0];
   const isBookmarked = currentMovie ? watchlist.includes(currentMovie.id) : false;
 
@@ -79,571 +74,684 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
     };
   }, [currentIndex, isHovered, heroList.length]);
 
-  useEffect(() => {
-    let isSubscribed = true;
-    const today = new Date().getDay();
-    const tomorrow = (today + 1) % 7;
-
-    fetch('/api/schedule?category=all')
-      .then((res) => res.json())
-      .then((json) => {
-        if (!isSubscribed || !json.success || !json.data) return;
-
-        const items: ScheduleItem[] = [];
-        const todayMovies = (json.data[today] || []) as Movie[];
-        const tomorrowMovies = (json.data[tomorrow] || []) as Movie[];
-
-        todayMovies.slice(0, 3).forEach((movie) => {
-          items.push({
-            movie,
-            label: 'Hôm nay',
-            time: movie.releaseSchedule?.time || '20:00',
-          });
-        });
-        tomorrowMovies.slice(0, 3).forEach((movie) => {
-          items.push({
-            movie,
-            label: 'Ngày mai',
-            time: movie.releaseSchedule?.time || '18:30',
-          });
-        });
-
-        setScheduleItems(items.slice(0, 5));
-      })
-      .catch((err) => console.error('Failed to load hero schedule:', err));
-
-    return () => {
-      isSubscribed = false;
-    };
-  }, []);
-
   if (isLoading && heroList.length === 0) {
+    const shimmer: React.CSSProperties = {
+      background: 'linear-gradient(90deg, #161922 0%, #252a38 50%, #161922 100%)',
+      backgroundSize: '400% 100%',
+      animation: 'shimmer 1.6s ease-in-out infinite',
+    };
+    const bar = (w: string, h: string, r = '4px', extra?: React.CSSProperties): React.CSSProperties => ({
+      width: w,
+      height: h,
+      borderRadius: r,
+      backgroundColor: '#161922',
+      ...shimmer,
+      ...extra,
+    });
+
     return (
-      <div className="home-hero-grid" style={{ marginBottom: '28px' }}>
-        {[0, 1, 2].map((i) => (
-          <div
-            key={i}
-            style={{
-              width: '100%',
-              minHeight: i === 0 ? '280px' : '240px',
-              borderRadius: 'var(--radius-card)',
-              backgroundColor: '#121316',
-              overflow: 'hidden',
-            }}
-          >
-            <div className="skeleton-shimmer" style={{ width: '100%', height: '100%' }} />
+      <section id="hero-section" className="home-hero-section-wrapper" style={{ marginBottom: '28px' }}>
+        <div
+          style={{
+            background: '#0b0b0b',
+            borderRadius: '8px',
+            padding: '24px 22px',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
+            <div style={bar('160px', '18px')} />
           </div>
-        ))}
-      </div>
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'minmax(0, 1.35fr) minmax(0, 1fr)',
+              gap: '20px',
+              alignItems: 'stretch',
+            }}
+            className="home-hero-grid-2col"
+          >
+            {/* Cột Trái: Banner Skeleton chi tiết */}
+            <div
+              style={{
+                position: 'relative',
+                width: '100%',
+                aspectRatio: '16/9.5',
+                borderRadius: '6px',
+                overflow: 'hidden',
+                background: '#12141c',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                padding: '20px',
+                border: 'none',
+              }}
+            >
+              {/* Shimmer background */}
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  ...shimmer,
+                  opacity: 0.35,
+                }}
+              />
+
+              {/* Góc trên: 3 Badges Skeleton */}
+              <div style={{ position: 'relative', zIndex: 1, display: 'flex', gap: '8px', alignItems: 'center' }}>
+                <div style={bar('130px', '22px', '4px', { backgroundColor: '#1c202e' })} />
+                <div style={bar('75px', '22px', '4px', { backgroundColor: '#1c202e' })} />
+                <div style={bar('60px', '22px', '4px', { backgroundColor: '#1c202e' })} />
+              </div>
+
+              {/* Góc dưới: Title, Description, Buttons & Dots */}
+              <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                {/* Title */}
+                <div style={bar('55%', '22px', '4px', { backgroundColor: '#202538' })} />
+                {/* Subtitle / Genre info */}
+                <div style={bar('35%', '13px', '4px')} />
+                {/* Description lines */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', marginTop: '2px' }}>
+                  <div style={bar('80%', '11px', '3px')} />
+                  <div style={bar('65%', '11px', '3px')} />
+                </div>
+
+                {/* Action Buttons & Dots */}
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '6px' }}>
+                  <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                    <div style={bar('95px', '34px', '4px', { backgroundColor: '#202538' })} />
+                    <div style={bar('90px', '34px', '4px')} />
+                    <div style={bar('80px', '34px', '4px')} />
+                  </div>
+                  {/* Dots indicator */}
+                  <div style={bar('50px', '6px', '3px')} />
+                </div>
+              </div>
+            </div>
+
+            <div className="home-hero-right-col" style={{ position: 'relative', minWidth: 0, minHeight: 0, height: '100%' }}>
+              <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', gap: '8px', overflow: 'hidden' }}>
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <div key={i} style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+                    <div style={bar('20px', '22px', '4px')} />
+                    <div style={bar('48px', '48px', '6px', { backgroundColor: '#181c28' })} />
+                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                      <div style={bar('70%', '13px', '4px', { backgroundColor: '#1c202e' })} />
+                      <div style={bar('40%', '11px')} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     );
   }
 
   if (!currentMovie) return null;
 
   return (
-    <section style={{ marginBottom: '28px' , padding: '20px 20px 26px 20px', backgroundColor:'#040404',borderRadius:'4px'}}>
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: '8px',
-        marginBottom: '14px',
-}}>
-        <Flame size={16} color="#ef4444" />
-        <h2 style={{
-          fontSize: '15px',
-          fontWeight: 800,
-          color: '#fff',
-          letterSpacing: '0.5px',
-          textTransform: 'uppercase',
-          margin: 0,
-        }}>
-          Đang Hot Hôm Nay
-        </h2>
-      </div>
-
-      <div className="home-hero-grid">
-        {/* ================= CỘT 1: FEATURED #1 ================= */}
+    <section
+      id="hero-section"
+      className="home-hero-section-wrapper"
+      style={{ marginBottom: '32px' }}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
+      <div
+        style={{
+          background: '#0b0b0b',
+          borderRadius: '8px',
+          padding: '24px 22px',
+        }}
+      >
+        {/* ================= HEADER CHUNG: TOP PHIM ĐANG HOT ================= */}
         <div
-          className="home-hero-featured"
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => setIsHovered(false)}
           style={{
-            background: 'var(--bg-secondary, #18191d)',
-            borderRadius: 'var(--radius-card)',
-            overflow: 'hidden',
             display: 'flex',
-            flexDirection: 'column',
-            minHeight: '350px',
+            alignItems: 'center',
+            gap: '7px',
+            marginBottom: '16px',
           }}
         >
-          <div style={{
-            position: 'relative',
-            width: '100%',
-            aspectRatio: '16 / 9',
-            maxHeight: '240px',
-            flexShrink: 0,
-            background: '#0c0c0c',
-            overflow: 'hidden',
-          }}>
-            <img
-              src={currentMovie.backdropUrl || currentMovie.posterUrl}
-              alt={currentMovie.title}
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-                objectPosition: 'center 22%',
-              }}
-            />
-            <div style={{
-              position: 'absolute',
-              inset: 0,
-              background: 'linear-gradient(to top, rgba(0,0,0,0.5) 0%, transparent 55%)',
-            }} />
-
-            <div style={{
-              position: 'absolute',
-              top: '10px',
-              left: '10px',
-              background: '#f59e0b',
-              color: '#000',
-              fontSize: '12px',
+          <Flame size={18} color="#ef4444" fill="#ef4444" />
+          <h2
+            style={{
+              fontSize: '15px',
               fontWeight: 900,
-              padding: '3px 8px',
-              borderRadius: 'var(--radius-sm)',
-              zIndex: 2,
-            }}>
-              #1
-            </div>
+              color: '#ffffff',
+              letterSpacing: '0.4px',
+              textTransform: 'uppercase',
+              margin: 0,
+            }}
+          >
+            Top Phim Đang Hot
+          </h2>
+        </div>
 
-            <div style={{
-              position: 'absolute',
-              bottom: '8px',
-              left: '10px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '3px',
-              background: 'rgba(0,0,0,0.7)',
-              padding: '2px 7px',
-              borderRadius: 'var(--radius-sm)',
-              zIndex: 2,
-              fontSize: '11px',
-              fontWeight: 800,
-              color: '#f59e0b',
-            }}>
-              <Star size={11} fill="#f59e0b" />
-              {currentMovie.rating || 9.2}
-            </div>
-
-            {heroList.length > 1 && (
-              <>
-                <button
-                  onClick={(e) => { e.preventDefault(); prevSlide(); }}
-                  style={{
-                    position: 'absolute',
-                    left: '6px',
-                    top: '50%',
-                    transform: 'translateY(-50%)',
-                    width: '28px',
-                    height: '28px',
-                    borderRadius: '50%',
-                    background: 'rgba(0,0,0,0.5)',
-                    border: 'none',
-                    color: '#fff',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer',
-                    zIndex: 5,
-                    opacity: isHovered ? 1 : 0.3,
-                    transition: 'opacity 0.2s',
-                  }}
-                  aria-label="Previous"
-                >
-                  <ChevronLeft size={16} />
-                </button>
-                <button
-                  onClick={(e) => { e.preventDefault(); nextSlide(); }}
-                  style={{
-                    position: 'absolute',
-                    right: '6px',
-                    top: '50%',
-                    transform: 'translateY(-50%)',
-                    width: '28px',
-                    height: '28px',
-                    borderRadius: '50%',
-                    background: 'rgba(0,0,0,0.5)',
-                    border: 'none',
-                    color: '#fff',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer',
-                    zIndex: 5,
-                    opacity: isHovered ? 1 : 0.3,
-                    transition: 'opacity 0.2s',
-                  }}
-                  aria-label="Next"
-                >
-                  <ChevronRight size={16} />
-                </button>
-              </>
-            )}
-          </div>
-
-          <div style={{
-            padding: '16px 16px 14px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '8px',
-            flex: 1,
-            minHeight: '160px',
-            minWidth: 0,
-          }}>
-            <Link href={`/movie/${currentMovie.slug}`} style={{ textDecoration: 'none', minWidth: 0, overflow: 'hidden' }}>
-              <h1 style={{
-                fontSize: 'clamp(14px, 1.7vw, 17px)',
-                fontWeight: 900,
-                color: '#fff',
-                lineHeight: 1.25,
-                margin: 0,
-                whiteSpace: 'nowrap',
+        {/* ================= GRID 2 CỘT TỶ LỆ CÂN ĐỐI (1.35fr : 1fr) ================= */}
+        <div
+          className="home-hero-grid-2col"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'minmax(0, 1.35fr) minmax(0, 1fr)',
+            gap: '20px',
+            alignItems: 'stretch',
+          }}
+        >
+          {/* ================= CỘT TRÁI: BANNER CINEMATIC ĐẦY ĐỦ THÔNG TIN ================= */}
+          <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, height: '100%' }}>
+            <div
+              style={{
+                position: 'relative',
+                width: '100%',
+                aspectRatio: '16 / 9.6',
+                borderRadius: '6px',
                 overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                transition: 'color 0.2s',
+                background: '#0a0a0c',
+                height: '100%',
               }}
-              onMouseEnter={(e) => (e.currentTarget.style.color = '#f59e0b')}
-              onMouseLeave={(e) => (e.currentTarget.style.color = '#fff')}
-              title={normalizeMovieTitle(currentMovie.slug, currentMovie.title)}
-              >
-                {normalizeMovieTitle(currentMovie.slug, currentMovie.title)}
-              </h1>
-            </Link>
-
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              fontSize: '11px',
-              color: 'var(--text-muted)',
-              flexWrap: 'wrap',
-            }}>
-              <span>{currentMovie.releaseYear || 2024}</span>
-              {currentMovie.genres && currentMovie.genres.length > 0 && (
-                <>
-                  <span>•</span>
-                  <span>{currentMovie.genres.slice(0, 3).join(', ')}</span>
-                </>
-              )}
-            </div>
-
-            {currentMovie.overview && (
-              <p style={{
-                fontSize: '11px',
-                color: 'rgba(255,255,255,0.5)',
-                margin: 0,
-                lineHeight: 1.45,
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-              }}>
-                {currentMovie.overview}
-              </p>
-            )}
-
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              marginTop: 'auto',
-              paddingTop: '4px',
-              flexWrap: 'wrap',
-            }}>
-              <Link
-                href={`/watch/${currentMovie.slug}/${currentMovie.currentEpisode || 1}`}
+            >
+              {/* Backdrop Image */}
+              <img
+                src={currentMovie.backdropUrl || currentMovie.posterUrl}
+                alt={currentMovie.title}
                 style={{
-                  display: 'inline-flex',
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  display: 'block',
+                  transition: 'opacity 0.4s ease',
+                }}
+              />
+
+              {/* Top Dark Gradient (nhẹ nhàng, tự nhiên) */}
+              <div
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: '65px',
+                  background: 'linear-gradient(to bottom, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.1) 50%, transparent 100%)',
+                  zIndex: 2,
+                  pointerEvents: 'none',
+                }}
+              />
+
+              {/* Cinematic Multi-stop Gradient Overlay */}
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  background: 'linear-gradient(to top, rgba(8, 9, 12, 0.98) 0%, rgba(8, 9, 12, 0.75) 45%, rgba(8, 9, 12, 0.25) 80%, rgba(8, 9, 12, 0.1) 100%)',
+                  zIndex: 2,
+                }}
+              />
+
+              {/* Top Badges (Góc Trên Bên Trái - Độ tương phản cao, nổi bật trên mọi ảnh) */}
+              <div
+                style={{
+                  position: 'absolute',
+                  top: '18px',
+                  left: '20px',
+                  zIndex: 4,
+                  display: 'flex',
                   alignItems: 'center',
-                  gap: '5px',
-                  padding: '7px 14px',
-                  borderRadius: 'var(--radius-btn-sm)',
-                  background: '#f59e0b',
-                  color: '#000',
-                  fontSize: '12px',
-                  fontWeight: 800,
-                  textDecoration: 'none',
+                  gap: '8px',
+                  flexWrap: 'wrap',
                 }}
               >
-                <Play size={12} fill="#000" />
-                Xem ngay
-              </Link>
+                <span
+                  style={{
+                    background: '#f59e0b',
+                    color: '#000000',
+                    fontSize: '11px',
+                    fontWeight: 900,
+                    padding: '5px 12px',
+                    borderRadius: '4px',
+                    letterSpacing: '0.4px',
+                    boxShadow: '0 2px 10px rgba(0, 0, 0, 0.6)',
+                  }}
+                >
+                  TOP {currentIndex + 1} THỊNH HÀNH
+                </span>
+                <span
+                  style={{
+                    background: '#2563eb',
+                    color: '#ffffff',
+                    fontSize: '11px',
+                    fontWeight: 800,
+                    padding: '5px 10px',
+                    borderRadius: '4px',
+                    boxShadow: '0 2px 10px rgba(0, 0, 0, 0.6)',
+                  }}
+                >
+                  HD Vietsub
+                </span>
+                <span
+                  style={{
+                    background: '#1e293b',
+                    color: '#ffffff',
+                    border: '1px solid rgba(255, 255, 255, 0.25)',
+                    fontSize: '11px',
+                    fontWeight: 800,
+                    padding: '4px 10px',
+                    borderRadius: '4px',
+                    boxShadow: '0 2px 10px rgba(0, 0, 0, 0.6)',
+                  }}
+                >
+                  {currentMovie.currentEpisode ? `Tập ${currentMovie.currentEpisode}` : currentMovie.totalEpisodes ? `${currentMovie.totalEpisodes} Tập` : 'Full'}
+                </span>
+              </div>
+
+              {/* Navigation Arrows on Left & Right */}
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  prevSlide();
+                }}
+                style={{
+                  position: 'absolute',
+                  left: '12px',
+                  top: '48%',
+                  transform: 'translateY(-50%)',
+                  zIndex: 5,
+                  width: '32px',
+                  height: '32px',
+                  borderRadius: '50%',
+                  background: 'rgba(0, 0, 0, 0.65)',
+                  backdropFilter: 'blur(6px)',
+                  border: 'none',
+                  color: '#ffffff',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = 'rgba(245, 158, 11, 0.9)';
+                  e.currentTarget.style.color = '#000000';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = 'rgba(0, 0, 0, 0.65)';
+                  e.currentTarget.style.color = '#ffffff';
+                }}
+                aria-label="Previous slide"
+              >
+                <ChevronLeft size={16} />
+              </button>
 
               <button
-                onClick={() => toggleWatchlist(currentMovie.id)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  nextSlide();
+                }}
                 style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '5px',
-                  padding: '7px 12px',
-                  borderRadius: 'var(--radius-btn-sm)',
-                  background: 'rgba(255,255,255,0.08)',
-                  color: '#fff',
-                  fontSize: '12px',
-                  fontWeight: 700,
+                  position: 'absolute',
+                  right: '12px',
+                  top: '48%',
+                  transform: 'translateY(-50%)',
+                  zIndex: 5,
+                  width: '32px',
+                  height: '32px',
+                  borderRadius: '50%',
+                  background: 'rgba(0, 0, 0, 0.65)',
+                  backdropFilter: 'blur(6px)',
                   border: 'none',
+                  color: '#ffffff',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
                   cursor: 'pointer',
+                  transition: 'all 0.2s',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = 'rgba(245, 158, 11, 0.9)';
+                  e.currentTarget.style.color = '#000000';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = 'rgba(0, 0, 0, 0.65)';
+                  e.currentTarget.style.color = '#ffffff';
+                }}
+                aria-label="Next slide"
+              >
+                <ChevronRight size={16} />
+              </button>
+
+              {/* Bottom Content Area: Tiêu Đề, Metadata, Mô Tả & Action Buttons */}
+              <div
+                style={{
+                  position: 'absolute',
+                  bottom: '20px',
+                  left: '20px',
+                  right: '20px',
+                  zIndex: 4,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '4px',
                 }}
               >
-                {isBookmarked ? <Check size={12} color="#f59e0b" /> : <Plus size={12} />}
-                {isBookmarked ? 'Đã lưu' : 'Thư viện'}
-              </button>
-            </div>
+                {/* Movie Title */}
+                <h3
+                  style={{
+                    fontSize: '21px',
+                    fontWeight: 900,
+                    color: '#ffffff',
+                    lineHeight: 1.25,
+                    margin: 0,
+                    textShadow: '0 2px 10px rgba(0,0,0,0.95)',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {normalizeMovieTitle(currentMovie.slug, currentMovie.title)}
+                </h3>
 
-            {heroList.length > 1 && (
-              <div style={{
-                display: 'flex',
-                justifyContent: 'center',
-                gap: '4px',
-                paddingTop: '2px',
-              }}>
-                {heroList.map((_, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => setCurrentIndex(idx)}
+                {/* Sub Metadata: Year • Genres • Rating */}
+                <div
+                  style={{
+                    fontSize: '12px',
+                    color: '#cbd5e1',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <span style={{ color: '#f59e0b', fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                    <Star size={12} fill="#f59e0b" />
+                    {currentMovie.rating || 9.3}
+                  </span>
+                  <span>•</span>
+                  <span>{currentMovie.releaseYear || 2024}</span>
+                  <span>•</span>
+                  <span>
+                    {currentMovie.genres && currentMovie.genres.length > 0
+                      ? currentMovie.genres.slice(0, 3).join(' • ')
+                      : 'Hành Động • Hoạt Hình'}
+                  </span>
+                  <span>•</span>
+                  <span style={{ color: '#94a3b8' }}>
+                    {(currentMovie.ratingCount || 1178).toLocaleString()} đánh giá
+                  </span>
+                </div>
+
+                {/* Mô tả tóm tắt nội dung (giúp card không còn trống trải) */}
+                <p
+                  style={{
+                    fontSize: '12px',
+                    color: '#94a3b8',
+                    lineHeight: 1.45,
+                    margin: '3px 0 6px 0',
+                    display: '-webkit-box',
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: 'vertical',
+                    overflow: 'hidden',
+                    maxWidth: '92%',
+                    textShadow: '0 1px 4px rgba(0,0,0,0.9)',
+                  }}
+                >
+                  {currentMovie.description ||
+                    'Đón xem siêu phẩm hoạt hình đặc sắc với những tình tiết lôi cuốn, kỹ xảo mãn nhãn và những trận chiến đỉnh cao cập nhật sớm nhất tại FILMOVE.'}
+                </p>
+
+                {/* Action Buttons Row */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '6px' }}>
+                  {/* Nút Xem Ngay */}
+                  <Link
+                    href={`/movie/${currentMovie.slug}`}
                     style={{
-                      width: currentIndex === idx ? '14px' : '5px',
-                      height: '5px',
-                      borderRadius: '3px',
-                      background: currentIndex === idx ? '#f59e0b' : 'rgba(255,255,255,0.25)',
-                      border: 'none',
-                      cursor: 'pointer',
-                      padding: 0,
-                      transition: 'all 0.25s',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      padding: '9px 20px',
+                      borderRadius: '4px',
+                      background: '#f59e0b',
+                      color: '#000000',
+                      fontSize: '13px',
+                      fontWeight: 800,
+                      textDecoration: 'none',
+                      transition: 'all 0.2s',
                     }}
-                    aria-label={`Slide ${idx + 1}`}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.background = '#fbbf24';
+                      e.currentTarget.style.transform = 'translateY(-1px)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.background = '#f59e0b';
+                      e.currentTarget.style.transform = 'translateY(0)';
+                    }}
+                  >
+                    <Play size={14} fill="#000000" />
+                    <span>Xem ngay</span>
+                  </Link>
+
+                  {/* Nút Thư Viện */}
+                  <button
+                    onClick={() => {
+                      requireAuth(() => {
+                        toggleWatchlist(currentMovie.id);
+                      }, 'Vui lòng đăng nhập để lưu phim vào thư viện!');
+                    }}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      padding: '9px 16px',
+                      borderRadius: '4px',
+                      background: isBookmarked ? 'rgba(245, 158, 11, 0.2)' : 'rgba(255, 255, 255, 0.1)',
+                      border: 'none',
+                      color: isBookmarked ? '#f59e0b' : '#ffffff',
+                      fontSize: '12.5px',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      transition: 'all 0.2s',
+                    }}
+                    onMouseEnter={(e) => {
+                      if (!isBookmarked) e.currentTarget.style.background = 'rgba(255, 255, 255, 0.18)';
+                    }}
+                    onMouseLeave={(e) => {
+                      if (!isBookmarked) e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)';
+                    }}
+                  >
+                    {isBookmarked ? <Check size={14} /> : <Plus size={14} />}
+                    <span>{isBookmarked ? 'Đã lưu' : 'Thư viện'}</span>
+                  </button>
+
+                  {/* Nút Chi Tiết */}
+                  <Link
+                    href={`/movie/${currentMovie.slug}`}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '5px',
+                      padding: '9px 14px',
+                      borderRadius: '4px',
+                      background: 'rgba(255, 255, 255, 0.08)',
+                      color: '#cbd5e1',
+                      fontSize: '12.5px',
+                      fontWeight: 600,
+                      textDecoration: 'none',
+                      transition: 'all 0.2s',
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)';
+                      e.currentTarget.style.color = '#ffffff';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
+                      e.currentTarget.style.color = '#cbd5e1';
+                    }}
+                  >
+                    <Info size={13} />
+                    <span>Chi tiết</span>
+                  </Link>
+                </div>
+              </div>
+
+              {/* Slide Dots Indicator at Bottom Right */}
+              <div
+                style={{
+                  position: 'absolute',
+                  bottom: '16px',
+                  right: '20px',
+                  zIndex: 5,
+                  display: 'flex',
+                  gap: '5px',
+                }}
+              >
+                {heroList.map((_, i) => (
+                  <div
+                    key={i}
+                    onClick={() => setCurrentIndex(i)}
+                    style={{
+                      width: currentIndex === i ? '16px' : '6px',
+                      height: '4px',
+                      borderRadius: '2px',
+                      background: currentIndex === i ? '#f59e0b' : 'rgba(255, 255, 255, 0.3)',
+                      cursor: 'pointer',
+                      transition: 'all 0.2s ease',
+                    }}
                   />
                 ))}
               </div>
-            )}
+            </div>
           </div>
-        </div>
 
-        {/* ================= CỘT 2: TOP LIST — cùng height cột trái ================= */}
-        <div className="home-hero-col-wrap">
-          <div className="home-hero-col-fill home-top-list-scroll home-hero-col-scroll">
-            {topList.map((movie, idx) => {
-              const rank = idx + rankStart;
-              return (
-                <Link
-                  key={movie.id || movie.slug}
-                  href={`/movie/${movie.slug}`}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '14px',
-                    padding: idx === 0 ? '0 4px 10px' : '10px 4px',
-                    textDecoration: 'none',
-                    transition: 'opacity 0.2s',
-                    flexShrink: 0,
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.opacity = '0.75')}
-                  onMouseLeave={(e) => (e.currentTarget.style.opacity = '1')}
-                >
-                <div style={{
-                  width: '32px',
-                  flexShrink: 0,
-                  fontSize: rank <= 3 ? '28px' : '24px',
-                  fontWeight: 900,
-                  color: rank <= 3 ? '#f59e0b' : '#ffffff',
-                  lineHeight: 1,
-                  textAlign: 'center',
-                  fontVariantNumeric: 'tabular-nums',
-                }}>
-                  {rank}
-                </div>
-
-                  <div style={{
-                    width: '56px',
-                    height: '56px',
-                    borderRadius: 'var(--radius-sm)',
-                    overflow: 'hidden',
-                    flexShrink: 0,
-                    background: '#0c0c0c',
-                  }}>
-                    <img
-                      src={movie.posterUrl}
-                      alt={movie.title}
-                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                      loading="lazy"
-                    />
-                  </div>
-
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{
-                      fontSize: '14px',
-                      fontWeight: 700,
-                      color: '#fff',
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      lineHeight: 1.3,
-                    }}>
-                      {normalizeMovieTitle(movie.slug, movie.title)}
-                    </div>
-                    <div style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      fontSize: '12px',
-                      color: 'var(--text-muted)',
-                      marginTop: '4px',
-                    }}>
-                      <span style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '3px',
-                        color: '#f59e0b',
-                        fontWeight: 700,
-                      }}>
-                        <Star size={12} fill="#f59e0b" />
-                        {movie.rating || 9.0}
-                      </span>
-                      <span>•</span>
-                      <span>
-                        {movie.currentEpisode ? `Tập ${movie.currentEpisode}` : 'Full'}
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* ================= CỘT 3: LỊCH CHIẾU — cùng height (ẩn trên mobile) ================= */}
-        <div className="home-hero-col-wrap home-hero-schedule-col">
+          {/* ================= CỘT PHẢI: 10 ITEMS ================= */}
           <div
-            className="home-hero-col-fill"
+            className="home-hero-right-col"
             style={{
-              background: 'var(--bg-secondary, #18191d)',
-              borderRadius: 'var(--radius-card)',
-              padding: '12px 14px',
+              position: 'relative',
+              minWidth: 0,
+              minHeight: 0,
+              height: '100%',
+              width: '100%',
+              background: 'transparent',
             }}
           >
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '8px',
-              marginBottom: '2px',
-              flexShrink: 0,
-            }}>
-              <h3 style={{
-                fontSize: '12px',
-                fontWeight: 800,
-                color: '#fff',
-                letterSpacing: '0.6px',
-                textTransform: 'uppercase',
-                margin: 0,
-              }}>
-                Lịch Chiếu Sắp Tới
-              </h3>
-              <Link
-                href="/schedule"
-                style={{
-                  fontSize: '11px',
-                  color: 'var(--text-muted)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '2px',
-                  textDecoration: 'none',
-                  flexShrink: 0,
-                  transition: 'color 0.2s',
-                }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = '#f59e0b')}
-                onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--text-muted)')}
-              >
-                Xem tất cả <ArrowRight size={12} />
-              </Link>
-            </div>
+            {/* Danh sách 10 Item Xếp Hạng - Kích thước rộng rãi, thoáng đãng */}
+            <div
+              className="home-hero-top-list"
+              style={{
+                position: 'absolute',
+                inset: 0,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '8px',
+                overflowY: 'auto',
+                scrollbarWidth: 'none',
+                msOverflowStyle: 'none',
+                paddingRight: '0px',
+              }}
+            >
+              {top10List.map((m, idx) => {
+                const rank = idx + 1;
+                const isTop3 = rank <= 3;
+                const rankColor = rank === 1 ? '#f59e0b' : rank === 2 ? '#f97316' : rank === 3 ? '#fbbf24' : '#ffffff';
 
-            <div className="home-hero-col-scroll home-top-list-scroll">
-              {scheduleItems.length === 0 ? (
-                <div style={{
-                  padding: '20px 4px',
-                  textAlign: 'center',
-                  color: 'var(--text-muted)',
-                  fontSize: '12px',
-                }}>
-                  Chưa có lịch chiếu gần đây.
-                </div>
-              ) : (
-                scheduleItems.map((item, idx) => (
+                return (
                   <Link
-                    key={`${item.movie.id || item.movie.slug}-${idx}`}
-                    href={`/movie/${item.movie.slug}`}
+                    key={m.id || m.slug}
+                    href={`/movie/${m.slug}`}
                     style={{
                       display: 'flex',
                       alignItems: 'center',
-                      gap: '12px',
-                      padding: '12px 0',
+                      gap: '14px',
+                      padding: '10px 14px',
+                      borderRadius: '8px',
+                      background: 'rgba(255, 255, 255, 0.03)',
                       textDecoration: 'none',
-                      background: 'transparent',
-                      borderBottom: idx < scheduleItems.length - 1
-                        ? '1px solid rgba(255,255,255,0.08)'
-                        : 'none',
-                      transition: 'opacity 0.2s',
+                      transition: 'all 0.15s ease',
+                      boxSizing: 'border-box',
                     }}
-                    onMouseEnter={(e) => (e.currentTarget.style.opacity = '0.75')}
-                    onMouseLeave={(e) => (e.currentTarget.style.opacity = '1')}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
+                      e.currentTarget.style.transform = 'translateX(4px)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.background = 'rgba(255, 255, 255, 0.03)';
+                      e.currentTarget.style.transform = 'translateX(0)';
+                    }}
                   >
-                    <div style={{
-                      width: '48px',
-                      height: '48px',
-                      borderRadius: 'var(--radius-sm)',
-                      overflow: 'hidden',
-                      flexShrink: 0,
-                      background: '#0c0c0c',
-                    }}>
+                    {/* Số thứ tự nghệ thuật (Không border, chữ to đậm) */}
+                    <span
+                      style={{
+                        width: '28px',
+                        fontSize: '22px',
+                        fontWeight: 900,
+                        fontStyle: 'italic',
+                        textAlign: 'center',
+                        color: rankColor,
+                        textShadow: isTop3
+                          ? '0 0 12px rgba(245, 158, 11, 0.45), 0 2px 4px rgba(0,0,0,0.8)'
+                          : '0 2px 4px rgba(0,0,0,0.8)',
+                        flexShrink: 0,
+                        lineHeight: 1,
+                      }}
+                    >
+                      {rank}
+                    </span>
+
+                    {/* Poster Thumbnail */}
+                    <div
+                      style={{
+                        width: '56px',
+                        height: '56px',
+                        borderRadius: '6px',
+                        overflow: 'hidden',
+                        flexShrink: 0,
+                        background: '#1a1c23',
+                      }}
+                    >
                       <img
-                        src={item.movie.posterUrl}
-                        alt={item.movie.title}
-                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                        src={m.posterUrl || m.backdropUrl}
+                        alt={m.title}
                         loading="lazy"
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          objectFit: 'cover',
+                          display: 'block',
+                        }}
                       />
                     </div>
+
+                    {/* Movie Info */}
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{
-                        fontSize: '13px',
-                        fontWeight: 700,
-                        color: '#fff',
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                      }}>
-                        {normalizeMovieTitle(item.movie.slug, item.movie.title)}
-                      </div>
-                      <div style={{
-                        fontSize: '12px',
-                        color: 'var(--text-muted)',
-                        marginTop: '2px',
-                      }}>
-                        {item.movie.currentEpisode
-                          ? `Tập ${item.movie.currentEpisode}`
-                          : 'Tập mới'}
-                      </div>
-                      <div style={{
-                        fontSize: '12px',
-                        color: '#f59e0b',
-                        fontWeight: 700,
-                        marginTop: '2px',
-                      }}>
-                        {item.label}, {item.time}
+                      <h4
+                        style={{
+                          fontSize: '14px',
+                          fontWeight: 700,
+                          color: '#ffffff',
+                          margin: '0 0 5px 0',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                          lineHeight: 1.35,
+                        }}
+                      >
+                        {normalizeMovieTitle(m.slug, m.title)}
+                      </h4>
+
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px' }}>
+                        <span style={{ color: '#f59e0b', fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                          <Star size={12} fill="#f59e0b" />
+                          {m.rating || 9.5}
+                        </span>
+                        <span style={{ color: '#64748b' }}>•</span>
+                        <span style={{ color: '#94a3b8' }}>
+                          {m.currentEpisode ? `Tập ${m.currentEpisode}` : m.totalEpisodes ? `${m.totalEpisodes} tập` : 'Full'} • Vietsub
+                        </span>
                       </div>
                     </div>
                   </Link>
-                ))
-              )}
+                );
+              })}
             </div>
           </div>
         </div>

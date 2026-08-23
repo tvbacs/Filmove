@@ -62,7 +62,7 @@ export const QuickPromoCards: React.FC = () => {
   }, []);
 
   return (
-    <section style={{ marginBottom: '36px' }}>
+    <section className="quick-promo-section" style={{ marginBottom: '36px' }}>
       <div className="quick-promo-grid">
         {/* Card 1: Anime Theo Mùa Tự Động (wide) */}
         <Link
