@@ -25,21 +25,23 @@ export const ToastNotifier: React.FC = () => {
 
   if (!currentText) return null;
 
+  const ICON_COLOR = 'rgba(255, 255, 255, 0.6)';
+
   const renderIcon = () => {
     const lower = currentText.toLowerCase();
     if (lower.includes('chuyển') || lower.includes('phát lại') || lower.includes('tiếp') || lower.includes('phút') || lower.includes('giây') || lower.includes('bỏ qua')) {
-      return <RotateCw size={17} color="#f59e0b" style={{ flexShrink: 0 }} />;
+      return <RotateCw size={16} color={ICON_COLOR} style={{ flexShrink: 0 }} />;
     }
     if (lower.includes('lịch sử') || lower.includes('xóa')) {
-      return <RotateCcw size={17} color="#f59e0b" style={{ flexShrink: 0 }} />;
+      return <RotateCcw size={16} color={ICON_COLOR} style={{ flexShrink: 0 }} />;
     }
     if (lower.includes('thư viện') || lower.includes('lưu')) {
-      return <Bookmark size={17} color="#f59e0b" fill="#f59e0b" style={{ flexShrink: 0 }} />;
+      return <Bookmark size={16} color={ICON_COLOR} style={{ flexShrink: 0 }} />;
     }
     if (lower.includes('exp') || lower.includes('tu vi') || lower.includes('điểm danh')) {
-      return <Flame size={17} color="#f59e0b" style={{ flexShrink: 0 }} />;
+      return <Flame size={16} color={ICON_COLOR} style={{ flexShrink: 0 }} />;
     }
-    return <CheckCircle2 size={17} color="#f59e0b" style={{ flexShrink: 0 }} />;
+    return <CheckCircle2 size={16} color={ICON_COLOR} style={{ flexShrink: 0 }} />;
   };
 
   return (
@@ -50,19 +52,19 @@ export const ToastNotifier: React.FC = () => {
         bottom: '28px',
         right: '28px',
         zIndex: 999999,
-        background: 'rgba(18, 18, 22, 0.94)',
-        backdropFilter: 'blur(16px)',
-        WebkitBackdropFilter: 'blur(16px)',
-        border: 'none',
-        boxShadow: '0 12px 36px rgba(0, 0, 0, 0.95), 0 0 25px rgba(245, 158, 11, 0.25)',
+        background: 'rgba(22, 24, 30, 0.92)',
+        backdropFilter: 'blur(18px)',
+        WebkitBackdropFilter: 'blur(18px)',
+        border: '1px solid rgba(255, 255, 255, 0.08)',
+        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.6)',
         borderRadius: '999px',
-        padding: '12px 22px',
+        padding: '11px 20px',
         display: 'flex',
         alignItems: 'center',
-        gap: '10px',
-        color: '#ffffff',
-        fontSize: '13.5px',
-        fontWeight: 700,
+        gap: '9px',
+        color: 'rgba(255, 255, 255, 0.88)',
+        fontSize: '13px',
+        fontWeight: 600,
         pointerEvents: 'none',
         animation: isExiting
           ? 'toastSlideOut 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards'
