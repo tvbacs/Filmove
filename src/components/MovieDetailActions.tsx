@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { useUser } from '@/context/UserContext';
-import { Movie } from '@/types/movie';
+import { Movie, isSingleMovie } from '@/types/movie';
 import { Play, Bookmark } from 'lucide-react';
 
 interface MovieDetailActionsProps {
@@ -12,6 +12,8 @@ interface MovieDetailActionsProps {
 
 export const MovieDetailActions: React.FC<MovieDetailActionsProps> = ({ movie }) => {
   const { showToast } = useUser();
+
+  const isMovie = isSingleMovie(movie);
 
   // Tìm danh sách tập có Thuyết Minh / Lồng Tiếng
   const tmEpisodes = (movie.episodes || []).filter((ep) =>
@@ -27,9 +29,12 @@ export const MovieDetailActions: React.FC<MovieDetailActionsProps> = ({ movie })
 
   const latestVSEpNumber = movie.currentEpisode || 1;
 
+  const vsLabel = isMovie ? 'Vietsub: Bản Full' : `Vietsub: Tập ${latestVSEpNumber}`;
+  const tmLabel = isMovie ? 'Thuyết Minh: Bản Full' : `Thuyết Minh: Tập ${latestTMEpNumber}`;
+
   return (
     <div className="movie-detail-actions-container">
-      {/* Nút 1: Xem Vietsub tập mới nhất */}
+      {/* Nút 1: Xem Vietsub tập mới nhất / Bản Full */}
       <Link
         href={`/watch/${movie.slug}/tap-${latestVSEpNumber}?mode=vietsub`}
         onClick={() => {
@@ -63,10 +68,10 @@ export const MovieDetailActions: React.FC<MovieDetailActionsProps> = ({ movie })
         }}
       >
         <Play size={14} fill="#000" style={{ flexShrink: 0 }} />
-        <span>Vietsub: Tập {latestVSEpNumber}</span>
+        <span>{vsLabel}</span>
       </Link>
 
-      {/* Nút 2: Xem Thuyết Minh tập mới nhất HOẶC Trạng thái Chưa có TM */}
+      {/* Nút 2: Xem Thuyết Minh tập mới nhất / Bản Full HOẶC Trạng thái Chưa có TM */}
       {hasTM ? (
         <Link
           href={`/watch/${movie.slug}/tap-${latestTMEpNumber}?mode=thuyet-minh`}
@@ -104,7 +109,7 @@ export const MovieDetailActions: React.FC<MovieDetailActionsProps> = ({ movie })
           }}
         >
           <Play size={14} fill="#ffffff" style={{ flexShrink: 0 }} />
-          <span>Thuyết Minh: Tập {latestTMEpNumber}</span>
+          <span>{tmLabel}</span>
         </Link>
       ) : (
         <button

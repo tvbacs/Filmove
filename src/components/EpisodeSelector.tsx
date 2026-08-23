@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Episode } from '@/types/movie';
+import { Episode, isSingleMovie } from '@/types/movie';
 import { useUser } from '@/context/UserContext';
 import { ListFilter } from 'lucide-react';
 
@@ -194,7 +194,9 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <ListFilter size={16} color="#f59e0b" />
             <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#fff', textTransform: 'uppercase', letterSpacing: '0.5px', margin: 0 }}>
-              Danh Sách Tập ({episodes.length} Tập)
+              {isSingleMovie({ slug: movieSlug, totalEpisodes: episodes.length, episodes }) 
+                ? 'Bản Chiếu (Movie)' 
+                : `Danh Sách Tập (${episodes.length} Tập)`}
             </h3>
           </div>
 
@@ -248,32 +250,42 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
       </div>
 
       {/* Episodes Grid */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fill, minmax(50px, 1fr))',
-        gap: '4px',
-        maxHeight: '340px',
-        overflowY: 'auto',
-        padding: '6px 4px',
-      }}>
-        {displayedEpisodes.map((ep) => {
-          const isCurrent = ep.episodeNumber === currentEpisodeNumber;
-          const isWatched = (watchedEpisodes[movieSlug]?.includes(ep.episodeNumber) ?? false) ||
-                            watchHistory.some((h) => h.movieSlug === movieSlug && h.episodeNumber === ep.episodeNumber);
-          const stateClass = isCurrent ? 'current' : isWatched ? 'watched' : '';
+      {(() => {
+        const isMovie = isSingleMovie({ slug: movieSlug, totalEpisodes: episodes.length, episodes });
+        return (
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: isMovie ? 'repeat(auto-fill, minmax(90px, 1fr))' : 'repeat(auto-fill, minmax(50px, 1fr))',
+            gap: '6px',
+            maxHeight: '340px',
+            overflowY: 'auto',
+            padding: '6px 4px',
+          }}>
+            {displayedEpisodes.map((ep) => {
+              const isCurrent = ep.episodeNumber === currentEpisodeNumber;
+              const isWatched = (watchedEpisodes[movieSlug]?.includes(ep.episodeNumber) ?? false) ||
+                                watchHistory.some((h) => h.movieSlug === movieSlug && h.episodeNumber === ep.episodeNumber);
+              const stateClass = isCurrent ? 'current' : isWatched ? 'watched' : '';
+              const epLabel = isMovie ? 'Bản Full' : ep.episodeNumber;
+              const epTitle = isMovie 
+                ? `Bản Full${isCurrent ? ' (Đang xem)' : isWatched ? ' (Đã xem)' : ''}`
+                : `Tập ${ep.episodeNumber}${isCurrent ? ' (Đang xem)' : isWatched ? ' (Đã xem)' : ''}`;
 
-          return (
-            <Link
-              key={ep.episodeNumber}
-              href={`/watch/${movieSlug}/tap-${ep.episodeNumber}`}
-              className={`episode-grid-btn ${stateClass}`}
-              title={`Tập ${ep.episodeNumber}${isCurrent ? ' (Đang xem)' : isWatched ? ' (Đã xem)' : ''}`}
-            >
-              <span>{ep.episodeNumber}</span>
-            </Link>
-          );
-        })}
-      </div>
+              return (
+                <Link
+                  key={ep.episodeNumber}
+                  href={`/watch/${movieSlug}/tap-${ep.episodeNumber}`}
+                  className={`episode-grid-btn ${stateClass}`}
+                  title={epTitle}
+                  style={isMovie ? { padding: '8px 12px', fontSize: '12.5px', fontWeight: 800 } : undefined}
+                >
+                  <span>{epLabel}</span>
+                </Link>
+              );
+            })}
+          </div>
+        );
+      })()}
     </div>
   );
 };

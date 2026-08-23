@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getHotMovies } from '@/data/movies';
+import { isSingleMovie, formatMovieDuration } from '@/types/movie';
 import { fetchRealMovieDetail, fetchRealMoviesList } from '@/services/movieApi';
 import { getSeasonsForMovie } from '@/data/franchises';
 import { getMovieScheduleInfo } from '@/data/scheduleData';
@@ -155,7 +156,7 @@ export default async function MovieDetailPage({
                   gap: '4px',
                 }}>
                   {isOngoing ? <Radio size={12} /> : <CheckCircle2 size={12} />}
-                  {isOngoing ? `Đang Chiếu: Tập ${movie.currentEpisode}/${movie.totalEpisodes}` : `Trọn Bộ ${movie.totalEpisodes} Tập`}
+                  {isOngoing ? `Đang Chiếu: Tập ${movie.currentEpisode}/${movie.totalEpisodes}` : (isSingleMovie(movie) ? 'Phim Lẻ (Full Movie)' : `Trọn Bộ ${movie.totalEpisodes} Tập`)}
                 </span>
 
                 <span style={{
@@ -200,12 +201,7 @@ export default async function MovieDetailPage({
                 <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '13px', color: '#f59e0b', fontWeight: 600 }}>
                   <Clock size={15} className="mobile-hidden-icon" />
                   <span>
-                    {(() => {
-                      const raw = (movie.durationPerEp || '').trim();
-                      if (!raw) return '~20 - 25 phút/tập';
-                      if (raw.startsWith('~') || raw.startsWith('khoảng')) return raw;
-                      return `~${raw}`;
-                    })()}
+                    {formatMovieDuration(movie.durationPerEp, isSingleMovie(movie))}
                   </span>
                 </div>
               </div>
@@ -359,7 +355,7 @@ export default async function MovieDetailPage({
               <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '9px' }}>
                 <span style={{ color: '#94a3b8' }}>Tiến độ phát sóng</span>
                 <span style={{ color: '#fff', fontWeight: 700 }}>
-                  {isOngoing ? `Tập ${movie.currentEpisode} / ${movie.totalEpisodes} Tập` : `Trọn Bộ ${movie.totalEpisodes} Tập`}
+                  {isOngoing ? `Tập ${movie.currentEpisode} / ${movie.totalEpisodes} Tập` : (isSingleMovie(movie) ? 'Phim Lẻ (Full Movie)' : `Trọn Bộ ${movie.totalEpisodes} Tập`)}
                 </span>
               </div>
 

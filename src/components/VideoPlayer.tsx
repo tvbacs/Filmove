@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import Link from 'next/link';
 import Hls from 'hls.js';
-import { Episode, EpisodeSource } from '@/types/movie';
+import { Episode, EpisodeSource, isSingleMovie } from '@/types/movie';
 import { useUser } from '@/context/UserContext';
 import { 
   Play, 
@@ -1038,7 +1038,9 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 textShadow: '0 2px 10px rgba(0,0,0,0.9)',
                 lineHeight: 1.3,
               }}>
-                {movieTitle} {episode ? `- Tập ${episode.episodeNumber}` : ''}
+                {isSingleMovie({ slug: movieSlug, title: movieTitle })
+                  ? movieTitle
+                  : `${movieTitle} ${episode ? `- Tập ${episode.episodeNumber}` : ''}`}
               </h3>
               <p style={{
                 fontSize: '13px',
@@ -1331,7 +1333,9 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           >
             <div>
               <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#ffffff', textShadow: '0 2px 8px rgba(0,0,0,0.9)' }}>
-                {movieTitle} {episode ? `- Tập ${episode.episodeNumber}` : ''}
+                {isSingleMovie({ slug: movieSlug, title: movieTitle })
+                  ? movieTitle
+                  : `${movieTitle} ${episode ? `- Tập ${episode.episodeNumber}` : ''}`}
               </h3>
             </div>
           </div>

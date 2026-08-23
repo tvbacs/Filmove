@@ -108,3 +108,59 @@ export type WatchHistoryItem = {
   skipOutroSeconds?: number;
   lastWatchedAt: string;
 };
+
+/**
+ * Kiểm tra xem một bộ phim có phải là Movie / Phim Lẻ / Chiếu Rạp / OVA hay không
+ */
+export function isSingleMovie(movie?: {
+  slug?: string;
+  title?: string;
+  type?: string;
+  totalEpisodes?: number;
+  episodes?: any[];
+  category?: string;
+}): boolean {
+  if (!movie) return false;
+  if (movie.type === 'single') return true;
+  const s = (movie.slug || '').toLowerCase();
+  const t = (movie.title || '').toLowerCase();
+  if (
+    s.includes('the-movie') ||
+    s.includes('-movie') ||
+    s.includes('movie-') ||
+    t.includes('the movie') ||
+    t.includes('movie:') ||
+    t.includes('movie ') ||
+    t.includes('- movie')
+  ) {
+    return true;
+  }
+  if (s.includes('chieu-rap') || t.includes('chiếu rạp')) return true;
+  if (s.includes('ova') || t.includes('ova')) return true;
+  if (
+    (movie.totalEpisodes === 1 || (movie.episodes && movie.episodes.length === 1)) &&
+    (s.includes('movie') || t.includes('movie') || t.includes('chương') || s.includes('chuong') || s.includes('tap-dac-biet') || s.includes('special'))
+  ) {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Chuẩn hóa chuỗi thời lượng hiển thị (tránh hiện '20-25 phút/tập' cho Movie)
+ */
+export function formatMovieDuration(durationStr?: string, isMovie?: boolean): string {
+  const raw = (durationStr || '').trim();
+  if (!raw) {
+    return isMovie ? '~90 - 120 phút' : '~20 - 25 phút/tập';
+  }
+  if (isMovie) {
+    if (raw.toLowerCase().includes('/tập') || raw.toLowerCase().includes('/tap') || raw.toLowerCase().includes('p/tập')) {
+      const cleaned = raw.replace(/\/tập/i, '').replace(/\/tap/i, '').replace(/p\/tập/i, ' phút').trim();
+      return cleaned.startsWith('~') ? cleaned : `~${cleaned}`;
+    }
+  }
+  if (raw.startsWith('~') || raw.startsWith('khoảng')) return raw;
+  return `~${raw}`;
+}
+

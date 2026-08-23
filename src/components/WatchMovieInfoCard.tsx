@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Movie } from '@/types/movie';
+import { Movie, isSingleMovie, formatMovieDuration } from '@/types/movie';
 import { useUser } from '@/context/UserContext';
 import { normalizeMovieTitle } from '@/services/movieApi';
 import { 
@@ -181,7 +181,7 @@ export const WatchMovieInfoCard: React.FC<WatchMovieInfoCardProps> = ({ movie })
           <Layers size={13} color="#94a3b8" />
           <span style={{ color: 'var(--text-muted)' }}>Tập:</span>
           <span style={{ color: '#fff', fontWeight: 700 }}>
-            {movie.episodes?.length ? `${movie.episodes.length} tập` : 'Đang cập nhật'}
+            {isSingleMovie(movie) ? 'Bản Full (Movie)' : (movie.episodes?.length ? `${movie.episodes.length} tập` : 'Đang cập nhật')}
           </span>
         </div>
 
@@ -190,7 +190,7 @@ export const WatchMovieInfoCard: React.FC<WatchMovieInfoCardProps> = ({ movie })
           <Clock size={13} color="#94a3b8" />
           <span style={{ color: 'var(--text-muted)' }}>Thời lượng:</span>
           <span style={{ color: '#fff', fontWeight: 700 }}>
-            {movie.durationPerEp || '20-25p/tập'}
+            {formatMovieDuration(movie.durationPerEp, isSingleMovie(movie))}
           </span>
         </div>
 

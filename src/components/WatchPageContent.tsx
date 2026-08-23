@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Movie, Episode } from '@/types/movie';
+import { Movie, Episode, isSingleMovie } from '@/types/movie';
 import { VideoPlayer } from '@/components/VideoPlayer';
 import { EpisodeSelector } from '@/components/EpisodeSelector';
 import { CommentSection } from '@/components/CommentSection';
@@ -118,7 +118,7 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
           /
         </span>
         <span style={{ color: '#f59e0b', fontWeight: 700, display: 'inline-flex', alignItems: 'center', lineHeight: 1 }}>
-          Tập {episodeNumber}
+          {isSingleMovie(movie) ? 'Bản Full (Movie)' : `Tập ${episodeNumber}`}
         </span>
         {isTheaterMode && (
           <span style={{

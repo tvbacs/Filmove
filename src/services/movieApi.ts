@@ -639,6 +639,25 @@ export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> 
         }
       });
 
+      const isMovie = Boolean(
+        movieData.type === 'single' ||
+        movieData.chieurap === true ||
+        String(movieData.episode_total || '').replace(/\D/g, '') === '1' ||
+        movieData.slug.includes('the-movie') ||
+        movieData.slug.includes('-movie') ||
+        movieData.name.toLowerCase().includes('the movie') ||
+        movieData.name.toLowerCase().includes('movie:') ||
+        (formattedEpisodes.length === 1 && (movieData.episode_current || '').toLowerCase().includes('full'))
+      );
+
+      const rawTime = (movieData.time || '').trim();
+      let calculatedDuration = rawTime;
+      if (!calculatedDuration) {
+        calculatedDuration = isMovie ? '90 - 120 phút' : '20 - 25 phút/tập';
+      } else if (isMovie && (calculatedDuration.includes('/tập') || calculatedDuration.includes('/tap') || calculatedDuration.includes('p/tập'))) {
+        calculatedDuration = calculatedDuration.replace(/\/tập/i, '').replace(/\/tap/i, '').replace(/p\/tập/i, ' phút').trim();
+      }
+
       const parsedTotal = parseInt(String(movieData.episode_total || '').replace(/\D/g, '') || '0', 10);
       const parsedCurrent = formattedEpisodes.length > 0
         ? formattedEpisodes[formattedEpisodes.length - 1].episodeNumber
@@ -654,6 +673,7 @@ export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> 
         originalTitle: movieData.origin_name || movieData.name,
         slug: movieData.slug,
         category: detectedCat,
+        type: isMovie ? 'single' : 'series',
         genres: Array.isArray(movieData.category)
           ? movieData.category.map((c: any) => c.name || c)
           : ['Hành Động', 'Hoạt Hình 3D'],
@@ -662,8 +682,9 @@ export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> 
         rating: movieData.tmdb?.vote_average ? Number(movieData.tmdb.vote_average.toFixed(1)) : 0,
         ratingCount: movieData.tmdb?.vote_count || 0,
         releaseYear: movieData.year || 2024,
+        durationPerEp: calculatedDuration,
         status: movieData.status === 'completed' || movieData.episode_current?.toLowerCase().includes('full') ? 'completed' : 'ongoing',
-        totalEpisodes: parsedTotal > 0 ? parsedTotal : formattedEpisodes.length || 24,
+        totalEpisodes: parsedTotal > 0 ? parsedTotal : (isMovie ? 1 : (formattedEpisodes.length || 24)),
         currentEpisode: parsedCurrent > 0 ? parsedCurrent : formattedEpisodes.length || 1,
         views: typeof movieData.view === 'number' ? movieData.view : 0,
         overview: cleanHtml(movieData.content) || `${movieData.name} - Xem phim hoạt hình và anime chất lượng cao trên Filmove.`,
