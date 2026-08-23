@@ -472,6 +472,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
                     whiteSpace: 'nowrap',
+                    maxWidth: '75%',
                   }}
                 >
                   {cleanTitle}
@@ -489,6 +490,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
                       whiteSpace: 'nowrap',
+                      maxWidth: '75%',
                       textShadow: '0 1px 4px rgba(0,0,0,0.85)',
                     }}
                   >
@@ -505,6 +507,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                     alignItems: 'center',
                     gap: '6px',
                     flexWrap: 'wrap',
+                    maxWidth: '85%',
                   }}
                 >
                   <span style={{ color: '#f59e0b', fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
@@ -525,23 +528,25 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                   </span>
                 </div>
 
-                {/* Mô tả tóm tắt nội dung (giúp card không còn trống trải) */}
+                {/* Mô tả tóm tắt nội dung (Tối đa 1 dòng, 75% width) */}
                 <p
                   style={{
-                    fontSize: '12px',
+                    fontSize: '12.5px',
                     color: '#94a3b8',
                     lineHeight: 1.45,
                     margin: '3px 0 6px 0',
                     display: '-webkit-box',
-                    WebkitLineClamp: 2,
+                    WebkitLineClamp: 1,
                     WebkitBoxOrient: 'vertical',
                     overflow: 'hidden',
-                    maxWidth: '92%',
+                    textOverflow: 'ellipsis',
+                    maxWidth: '75%',
                     textShadow: '0 1px 4px rgba(0,0,0,0.9)',
                   }}
                 >
-                  {currentMovie.description ||
-                    'Đón xem siêu phẩm hoạt hình đặc sắc với những tình tiết lôi cuốn, kỹ xảo mãn nhãn và những trận chiến đỉnh cao cập nhật sớm nhất tại FILMOVE.'}
+                  {currentMovie.description
+                    ? currentMovie.description.replace(/<[^>]*>?/gm, '').trim()
+                    : `Theo dõi câu chuyện hấp dẫn của ${cleanTitle} trọn bộ full HD tại FILMOVE.`}
                 </p>
 
                 {/* Action Buttons Row */}
