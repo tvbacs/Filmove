@@ -787,40 +787,51 @@ export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> 
 
       formattedEpisodes.sort((a, b) => a.episodeNumber - b.episodeNumber);
 
-      // Chuẩn hóa và làm sạch danh sách nguồn phát cho từng tập:
-      // Phân nhóm theo Bản dịch (Vietsub, Thuyết Minh, Lồng Tiếng) để tránh tạo nút Server 1 / Server 2 ảo từ các CDN mirror trùng lặp
+      // Chuẩn hóa nguồn phát: giữ TỐI ĐA 2 nguồn mỗi loại bản dịch (V1=KKPhim, V2=OPhim)
+      // để user có thể chuyển sang nguồn tốt hơn khi cần
       formattedEpisodes.forEach((ep) => {
-        const audioMap: Record<string, EpisodeSource> = {};
+        const audioMap: Record<string, EpisodeSource[]> = {};
 
         ep.sources.forEach((src) => {
           if (!src.streamUrl) return;
           const mode = src.audioMode || 'vietsub';
-          const qStr = src.quality || '1080p';
-          
-          // Ưu tiên luồng m3u8 HLS trực tiếp
-          if (!audioMap[mode] || (src.streamUrl.includes('.m3u8') && !audioMap[mode].streamUrl.includes('.m3u8'))) {
-            let label = '';
-            if (mode === 'thuyet-minh') {
-              label = `Thuyết Minh (${qStr})`;
-            } else if (mode === 'long-tieng') {
-              label = `Lồng Tiếng (${qStr})`;
-            } else {
-              label = `Vietsub (${qStr})`;
-            }
-
-            audioMap[mode] = {
-              ...src,
-              serverId: `${mode}-${qStr}`,
-              serverName: label,
-            };
+          if (!audioMap[mode]) audioMap[mode] = [];
+          // Ưu tiên m3u8 trực tiếp lên trước embed
+          if (src.streamUrl.includes('.m3u8')) {
+            audioMap[mode].unshift(src);
+          } else {
+            audioMap[mode].push(src);
           }
         });
 
-        // Thứ tự ưu tiên: Vietsub -> Thuyết Minh -> Lồng Tiếng
+        // Mỗi audioMode giữ tối đa 2 sources tốt nhất (V1 và V2)
         const finalSources: EpisodeSource[] = [];
-        if (audioMap['vietsub']) finalSources.push(audioMap['vietsub']);
-        if (audioMap['thuyet-minh']) finalSources.push(audioMap['thuyet-minh']);
-        if (audioMap['long-tieng']) finalSources.push(audioMap['long-tieng']);
+        const modeOrder = ['vietsub', 'thuyet-minh', 'long-tieng'];
+
+        modeOrder.forEach((mode) => {
+          const srcs = audioMap[mode];
+          if (!srcs || srcs.length === 0) return;
+
+          const modeLabel = mode === 'thuyet-minh' ? 'Thuyết Minh' : mode === 'long-tieng' ? 'Lồng Tiếng' : 'Vietsub';
+
+          // V1: nguồn đầu tiên (thường là KKPhim)
+          const v1 = srcs[0];
+          finalSources.push({
+            ...v1,
+            serverId: `${mode}-v1`,
+            serverName: `${modeLabel} (${v1.quality || '1080p'})`,
+          });
+
+          // V2: nguồn thứ hai nếu URL khác (thường là OPhim)
+          const v2 = srcs.find((s, i) => i > 0 && s.streamUrl !== v1.streamUrl);
+          if (v2) {
+            finalSources.push({
+              ...v2,
+              serverId: `${mode}-v2`,
+              serverName: `${modeLabel} V2 (${v2.quality || '1080p'})`,
+            });
+          }
+        });
 
         ep.sources = finalSources.length > 0 ? finalSources : ep.sources;
 
