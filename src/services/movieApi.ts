@@ -426,7 +426,7 @@ async function fetchRemoteCategoryItems(
       .filter(Boolean) as ApiMovieItem[];
 
     // Thêm các movie tìm thấy khi quét (chưa có trong curated)
-    const extraMovies = scanPages.filter(it => isMovieItem(it) && !curatedBySlug.has(it.slug) && !scanBySlug.has(it.slug));
+    const extraMovies = scanPages.filter(it => isMovieItem(it) && !curatedBySlug.has(it.slug) && !curatedSlugs.includes(it.slug));
 
     const combinedList = [...curatedOrdered, ...extraMovies];
     const seen = new Set<string>();
@@ -497,7 +497,7 @@ export async function fetchRealMoviesList(
   limit: number = 15,
   sortBy: 'popular' | 'latest' | 'top_rated' | 'views' | 'completed' | 'movie' = 'popular'
 ): Promise<{ movies: Movie[]; totalPages: number; totalItems: number }> {
-  const cacheKey = `movies_list:${category}:${page}:${limit}:${sortBy}`;
+  const cacheKey = `movies_list_v7:${category}:${page}:${limit}:${sortBy}`;
 
   return cacheOrFetch(cacheKey, async () => {
     try {
@@ -544,12 +544,14 @@ export async function fetchRealMoviesList(
       }
 
       let mappedMovies: Movie[] = items.map((item: any) => {
-        const detectedCat = detectCategory(
+        let detectedCat = detectCategory(
           item.name,
           item.origin_name,
           typeof item.category === 'object' ? item.category : [],
           typeof item.country === 'object' ? item.country : []
         );
+        if (category === 'hh3d') detectedCat = 'hh3d';
+        else if (category === 'anime') detectedCat = 'anime';
 
         const epCurrentStr = item.episode_current || '';
         const isFull = epCurrentStr.toLowerCase().includes('full') || epCurrentStr.includes('Hoàn Tất') || epCurrentStr.includes('hoàn tất');
