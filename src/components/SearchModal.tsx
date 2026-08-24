@@ -275,9 +275,35 @@ export const SearchModal: React.FC = () => {
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 {isLoading ? (
-                  <div style={{ padding: '24px', textAlign: 'center', color: '#94a3b8', fontSize: '13px' }}>
-                    Đang tìm kiếm phim...
-                  </div>
+                  Array.from({ length: 4 }).map((_, idx) => (
+                    <div
+                      key={`mob-skeleton-${idx}`}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '10px',
+                        padding: '8px 10px',
+                        borderRadius: '8px',
+                        background: '#18181c',
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: '40px',
+                          height: '54px',
+                          borderRadius: '6px',
+                          background: 'linear-gradient(90deg, #27272a 25%, #3f3f46 50%, #27272a 75%)',
+                          backgroundSize: '200% 100%',
+                          animation: 'pulse 1.5s ease-in-out infinite',
+                          flexShrink: 0,
+                        }}
+                      />
+                      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                        <div style={{ width: '60px', height: '12px', borderRadius: '4px', background: '#27272a', animation: 'pulse 1.5s ease-in-out infinite' }} />
+                        <div style={{ width: '80%', height: '14px', borderRadius: '4px', background: '#27272a', animation: 'pulse 1.5s ease-in-out infinite' }} />
+                      </div>
+                    </div>
+                  ))
                 ) : results.length === 0 ? (
                   <div style={{ padding: '24px', textAlign: 'center', color: '#94a3b8', fontSize: '13px' }}>
                     Không tìm thấy phim với từ khóa &ldquo;{query}&rdquo;
@@ -516,9 +542,40 @@ export const SearchModal: React.FC = () => {
               }}
             >
               {isLoading ? (
-                <div style={{ padding: '30px', textAlign: 'center', color: '#94a3b8', fontSize: '13px' }}>
-                  Đang tìm kiếm phim...
-                </div>
+                Array.from({ length: 4 }).map((_, idx) => (
+                  <div
+                    key={`pc-skeleton-${idx}`}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '12px',
+                      padding: '10px 12px',
+                      borderRadius: '10px',
+                      background: 'rgba(255, 255, 255, 0.03)',
+                      width: '100%',
+                      boxSizing: 'border-box',
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: '42px',
+                        height: '58px',
+                        minWidth: '42px',
+                        minHeight: '58px',
+                        borderRadius: '6px',
+                        background: 'linear-gradient(90deg, #27272a 25%, #3f3f46 50%, #27272a 75%)',
+                        backgroundSize: '200% 100%',
+                        animation: 'pulse 1.5s ease-in-out infinite',
+                        flexShrink: 0,
+                      }}
+                    />
+                    <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      <div style={{ width: '80px', height: '14px', borderRadius: '4px', background: '#27272a', animation: 'pulse 1.5s ease-in-out infinite' }} />
+                      <div style={{ width: '65%', height: '16px', borderRadius: '4px', background: '#27272a', animation: 'pulse 1.5s ease-in-out infinite' }} />
+                      <div style={{ width: '40%', height: '12px', borderRadius: '4px', background: '#27272a', animation: 'pulse 1.5s ease-in-out infinite' }} />
+                    </div>
+                  </div>
+                ))
               ) : results.length === 0 ? (
                 <div style={{ padding: '30px', textAlign: 'center', color: '#94a3b8', fontSize: '13px' }}>
                   Không tìm thấy phim phù hợp với từ khóa &ldquo;{query}&rdquo;

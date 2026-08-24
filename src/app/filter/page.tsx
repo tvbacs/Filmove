@@ -6,7 +6,7 @@ import { Movie } from '@/types/movie';
 import { MovieCard } from '@/components/MovieCard';
 import { Filter, RotateCcw, ChevronLeft, ChevronRight, ArrowUpDown, Calendar, Star, Eye } from 'lucide-react';
 import { useUser } from '@/context/UserContext';
-import { normalizeMovieTitle, isMovieItem, TOP_POPULAR_ANIME_MOVIE_SLUGS } from '@/services/movieApi';
+import { normalizeMovieTitle, isMovieItem, TOP_POPULAR_ANIME_MOVIE_SLUGS, TOP_POPULAR_HH3D_MOVIE_SLUGS } from '@/services/movieApi';
 
 // ════════════════════════════════════════════════════════════════════════════
 // DANH SÁCH THỂ LOẠI RIÊNG BIỆT CHO HOẠT HÌNH 3D & ANIME NHẬT BẢN
@@ -239,56 +239,69 @@ function FilterContent() {
       let totalItemsFromApi = 0;
 
       if (movieFormat === 'movie') {
-        // Quét nhiều trang hoạt hình để lọc toàn bộ Anime Movie / OVA / Phim lẻ
-        const startP = Math.max(1, (currentPage - 1) * 2 + 1);
-        const pagesToFetch = [startP, startP + 1, startP + 2];
-        const resList = await Promise.all(
-          pagesToFetch.map((p) =>
-            fetch(`${API_BASE}/v1/api/the-loai/hoat-hinh?country=${countryParam || 'nhat-ban'}&page=${p}&limit=24&sort_field=${sortParam}`)
-              .then((r) => r.json())
-              .then((d) => d?.data?.items || [])
-              .catch(() => [])
-          )
-        );
-        const merged = resList.flat().filter(isMovieItem);
+        // Lấy danh sách curated slugs tương ứng với phân loại
+        const curatedSlugs = category === 'anime'
+          ? TOP_POPULAR_ANIME_MOVIE_SLUGS
+          : category === 'hh3d'
+          ? TOP_POPULAR_HH3D_MOVIE_SLUGS
+          : [...TOP_POPULAR_ANIME_MOVIE_SLUGS, ...TOP_POPULAR_HH3D_MOVIE_SLUGS];
 
-        if (currentPage === 1 && (category === 'anime' || category === 'all')) {
-          const curatedItems = TOP_POPULAR_ANIME_MOVIE_SLUGS.map((slug) => {
-            const found = merged.find((it) => it.slug === slug);
-            if (found) return found;
-            return {
-              _id: `curated-${slug}`,
-              name: slug.split('-').map((s) => s.charAt(0).toUpperCase() + s.slice(1)).join(' '),
-              slug,
-              origin_name: '',
-              type: 'hoathinh',
-              poster_url: '',
-              thumb_url: '',
-              year: 2024,
-              episode_current: 'Full',
-              quality: 'Full HD',
-              lang: 'Vietsub',
-              category: [{ id: 'hoat-hinh', name: 'Hoạt Hình', slug: 'hoat-hinh' }],
-              country: [{ id: countryParam || 'nhat-ban', name: 'Nhật Bản', slug: countryParam || 'nhat-ban' }],
-            } as any;
-          });
-          const seen = new Set<string>();
-          rawItems = [...curatedItems, ...merged].filter((it) => {
-            if (!it.slug || seen.has(it.slug)) return false;
-            seen.add(it.slug);
-            return true;
-          });
-        } else {
-          const seen = new Set<string>();
-          rawItems = merged.filter((it) => {
-            if (!it.slug || seen.has(it.slug)) return false;
-            seen.add(it.slug);
-            return true;
-          });
-        }
+        // Quét nhiều trang hoạt hình để lọc toàn bộ Anime Movie / HH3D Movie / OVA / Phim lẻ
+        const startP = Math.max(1, (currentPage - 1) * 2 + 1);
+        const pagesToFetch = [startP, startP + 1, startP + 2, startP + 3];
+
+        const [resList, curatedDetails] = await Promise.all([
+          Promise.all(
+            pagesToFetch.map((p) => {
+              let pUrl = `${API_BASE}/v1/api/the-loai/hoat-hinh?page=${p}&limit=24&sort_field=${sortParam}`;
+              if (countryParam) pUrl += `&country=${countryParam}`;
+              return fetch(pUrl)
+                .then((r) => r.json())
+                .then((d) => d?.data?.items || [])
+                .catch(() => []);
+            })
+          ),
+          currentPage === 1
+            ? Promise.all(
+                curatedSlugs.map(async (slug) => {
+                  try {
+                    const res = await fetch(`${API_BASE}/phim/${slug}`);
+                    if (res.ok) {
+                      const json = await res.json();
+                      const m = json?.movie;
+                      if (m) return { ...m, slug: m.slug || slug };
+                    }
+                  } catch {}
+                  return null;
+                })
+              ).then((items) => items.filter(Boolean))
+            : Promise.resolve([]),
+        ]);
+
+        const merged = resList.flat().filter(isMovieItem);
+        const scanBySlug = new Map<string, any>();
+        merged.forEach((it) => { if (it.slug) scanBySlug.set(it.slug, it); });
+        const curatedBySlug = new Map<string, any>();
+        curatedDetails.forEach((it: any) => { if (it.slug) curatedBySlug.set(it.slug, it); });
+
+        const curatedOrdered = curatedSlugs
+          .map((slug) => scanBySlug.get(slug) || curatedBySlug.get(slug))
+          .filter(Boolean);
+
+        const extraMovies = merged.filter(
+          (it) => !curatedBySlug.has(it.slug) && !curatedSlugs.includes(it.slug)
+        );
+
+        const combined = currentPage === 1 ? [...curatedOrdered, ...extraMovies] : merged;
+        const seen = new Set<string>();
+        rawItems = combined.filter((it) => {
+          if (!it.slug || seen.has(it.slug)) return false;
+          seen.add(it.slug);
+          return true;
+        });
 
         totalPagesFromApi = 10;
-        totalItemsFromApi = Math.max(rawItems.length, 120);
+        totalItemsFromApi = Math.max(rawItems.length, curatedSlugs.length);
       } else {
         const res = await fetch(url);
         const json = await res.json();
