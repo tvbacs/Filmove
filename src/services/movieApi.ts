@@ -217,6 +217,102 @@ export const TOP_POPULAR_HH3D_SLUGS = [
   'tu-la-vo-than-phan-2',               // #21 Tu La Võ Thần
 ];
 
+export const TOP_POPULAR_ANIME_MOVIE_SLUGS = [
+  'thanh-guom-diet-quy-chuyen-tau-vo-tan',                           // Thanh Gươm Diệt Quỷ: Chuyến Tàu Vô Tận
+  'ten-cau-la-gi',                                                  // Tên Cậu Là Gì? (Your Name)
+  'khoa-chat-cua-nao-suzume',                                       // Khóa Chặt Cửa Nào Suzume
+  'chu-thuat-hoi-chien-0-truong-chuyen-chu-thuat-tokyo',            // Jujutsu Kaisen 0
+  'one-piece-film-red',                                             // One Piece Film Red
+  'dao-hai-tac-13-gold',                                            // One Piece Film: Gold
+  'dao-hai-tac-12-z-ky-phung-dich-thu',                             // One Piece Film: Z
+  'dao-hai-tac-5-loi-nguyen-thanh-kiem',                            // One Piece Movie 5
+  'chainsaw-man-the-movie-chuong-reze',                             // Chainsaw Man: Chương Reze
+  'dang-hinh-thanh-am',                                             // Dáng Hình Thanh Âm (A Silent Voice)
+  'sword-art-online-progressive-khuc-scherzo-duoi-hoang-hon-am-dam', // SAO Progressive
+  'vung-dat-linh-hon',                                              // Vùng Đất Linh Hồn (Spirited Away)
+  'lau-dai-bay-cua-phap-su-howl',                                   // Lâu Đài Bay Của Pháp Sư Howl
+  'hang-xom-cua-toi-la-totoro',                                     // Hàng Xóm Của Tôi Là Totoro
+  'mo-dom-dom',                                                     // Mộ Đom Đóm
+  'co-be-nguoi-ca-ponyo',                                           // Cô Bé Người Cá Ponyo
+  'the-gioi-bi-mat-cua-arrietty',                                   // Thế Giới Bí Mật Của Arrietty
+  '5-centimet-tren-giay',                                           // 5 Centimet Trên Giây
+  'khu-vuon-ngon-tu',                                               // Khu Vườn Ngôn Từ
+  'overlord-thanh-quoc',                                            // OVERLORD: Thánh Quốc
+  'overlord-chien-binh-bong-toi',                                   // Overlord: Chiến Binh Bóng Tối
+  'dragon-ball-super-hero',                                         // Dragon Ball Super: Super Hero
+  'bay-vien-ngoc-rong-sieu-cap-huyen-thoai-broly',                  // Dragon Ball: Broly
+  'boruto-naruto-the-movie',                                        // Boruto: Naruto The Movie
+  'naruto-tran-chien-cuoi-cung',                                    // Naruto: Trận Chiến Cuối Cùng
+  'naruto-cuoc-chien-o-tuyet-quoc',                                 // Naruto Movie 1
+  'black-clover-thanh-kiem-cua-ma-phap-vuong',                      // Black Clover: Thanh Kiếm Ma Pháp Vương
+  'bong-ro-cua-kuroko-tran-dau-cuoi-cung',                          // Kuroko No Basket: Last Game
+  'fatestay-night-heavens-feel-iii-khuc-xuan-ca',                   // Fate/Stay Night Heaven's Feel III
+  'fatestay-night-heavens-feel-ii-lost-butterfly',                  // Fate/Stay Night Heaven's Feel II
+  'tham-tu-lung-danh-conan-ngoi-sao-5-canh-1-trieu-do',             // Conan Movie 27: Ngôi Sao 5 Cánh
+  'tham-tu-lung-danh-conan-21-ban-tinh-ca-mau-do-tham',             // Conan Movie 21
+  'tham-tu-lung-danh-conan-15-15-phut-tinh-lang',                   // Conan Movie 15
+  'tham-tu-lung-danh-conan-sat-thu-ban-tia-khong-tuong',            // Conan Movie 18
+  'tham-tu-lung-danh-conan-28-du-anh-cua-doc-nhan',                 // Conan Movie 28
+  'doraemon-nobita-va-cuoc-phieu-luu-vao-the-gioi-trong-tranh',     // Doraemon Movie 2024
+  'doraemon-nobita-va-cuoc-chien-vu-tru-ti-hon',                    // Doraemon Movie
+  'doraemon-nobita-va-mat-trang-phieu-luu-ky',                      // Doraemon Movie
+  'doraemon-nobita-va-dao-giau-vang',                               // Doraemon Movie
+  'doraemon-nobita-va-chuyen-tham-hiem-nam-cuc-kachi-kochi',        // Doraemon Movie
+  'doraemon-nobita-tham-hiem-vung-dat-moi-peko-va-5-nha-tham-hiem', // Doraemon Movie
+  'su-bien-mat-cua-suzumiya-haruhi',                                // Sự Biến Mất Của Suzumiya Haruhi
+  'chua-te-akira',                                                  // Chúa Tể Akira
+  'tho-san-ma-ca-rong-khat-mau',                                    // Thợ Săn Ma Cà Rồng: Khát Máu
+  'luot-song-cung-em',                                              // Lướt Sóng Cùng Em
+];
+
+export const TOP_POPULAR_HH3D_MOVIE_SLUGS = [
+  'na-tra-ma-dong-giang-the',                                       // Na Tra: Ma Đồng Giáng Thế
+  'bach-xa-duyen-khoi',                                             // Bạch Xà: Duyên Khởi
+];
+
+export function isMovieItem(item: any): boolean {
+  if (!item) return false;
+  const ep = (item.episode_current || '').toLowerCase().trim();
+  const slug = (item.slug || '').toLowerCase();
+  const name = (item.name || '').toLowerCase();
+
+  if (item.type === 'single') return true;
+  if (ep === 'full' || ep === 'hd' || ep === 'cam' || ep.startsWith('full')) {
+    if (!ep.includes('/')) return true;
+  }
+  if (
+    slug.includes('movie') ||
+    slug.includes('the-movie') ||
+    slug.includes('film') ||
+    slug.includes('ova') ||
+    slug.includes('ona') ||
+    slug.includes('chuyen-tau-vo-tan') ||
+    slug.includes('ten-cau-la-gi') ||
+    slug.includes('suzume') ||
+    slug.includes('totoro') ||
+    slug.includes('howl') ||
+    slug.includes('linh-hon') ||
+    slug.includes('dang-hinh-thanh-am') ||
+    slug.includes('reze') ||
+    slug.includes('broly') ||
+    slug.includes('super-hero')
+  ) return true;
+
+  if (
+    name.includes('movie') ||
+    name.includes('the movie') ||
+    name.includes('điện ảnh') ||
+    name.includes('bản điện ảnh') ||
+    name.includes('chiếu rạp') ||
+    name.includes('film') ||
+    name.includes('ova') ||
+    name.includes('ona') ||
+    name.includes('tập đặc biệt')
+  ) return true;
+
+  return false;
+}
+
 const REMOTE_PAGE_SIZE = 24;
 
 async function fetchRemoteCategoryItems(
@@ -226,6 +322,64 @@ async function fetchRemoteCategoryItems(
   sortQuery: string,
   endpoint: 'hoat-hinh' | 'phim-le' | 'phim-bo' = 'hoat-hinh'
 ): Promise<{ items: ApiMovieItem[]; totalItems: number }> {
+  // Khi cần lấy Anime Movie / Phim Lẻ, quét nhiều trang từ the-loai/hoat-hinh và kết hợp danh sách siêu phẩm
+  if (endpoint === 'phim-le') {
+    const pagesToFetch = Array.from({ length: 8 }, (_, i) => i + 1);
+    const responses = await Promise.all(
+      pagesToFetch.map(async (p) => {
+        try {
+          const fetchUrl = `${API_BASE_URL}/v1/api/the-loai/hoat-hinh?country=${country || 'nhat-ban'}&page=${p}${sortQuery}`;
+          const res = await fetch(fetchUrl, { next: { revalidate: 1800 } });
+          if (res.ok) {
+            const json = await res.json();
+            return (json?.data?.items || []) as ApiMovieItem[];
+          }
+        } catch {}
+        return [];
+      })
+    );
+
+    const merged = responses.flat();
+    const movieItems = merged.filter(isMovieItem);
+    
+    // Nếu là Anime và ở trang đầu, bổ sung các siêu phẩm anime movie vào đầu danh sách
+    const curatedSlugs = country === 'nhat-ban' ? TOP_POPULAR_ANIME_MOVIE_SLUGS : country === 'trung-quoc' ? TOP_POPULAR_HH3D_MOVIE_SLUGS : [...TOP_POPULAR_ANIME_MOVIE_SLUGS, ...TOP_POPULAR_HH3D_MOVIE_SLUGS];
+    
+    const curatedItems: ApiMovieItem[] = curatedSlugs.map((slug) => {
+      const found = merged.find((it) => it.slug === slug);
+      if (found) return found;
+      return {
+        _id: `curated-${slug}`,
+        name: slug.split('-').map(s => s.charAt(0).toUpperCase() + s.slice(1)).join(' '),
+        slug,
+        origin_name: '',
+        type: 'hoathinh',
+        poster_url: '',
+        thumb_url: '',
+        year: 2024,
+        episode_current: 'Full',
+        quality: 'Full HD',
+        lang: 'Vietsub',
+        category: [{ id: 'hoat-hinh', name: 'Hoạt Hình', slug: 'hoat-hinh' }],
+        country: [{ id: country, name: country === 'trung-quoc' ? 'Trung Quốc' : 'Nhật Bản', slug: country }],
+      } as any;
+    });
+
+    const combinedList = [...curatedItems, ...movieItems];
+    const seen = new Set<string>();
+    const uniqueMovies = combinedList.filter((it) => {
+      if (!it.slug || seen.has(it.slug)) return false;
+      seen.add(it.slug);
+      return true;
+    });
+
+    const resultItems = uniqueMovies.slice(startIndex, startIndex + count);
+    return {
+      items: resultItems,
+      totalItems: Math.max(uniqueMovies.length, 120),
+    };
+  }
+
   const startRemotePage = Math.max(1, Math.floor(startIndex / REMOTE_PAGE_SIZE) + 1);
   const endRemotePage = Math.max(startRemotePage, Math.floor((startIndex + count - 1) / REMOTE_PAGE_SIZE) + 1);
 
@@ -237,17 +391,8 @@ async function fetchRemoteCategoryItems(
   const responses = await Promise.all(
     pagesToFetch.map(async (p) => {
       try {
-        let fetchUrl = '';
-        if (endpoint === 'phim-le') {
-          fetchUrl = `${API_BASE_URL}/v1/api/danh-sach/phim-le?category=hoat-hinh&page=${p}${sortQuery}`;
-          if (country) fetchUrl += `&country=${country}`;
-        } else if (endpoint === 'phim-bo') {
-          fetchUrl = `${API_BASE_URL}/v1/api/danh-sach/phim-bo?category=hoat-hinh&page=${p}${sortQuery}`;
-          if (country) fetchUrl += `&country=${country}`;
-        } else {
-          fetchUrl = `${API_BASE_URL}/v1/api/danh-sach/hoat-hinh?page=${p}${sortQuery}`;
-          if (country) fetchUrl += `&country=${country}`;
-        }
+        let fetchUrl = `${API_BASE_URL}/v1/api/the-loai/hoat-hinh?page=${p}${sortQuery}`;
+        if (country) fetchUrl += `&country=${country}`;
 
         const res = await fetch(fetchUrl, { next: { revalidate: 1800 } });
         if (res.ok) {
@@ -258,7 +403,7 @@ async function fetchRemoteCategoryItems(
           };
         }
       } catch (err) {
-        console.warn(`Lỗi fetch trang ${p} (${endpoint}, ${country}):`, err);
+        console.warn(`Lỗi fetch trang ${p} (${country}):`, err);
       }
       return { items: [], totalItems: 0 };
     })

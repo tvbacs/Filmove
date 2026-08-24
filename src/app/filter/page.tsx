@@ -6,7 +6,7 @@ import { Movie } from '@/types/movie';
 import { MovieCard } from '@/components/MovieCard';
 import { Filter, RotateCcw, ChevronLeft, ChevronRight, ArrowUpDown, Calendar, Star, Eye } from 'lucide-react';
 import { useUser } from '@/context/UserContext';
-import { normalizeMovieTitle } from '@/services/movieApi';
+import { normalizeMovieTitle, isMovieItem, TOP_POPULAR_ANIME_MOVIE_SLUGS } from '@/services/movieApi';
 
 // ════════════════════════════════════════════════════════════════════════════
 // DANH SÁCH THỂ LOẠI RIÊNG BIỆT CHO HOẠT HÌNH 3D & ANIME NHẬT BẢN
@@ -222,17 +222,7 @@ function FilterContent() {
 
       const isSpecialGenre = Boolean(specialKeywords[genreSlug]);
 
-      if (movieFormat === 'movie') {
-        url = `${API_BASE}/v1/api/danh-sach/phim-le?category=hoat-hinh&page=${currentPage}&limit=36&sort_field=${sortParam}`;
-        if (countryParam) {
-          url += `&country=${countryParam}`;
-        }
-      } else if (movieFormat === 'series') {
-        url = `${API_BASE}/v1/api/danh-sach/phim-bo?category=hoat-hinh&page=${currentPage}&limit=36&sort_field=${sortParam}`;
-        if (countryParam) {
-          url += `&country=${countryParam}`;
-        }
-      } else if (genreSlug !== 'all' && !isSpecialGenre) {
+      if (genreSlug !== 'all' && !isSpecialGenre) {
         url = `${API_BASE}/v1/api/the-loai/${genreSlug}?page=${currentPage}&limit=36&sort_field=${sortParam}`;
         if (countryParam) {
           url += `&country=${countryParam}`;
@@ -244,11 +234,80 @@ function FilterContent() {
         }
       }
 
-      const res = await fetch(url);
-      const json = await res.json();
+      let rawItems: any[] = [];
+      let totalPagesFromApi = 1;
+      let totalItemsFromApi = 0;
 
-      if (json.status && Array.isArray(json.data?.items)) {
-        let rawItems = json.data.items;
+      if (movieFormat === 'movie') {
+        // Quét nhiều trang hoạt hình để lọc toàn bộ Anime Movie / OVA / Phim lẻ
+        const startP = Math.max(1, (currentPage - 1) * 2 + 1);
+        const pagesToFetch = [startP, startP + 1, startP + 2];
+        const resList = await Promise.all(
+          pagesToFetch.map((p) =>
+            fetch(`${API_BASE}/v1/api/the-loai/hoat-hinh?country=${countryParam || 'nhat-ban'}&page=${p}&limit=24&sort_field=${sortParam}`)
+              .then((r) => r.json())
+              .then((d) => d?.data?.items || [])
+              .catch(() => [])
+          )
+        );
+        const merged = resList.flat().filter(isMovieItem);
+
+        if (currentPage === 1 && (category === 'anime' || category === 'all')) {
+          const curatedItems = TOP_POPULAR_ANIME_MOVIE_SLUGS.map((slug) => {
+            const found = merged.find((it) => it.slug === slug);
+            if (found) return found;
+            return {
+              _id: `curated-${slug}`,
+              name: slug.split('-').map((s) => s.charAt(0).toUpperCase() + s.slice(1)).join(' '),
+              slug,
+              origin_name: '',
+              type: 'hoathinh',
+              poster_url: '',
+              thumb_url: '',
+              year: 2024,
+              episode_current: 'Full',
+              quality: 'Full HD',
+              lang: 'Vietsub',
+              category: [{ id: 'hoat-hinh', name: 'Hoạt Hình', slug: 'hoat-hinh' }],
+              country: [{ id: countryParam || 'nhat-ban', name: 'Nhật Bản', slug: countryParam || 'nhat-ban' }],
+            } as any;
+          });
+          const seen = new Set<string>();
+          rawItems = [...curatedItems, ...merged].filter((it) => {
+            if (!it.slug || seen.has(it.slug)) return false;
+            seen.add(it.slug);
+            return true;
+          });
+        } else {
+          const seen = new Set<string>();
+          rawItems = merged.filter((it) => {
+            if (!it.slug || seen.has(it.slug)) return false;
+            seen.add(it.slug);
+            return true;
+          });
+        }
+
+        totalPagesFromApi = 10;
+        totalItemsFromApi = Math.max(rawItems.length, 120);
+      } else {
+        const res = await fetch(url);
+        const json = await res.json();
+
+        if (json.status && Array.isArray(json.data?.items)) {
+          rawItems = json.data.items;
+          const pagination = json.data?.params?.pagination;
+          if (pagination) {
+            totalPagesFromApi = Math.min(50, Math.ceil(pagination.totalItems / pagination.totalItemsPerPage));
+            totalItemsFromApi = pagination.totalItems || rawItems.length;
+          }
+        }
+      }
+
+      if (rawItems.length > 0) {
+        // Nếu là format Series, loại bỏ các phim lẻ thuần túy
+        if (movieFormat === 'series') {
+          rawItems = rawItems.filter((it) => !isMovieItem(it));
+        }
 
         // Nếu là thể loại đặc thù như Isekai / Tu Tiên / Phép thuật, lọc thông minh theo keywords
         if (isSpecialGenre && specialKeywords[genreSlug]) {
@@ -300,11 +359,8 @@ function FilterContent() {
         }
 
         setMovies(items);
-        const pagination = json.data?.params?.pagination;
-        if (pagination) {
-          setTotalPages(Math.min(50, Math.ceil(pagination.totalItems / pagination.totalItemsPerPage)));
-          setTotalItems(items.length > 0 ? (pagination.totalItems || items.length) : 0);
-        }
+        setTotalPages(totalPagesFromApi);
+        setTotalItems(items.length > 0 ? totalItemsFromApi : 0);
       } else {
         setMovies([]);
       }
