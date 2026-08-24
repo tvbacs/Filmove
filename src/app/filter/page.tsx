@@ -370,7 +370,7 @@ function FilterContent() {
     } finally {
       setIsLoading(false);
     }
-  }, [category, genreSlug, status, sortBy, releaseYear, currentPage]);
+  }, [category, movieFormat, genreSlug, status, sortBy, releaseYear, currentPage]);
 
   useEffect(() => {
     fetchMovies();

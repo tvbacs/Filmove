@@ -324,48 +324,60 @@ async function fetchRemoteCategoryItems(
 ): Promise<{ items: ApiMovieItem[]; totalItems: number }> {
   // Khi cần lấy Anime Movie / Phim Lẻ, quét nhiều trang từ the-loai/hoat-hinh và kết hợp danh sách siêu phẩm
   if (endpoint === 'phim-le') {
-    const pagesToFetch = Array.from({ length: 8 }, (_, i) => i + 1);
-    const responses = await Promise.all(
-      pagesToFetch.map(async (p) => {
-        try {
-          const fetchUrl = `${API_BASE_URL}/v1/api/the-loai/hoat-hinh?country=${country || 'nhat-ban'}&page=${p}${sortQuery}`;
-          const res = await fetch(fetchUrl, { next: { revalidate: 1800 } });
-          if (res.ok) {
-            const json = await res.json();
-            return (json?.data?.items || []) as ApiMovieItem[];
-          }
-        } catch {}
-        return [];
-      })
-    );
+    // Quét 12 trang hoạt hình + fetch individual các siêu phẩm curated song song
+    const curatedSlugs = country === 'nhat-ban'
+      ? TOP_POPULAR_ANIME_MOVIE_SLUGS
+      : country === 'trung-quoc'
+      ? TOP_POPULAR_HH3D_MOVIE_SLUGS
+      : [...TOP_POPULAR_ANIME_MOVIE_SLUGS, ...TOP_POPULAR_HH3D_MOVIE_SLUGS];
 
-    const merged = responses.flat();
-    const movieItems = merged.filter(isMovieItem);
-    
-    // Nếu là Anime và ở trang đầu, bổ sung các siêu phẩm anime movie vào đầu danh sách
-    const curatedSlugs = country === 'nhat-ban' ? TOP_POPULAR_ANIME_MOVIE_SLUGS : country === 'trung-quoc' ? TOP_POPULAR_HH3D_MOVIE_SLUGS : [...TOP_POPULAR_ANIME_MOVIE_SLUGS, ...TOP_POPULAR_HH3D_MOVIE_SLUGS];
-    
-    const curatedItems: ApiMovieItem[] = curatedSlugs.map((slug) => {
-      const found = merged.find((it) => it.slug === slug);
-      if (found) return found;
-      return {
-        _id: `curated-${slug}`,
-        name: slug.split('-').map(s => s.charAt(0).toUpperCase() + s.slice(1)).join(' '),
-        slug,
-        origin_name: '',
-        type: 'hoathinh',
-        poster_url: '',
-        thumb_url: '',
-        year: 2024,
-        episode_current: 'Full',
-        quality: 'Full HD',
-        lang: 'Vietsub',
-        category: [{ id: 'hoat-hinh', name: 'Hoạt Hình', slug: 'hoat-hinh' }],
-        country: [{ id: country, name: country === 'trung-quoc' ? 'Trung Quốc' : 'Nhật Bản', slug: country }],
-      } as any;
-    });
+    const [scanPages, curatedDetails] = await Promise.all([
+      // 1. Quét 12 trang liệt kê hoạt hình
+      Promise.all(
+        Array.from({ length: 12 }, (_, i) => i + 1).map(async (p) => {
+          try {
+            const fetchUrl = `${API_BASE_URL}/v1/api/the-loai/hoat-hinh?country=${country || 'nhat-ban'}&page=${p}${sortQuery}`;
+            const res = await fetch(fetchUrl, { next: { revalidate: 1800 } });
+            if (res.ok) {
+              const json = await res.json();
+              return (json?.data?.items || []) as ApiMovieItem[];
+            }
+          } catch {}
+          return [];
+        })
+      ).then(pages => pages.flat()),
 
-    const combinedList = [...curatedItems, ...movieItems];
+      // 2. Fetch chi tiết song song tất cả curated slugs (để lấy ảnh & metadata đầy đủ)
+      Promise.all(
+        curatedSlugs.map(async (slug) => {
+          try {
+            const res = await fetch(`${API_BASE_URL}/phim/${slug}`, { next: { revalidate: 3600 } });
+            if (res.ok) {
+              const json = await res.json();
+              const m = json?.movie;
+              if (m) return { ...m, slug: m.slug || slug } as ApiMovieItem;
+            }
+          } catch {}
+          return null;
+        })
+      ).then(items => items.filter(Boolean) as ApiMovieItem[]),
+    ]);
+
+    // Gom tất cả, ưu tiên dữ liệu từ scan (có thể mới hơn)
+    const scanBySlug = new Map<string, ApiMovieItem>();
+    scanPages.forEach(it => { if (it.slug) scanBySlug.set(it.slug, it); });
+    const curatedBySlug = new Map<string, ApiMovieItem>();
+    curatedDetails.forEach(it => { if (it.slug) curatedBySlug.set(it.slug, it); });
+
+    // Danh sách curated theo đúng thứ tự ưu tiên
+    const curatedOrdered: ApiMovieItem[] = curatedSlugs
+      .map(slug => scanBySlug.get(slug) || curatedBySlug.get(slug))
+      .filter(Boolean) as ApiMovieItem[];
+
+    // Thêm các movie tìm thấy khi quét (chưa có trong curated)
+    const extraMovies = scanPages.filter(it => isMovieItem(it) && !curatedBySlug.has(it.slug) && !scanBySlug.has(it.slug));
+
+    const combinedList = [...curatedOrdered, ...extraMovies];
     const seen = new Set<string>();
     const uniqueMovies = combinedList.filter((it) => {
       if (!it.slug || seen.has(it.slug)) return false;
@@ -376,7 +388,7 @@ async function fetchRemoteCategoryItems(
     const resultItems = uniqueMovies.slice(startIndex, startIndex + count);
     return {
       items: resultItems,
-      totalItems: Math.max(uniqueMovies.length, 120),
+      totalItems: Math.max(uniqueMovies.length, curatedSlugs.length),
     };
   }
 
