@@ -48,7 +48,7 @@ export const CultivationModal: React.FC = () => {
     }
 
     if (!isFirstTime && userProfile.cultivationExp < 1000) {
-      showToast(`Cần tối thiểu 1.000 Tu Vi EXP để chuyển đổi Hệ Thống! (Hiện có: ${userProfile.cultivationExp.toLocaleString()} EXP)`);
+      showToast(`Cần tối thiểu 1.000 EXP để chuyển đổi Hệ Thống! (Hiện có: ${userProfile.cultivationExp.toLocaleString()} EXP)`);
       return;
     }
 

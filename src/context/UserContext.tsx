@@ -718,7 +718,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setUserProfile(profile);
         saveUserCache(data.user.id, profile, [], []);
 
-        showToast('Đăng ký thành công! Nhận +100 Tu Vi EXP!');
+        showToast('Đăng ký thành công! Nhận +100 EXP!');
         return {
           success: true,
           requiresConfirmation: false,
@@ -845,7 +845,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setWatchedEpisodes({});
     setIsLoggedIn(true);
 
-    showToast('Gia nhập thành công! Nhận quà nhập môn +100 Tu Vi EXP!');
+    showToast('Gia nhập thành công! Nhận quà nhập môn +100 EXP!');
   };
 
   const logoutUser = () => {
@@ -963,7 +963,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return updated;
     });
 
-    showToast(`+${amount} Tu Vi EXP! ${reason || ''}`);
+    showToast(`+${amount} EXP${reason ? ` (${reason})` : ''}`);
   };
 
   const setCultivationSystem = (systemId: string): boolean => {
@@ -984,7 +984,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
         if (userProfile.cultivationExp < EXP_COST) {
           showToast(
-            `Cần tối thiểu ${EXP_COST.toLocaleString()} Tu Vi EXP để chuyển đổi Hệ Thống! (Hiện có: ${userProfile.cultivationExp.toLocaleString()} EXP)`
+            `Cần tối thiểu ${EXP_COST.toLocaleString()} EXP để chuyển đổi Hệ Thống! (Hiện có: ${userProfile.cultivationExp.toLocaleString()} EXP)`
           );
           return;
         }
@@ -1013,7 +1013,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           return updated;
         });
 
-        showToast('Đã chuyển đổi sang hệ thống mới (-1.000 Tu Vi EXP)!');
+        showToast('Đã chuyển đổi sang hệ thống mới (-1.000 EXP)!');
         success = true;
         return;
       }
@@ -1128,7 +1128,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return updated;
       });
 
-      showToast('Điểm danh thành công! Nhận +50 Tu Vi EXP');
+      showToast('Điểm danh thành công! Nhận +50 EXP');
     }, 'Vui lòng đăng nhập để điểm danh nhận +50 EXP!');
   };
 

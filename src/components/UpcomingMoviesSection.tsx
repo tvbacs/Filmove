@@ -91,7 +91,7 @@ export const UpcomingMoviesSection: React.FC = () => {
       if (isReminded) {
         showToast(`Đã hủy nhận thông báo cho "${movie.title}"`);
       } else {
-        addCultivationExp(20, `Đã đặt lịch nhắc xem phim "${movie.title}"! (+20 EXP Tu Vi)`);
+        addCultivationExp(20, `Đã đặt lịch nhắc xem phim "${movie.title}"!`);
       }
     }, 'Vui lòng đăng nhập để đặt lịch nhắc xem phim!');
   };

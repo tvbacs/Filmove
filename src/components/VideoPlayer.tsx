@@ -126,6 +126,14 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const [playbackSpeed, setPlaybackSpeed] = useState(1);
   const [isMobile, setIsMobile] = useState(false);
   const [hasAwardedExp, setHasAwardedExp] = useState(false);
+
+  // Anti-cheat & Random EXP Tracker Refs (Random 1 lần / 1 tập)
+  const episodeKey = `${movieSlug}_ep_${episode?.episodeNumber || 1}`;
+  const targetExpTimeRef = useRef<number | null>(null);
+  const actualWatchedSecondsRef = useRef<number>(0);
+  const lastWatchTickRef = useRef<number>(Date.now());
+  const lastPlaybackPosRef = useRef<number>(0);
+
   const [qualities, setQualities] = useState<{ label: string; height: number; levelIndex: number }[]>([
     { label: 'Tự động (Auto)', height: 0, levelIndex: -1 },
   ]);
@@ -565,6 +573,43 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     };
   }, [isSettingsMenuOpen]);
 
+  // Khởi tạo và đồng bộ trạng thái nhận EXP cho từng tập (Random 1 lần duy nhất / 1 tập)
+  useEffect(() => {
+    actualWatchedSecondsRef.current = 0;
+    lastWatchTickRef.current = Date.now();
+    lastPlaybackPosRef.current = 0;
+    targetExpTimeRef.current = null;
+
+    if (typeof window !== 'undefined') {
+      try {
+        const raw = localStorage.getItem('filmove_awarded_exp_episodes');
+        const map = raw ? JSON.parse(raw) : {};
+        if (map[episodeKey]) {
+          setHasAwardedExp(true);
+          return;
+        }
+      } catch {}
+    }
+    setHasAwardedExp(false);
+  }, [episodeKey]);
+
+  const initRandomExpTarget = useCallback((videoDuration: number) => {
+    if (targetExpTimeRef.current !== null || videoDuration <= 0) return;
+
+    // Yêu cầu: cách mở đầu tầm 3 phút (180s), cách cuối phim tầm 3 phút (duration - 180s)
+    let minTime = 180;
+    let maxTime = Math.max(minTime + 60, videoDuration - 180);
+
+    // Nếu thời lượng phim ngắn (< 7 phút)
+    if (videoDuration <= 420) {
+      minTime = Math.max(30, videoDuration * 0.25);
+      maxTime = Math.max(minTime + 30, videoDuration * 0.75);
+    }
+
+    const randomTarget = minTime + Math.random() * (maxTime - minTime);
+    targetExpTimeRef.current = Math.floor(randomTarget);
+  }, []);
+
   // Video Time Update & Cultivation EXP Tracker
   const handleTimeUpdate = () => {
     const video = videoRef.current;
@@ -589,10 +634,39 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       });
     }
 
-    // Award +30 Tu Vi EXP after watching 60 seconds of video
-    if (!hasAwardedExp && video.currentTime > 60) {
+    // 1. Tích lũy thời gian xem thực tế (người dùng phải thực sự bấm xem, chống tua spam)
+    const now = Date.now();
+    const timeDeltaMs = now - lastWatchTickRef.current;
+    lastWatchTickRef.current = now;
+
+    const posDelta = Math.abs(video.currentTime - lastPlaybackPosRef.current);
+    lastPlaybackPosRef.current = video.currentTime;
+
+    if (!video.paused && !video.seeking && timeDeltaMs >= 500 && timeDeltaMs <= 2500 && posDelta <= 3) {
+      actualWatchedSecondsRef.current += timeDeltaMs / 1000;
+    }
+
+    // Khởi tạo mốc EXP ngẫu nhiên nếu chưa có
+    if (targetExpTimeRef.current === null) {
+      initRandomExpTarget(video.duration || episode?.durationSeconds || 1200);
+    }
+
+    // 2. Trao thưởng EXP khi đạt mốc ngẫu nhiên (chỉ 1 lần duy nhất cho mỗi tập, cách đầu ~3ph, cách cuối ~3ph, và phải có thời gian xem thực tế)
+    if (
+      !hasAwardedExp &&
+      targetExpTimeRef.current !== null &&
+      video.currentTime >= targetExpTimeRef.current &&
+      actualWatchedSecondsRef.current >= 60
+    ) {
       setHasAwardedExp(true);
-      addCultivationExp(30, `Đã xem tập phim "${movieTitle}"`);
+      try {
+        const raw = localStorage.getItem('filmove_awarded_exp_episodes');
+        const map = raw ? JSON.parse(raw) : {};
+        map[episodeKey] = Date.now();
+        localStorage.setItem('filmove_awarded_exp_episodes', JSON.stringify(map));
+      } catch {}
+
+      addCultivationExp(30);
     }
   };
 
@@ -600,6 +674,9 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     const video = videoRef.current;
     if (video) {
       setDuration(video.duration);
+      if (video.duration > 0) {
+        initRandomExpTarget(video.duration);
+      }
     }
   };
 
