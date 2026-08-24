@@ -168,7 +168,7 @@ export async function GET(request: NextRequest) {
   const page = parseInt(searchParams.get('page') || '1', 10);
   const limit = parseInt(searchParams.get('limit') || '10', 10);
   const isFeatured = searchParams.get('featured') === 'true';
-  const sort = (searchParams.get('sort') || 'popular') as 'popular' | 'latest' | 'top_rated' | 'views';
+  const sort = (searchParams.get('sort') || 'popular') as 'popular' | 'latest' | 'top_rated' | 'views' | 'completed' | 'movie';
 
   try {
     // ── FEATURED MODE: Thứ tự cố định chuẩn xác theo danh sách đề cử ──

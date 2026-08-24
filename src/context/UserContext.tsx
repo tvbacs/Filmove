@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { UserProfile, CommentItem } from '@/types/cultivation';
 import { WatchHistoryItem } from '@/types/movie';
-import { getUserRankInfo, getAvatarFrame } from '@/data/cultivation';
+import { getUserRankInfo, getAvatarFrame, isUserEligibleForFrame } from '@/data/cultivation';
 import { 
   supabase, 
   fetchUserProfileFromDb, 
@@ -1065,11 +1065,16 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const setAvatarFrame = (frameId: string) => {
     requireAuth(() => {
       const frame = getAvatarFrame(frameId);
+      const isEligible = isUserEligibleForFrame(userProfile, frame);
 
-      if (userProfile.cultivationExp < frame.requiredExp) {
-        showToast(
-          `Cần đạt tối thiểu ${frame.requiredExp.toLocaleString()} EXP để mở khóa "${frame.name}"!`
-        );
+      if (!isEligible) {
+        if (frame.id === 'frame-16' || frame.name?.includes('Thái Sơ Sáng Thế')) {
+          showToast('Khung này là Độc Quyền dành riêng cho Đạo Chủ (bactrv.52@gmail)!');
+        } else {
+          showToast(
+            `Cần đạt tối thiểu ${frame.requiredExp.toLocaleString()} EXP để mở khóa "${frame.name}"!`
+          );
+        }
         return;
       }
 

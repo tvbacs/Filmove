@@ -18,8 +18,10 @@ import { ChevronLeft, ChevronRight, LayoutGrid } from 'lucide-react';
 const HOME_TABS = [
   { id: 'popular', label: 'Phổ Biến' },
   { id: 'latest', label: 'Mới Nhất' },
-  { id: 'top_rated', label: 'Đánh Giá Cao' },
+  { id: 'completed', label: 'Trọn Bộ' },
+  { id: 'movie', label: 'Anime Movie' },
   { id: 'views', label: 'Xem Nhiều' },
+  { id: 'top_rated', label: 'Đánh Giá Cao' },
 ] as const;
 
 type HomeTabId = typeof HOME_TABS[number]['id'];
@@ -308,7 +310,9 @@ export default function HomePage() {
                           boxShadow: isActive ? '0 2px 8px rgba(0, 0, 0, 0.4)' : 'none',
                         }}
                       >
-                        {tab.label}
+                        {tab.id === 'movie' 
+                          ? (activeCategory === 'anime' ? 'Anime Movie' : activeCategory === 'hh3d' ? 'HH3D Movie' : 'Phim Movie') 
+                          : tab.label}
                       </button>
                     );
                   })}

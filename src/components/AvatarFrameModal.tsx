@@ -2,7 +2,7 @@
 
 import React, { useState, useRef } from 'react';
 import { useUser } from '@/context/UserContext';
-import { AVATAR_FRAMES, getAvatarFrame, getUserRankInfo } from '@/data/cultivation';
+import { AVATAR_FRAMES, getAvatarFrame, getUserRankInfo, isUserEligibleForFrame } from '@/data/cultivation';
 import { UserAvatar } from '@/components/UserAvatar';
 import { 
   X, 
@@ -33,8 +33,9 @@ export const AvatarFrameModal: React.FC = () => {
 
   const currentFrame = getAvatarFrame(userProfile.avatarFrameId || 'none');
   const activePreviewFrame = getAvatarFrame(previewFrameId);
-  const isPreviewUnlocked = userProfile.cultivationExp >= activePreviewFrame.requiredExp;
+  const isPreviewUnlocked = isUserEligibleForFrame(userProfile, activePreviewFrame);
   const isPreviewSelected = userProfile.avatarFrameId === activePreviewFrame.id;
+  const isExclusiveFrame = activePreviewFrame.id === 'frame-16' || activePreviewFrame.name?.includes('Thái Sơ Sáng Thế');
   const rankInfo = getUserRankInfo(userProfile.cultivationExp, userProfile.selectedSystemId);
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -59,7 +60,11 @@ export const AvatarFrameModal: React.FC = () => {
 
   const handleApplyFrame = () => {
     if (!isPreviewUnlocked) {
-      showToast(`Cần tối thiểu ${activePreviewFrame.requiredExp.toLocaleString()} EXP để mở khóa khung này!`);
+      if (isExclusiveFrame) {
+        showToast('Khung này là Độc Quyền dành riêng cho Đạo Chủ (bactrv.52@gmail)!');
+      } else {
+        showToast(`Cần tối thiểu ${activePreviewFrame.requiredExp.toLocaleString()} EXP để mở khóa khung này!`);
+      }
       return;
     }
     setAvatarFrame(activePreviewFrame.id);
@@ -265,11 +270,15 @@ export const AvatarFrameModal: React.FC = () => {
                       <span style={{
                         fontSize: '11px',
                         fontWeight: 700,
-                        color: isPreviewUnlocked ? '#34d399' : '#f87171',
+                        color: isExclusiveFrame 
+                          ? (isPreviewUnlocked ? '#00f0ff' : '#f87171')
+                          : (isPreviewUnlocked ? '#34d399' : '#f87171'),
                       }}>
-                        {activePreviewFrame.requiredExp === 0
-                          ? 'Mở khóa sẵn'
-                          : `Yêu cầu: ${activePreviewFrame.requiredExp.toLocaleString()} EXP (Hiện có: ${userProfile.cultivationExp.toLocaleString()})`}
+                        {isExclusiveFrame
+                          ? (isPreviewUnlocked ? '✨ Đặc Quyền Sáng Lập (bactrv.52@gmail - Đã Mở Khóa)' : '🔒 Độc Quyền (Chỉ dành riêng cho bactrv.52@gmail)')
+                          : activePreviewFrame.requiredExp === 0
+                            ? 'Mở khóa sẵn'
+                            : `Yêu cầu: ${activePreviewFrame.requiredExp.toLocaleString()} EXP (Hiện có: ${userProfile.cultivationExp.toLocaleString()})`}
                       </span>
                     </div>
                   </div>
@@ -297,7 +306,7 @@ export const AvatarFrameModal: React.FC = () => {
                       transition: 'all 0.2s',
                     }}
                   >
-                    {isPreviewSelected ? 'Đang Dùng' : isPreviewUnlocked ? 'Sử Dụng Khung' : 'Chưa Đủ EXP'}
+                    {isPreviewSelected ? 'Đang Dùng' : isPreviewUnlocked ? 'Sử Dụng Khung' : isExclusiveFrame ? 'Độc Quyền' : 'Chưa Đủ EXP'}
                   </button>
                 </div>
               </div>
@@ -309,7 +318,7 @@ export const AvatarFrameModal: React.FC = () => {
                 gap: '12px',
               }}>
                 {AVATAR_FRAMES.map((frame) => {
-                  const isUnlocked = userProfile.cultivationExp >= frame.requiredExp;
+                  const isUnlocked = isUserEligibleForFrame(userProfile, frame);
                   const isEquipped = userProfile.avatarFrameId === frame.id;
                   const isPreviewing = previewFrameId === frame.id;
 

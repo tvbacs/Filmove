@@ -756,6 +756,134 @@ export const AVATAR_FRAMES: AvatarFrame[] = [
       </svg>
     `,
   },
+  {
+    id: 'frame-16',
+    name: 'Thái Sơ Sáng Thế',
+    requiredExp: 0,
+    borderColor: '#00f0ff',
+    glowColor: 'rgba(0, 240, 255, 1)',
+    description: 'Khung thần thánh tối thượng độc quyền dành riêng cho Đạo Chủ Sáng Lập (bactrv.52@gmail)! Cánh thánh quang tứ dực chuyển động hào quang vĩnh hằng, nhật luân luân chuyển và thánh ngọc lam quang vô cực!',
+    category: 'special',
+    iconNumber: 15,
+    svgArt: `
+      <svg viewBox="0 0 120 120" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="g_f15_gold" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="25%" stop-color="#fef08a"/>
+            <stop offset="60%" stop-color="#ffd700"/>
+            <stop offset="90%" stop-color="#f59e0b"/>
+            <stop offset="100%" stop-color="#d97706"/>
+          </linearGradient>
+          <linearGradient id="g_f15_cyan" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="30%" stop-color="#a5f3fc"/>
+            <stop offset="70%" stop-color="#38bdf8"/>
+            <stop offset="100%" stop-color="#0284c7"/>
+          </linearGradient>
+          <linearGradient id="g_f15_core" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="40%" stop-color="#38bdf8"/>
+            <stop offset="80%" stop-color="#00f0ff"/>
+            <stop offset="100%" stop-color="#0369a1"/>
+          </linearGradient>
+          <filter id="f_f15_glow" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="3.5" result="blur"/>
+            <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+          </filter>
+        </defs>
+
+        <style>
+          @keyframes f15_pulse {
+            0%, 100% { transform: scale(1); opacity: 0.95; filter: drop-shadow(0 0 4px #38bdf8); }
+            50% { transform: scale(1.025); opacity: 1; filter: drop-shadow(0 0 10px #00f0ff) drop-shadow(0 0 16px #ffd700); }
+          }
+          @keyframes f15_spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+          }
+          @keyframes f15_wing {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-1.5px) rotate(0.8deg); }
+          }
+          @keyframes f15_sparkle {
+            0%, 100% { opacity: 0.4; transform: scale(0.85); }
+            50% { opacity: 1; transform: scale(1.25); filter: drop-shadow(0 0 4px #fff); }
+          }
+          .f15-glow-ring { transform-origin: 60px 60px; animation: f15_pulse 3.5s ease-in-out infinite; }
+          .f15-orbit { transform-origin: 60px 60px; animation: f15_spin 20s linear infinite; }
+          .f15-wing-l { transform-origin: 20px 50px; animation: f15_wing 3.8s ease-in-out infinite; }
+          .f15-wing-r { transform-origin: 100px 50px; animation: f15_wing 3.8s ease-in-out infinite reverse; }
+          .f15-star { transform-origin: center; animation: f15_sparkle 2.4s ease-in-out infinite; }
+        </style>
+
+        <!-- 1. Glowing Sacred Rings -->
+        <g class="f15-glow-ring">
+          <circle cx="60" cy="60" r="47.5" stroke="url(#g_f15_gold)" stroke-width="6" filter="url(#f_f15_glow)"/>
+          <circle cx="60" cy="60" r="45" stroke="#ffffff" stroke-width="1.2" opacity="0.9"/>
+        </g>
+
+        <!-- 2. Rotating Celestial Star Orbit with Sacred Runes -->
+        <g class="f15-orbit">
+          <circle cx="60" cy="60" r="53" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="6 8 3 8" opacity="0.95"/>
+          <polygon points="60,6 62,9 60,12 58,9" fill="#ffffff" stroke="#38bdf8" stroke-width="0.5"/>
+          <polygon points="60,114 62,111 60,108 58,111" fill="#ffffff" stroke="#38bdf8" stroke-width="0.5"/>
+          <polygon points="6,60 9,58 12,60 9,62" fill="#ffffff" stroke="#38bdf8" stroke-width="0.5"/>
+          <polygon points="114,60 111,58 108,60 111,62" fill="#ffffff" stroke="#38bdf8" stroke-width="0.5"/>
+          <circle cx="23" cy="23" r="2.2" fill="#ffd700"/>
+          <circle cx="97" cy="23" r="2.2" fill="#ffd700"/>
+          <circle cx="23" cy="97" r="2.2" fill="#00f0ff"/>
+          <circle cx="97" cy="97" r="2.2" fill="#00f0ff"/>
+        </g>
+
+        <!-- 3. Quad-Archangel Divine Wings (LEFT) -->
+        <g class="f15-wing-l">
+          <path d="M16 28 C2 12 -2 52 12 78 C8 60 10 44 22 36 Z" fill="url(#g_f15_cyan)" stroke="url(#g_f15_gold)" stroke-width="1.6"/>
+          <path d="M10 42 C-2 30 -2 64 10 82 C7 68 10 54 18 46 Z" fill="#38bdf8" opacity="0.9"/>
+          <path d="M22 32 C12 24 14 52 22 66 Z" fill="url(#g_f15_gold)"/>
+          <path d="M20 22 C14 14 14 36 24 46 Z" fill="#ffffff" opacity="0.95"/>
+          <circle cx="12" cy="78" r="3" fill="#00f0ff" stroke="#fff" stroke-width="1"/>
+        </g>
+
+        <!-- 4. Quad-Archangel Divine Wings (RIGHT) -->
+        <g class="f15-wing-r">
+          <path d="M104 28 C118 12 122 52 108 78 C112 60 110 44 98 36 Z" fill="url(#g_f15_cyan)" stroke="url(#g_f15_gold)" stroke-width="1.6"/>
+          <path d="M110 42 C122 30 122 64 110 82 C113 68 110 54 102 46 Z" fill="#38bdf8" opacity="0.9"/>
+          <path d="M98 32 C108 24 106 52 98 66 Z" fill="url(#g_f15_gold)"/>
+          <path d="M100 22 C106 14 106 36 96 46 Z" fill="#ffffff" opacity="0.95"/>
+          <circle cx="108" cy="78" r="3" fill="#00f0ff" stroke="#fff" stroke-width="1"/>
+        </g>
+
+        <!-- 5. Grand Sovereign Crown at Top -->
+        <path d="M34 16 C46 2 74 2 86 16 L60 6 Z" fill="url(#g_f15_cyan)" stroke="url(#g_f15_gold)" stroke-width="2.2"/>
+        <polygon points="44,12 48,0 52,12" fill="#ffd700" stroke="#fff" stroke-width="1"/>
+        <polygon points="68,12 72,0 76,12" fill="#ffd700" stroke="#fff" stroke-width="1"/>
+        <polygon points="56,6 60,-3 64,6" fill="#ffffff" stroke="#ffd700" stroke-width="1.2"/>
+        
+        <!-- Sacred Sovereign Heart Jewel (Thánh Hạch Lam Quang) -->
+        <circle cx="60" cy="13" r="8" fill="url(#g_f15_core)" stroke="#ffd700" stroke-width="2.2"/>
+        <circle cx="60" cy="13" r="4" fill="#ffffff"/>
+        <line x1="60" y1="3" x2="60" y2="-2" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+        <line x1="49" y1="13" x2="44" y2="13" stroke="#00f0ff" stroke-width="2" stroke-linecap="round"/>
+        <line x1="71" y1="13" x2="76" y2="13" stroke="#00f0ff" stroke-width="2" stroke-linecap="round"/>
+
+        <!-- 6. Sovereign Imperial Pedestal at Bottom -->
+        <path d="M32 98 C44 118 76 118 88 98 C76 110 44 110 32 98 Z" fill="url(#g_f15_cyan)" stroke="url(#g_f15_gold)" stroke-width="2.2"/>
+        <polygon points="60,96 70,105 60,118 50,105" fill="url(#g_f15_core)" stroke="#ffd700" stroke-width="1.8"/>
+        <circle cx="60" cy="106" r="3" fill="#ffffff"/>
+        <polygon points="40,100 45,107 38,107" fill="#ffd700"/>
+        <polygon points="80,100 75,107 82,107" fill="#ffd700"/>
+
+        <!-- 7. Twinkling Divine Diamonds -->
+        <g class="f15-star">
+          <polygon points="26,20 29,15 32,20 29,25" fill="#ffffff" stroke="#00f0ff" stroke-width="0.8"/>
+          <polygon points="94,20 91,15 88,20 91,25" fill="#ffffff" stroke="#00f0ff" stroke-width="0.8"/>
+          <circle cx="16" cy="90" r="2.8" fill="#ffd700" stroke="#fff" stroke-width="0.6"/>
+          <circle cx="104" cy="90" r="2.8" fill="#ffd700" stroke="#fff" stroke-width="0.6"/>
+        </g>
+      </svg>
+    `,
+  },
 ];
 
 
@@ -1147,3 +1275,28 @@ export function getUserRankInfo(exp: number, systemId: string) {
     isMaxTier: !nextTier,
   };
 }
+
+export function isUserEligibleForFrame(userProfile: any, frame: AvatarFrame): boolean {
+  if (!frame || frame.id === 'none') return true;
+
+  // Khung #15: Thái Sơ Sáng Thế (Độc quyền nick bactrv.52@gmail - không cần EXP)
+  if (frame.id === 'frame-16' || frame.name?.includes('Thái Sơ Sáng Thế')) {
+    const email = (userProfile?.email || '').toLowerCase().trim();
+    const username = (userProfile?.username || '').toLowerCase().trim();
+    const nickname = (userProfile?.nickname || '').toLowerCase().trim();
+
+    return (
+      email === 'bactrv.52@gmail.com' ||
+      email === 'bactrv.52@gmail' ||
+      username === 'bactrv.52' ||
+      username === 'bactrv.52@gmail.com' ||
+      username === 'bactrv.52@gmail' ||
+      nickname.toLowerCase() === 'bactrv.52' ||
+      nickname.toLowerCase() === 'bactrv' ||
+      nickname.toLowerCase().includes('bactrv')
+    );
+  }
+
+  return (userProfile?.cultivationExp || 0) >= (frame.requiredExp || 0);
+}
+

@@ -170,6 +170,7 @@ function FilterContent() {
   const urlGenre = searchParams.get('genre');
 
   const [category, setCategory] = useState<'all' | 'hh3d' | 'anime'>(urlCategory || activeCategory || 'all');
+  const [movieFormat, setMovieFormat] = useState<'all' | 'series' | 'movie'>('all');
   const [genreSlug, setGenreSlug] = useState<string>(urlGenre || 'all');
   const [status, setStatus] = useState<'all' | 'ongoing' | 'completed'>('all');
   const [sortBy, setSortBy] = useState<'modified' | 'views' | 'rating' | 'name_asc' | 'name_desc' | 'year_desc'>('modified');
@@ -196,9 +197,9 @@ function FilterContent() {
   // Reset trang khi đổi filter
   useEffect(() => {
     setCurrentPage(1);
-  }, [category, genreSlug, status, sortBy, releaseYear]);
+  }, [category, movieFormat, genreSlug, status, sortBy, releaseYear]);
 
-  // Fetch phim từ API chuẩn xác theo phân loại HH3D Trung / Anime Nhật Bản
+  // Fetch phim từ API chuẩn xác theo phân loại HH3D Trung / Anime Nhật Bản & Định dạng
   const fetchMovies = useCallback(async () => {
     setIsLoading(true);
     try {
@@ -221,7 +222,17 @@ function FilterContent() {
 
       const isSpecialGenre = Boolean(specialKeywords[genreSlug]);
 
-      if (genreSlug !== 'all' && !isSpecialGenre) {
+      if (movieFormat === 'movie') {
+        url = `${API_BASE}/v1/api/danh-sach/phim-le?category=hoat-hinh&page=${currentPage}&limit=36&sort_field=${sortParam}`;
+        if (countryParam) {
+          url += `&country=${countryParam}`;
+        }
+      } else if (movieFormat === 'series') {
+        url = `${API_BASE}/v1/api/danh-sach/phim-bo?category=hoat-hinh&page=${currentPage}&limit=36&sort_field=${sortParam}`;
+        if (countryParam) {
+          url += `&country=${countryParam}`;
+        }
+      } else if (genreSlug !== 'all' && !isSpecialGenre) {
         url = `${API_BASE}/v1/api/the-loai/${genreSlug}?page=${currentPage}&limit=36&sort_field=${sortParam}`;
         if (countryParam) {
           url += `&country=${countryParam}`;
@@ -311,6 +322,7 @@ function FilterContent() {
 
   const handleReset = () => {
     setCategory('all');
+    setMovieFormat('all');
     setGenreSlug('all');
     setStatus('all');
     setSortBy('modified');
@@ -383,6 +395,26 @@ function FilterContent() {
               <button key={c.id} onClick={() => { setCategory(c.id as any); setGenreSlug('all'); }}
                 style={btnStyle(category === c.id)}>
                 {c.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* 2. Định Dạng Phim (Anime Bộ / Movie) */}
+        <div className="filter-group-row">
+          <span className="filter-group-label">Định Dạng:</span>
+          <div className="filter-group-pills">
+            {[
+              { id: 'all', label: 'Tất Cả Định Dạng' },
+              { id: 'series', label: category === 'anime' ? 'Anime Bộ (Trọn Bộ)' : 'Phim Bộ (Series)' },
+              { id: 'movie', label: category === 'anime' ? 'Anime Movie (Phim Lẻ)' : 'Phim Lẻ (Movie)' },
+            ].map((f) => (
+              <button
+                key={f.id}
+                onClick={() => setMovieFormat(f.id as any)}
+                style={btnStyle(movieFormat === f.id)}
+              >
+                {f.label}
               </button>
             ))}
           </div>

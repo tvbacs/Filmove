@@ -223,7 +223,8 @@ async function fetchRemoteCategoryItems(
   country: string,
   startIndex: number,
   count: number,
-  sortQuery: string
+  sortQuery: string,
+  endpoint: 'hoat-hinh' | 'phim-le' | 'phim-bo' = 'hoat-hinh'
 ): Promise<{ items: ApiMovieItem[]; totalItems: number }> {
   const startRemotePage = Math.max(1, Math.floor(startIndex / REMOTE_PAGE_SIZE) + 1);
   const endRemotePage = Math.max(startRemotePage, Math.floor((startIndex + count - 1) / REMOTE_PAGE_SIZE) + 1);
@@ -236,10 +237,19 @@ async function fetchRemoteCategoryItems(
   const responses = await Promise.all(
     pagesToFetch.map(async (p) => {
       try {
-        const res = await fetch(
-          `${API_BASE_URL}/v1/api/danh-sach/hoat-hinh?country=${country}&page=${p}${sortQuery}`,
-          { next: { revalidate: 1800 } }
-        );
+        let fetchUrl = '';
+        if (endpoint === 'phim-le') {
+          fetchUrl = `${API_BASE_URL}/v1/api/danh-sach/phim-le?category=hoat-hinh&page=${p}${sortQuery}`;
+          if (country) fetchUrl += `&country=${country}`;
+        } else if (endpoint === 'phim-bo') {
+          fetchUrl = `${API_BASE_URL}/v1/api/danh-sach/phim-bo?category=hoat-hinh&page=${p}${sortQuery}`;
+          if (country) fetchUrl += `&country=${country}`;
+        } else {
+          fetchUrl = `${API_BASE_URL}/v1/api/danh-sach/hoat-hinh?page=${p}${sortQuery}`;
+          if (country) fetchUrl += `&country=${country}`;
+        }
+
+        const res = await fetch(fetchUrl, { next: { revalidate: 1800 } });
         if (res.ok) {
           const json = await res.json();
           return {
@@ -248,7 +258,7 @@ async function fetchRemoteCategoryItems(
           };
         }
       } catch (err) {
-        console.warn(`Lỗi fetch trang ${p} phim ${country}:`, err);
+        console.warn(`Lỗi fetch trang ${p} (${endpoint}, ${country}):`, err);
       }
       return { items: [], totalItems: 0 };
     })
@@ -277,7 +287,7 @@ export async function fetchRealMoviesList(
   category: 'all' | 'hh3d' | 'anime' = 'all',
   page: number = 1,
   limit: number = 15,
-  sortBy: 'popular' | 'latest' | 'top_rated' | 'views' = 'popular'
+  sortBy: 'popular' | 'latest' | 'top_rated' | 'views' | 'completed' | 'movie' = 'popular'
 ): Promise<{ movies: Movie[]; totalPages: number; totalItems: number }> {
   const cacheKey = `movies_list:${category}:${page}:${limit}:${sortBy}`;
 
@@ -295,13 +305,15 @@ export async function fetchRealMoviesList(
       const sortQuery = `&sort_field=${sortField}&sort_type=desc`;
       const startIndex = Math.max(0, (page - 1) * limit);
 
+      const targetEndpoint = sortBy === 'movie' ? 'phim-le' : 'hoat-hinh';
+
       if (category === 'hh3d') {
-        const res = await fetchRemoteCategoryItems('trung-quoc', startIndex, limit, sortQuery);
+        const res = await fetchRemoteCategoryItems('trung-quoc', startIndex, limit, sortQuery, targetEndpoint);
         items = res.items;
         totalItems = res.totalItems;
         totalPages = Math.max(1, Math.ceil(totalItems / limit));
       } else if (category === 'anime') {
-        const res = await fetchRemoteCategoryItems('nhat-ban', startIndex, limit, sortQuery);
+        const res = await fetchRemoteCategoryItems('nhat-ban', startIndex, limit, sortQuery, targetEndpoint);
         items = res.items;
         totalItems = res.totalItems;
         totalPages = Math.max(1, Math.ceil(totalItems / limit));
@@ -309,8 +321,8 @@ export async function fetchRealMoviesList(
         const halfLimit = Math.ceil(limit / 2);
         const halfStartIndex = Math.max(0, (page - 1) * halfLimit);
         const [hhRes, animeRes] = await Promise.all([
-          fetchRemoteCategoryItems('trung-quoc', halfStartIndex, halfLimit, sortQuery),
-          fetchRemoteCategoryItems('nhat-ban', halfStartIndex, halfLimit, sortQuery),
+          fetchRemoteCategoryItems('trung-quoc', halfStartIndex, halfLimit, sortQuery, targetEndpoint),
+          fetchRemoteCategoryItems('nhat-ban', halfStartIndex, halfLimit, sortQuery, targetEndpoint),
         ]);
         const merged: ApiMovieItem[] = [];
         const maxLen = Math.max(hhRes.items.length, animeRes.items.length);
@@ -323,7 +335,7 @@ export async function fetchRealMoviesList(
         totalPages = Math.max(1, Math.ceil(totalItems / limit));
       }
 
-      const mappedMovies: Movie[] = items.map((item: any) => {
+      let mappedMovies: Movie[] = items.map((item: any) => {
         const detectedCat = detectCategory(
           item.name,
           item.origin_name,
@@ -386,8 +398,13 @@ export async function fetchRealMoviesList(
         };
       });
 
-      // Sắp xếp phim chuẩn xác theo tab đã chọn (Mới Nhất theo năm/thời gian ra mắt phim)
-      if (sortBy === 'latest') {
+      // Sắp xếp phim chuẩn xác theo tab đã chọn
+      if (sortBy === 'completed') {
+        const completedOnly = mappedMovies.filter((m) => m.status === 'completed');
+        if (completedOnly.length > 0) {
+          mappedMovies = completedOnly;
+        }
+      } else if (sortBy === 'latest') {
         mappedMovies.sort((a, b) => {
           const yearDiff = (b.releaseYear || 0) - (a.releaseYear || 0);
           if (yearDiff !== 0) return yearDiff;

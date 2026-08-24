@@ -10,7 +10,7 @@ import { normalizeMovieTitle } from '@/services/movieApi';
 
 interface MovieCardProps {
   movie: Movie;
-  displayMode?: 'popular' | 'latest' | 'top_rated' | 'views' | 'default';
+  displayMode?: 'popular' | 'latest' | 'top_rated' | 'views' | 'completed' | 'movie' | 'default';
 }
 
 function formatUpdateDate(dateStr?: string, fallbackYear?: number): string {
