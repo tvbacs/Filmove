@@ -266,8 +266,59 @@ export const TOP_POPULAR_ANIME_MOVIE_SLUGS = [
 ];
 
 export const TOP_POPULAR_HH3D_MOVIE_SLUGS = [
+  // === NA TRA UNIVERSE ===
   'na-tra-ma-dong-giang-the',                                       // Na Tra: Ma Đồng Giáng Thế
+  'na-tra-2-ma-dong-nao-hai',                                       // Na Tra 2: Ma Đồng Náo Hải
+  'na-tra-nao-hai',                                                 // Na Tra Náo Hải (cổ điển)
+  'na-tra-ma-dong-quy-lai',                                         // Na Tra: Ma Đồng Quay Lại
+  'na-tra-phieu-luu-ky',                                            // Na Tra Phiêu Lưu Ký
+  'thanh-thieu-nien-na-tra',                                        // Thanh Thiếu Niên Na Tra
+  'tan-phong-than-na-tra-trung-sinh',                               // Tân Phong Thần: Na Tra Trọng Sinh
+  'tan-phong-than-na-tra-nao-hai',                                  // Tân Phong Thần: Na Tra Náo Hải
+
+  // === BẠCH XÀ / ĐA NHÂN DIỆN ===
   'bach-xa-duyen-khoi',                                             // Bạch Xà: Duyên Khởi
+  'ma-thoi-den-tinh-tuyet-co-thanh-dien-anh',                       // Ma Thổi Đèn: Tinh Tuyết Cổ Thành
+
+  // === TIÊN NGHỊCH / THẾ GIỚI HOÀN MỸ ===
+  'tien-nghich-than-lam-chi-chien',                                 // Tiên Nghịch: Thần Lâm Chi Chiến
+  'the-gioi-hoan-my-movie-cuu-kiep-phan-thien',                     // Thế Giới Hoàn Mỹ Movie: Cửu Kiếp Phân Thiên
+  'the-gioi-hoan-my-hoa-chi-hoi-tan',                               // Thế Giới Hoàn Mỹ: Hoả Chi Hội Tàn
+
+  // === ĐẤU PHÁ THƯƠNG KHUNG MOVIES ===
+  'dau-pha-thuong-khung-thuc-tinh',                                 // Đấu Phá Thương Khung: Thức Tỉnh
+  'dau-pha-thuong-khung-2-ngung-chien',                             // Đấu Phá Thương Khung 2: Ngừng Chiến
+  'dau-pha-thuong-khung-3-tru-gian-diet-ac',                        // Đấu Phá Thương Khung 3: Trừ Gian Diệt Ác
+  'dau-pha-thuong-khung-4-dao-vong',                                // Đấu Phá Thương Khung 4: Đào Vong
+
+  // === ĐẤU LA ĐẠI LỤC MOVIES ===
+  'dau-la-dai-luc-kiem-dao-tran-tam',                               // Đấu La Đại Lục: Kiếm Đạo Trần Tâm
+
+  // === VŨ ĐỘNG CÀN KHÔN ===
+  'vu-dong-can-khon-niet-ban-than-thach',                           // Vũ Động Càn Khôn: Niết Bàn Thần Thạch
+
+  // === TINH VÔ / TƯỚC TÍCH ===
+  'tinh-vo-tran-chan-to-gioi-phong-van',                            // Tinh Vô Trần Chân: Tá Giới Phong Vân
+  'tuoc-tich',                                                      // Tước Tích
+  'tuoc-tich-2-lanh-huyet-cuong-yen',                               // Tước Tích 2: Lãnh Huyết Cuồng Yến
+
+  // === NHỊ LANG THẦN / PHONG THẦN ===
+  'nhi-lang-than-tham-hai-giao-long',                               // Nhị Lang Thần: Thám Hải Giao Long
+  'tan-phong-than-bang-duong-tien',                                 // Tân Phong Thần Bảng: Đường Tiên
+
+  // === LONG LINH / LUYỆN KHÍ ===
+  'long-linh-trung-coc',                                            // Long Linh Trung Cốc
+  'luyen-khi-muoi-van-nam-duong-cuc-thien-ha',                      // Luyện Khí Mười Vạn Năm: Dương Cực Thiên Hạ
+  'bat-tien',                                                       // Bát Tiên!
+
+  // === CẢM LÝ NHÂN GIAN / LẠC PHÀM TRẦN ===
+  'cam-ly-nhan-gian-nhu-nguyen-di-thuong',                          // Cảm Lý Nhân Gian: Như Nguyện Dị Thường
+  'lac-pham-tran-hau-due-chuc-nu',                                  // Lạc Phàm Trần: Hậu Duệ Chúc Nữ
+
+  // === KHÁC ===
+  'phi-vu-tien-gia',                                                // Phi Vũ Tiên Giá
+  'nguoi-hoa-soi',                                                  // Người Hóa Sói
+  'kungfu-tho-ngo',                                                 // Kungfu Thỏ Ngố
 ];
 
 export function isMovieItem(item: any): boolean {
