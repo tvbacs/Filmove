@@ -32,6 +32,7 @@ export type AvatarFrame = {
 export type UserProfile = {
   id?: string;
   userId?: string;
+  email?: string;
   username: string;
   nickname: string;
   avatar: string;

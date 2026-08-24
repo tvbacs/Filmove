@@ -273,6 +273,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }),
         id: userId,
         userId: userId,
+        email: user.email || '',
       };
 
       if (!dbProfile) {
@@ -1068,13 +1069,9 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const isEligible = isUserEligibleForFrame(userProfile, frame);
 
       if (!isEligible) {
-        if (frame.id === 'frame-16' || frame.name?.includes('Thái Sơ Sáng Thế')) {
-          showToast('Khung này là Độc Quyền dành riêng cho Đạo Chủ (bactrv.52@gmail)!');
-        } else {
-          showToast(
-            `Cần đạt tối thiểu ${frame.requiredExp.toLocaleString()} EXP để mở khóa "${frame.name}"!`
-          );
-        }
+        showToast(
+          `Cần đạt tối thiểu ${frame.requiredExp.toLocaleString()} EXP để mở khóa "${frame.name}"!`
+        );
         return;
       }
 
