@@ -44,6 +44,8 @@ interface VideoPlayerProps {
   onToggleTheaterMode?: () => void;
   prevEpisode?: Episode;
   nextEpisode?: Episode;
+  onSelectEpisode?: (episodeNumber: number) => void;
+  autoPlay?: boolean;
 }
 
 const DEFAULT_SOURCES: EpisodeSource[] = [];
@@ -62,6 +64,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   onToggleTheaterMode,
   prevEpisode,
   nextEpisode,
+  onSelectEpisode,
+  autoPlay = false,
 }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const playerContainerRef = useRef<HTMLDivElement>(null);
@@ -94,7 +98,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     streamUrl: episode?.videoUrl || '',
   });
   const [isPlaying, setIsPlaying] = useState(false);
-  const [hasStartedPlayback, setHasStartedPlayback] = useState(false);
+  const [hasStartedPlayback, setHasStartedPlayback] = useState(autoPlay || false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useState<number>(() => {
@@ -482,7 +486,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         const wasPlaying = isPlaying;
         loadStream(selectedSource.streamUrl, currentTimePos, wasPlaying);
       } else {
-        loadStream(selectedSource.streamUrl);
+        loadStream(selectedSource.streamUrl, 0, autoPlay || hasStartedPlayback);
       }
       prevSourceUrlRef.current = selectedSource.streamUrl;
     }
@@ -1038,7 +1042,12 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           onEnded={() => {
             setIsPlaying(false);
             setIsBuffering(false);
-            if (hasNextEpisode && onNextEpisode) onNextEpisode();
+            if (nextEpisode && onSelectEpisode) {
+              showToast(`Đang chuyển sang Tập ${nextEpisode.episodeNumber}...`);
+              onSelectEpisode(nextEpisode.episodeNumber);
+            } else if (hasNextEpisode && onNextEpisode) {
+              onNextEpisode();
+            }
           }}
           style={{
             width: '100%',
@@ -1907,6 +1916,12 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         {prevEpisode ? (
           <Link
             href={`/watch/${movieSlug}/tap-${prevEpisode.episodeNumber}`}
+            onClick={(e) => {
+              if (onSelectEpisode) {
+                e.preventDefault();
+                onSelectEpisode(prevEpisode.episodeNumber);
+              }
+            }}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
@@ -1964,6 +1979,12 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         {nextEpisode ? (
           <Link
             href={`/watch/${movieSlug}/tap-${nextEpisode.episodeNumber}`}
+            onClick={(e) => {
+              if (onSelectEpisode) {
+                e.preventDefault();
+                onSelectEpisode(nextEpisode.episodeNumber);
+              }
+            }}
             style={{
               display: 'inline-flex',
               alignItems: 'center',

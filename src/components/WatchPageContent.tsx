@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import { Movie, Episode, isSingleMovie } from '@/types/movie';
 import { VideoPlayer } from '@/components/VideoPlayer';
@@ -20,12 +20,69 @@ interface WatchPageContentProps {
 
 export const WatchPageContent: React.FC<WatchPageContentProps> = ({
   movie,
-  currentEp,
-  episodeNumber,
-  prevEpisode,
-  nextEpisode,
+  currentEp: initialCurrentEp,
+  episodeNumber: initialEpisodeNumber,
 }) => {
-  const [isTheaterMode, setIsTheaterMode] = useState(false);
+  const [currentEpisodeNumber, setCurrentEpisodeNumber] = useState<number>(initialEpisodeNumber);
+  const [autoPlayNewEpisode, setAutoPlayNewEpisode] = useState<boolean>(false);
+  const [isTheaterMode, setIsTheaterMode] = useState<boolean>(false);
+
+  // Đồng bộ lại khi initial prop thay đổi từ router ngoài
+  useEffect(() => {
+    setCurrentEpisodeNumber(initialEpisodeNumber);
+  }, [initialEpisodeNumber]);
+
+  // Trích xuất tập phim hiện tại từ danh sách tập của movie
+  const currentEp = useMemo(() => {
+    return (
+      movie.episodes?.find((e) => e.episodeNumber === currentEpisodeNumber) ||
+      movie.episodes?.[0] ||
+      initialCurrentEp
+    );
+  }, [movie.episodes, currentEpisodeNumber, initialCurrentEp]);
+
+  const currentIndex = useMemo(() => {
+    return movie.episodes?.findIndex((e) => e.episodeNumber === (currentEp?.episodeNumber ?? currentEpisodeNumber)) ?? -1;
+  }, [movie.episodes, currentEp, currentEpisodeNumber]);
+
+  const prevEpisode = currentIndex > 0 && movie.episodes ? movie.episodes[currentIndex - 1] : undefined;
+  const nextEpisode = currentIndex >= 0 && movie.episodes && currentIndex < movie.episodes.length - 1 ? movie.episodes[currentIndex + 1] : undefined;
+
+  // Chuyển tập TỨC THÌ không reload trang, cập nhật URL mượt mà
+  const handleSelectEpisode = useCallback((newEpNumber: number, shouldAutoPlay = true) => {
+    if (newEpNumber === currentEpisodeNumber) return;
+    setCurrentEpisodeNumber(newEpNumber);
+    setAutoPlayNewEpisode(shouldAutoPlay);
+
+    if (typeof window !== 'undefined') {
+      const search = window.location.search || '';
+      const newUrl = `/watch/${movie.slug}/tap-${newEpNumber}${search}`;
+      window.history.pushState({ episodeNumber: newEpNumber }, '', newUrl);
+      const isMovie = isSingleMovie(movie);
+      document.title = isMovie
+        ? `${movie.title} - Bản Full HD | FILMOVE`
+        : `${movie.title} - Tập ${newEpNumber} | FILMOVE`;
+    }
+  }, [currentEpisodeNumber, movie]);
+
+  // Lắng nghe nút Back / Forward trên trình duyệt
+  useEffect(() => {
+    const handlePopState = () => {
+      if (typeof window !== 'undefined') {
+        const match = window.location.pathname.match(/\/tap-([\d.]+)/);
+        if (match && match[1]) {
+          const ep = parseFloat(match[1]);
+          if (ep && !isNaN(ep) && ep !== currentEpisodeNumber) {
+            setCurrentEpisodeNumber(ep);
+            setAutoPlayNewEpisode(true);
+          }
+        }
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [currentEpisodeNumber]);
+
   const movieHasTM = Boolean(
     movie.hasThuyetMinh || 
     movie.hasLongTieng || 
@@ -60,7 +117,7 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
   };
 
   // Đồng bộ lại audioMode khi thay đổi search params hoặc chuyển tập
-  React.useEffect(() => {
+  useEffect(() => {
     if (typeof window !== 'undefined') {
       const urlMode = new URLSearchParams(window.location.search).get('mode');
       if (urlMode === 'vietsub') {
@@ -80,7 +137,7 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
   const effectiveAudioMode = (audioMode === 'thuyet-minh' && epHasTM) ? 'thuyet-minh' : 'vietsub';
 
   // Lấy danh sách nguồn phát khớp chính xác với chế độ Thuyết Minh / Vietsub đang chọn
-  const activeSources = React.useMemo(() => {
+  const activeSources = useMemo(() => {
     if (!currentEp || !currentEp.sources || currentEp.sources.length === 0) return [];
     if (effectiveAudioMode === 'thuyet-minh') {
       const matched = currentEp.sources.filter((s) => s.audioMode === 'thuyet-minh' || s.audioMode === 'long-tieng');
@@ -118,7 +175,7 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
           /
         </span>
         <span style={{ color: '#f59e0b', fontWeight: 700, display: 'inline-flex', alignItems: 'center', lineHeight: 1 }}>
-          {isSingleMovie(movie) ? 'Bản Full (Movie)' : `Tập ${episodeNumber}`}
+          {isSingleMovie(movie) ? 'Bản Full (Movie)' : `Tập ${currentEpisodeNumber}`}
         </span>
         {isTheaterMode && (
           <span style={{
@@ -168,6 +225,8 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
             hasNextEpisode={!!nextEpisode}
             isTheaterMode={isTheaterMode}
             onToggleTheaterMode={() => setIsTheaterMode((prev) => !prev)}
+            onSelectEpisode={handleSelectEpisode}
+            autoPlay={autoPlayNewEpisode}
           />
         </div>
 
@@ -177,12 +236,13 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
             <EpisodeSelector
               movieSlug={movie.slug}
               episodes={movie.episodes}
-              currentEpisodeNumber={episodeNumber}
+              currentEpisodeNumber={currentEpisodeNumber}
               category={movie.category}
               hasThuyetMinh={movieHasTM}
               hasVietsub={movie.hasVietsub}
               activeMode={audioMode}
               onModeChange={handleAudioModeChange}
+              onSelectEpisode={handleSelectEpisode}
             />
 
             {/* Khối Thông Tin Phim */}
@@ -194,7 +254,7 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
         <div className="watch-comments-area">
           <CommentSection
             movieSlug={movie.slug}
-            episodeNumber={episodeNumber}
+            episodeNumber={currentEpisodeNumber}
           />
         </div>
       </div>

@@ -15,6 +15,7 @@ interface EpisodeSelectorProps {
   hasVietsub?: boolean;
   activeMode?: 'thuyet-minh' | 'vietsub';
   onModeChange?: (mode: 'thuyet-minh' | 'vietsub') => void;
+  onSelectEpisode?: (episodeNumber: number) => void;
 }
 
 export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
@@ -26,6 +27,7 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
   hasVietsub,
   activeMode,
   onModeChange,
+  onSelectEpisode,
 }) => {
   const { showToast } = useUser();
 
@@ -250,6 +252,12 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
                 <Link
                   key={ep.episodeNumber}
                   href={`/watch/${movieSlug}/tap-${ep.episodeNumber}`}
+                  onClick={(e) => {
+                    if (onSelectEpisode) {
+                      e.preventDefault();
+                      onSelectEpisode(ep.episodeNumber);
+                    }
+                  }}
                   className={`episode-grid-btn ${stateClass}`}
                   title={epTitle}
                   style={isMovie ? { padding: '8px 12px', fontSize: '12.5px', fontWeight: 800 } : undefined}
