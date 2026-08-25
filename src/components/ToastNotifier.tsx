@@ -25,7 +25,7 @@ export const ToastNotifier: React.FC = () => {
 
   if (!currentText) return null;
 
-  const ICON_COLOR = 'rgba(255, 255, 255, 0.6)';
+  const ICON_COLOR = '#f59e0b';
 
   const renderIcon = () => {
     const lower = currentText.toLowerCase();
@@ -36,10 +36,10 @@ export const ToastNotifier: React.FC = () => {
       return <RotateCcw size={16} color={ICON_COLOR} style={{ flexShrink: 0 }} />;
     }
     if (lower.includes('thư viện') || lower.includes('lưu')) {
-      return <Bookmark size={16} color={ICON_COLOR} style={{ flexShrink: 0 }} />;
+      return <Bookmark size={16} color={ICON_COLOR} fill={ICON_COLOR} style={{ flexShrink: 0 }} />;
     }
     if (lower.includes('exp') || lower.includes('tu vi') || lower.includes('điểm danh') || lower.includes('thưởng')) {
-      return <Flame size={16} color="#ff7a00" style={{ flexShrink: 0 }} />;
+      return <Flame size={16} color={ICON_COLOR} fill={ICON_COLOR} style={{ flexShrink: 0 }} />;
     }
     return <CheckCircle2 size={16} color={ICON_COLOR} style={{ flexShrink: 0 }} />;
   };

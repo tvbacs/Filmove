@@ -2039,6 +2039,201 @@ input, textarea, select {
 }
 
 .episode-grid-btn.current:hover {
+  background-size: 200% 100% !important;
+  animation: shimmer 2.6s infinite ease-in-out !important;
+  border-radius: 6px;
+  border: none !important;
+  outline: none !important;
+}
+
+/* ================= EDITORIAL HERO SECTION RESPONSIVE ================= */
+.editorial-hero-wrapper {
+  transition: all 0.3s ease;
+}
+
+.editorial-cards-grid::-webkit-scrollbar {
+  height: 4px;
+}
+.editorial-cards-grid::-webkit-scrollbar-track {
+  background: transparent;
+}
+.editorial-cards-grid::-webkit-scrollbar-thumb {
+  background: rgba(245, 158, 11, 0.3);
+  border-radius: 4px;
+}
+
+@media (max-width: 992px) {
+  .editorial-hero-header {
+    grid-template-columns: 1fr !important;
+    gap: 20px !important;
+    margin-bottom: 24px !important;
+  }
+  .editorial-cards-grid {
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 12px !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .editorial-hero-wrapper {
+    padding-top: 76px !important;
+    padding-bottom: 20px !important;
+  }
+  .editorial-hero-header {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+    margin-bottom: 20px !important;
+  }
+  .editorial-cards-grid {
+    display: flex !important;
+    overflow-x: auto !important;
+    scroll-snap-type: x mandatory !important;
+    scroll-padding: 0 16px !important;
+    padding: 8px 4px 16px 4px !important;
+    gap: 12px !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  .editorial-card-item {
+    flex: 0 0 150px !important;
+    scroll-snap-align: start !important;
+    height: auto !important;
+  }
+  .editorial-ticker-bar {
+    gap: 12px !important;
+    padding: 12px 14px !important;
+    justify-content: center !important;
+  }
+  .ticker-separator {
+    display: none !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  .editorial-card-item {
+    flex: 0 0 calc((100% - 70px) / 6) !important;
+    width: calc((100% - 70px) / 6) !important;
+    max-width: calc((100% - 70px) / 6) !important;
+    min-width: 0 !important;
+    height: auto !important;
+    box-sizing: border-box !important;
+  }
+}
+
+@media (max-width: 1023px) and (min-width: 769px) {
+  .editorial-card-item {
+    flex: 0 0 calc((100% - 45px) / 4) !important;
+    width: calc((100% - 45px) / 4) !important;
+    max-width: calc((100% - 45px) / 4) !important;
+    min-width: 0 !important;
+    height: auto !important;
+    box-sizing: border-box !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .editorial-card-item {
+    flex: 0 0 130px !important;
+    width: 130px !important;
+    max-width: 130px !important;
+    min-width: 0 !important;
+    height: auto !important;
+    box-sizing: border-box !important;
+  }
+  .editorial-scroll-track {
+    gap: 12px !important;
+  }
+}
+
+.editorial-schedule-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .editorial-unified-activity-card {
+    padding: 14px 14px !important;
+    gap: 12px !important;
+    border-radius: 12px !important;
+  }
+  .history-scroll-card {
+    width: 125px !important;
+    margin-right: 8px !important;
+    flex-direction: column !important;
+  }
+  .editorial-schedule-grid {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    padding-bottom: 6px !important;
+    gap: 12px !important;
+    scrollbar-width: none !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  .editorial-schedule-grid::-webkit-scrollbar {
+    display: none;
+  }
+  .editorial-schedule-grid > a {
+    flex: 0 0 130px !important;
+    min-width: 130px !important;
+    width: 130px !important;
+  }
+  .editorial-hero-wrapper {
+    padding-top: 72px !important;
+    padding-bottom: 20px !important;
+  }
+  .editorial-hero-header {
+    grid-template-columns: 1fr !important;
+    gap: 0 !important;
+    margin-bottom: 14px !important;
+    padding-top: 0 !important;
+  }
+  .editorial-hero-headline-col {
+    display: none !important;
+  }
+  .editorial-hero-cta-group {
+    display: none !important;
+  }
+  .editorial-hero-welcome-box {
+    padding: 0 !important;
+  }
+}
+
+/* ================= EPISODE GRID PILLS (CSS-DRIVEN HOVER STATES) ================= */
+.episode-grid-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  border-radius: var(--radius-ep, 6px);
+  font-size: 13px;
+  font-weight: 700;
+  background: #141414;
+  color: #94a3b8;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  text-decoration: none;
+  transition: all 0.18s ease;
+  position: relative;
+  user-select: none;
+}
+
+.episode-grid-btn:hover {
+  background: #222222;
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.15);
+  transform: translateY(-1px);
+}
+
+.episode-grid-btn.current {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #000000;
+  font-weight: 900;
+  border: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.episode-grid-btn.current:hover {
   background: linear-gradient(135deg, #fbbf24, #f59e0b);
   color: #000000;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
@@ -2104,4 +2299,59 @@ input, textarea, select {
   }
 }
 
+/* ================= MASTER HERO 3-COLUMN LAYOUT ================= */
+.top10-scroll-list {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.top10-scroll-list::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+@media (max-width: 1199px) {
+  .master-hero-grid-3col {
+    grid-template-columns: minmax(240px, 280px) minmax(0, 1fr) !important;
+  }
+}
+
+@media (max-width: 860px) {
+  .master-hero-grid-3col {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 20px !important;
+  }
+  .hero-col-center {
+    order: 1 !important;
+  }
+  .hero-col-left {
+    order: 2 !important;
+  }
+  .hero-col-right {
+    order: 3 !important;
+  }
+  .hero-skeleton-desktop-only {
+    display: none !important;
+  }
+  .top10-scroll-list {
+    max-height: 320px !important;
+  }
+}
+
+@keyframes heroShimmerSlide {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.hero-skeleton-box {
+  background: linear-gradient(90deg, #16171c 0%, #262932 50%, #16171c 100%) !important;
+  background-size: 200% 100% !important;
+  animation: heroShimmerSlide 1.5s infinite linear !important;
+}
 

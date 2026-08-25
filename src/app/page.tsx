@@ -136,26 +136,26 @@ export default function HomePage() {
     };
   }, [activeCategory]);
 
-  // 3. Fetch Tab Movies (Khám phá) — lọc trùng slug client-side qua tất cả trang
+  // 3. Fetch Tab Movies (Khám phá) — mỗi trang 15 phim, dedupe chỉ trong trang hiện tại
   useEffect(() => {
     let isSubscribed = true;
     setIsLoading(true);
 
-    // Fetch nhiều hơn cần (limit=40) để sau khi lọc trùng vẫn đủ 15 phim hiển thị
-    fetch(`/api/movies?category=${activeCategory}&page=${currentPage}&limit=40&sort=${activeTab}`)
+    fetch(`/api/movies?category=${activeCategory}&page=${currentPage}&limit=15&sort=${activeTab}`)
       .then((res) => res.json())
       .then((json) => {
         if (isSubscribed && json.success && Array.isArray(json.movies)) {
-          // Lọc các phim chưa từng xuất hiện ở bất kỳ trang nào trước (seenSlugsRef tích lũy)
+          // Dedupe chỉ trong trang hiện tại (không tích lũy cross-page)
+          const seen = new Set<string>();
           const fresh = json.movies.filter((m: Movie) => {
-            if (!m.slug || seenSlugsRef.current.has(m.slug)) return false;
-            seenSlugsRef.current.add(m.slug);
+            if (!m.slug || seen.has(m.slug)) return false;
+            seen.add(m.slug);
             return true;
           });
 
-          setPopularMovies(fresh.slice(0, 15));
-          setRenderedCount(15);
-          if (json.totalPages) setTotalPages(Math.min(20, json.totalPages));
+          setPopularMovies(fresh);
+          setRenderedCount(fresh.length);
+          if (json.totalPages) setTotalPages(json.totalPages);
           if (json.totalItems) setTotalItems(json.totalItems);
         }
       })
@@ -215,17 +215,17 @@ export default function HomePage() {
   }, [totalPages, currentPage]);
 
   return (
-    <div className="home-page-container" style={{ paddingTop: '56px', paddingBottom: '32px' }}>
+    <div className="home-page-container" style={{ paddingTop: '84px', paddingBottom: '32px' }}>
       <div className="container">
-        {/* ================= 1. ĐANG HOT HÔM NAY ================= */}
-        <HomeHeroSection
-          movies={hotTodayMovies}
-          topHotMovies={hotTodayMovies}
-          isLoading={isHotTodayLoading && hotTodayMovies.length === 0}
-        />
-
         {/* ================= WELCOME GREETING ================= */}
         <WelcomeGreetingBanner />
+
+        {/* ================= 1. MASTER SPOTLIGHT HUB (TOP PHIM ĐANG HOT) ================= */}
+        <HomeHeroSection
+          movies={hotTodayMovies}
+          topHotMovies={featuredTopMovies.length > 0 ? featuredTopMovies : hotTodayMovies}
+          isLoading={(isHotTodayLoading || isFeaturedLoading) && hotTodayMovies.length === 0}
+        />
 
         {/* ================= 2. 2 THẺ QUICK PROMO ================= */}
         <QuickPromoCards />
