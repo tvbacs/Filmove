@@ -467,8 +467,8 @@ export const HotDiscussionSidebar: React.FC = () => {
                 transition: 'all 0.2s ease',
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.borderColor = 'rgba(245, 158, 11, 0.4)';
-                e.currentTarget.style.background = 'rgba(245, 158, 11, 0.06)';
+                e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.16)';
+                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.07)';
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.08)';

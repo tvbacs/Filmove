@@ -42,7 +42,7 @@ export const WelcomeGreetingBanner: React.FC = () => {
             lineHeight: 1.55,
             margin: 0,
           }}>
-            Chúc bạn có những giây phút xem phim thư giãn và vui vẻ! Đừng quên điểm danh nhận Tu Vi EXP mỗi ngày nhé.
+            Chúc bạn có những giây phút xem phim thư giãn và vui vẻ! Đừng quên điểm danh nhận EXP mỗi ngày nhé.
           </p>
         </div>
       ) : (
