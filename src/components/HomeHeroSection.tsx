@@ -748,7 +748,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                     </div>
 
 
-                    {/* Action Buttons: Xem ngay | Thư viện | Chi tiết (Đồng bộ chuẩn height 32px) */}
+                    {/* Action Buttons: Xem ngay | Thư viện | Chi tiết (Đồng bộ chuẩn height 32px + Hover Effect) */}
                     <div style={{ display: 'flex', alignItems: 'center', gap: HERO_THEME.gapSm, flexWrap: 'wrap' }}>
                       <Link
                         href={`/watch/${activeMovie.slug}/${activeMovie.episodes?.[0]?.slug || 'tap-1'}`}
@@ -770,6 +770,14 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                           boxSizing: 'border-box',
                           transition: 'all 0.2s ease',
                           boxShadow: 'none',
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.boxShadow = '0 3px 12px rgba(245, 158, 11, 0.35)';
+                          e.currentTarget.style.filter = 'brightness(1.06)';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.boxShadow = 'none';
+                          e.currentTarget.style.filter = 'brightness(1)';
                         }}
                       >
                         <Play size={13} fill="currentColor" />
@@ -796,8 +804,16 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                           boxSizing: 'border-box',
                           transition: 'all 0.2s ease',
                         }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.color = '#f59e0b';
+                          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.12)';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.color = HERO_THEME.textPrimary;
+                          e.currentTarget.style.background = HERO_THEME.bgPill;
+                        }}
                       >
-                        {isBookmarked ? <Check size={13} color={HERO_THEME.colorSuccess} /> : <Plus size={13} />}
+                        {isBookmarked ? <Check size={13} color={HERO_THEME.colorSuccess} /> : <Plus size={13} color="currentColor" />}
                         <span>{isBookmarked ? 'Đã lưu' : 'Thư viện'}</span>
                       </button>
 
@@ -820,8 +836,16 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                           boxSizing: 'border-box',
                           transition: 'all 0.2s ease',
                         }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.color = '#f59e0b';
+                          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.12)';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.color = HERO_THEME.textPrimary;
+                          e.currentTarget.style.background = HERO_THEME.bgPill;
+                        }}
                       >
-                        <Info size={13} />
+                        <Info size={13} color="currentColor" />
                         <span>Chi tiết</span>
                       </Link>
                     </div>
