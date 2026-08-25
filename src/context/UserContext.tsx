@@ -221,9 +221,20 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setIsLoggedIn(false);
         setCurrentUserId(null);
         setUserProfile(DEFAULT_USER);
-        setWatchlist([]);
-        setWatchHistory([]);
-        setWatchedEpisodes({});
+        let guestHist: WatchHistoryItem[] = [];
+        let guestWl: string[] = [];
+        let guestEps: Record<string, number[]> = {};
+        try {
+          const rawH = localStorage.getItem('filmove_watch_history');
+          if (rawH) guestHist = JSON.parse(rawH);
+          const rawW = localStorage.getItem('filmove_watchlist');
+          if (rawW) guestWl = JSON.parse(rawW);
+          const rawE = localStorage.getItem('filmove_watched_episodes');
+          if (rawE) guestEps = JSON.parse(rawE);
+        } catch {}
+        setWatchlist(Array.isArray(guestWl) ? guestWl : []);
+        setWatchHistory(Array.isArray(guestHist) ? guestHist : []);
+        setWatchedEpisodes(guestEps || {});
         setComments(INITIAL_COMMENTS);
         return;
       }
@@ -1161,6 +1172,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const nextList = [...currentList, episodeNumber];
       const updated = { ...prev, [movieSlug]: nextList };
       try {
+        localStorage.setItem('filmove_watched_episodes', JSON.stringify(updated));
         if (currentUserId) localStorage.setItem(userStorageKey(currentUserId, 'watched_episodes'), JSON.stringify(updated));
       } catch {}
       return updated;
@@ -1168,9 +1180,13 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [currentUserId]);
 
   const saveWatchProgress = useCallback((item: WatchHistoryItem) => {
-    if (item.movieSlug && item.episodeNumber) {
-      markEpisodeWatched(item.movieSlug, item.episodeNumber);
-    }
+    if (!item.movieSlug || !item.episodeNumber) return;
+    markEpisodeWatched(item.movieSlug, item.episodeNumber);
+
+    try {
+      localStorage.setItem(`filmove_progress_${item.movieSlug}_${item.episodeNumber}`, String(item.currentTimeSeconds));
+    } catch {}
+
     setWatchHistory((prev) => {
       const now = new Date().toISOString();
       const updatedItem = { ...item, lastWatchedAt: now };
@@ -1178,7 +1194,11 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const filtered = prev.filter((h) => h.movieSlug !== updatedItem.movieSlug);
       // TỐI ĐA 15 PHIM GẦN NHẤT, CÁC PHIM CŨ HƠN TỰ ĐỘNG BỊ XÓA
       const updated = [updatedItem, ...filtered].slice(0, 15);
-      if (currentUserId) localStorage.setItem(userStorageKey(currentUserId, 'watch_history'), JSON.stringify(updated));
+      try {
+        localStorage.setItem('filmove_watch_history', JSON.stringify(updated));
+        if (currentUserId) localStorage.setItem(userStorageKey(currentUserId, 'watch_history'), JSON.stringify(updated));
+      } catch {}
+
       if (currentUserId) {
         saveWatchHistoryToDb(currentUserId, updatedItem);
       } else if (supabase) {

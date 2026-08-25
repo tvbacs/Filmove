@@ -250,19 +250,19 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const prevSourceUrlRef = useRef<string>('');
   const hasPromptedResumeRef = useRef<string>('');
   const lastSavedSecondRef = useRef<number>(-1);
+  const savedProgressRef = useRef<number>(0);
+  const hasAppliedResumeRef = useRef<boolean>(false);
 
-  // Kiểm tra lịch sử xem để hiện popup "Tiếp tục xem / Xem từ đầu" DUY NHẤT 1 LẦN khi vào tập phim
-  useEffect(() => {
-    if (!movieSlug || !episode?.episodeNumber) {
-      setResumePrompt(null);
-      return;
-    }
-
-    const currentKey = `${movieSlug}-ep-${episode.episodeNumber}`;
-    if (hasPromptedResumeRef.current === currentKey) {
-      return; // Đã kiểm tra trong phiên xem này rồi, không hiện lại khi tua!
-    }
-    hasPromptedResumeRef.current = currentKey;
+  // Lấy tiến độ đã lưu từ direct progress key (tức thì kể cả reload) hoặc watch history
+  const getSavedProgressTime = useCallback((): number => {
+    if (!movieSlug || !episode?.episodeNumber) return 0;
+    try {
+      const direct = localStorage.getItem(`filmove_progress_${movieSlug}_${episode.episodeNumber}`);
+      if (direct) {
+        const val = parseFloat(direct);
+        if (!isNaN(val) && val > 5) return val;
+      }
+    } catch {}
 
     let historyList = watchHistory;
     try {
@@ -277,25 +277,83 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       (h) => h.movieSlug === movieSlug && h.episodeNumber === episode.episodeNumber
     );
 
-    if (existing && existing.currentTimeSeconds > 15 && (!existing.durationSeconds || existing.currentTimeSeconds < existing.durationSeconds - 25)) {
-      const mins = Math.floor(existing.currentTimeSeconds / 60);
-      const secs = existing.currentTimeSeconds % 60;
-      const formatted = `${mins} phút ${secs < 10 ? '0' : ''}${secs}s`;
-
-      setResumePrompt({
-        savedTime: existing.currentTimeSeconds,
-        formattedTime: formatted,
-      });
-
-      const timer = setTimeout(() => {
-        setResumePrompt(null);
-      }, 12000);
-
-      return () => clearTimeout(timer);
-    } else {
-      setResumePrompt(null);
+    if (existing && existing.currentTimeSeconds > 5 && (!existing.durationSeconds || existing.currentTimeSeconds < existing.durationSeconds - 25)) {
+      return existing.currentTimeSeconds;
     }
-  }, [movieSlug, episode?.episodeNumber]);
+    return 0;
+  }, [movieSlug, episode?.episodeNumber, watchHistory]);
+
+  // Kiểm tra lịch sử xem để hiện popup "Tiếp tục xem / Xem từ đầu" & chuẩn bị vị trí tua
+  useEffect(() => {
+    if (!movieSlug || !episode?.episodeNumber) {
+      setResumePrompt(null);
+      savedProgressRef.current = 0;
+      return;
+    }
+
+    const saved = getSavedProgressTime();
+    savedProgressRef.current = saved;
+
+    const currentKey = `${movieSlug}-ep-${episode.episodeNumber}`;
+    if (hasPromptedResumeRef.current !== currentKey) {
+      hasPromptedResumeRef.current = currentKey;
+
+      if (saved > 8) {
+        const mins = Math.floor(saved / 60);
+        const secs = Math.floor(saved % 60);
+        const formatted = `${mins} phút ${secs < 10 ? '0' : ''}${secs}s`;
+
+        setResumePrompt({
+          savedTime: saved,
+          formattedTime: formatted,
+        });
+
+        const timer = setTimeout(() => {
+          setResumePrompt(null);
+        }, 15000);
+
+        return () => clearTimeout(timer);
+      } else {
+        setResumePrompt(null);
+      }
+    }
+  }, [movieSlug, episode?.episodeNumber, getSavedProgressTime]);
+
+  // Lắng nghe sự kiện trước khi reload / thoát trang (beforeunload, pagehide) để lưu tiến độ ngay lập tức
+  useEffect(() => {
+    const handleSaveOnUnload = () => {
+      const video = videoRef.current;
+      if (video && movieSlug && episode?.episodeNumber && video.currentTime > 3) {
+        const sec = Math.floor(video.currentTime);
+        const dur = Math.floor(video.duration || episode.durationSeconds || 0);
+        try {
+          localStorage.setItem(`filmove_progress_${movieSlug}_${episode.episodeNumber}`, String(sec));
+          const raw = localStorage.getItem('filmove_watch_history');
+          const list = raw ? JSON.parse(raw) : [];
+          const item = {
+            movieId: movieSlug,
+            movieSlug,
+            movieTitle,
+            posterUrl,
+            episodeNumber: episode.episodeNumber,
+            currentTimeSeconds: sec,
+            durationSeconds: dur,
+            skipOutroSeconds: episode.skipOutroSeconds,
+            lastWatchedAt: new Date().toISOString(),
+          };
+          const filtered = list.filter((h: any) => h.movieSlug !== movieSlug);
+          localStorage.setItem('filmove_watch_history', JSON.stringify([item, ...filtered].slice(0, 15)));
+        } catch {}
+      }
+    };
+
+    window.addEventListener('beforeunload', handleSaveOnUnload);
+    window.addEventListener('pagehide', handleSaveOnUnload);
+    return () => {
+      window.removeEventListener('beforeunload', handleSaveOnUnload);
+      window.removeEventListener('pagehide', handleSaveOnUnload);
+    };
+  }, [movieSlug, movieTitle, posterUrl, episode?.episodeNumber, episode?.skipOutroSeconds]);
 
   // Theo dõi phiên xem phim để lưu và đẩy thông báo Resume Toast khi người dùng thoát ra ngoài
   const watchSessionRef = useRef<{
@@ -340,7 +398,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   useEffect(() => {
     return () => {
       const s = watchSessionRef.current;
-      if (s.movieSlug && s.episodeNumber && s.currentTime > 8) {
+      if (s.movieSlug && s.episodeNumber && s.currentTime > 5) {
         const item = {
           movieId: s.movieSlug,
           movieSlug: s.movieSlug,
@@ -352,6 +410,9 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           skipOutroSeconds: s.skipOutroSeconds,
           lastWatchedAt: new Date().toISOString(),
         };
+        try {
+          localStorage.setItem(`filmove_progress_${s.movieSlug}_${s.episodeNumber}`, String(item.currentTimeSeconds));
+        } catch {}
         saveWatchProgressRef.current(item);
         triggerResumeToastRef.current(item);
       }
@@ -394,9 +455,13 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     const onMediaReady = () => {
       clearTimeout(bufferSafetyTimer);
       setIsBuffering(false);
-      if (seekTime > 0) {
+      const targetSeek = seekTime > 0 ? seekTime : (!hasAppliedResumeRef.current && savedProgressRef.current > 5 ? savedProgressRef.current : 0);
+      if (targetSeek > 0) {
         try {
-          video.currentTime = seekTime;
+          video.currentTime = targetSeek;
+          if (!hasAppliedResumeRef.current && savedProgressRef.current > 5) {
+            hasAppliedResumeRef.current = true;
+          }
         } catch (e) {
           console.warn('Seek error on source change:', e);
         }
@@ -621,10 +686,13 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
     setCurrentTime(video.currentTime);
 
-    // Lưu lịch sử xem định kỳ 10 giây/lần (throttle chuẩn, tránh spam re-render)
+    // Lưu lịch sử xem định kỳ mỗi 3-4 giây vào localStorage để reload tức thì không bao giờ mất
     const currentSec = Math.floor(video.currentTime);
-    if (movieSlug && episode && currentSec > 0 && currentSec % 10 === 0 && lastSavedSecondRef.current !== currentSec) {
+    if (movieSlug && episode && currentSec > 0 && lastSavedSecondRef.current !== currentSec && currentSec % 3 === 0) {
       lastSavedSecondRef.current = currentSec;
+      try {
+        localStorage.setItem(`filmove_progress_${movieSlug}_${episode.episodeNumber}`, String(currentSec));
+      } catch {}
       saveWatchProgressRef.current({
         movieId: movieSlug,
         movieSlug,
@@ -1066,6 +1134,17 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
               setHasStartedPlayback(true);
               const video = videoRef.current;
               if (video) {
+                if (!hasAppliedResumeRef.current && savedProgressRef.current > 5) {
+                  hasAppliedResumeRef.current = true;
+                  try {
+                    video.currentTime = savedProgressRef.current;
+                  } catch (err) {
+                    console.warn('Resume seek error:', err);
+                  }
+                  const mins = Math.floor(savedProgressRef.current / 60);
+                  const secs = Math.floor(savedProgressRef.current % 60);
+                  showToast(`Đang tiếp tục xem từ ${mins}:${secs < 10 ? '0' : ''}${secs}...`);
+                }
                 video.play().then(() => setIsPlaying(true)).catch((err) => {
                   if (err?.name !== 'AbortError') {
                     console.warn('Playback error:', err);
@@ -1138,7 +1217,9 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 fontWeight: 600,
                 textShadow: '0 2px 8px rgba(0,0,0,0.8)',
               }}>
-                Nhấn vào màn hình để bắt đầu xem
+                {savedProgressRef.current > 5
+                  ? `Nhấn để tiếp tục xem từ ${Math.floor(savedProgressRef.current / 60)}:${Math.floor(savedProgressRef.current % 60) < 10 ? '0' : ''}${Math.floor(savedProgressRef.current % 60)}`
+                  : 'Nhấn vào màn hình để bắt đầu xem'}
               </p>
             </div>
           </div>
