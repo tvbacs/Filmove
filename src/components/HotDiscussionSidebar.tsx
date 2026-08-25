@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useUser } from '@/context/UserContext';
 import { UserAvatar } from '@/components/UserAvatar';
-import { Flame, Star, MessageCircle, ThumbsUp, ArrowRight, Send, MessageSquare } from 'lucide-react';
+import { Flame, Star, MessageCircle, ThumbsUp, ArrowRight, Send, MessageSquare, LogIn } from 'lucide-react';
 
 import { likeCommentInDb, fetchUserLikedCommentIds } from '@/lib/supabase';
 
@@ -447,20 +447,68 @@ export const HotDiscussionSidebar: React.FC = () => {
             </button>
           </div>
 
-          {/* Comment Input Box */}
-          <form
-            onSubmit={handleCommentSubmit}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              background: 'rgba(255, 255, 255, 0.05)',
-              borderRadius: '6px',
-              padding: '6px 8px 6px 12px',
-              marginBottom: '16px',
-            }}
-          >
-            {isLoggedIn && (
+          {/* Comment Input Box or Gated Login Prompt */}
+          {!isLoggedIn ? (
+            <div
+              onClick={() => {
+                if (setIsAuthModalOpen) setIsAuthModalOpen(true);
+              }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '8px',
+                background: 'rgba(255, 255, 255, 0.04)',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
+                borderRadius: '6px',
+                padding: '8px 12px',
+                marginBottom: '16px',
+                cursor: 'pointer',
+                transition: 'all 0.2s ease',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.borderColor = 'rgba(245, 158, 11, 0.4)';
+                e.currentTarget.style.background = 'rgba(245, 158, 11, 0.06)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.08)';
+                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.04)';
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+                <LogIn size={14} color="#f59e0b" style={{ flexShrink: 0 }} />
+                <span style={{ fontSize: '12.5px', color: '#cbd5e1', fontWeight: 600 }}>
+                  <strong style={{ color: '#f59e0b' }}>Đăng nhập</strong> để bình luận
+                </span>
+              </div>
+              <span
+                style={{
+                  fontSize: '11px',
+                  fontWeight: 800,
+                  color: '#000000',
+                  background: '#f59e0b',
+                  padding: '4px 9px',
+                  borderRadius: '4px',
+                  flexShrink: 0,
+                  boxShadow: '0 2px 6px rgba(245, 158, 11, 0.25)',
+                }}
+              >
+                Đăng nhập
+              </span>
+            </div>
+          ) : (
+            <form
+              onSubmit={handleCommentSubmit}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                background: 'rgba(255, 255, 255, 0.05)',
+                borderRadius: '6px',
+                padding: '6px 8px 6px 12px',
+                marginBottom: '16px',
+              }}
+            >
               <UserAvatar
                 avatarUrl={userProfile?.avatar}
                 username={userProfile?.username || userProfile?.nickname || 'Bạn'}
@@ -468,49 +516,44 @@ export const HotDiscussionSidebar: React.FC = () => {
                 size={24}
                 showGlow={false}
               />
-            )}
-            <input
-              type="text"
-              value={inputComment}
-              onChange={(e) => setInputComment(e.target.value)}
-              placeholder={isLoggedIn ? `Viết bình luận...` : 'Đăng nhập để bình luận...'}
-              onClick={() => {
-                if (!isLoggedIn && setIsAuthModalOpen) {
-                  setIsAuthModalOpen(true);
-                }
-              }}
-              style={{
-                flex: 1,
-                background: 'transparent',
-                border: 'none',
-                outline: 'none',
-                color: '#ffffff',
-                fontSize: '12.5px',
-                minWidth: 0,
-              }}
-            />
-            <button
-              type="submit"
-              disabled={!inputComment.trim()}
-              style={{
-                background: inputComment.trim() ? '#f59e0b' : 'rgba(255, 255, 255, 0.06)',
-                border: 'none',
-                borderRadius: '4px',
-                width: '28px',
-                height: '28px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: inputComment.trim() ? 'pointer' : 'default',
-                color: inputComment.trim() ? '#000000' : '#64748b',
-                flexShrink: 0,
-                transition: 'all 0.2s',
-              }}
-              title="Gửi bình luận"
-            >
-              <Send size={13} />
-            </button>
-          </form>
+              <input
+                type="text"
+                value={inputComment}
+                onChange={(e) => setInputComment(e.target.value)}
+                placeholder="Viết bình luận..."
+                style={{
+                  flex: 1,
+                  background: 'transparent',
+                  border: 'none',
+                  outline: 'none',
+                  color: '#ffffff',
+                  fontSize: '12.5px',
+                  minWidth: 0,
+                }}
+              />
+              <button
+                type="submit"
+                disabled={!inputComment.trim()}
+                style={{
+                  background: inputComment.trim() ? '#f59e0b' : 'rgba(255, 255, 255, 0.06)',
+                  border: 'none',
+                  borderRadius: '4px',
+                  width: '28px',
+                  height: '28px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: inputComment.trim() ? 'pointer' : 'default',
+                  color: inputComment.trim() ? '#000000' : '#64748b',
+                  flexShrink: 0,
+                  transition: 'all 0.2s',
+                }}
+                title="Gửi bình luận"
+              >
+                <Send size={13} />
+              </button>
+            </form>
+          )}
 
           {/* Real Comments List or Clean Empty State */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '18px' }}>

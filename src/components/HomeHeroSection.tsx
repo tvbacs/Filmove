@@ -748,15 +748,17 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                     </div>
 
 
-                    {/* Action Buttons: Xem ngay | Thư viện | Chi tiết */}
+                    {/* Action Buttons: Xem ngay | Thư viện | Chi tiết (Đồng bộ chuẩn height 34px) */}
                     <div style={{ display: 'flex', alignItems: 'center', gap: HERO_THEME.gapSm, flexWrap: 'wrap' }}>
                       <Link
                         href={`/watch/${activeMovie.slug}/${activeMovie.episodes?.[0]?.slug || 'tap-1'}`}
                         style={{
                           display: 'inline-flex',
                           alignItems: 'center',
+                          justifyContent: 'center',
                           gap: '6px',
-                          padding: '8px 18px',
+                          height: '34px',
+                          padding: '0 16px',
                           borderRadius: HERO_THEME.radiusBadge,
                           background: HERO_THEME.colorBrand,
                           color: '#000000',
@@ -764,6 +766,8 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                           fontWeight: 900,
                           textDecoration: 'none',
                           cursor: 'pointer',
+                          lineHeight: 1,
+                          boxSizing: 'border-box',
                           transition: 'all 0.2s ease',
                           boxShadow: 'none',
                         }}
@@ -777,15 +781,19 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                         style={{
                           display: 'inline-flex',
                           alignItems: 'center',
+                          justifyContent: 'center',
                           gap: '6px',
-                          padding: '8px 14px',
+                          height: '34px',
+                          padding: '0 14px',
                           borderRadius: HERO_THEME.radiusBadge,
                           background: HERO_THEME.bgPill,
                           color: HERO_THEME.textPrimary,
-                          fontSize: '12px',
+                          fontSize: '12.5px',
                           fontWeight: 700,
                           cursor: 'pointer',
                           border: 'none',
+                          lineHeight: 1,
+                          boxSizing: 'border-box',
                           transition: 'all 0.2s ease',
                         }}
                       >
@@ -798,14 +806,18 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                         style={{
                           display: 'inline-flex',
                           alignItems: 'center',
+                          justifyContent: 'center',
                           gap: '6px',
-                          padding: '8px 14px',
+                          height: '34px',
+                          padding: '0 14px',
                           borderRadius: HERO_THEME.radiusBadge,
                           background: HERO_THEME.bgPill,
                           color: HERO_THEME.textPrimary,
-                          fontSize: '12px',
+                          fontSize: '12.5px',
                           fontWeight: 700,
                           textDecoration: 'none',
+                          lineHeight: 1,
+                          boxSizing: 'border-box',
                           transition: 'all 0.2s ease',
                         }}
                       >
