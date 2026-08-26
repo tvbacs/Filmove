@@ -207,10 +207,13 @@ export const FRANCHISE_GROUPS: FranchiseGroup[] = [
   {
     id: 'franchise-aot',
     name: 'Đại Chiến Titan',
-    keywords: ['attack-on-titan', 'attack on titan', 'dai-chien-titan', 'dai-chien-nguoi-khong-lo', 'eren'],
+    keywords: ['attack-on-titan', 'attack on titan', 'dai-chien-titan', 'dai-chien-nguoi-khong-lo', 'eren', 'shingeki no kyojin'],
     parts: [
-      { id: 'aot-s1', name: 'Phần 1', slug: 'dai-chien-titan-phan-1', releaseYear: 2013 },
-      { id: 'aot-s2', name: 'Phần 2', slug: 'dai-chien-titan-phan-2', releaseYear: 2017 },
+      { id: 'aot-s1', name: 'Phần 1', slug: 'dai-chien-nguoi-khong-lo-phan-1', releaseYear: 2013 },
+      { id: 'aot-s2', name: 'Phần 2', slug: 'dai-chien-nguoi-khong-lo-phan-2', releaseYear: 2017 },
+      { id: 'aot-s3', name: 'Phần 3', slug: 'dai-chien-nguoi-khong-lo-phan-3', releaseYear: 2018 },
+      { id: 'aot-s4', name: 'Phần 4', slug: 'dai-chien-nguoi-khong-lo-phan-4', releaseYear: 2020 },
+      { id: 'aot-s5', name: 'Phần 5', slug: 'dai-chien-nguoi-khong-lo-phan-5', releaseYear: 2022 },
       { id: 'aot-s6', name: 'Phần 6', slug: 'dai-chien-nguoi-khong-lo-phan-6', releaseYear: 2022 },
       { id: 'aot-final', name: 'Hồi Kết', slug: 'dai-chien-nguoi-khong-lo-lan-tan-cong-cuoi-cung-dai-chien-titan', releaseYear: 2024 },
     ],

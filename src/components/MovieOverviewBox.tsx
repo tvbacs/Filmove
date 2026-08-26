@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { Info, ChevronDown } from 'lucide-react';
+import { cleanHtml } from '@/services/movieApi';
 
 interface MovieOverviewBoxProps {
   overview: string;
@@ -62,7 +63,7 @@ export const MovieOverviewBox: React.FC<MovieOverviewBoxProps> = ({ overview, ge
           wordBreak: 'break-word',
         }}
       >
-        {overview || 'Nội dung phim đang được cập nhật...'}
+        {cleanHtml(overview) || 'Nội dung phim đang được cập nhật...'}
       </p>
 
       {/* Nút Xem Thêm / Thu Gọn (Chỉ hiện khi nội dung dài hơn 5 dòng) */}

@@ -7,11 +7,18 @@ import { getOptimizedImageUrl } from '@/lib/imageProxy';
 const API_BASE_URL = 'https://phimapi.com';
 const IMAGE_CDN_URL = 'https://phimimg.com';
 
-// Override tên phim khi API trả về tên dịch sai
+// Override tên phim khi API trả về tên dịch sai hoặc tên chuẩn hơn
 export const TITLE_OVERRIDES: Record<string, string> = {
   'chon-ngay-phi-thang': 'Trạch Nhật Phi Thăng',
   'trach-nhat-phi-thang': 'Trạch Nhật Phi Thăng',
   'chon-ngay-phi-thang-3d': 'Trạch Nhật Phi Thăng',
+  'dai-chien-nguoi-khong-lo-phan-1': 'Đại Chiến Titan (Phần 1)',
+  'dai-chien-nguoi-khong-lo-phan-2': 'Đại Chiến Titan (Phần 2)',
+  'dai-chien-nguoi-khong-lo-phan-3': 'Đại Chiến Titan (Phần 3)',
+  'dai-chien-nguoi-khong-lo-phan-4': 'Đại Chiến Titan (Phần 4)',
+  'dai-chien-nguoi-khong-lo-phan-5': 'Đại Chiến Titan (Phần 5)',
+  'dai-chien-nguoi-khong-lo-phan-6': 'Đại Chiến Titan (Phần 6)',
+  'dai-chien-nguoi-khong-lo-lan-tan-cong-cuoi-cung-dai-chien-titan': 'Đại Chiến Titan: Hồi Kết',
 };
 
 export function normalizeMovieTitle(slug?: string, rawTitle?: string): string {
@@ -84,9 +91,20 @@ export interface ApiMovieDetailResponse {
   episodes: ApiEpisodeItem[];
 }
 
-function cleanHtml(html: string): string {
+export function cleanHtml(html: string): string {
   if (!html) return '';
-  return html.replace(/<[^>]*>?/gm, '').trim();
+  return html
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&#39;/g, "'")
+    .replace(/&apos;/g, "'")
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)))
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, code) => String.fromCharCode(parseInt(code, 16)))
+    .replace(/<[^>]*>?/gm, '')
+    .trim();
 }
 
 function formatImageUrl(url: string): string {
@@ -153,7 +171,7 @@ export const TOP_POPULAR_ANIME_SLUGS = [
   'thanh-guom-diet-quy-phan-4-lang-tho-ren',             // Thanh Gươm Diệt Quỷ (Kimetsu no Yaiba)
   'thang-cap-mot-minh-phan-2',                           // Solo Leveling (Tôi Thăng Cấp Một Mình)
   'chu-thuat-hoi-chien-phan-2',                          // Chú Thuật Hồi Chiến (Jujutsu Kaisen)
-  'dai-chien-titan-phan-1',                              // Đại Chiến Titan (Attack on Titan)
+  'dai-chien-nguoi-khong-lo-phan-1',                     // Đại Chiến Titan / Attack on Titan (Phần 1 - Anime)
   'kamen-rider-gavv',                                   // Kamen Rider Gavv
   'hiep-si-mat-na-dau-truong-tham-vong',                 // Kamen Rider Geats
   'shin-kamen-rider',                                   // Shin Kamen Rider

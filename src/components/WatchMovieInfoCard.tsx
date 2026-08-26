@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { Movie, isSingleMovie, formatMovieDuration } from '@/types/movie';
 import { useUser } from '@/context/UserContext';
-import { normalizeMovieTitle } from '@/services/movieApi';
+import { normalizeMovieTitle, cleanHtml } from '@/services/movieApi';
 import { 
   Info, 
   Star, 
@@ -36,7 +36,7 @@ export const WatchMovieInfoCard: React.FC<WatchMovieInfoCardProps> = ({ movie })
   };
 
   const formattedRating = movie.rating ? Number(movie.rating).toFixed(1) : '9.0';
-  const cleanOverview = movie.overview ? movie.overview.replace(/<[^>]*>?/gm, '').trim() : '';
+  const cleanOverview = movie.overview ? cleanHtml(movie.overview) : '';
 
   return (
     <div

@@ -46,12 +46,12 @@ export const HERO_THEME = {
   radiusPill: '3px',
 
   // Khoảng cách & Kích thước
-  cardLeftHeight: '86px',
-  thumbnailWidth: '38%',
-  gridGap: '16px',
+  cardLeftHeight: '82px',
+  thumbnailWidth: '36%',
+  gridGap: '14px',
   gapSm: '8px',
-  gapMd: '12px',
-  gapLg: '14px',
+  gapMd: '10px',
+  gapLg: '12px',
 };
 
 interface HomeHeroSectionProps {
@@ -59,112 +59,6 @@ interface HomeHeroSectionProps {
   topHotMovies: Movie[];
   isLoading?: boolean;
 }
-
-interface PillarMovie {
-  id: string;
-  name: string;
-  subName: string;
-  slug: string;
-  posterUrl: string;
-  episode: string;
-  rating: number;
-  year: number;
-  category: 'anime' | 'hh3d';
-}
-
-const ANIME_PILLARS: PillarMovie[] = [
-  {
-    id: 'pillar-dragonball',
-    name: 'Dragon Ball Daima',
-    subName: 'Goku Huyền Thoại',
-    slug: 'dragon-ball-daima',
-    posterUrl: 'https://phimimg.com/upload/vod/20241013-1/0fae7296f2e1a31e55deb61fe6db7a03.jpg',
-    episode: 'Hoàn tất',
-    rating: 9.8,
-    year: 2024,
-    category: 'anime',
-  },
-  {
-    id: 'pillar-onepiece',
-    name: 'Đảo Hải Tặc (One Piece)',
-    subName: 'Vua Hải Tặc Luffy',
-    slug: 'dao-hai-tac',
-    posterUrl: 'https://phimimg.com/upload/vod/20240310-1/31e6c244a0673838a46732d3b4f0b190.jpg',
-    episode: 'Tập 1175',
-    rating: 9.9,
-    year: 1999,
-    category: 'anime',
-  },
-  {
-    id: 'pillar-naruto',
-    name: 'Naruto',
-    subName: 'Cửu Vĩ Hồ Ly',
-    slug: 'naruto',
-    posterUrl: 'https://phimimg.com/upload/vod/20240902-1/7dcfa841d910cc96425432f893f2a192.jpg',
-    episode: 'Hoàn tất',
-    rating: 9.7,
-    year: 2002,
-    category: 'anime',
-  },
-  {
-    id: 'pillar-bleach',
-    name: 'Bleach: Huyết Chiến',
-    subName: 'Ngàn Năm Kiếp Nạn',
-    slug: 'bleach-huyet-chien-ngan-nam-kiep-nan',
-    posterUrl: 'https://phimimg.com/uploads/movies/20260726/bleach-huyet-chien-ngan-nam-kiep-nan-poster.webp',
-    episode: 'Tập 5',
-    rating: 9.8,
-    year: 2026,
-    category: 'anime',
-  },
-];
-
-const HH3D_PILLARS: PillarMovie[] = [
-  {
-    id: 'pillar-daupha',
-    name: 'Đấu Phá Thương Khung',
-    subName: 'Niên Phiên Phần 5',
-    slug: 'dau-pha-thuong-khung-phan-5',
-    posterUrl: 'https://phimimg.com/upload/vod/20240822-1/58a4a1135f235b376641c5171d410b04.jpg',
-    episode: 'Tập 207',
-    rating: 9.9,
-    year: 2022,
-    category: 'hh3d',
-  },
-  {
-    id: 'pillar-hoanmy',
-    name: 'Thế Giới Hoàn Mỹ',
-    subName: 'Hoang Thiên Đế Thạch Hạo',
-    slug: 'the-gioi-hoan-my',
-    posterUrl: 'https://phimimg.com/upload/vod/20240822-1/97aa8ce6feea9737ac591a26a289b725.jpg',
-    episode: 'Tập 283',
-    rating: 9.8,
-    year: 2021,
-    category: 'hh3d',
-  },
-  {
-    id: 'pillar-phamnhan',
-    name: 'Phàm Nhân Tu Tiên',
-    subName: 'Hàn Lập Tu Tiên Truyện',
-    slug: 'pham-nhan-tu-tien',
-    posterUrl: 'https://phimimg.com/upload/vod/20240715-1/ed827a6e5d8f7c41aa0728403665cd87.jpg',
-    episode: 'Tập 188',
-    rating: 9.9,
-    year: 2020,
-    category: 'hh3d',
-  },
-  {
-    id: 'pillar-tiennghich',
-    name: 'Tiên Nghịch',
-    subName: 'Vương Lâm Diệt Ma',
-    slug: 'tien-nghich',
-    posterUrl: 'https://phimimg.com/uploads/movies/20260720/tien-nghich-poster.webp',
-    episode: 'Tập 155',
-    rating: 9.9,
-    year: 2023,
-    category: 'hh3d',
-  },
-];
 
 export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
   movies = [],
@@ -198,9 +92,6 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
   const top10List = rankedPool.slice(0, 10);
   const activeMovie = top10List[selectedIndex] || top10List[0];
   const isBookmarked = activeMovie ? watchlist.includes(activeMovie.id) : false;
-
-  // 4 Tượng đài theo danh mục
-  const pillars = activeCategory === 'hh3d' ? HH3D_PILLARS : ANIME_PILLARS;
 
   // Phim hiển thị ở cột bên phải theo Tab: Mới nhất | Nổi bật
   const displayedRightMovie = (() => {
@@ -240,7 +131,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
           style={{
             background: HERO_THEME.bgContainer,
             borderRadius: HERO_THEME.radiusContainer,
-            padding: '20px',
+            padding: '16px',
             border: 'none',
             boxShadow: 'none',
           }}
@@ -252,97 +143,13 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
               gridTemplateColumns: 'minmax(260px, 1.15fr) minmax(0, 2.3fr) minmax(260px, 1.15fr)',
               gap: HERO_THEME.gridGap,
               alignItems: 'stretch',
-              minHeight: '560px',
+              minHeight: '440px',
             }}
           >
-            {/* CỘT TRÁI SKELETON */}
-            <div className="hero-col-left" style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+            {/* ================= CỘT TRÁI SKELETON: ANIME ĐƯỢC ĐÁNH GIÁ CAO + BẢN QUYỀN ================= */}
+            <div className="hero-col-left" style={{ display: 'flex', flexDirection: 'column', gap: HERO_THEME.gapLg, height: '100%' }}>
               <div
-                className="hero-skeleton-box"
-                style={{
-                  width: '130px',
-                  height: '18px',
-                  borderRadius: HERO_THEME.radiusBadge,
-                  marginBottom: '14px',
-                }}
-              />
-              <div style={{ display: 'flex', flexDirection: 'column', gap: HERO_THEME.gapSm, flex: '1 1 0' }}>
-                {[...Array(6)].map((_, i) => (
-                  <div
-                    key={i}
-                    className={i >= 3 ? 'hero-skeleton-desktop-only' : ''}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: HERO_THEME.gapMd,
-                      padding: '0 10px 0 0',
-                      minHeight: HERO_THEME.cardLeftHeight,
-                      borderRadius: HERO_THEME.radiusCard,
-                      background: HERO_THEME.bgCard,
-                      overflow: 'hidden',
-                    }}
-                  >
-                    <div
-                      className="hero-skeleton-box"
-                      style={{
-                        width: HERO_THEME.thumbnailWidth,
-                        minWidth: '105px',
-                        maxWidth: '125px',
-                        aspectRatio: '16 / 10',
-                        flexShrink: 0,
-                      }}
-                    />
-                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: HERO_THEME.gapSm }}>
-                      <div
-                        className="hero-skeleton-box"
-                        style={{ height: '14px', width: '80%', borderRadius: HERO_THEME.radiusPill }}
-                      />
-                      <div
-                        className="hero-skeleton-box"
-                        style={{ height: '10px', width: '45%', borderRadius: HERO_THEME.radiusPill }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* CỘT GIỮA SKELETON */}
-            <div className="hero-col-center" style={{ display: 'flex', flexDirection: 'column', gap: HERO_THEME.gapLg, height: '100%' }}>
-              <div
-                className="hero-skeleton-box"
-                style={{
-                  width: '100%',
-                  flex: '1.4 1 0',
-                  minHeight: '260px',
-                  borderRadius: HERO_THEME.radiusContainer,
-                }}
-              />
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(4, 1fr)',
-                  gap: '10px',
-                  flex: '1 1 0',
-                  minHeight: '180px',
-                }}
-              >
-                {[...Array(4)].map((_, i) => (
-                  <div
-                    key={i}
-                    className="hero-skeleton-box"
-                    style={{
-                      borderRadius: HERO_THEME.radiusCard,
-                      height: '100%',
-                    }}
-                  />
-                ))}
-              </div>
-            </div>
-
-            {/* CỘT PHẢI SKELETON */}
-            <div className="hero-col-right" style={{ display: 'flex', flexDirection: 'column', gap: HERO_THEME.gapLg, height: '100%' }}>
-              <div
+                className="hero-rated-card"
                 style={{
                   flex: '1 1 0',
                   background: HERO_THEME.bgCard,
@@ -363,7 +170,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                     style={{
                       width: '100%',
                       flex: '1 1 0',
-                      minHeight: '220px',
+                      minHeight: '140px',
                       borderRadius: HERO_THEME.radiusCard,
                     }}
                   />
@@ -386,6 +193,72 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                 }}
               />
             </div>
+
+            {/* ================= CỘT GIỮA SKELETON ================= */}
+            <div className="hero-col-center" style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+              <div
+                className="hero-skeleton-box"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  flex: '1 1 0',
+                  minHeight: '380px',
+                  borderRadius: HERO_THEME.radiusContainer,
+                }}
+              />
+            </div>
+
+            {/* ================= CỘT PHẢI SKELETON: TOP PHIM ĐANG HOT ================= */}
+            <div className="hero-col-right" style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+              <div
+                className="hero-skeleton-box"
+                style={{
+                  width: '130px',
+                  height: '18px',
+                  borderRadius: HERO_THEME.radiusBadge,
+                  marginBottom: '14px',
+                }}
+              />
+              <div style={{ display: 'flex', flexDirection: 'column', gap: HERO_THEME.gapSm, flex: '1 1 0' }}>
+                {[...Array(5)].map((_, i) => (
+                  <div
+                    key={i}
+                    className={i >= 3 ? 'hero-skeleton-desktop-only' : ''}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: HERO_THEME.gapMd,
+                      padding: '0 10px 0 0',
+                      minHeight: HERO_THEME.cardLeftHeight,
+                      borderRadius: HERO_THEME.radiusCard,
+                      background: HERO_THEME.bgCard,
+                      overflow: 'hidden',
+                    }}
+                  >
+                    <div
+                      className="hero-skeleton-box"
+                      style={{
+                        width: HERO_THEME.thumbnailWidth,
+                        minWidth: '95px',
+                        maxWidth: '110px',
+                        aspectRatio: '16 / 10',
+                        flexShrink: 0,
+                      }}
+                    />
+                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: HERO_THEME.gapSm }}>
+                      <div
+                        className="hero-skeleton-box"
+                        style={{ height: '14px', width: '80%', borderRadius: HERO_THEME.radiusPill }}
+                      />
+                      <div
+                        className="hero-skeleton-box"
+                        style={{ height: '10px', width: '45%', borderRadius: HERO_THEME.radiusPill }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -404,7 +277,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
         style={{
           background: HERO_THEME.bgContainer,
           borderRadius: HERO_THEME.radiusContainer,
-          padding: '20px',
+          padding: '16px',
           border: 'none',
           boxShadow: 'none',
         }}
@@ -417,12 +290,257 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
             gridTemplateColumns: 'minmax(260px, 1.15fr) minmax(0, 2.3fr) minmax(260px, 1.15fr)',
             gap: HERO_THEME.gridGap,
             alignItems: 'stretch',
-            minHeight: '560px',
+            minHeight: '440px',
           }}
         >
-          {/* ================= 1. CỘT TRÁI: LIST 10 PHIM CUỘN LINH HOẠT ================= */}
+          {/* ================= 1. CỘT TRÁI: PHIM ĐƯỢC ĐÁNH GIÁ CAO / MỚI NHẤT + THÔNG TIN BẢN QUYỀN ================= */}
           <div
             className="hero-col-left"
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: HERO_THEME.gapLg,
+              minWidth: 0,
+              height: '100%',
+            }}
+          >
+            {displayedRightMovie && (
+              <div
+                className="hero-rated-card"
+                style={{
+                  flex: '1 1 0',
+                  minHeight: 0,
+                  background: HERO_THEME.bgCard,
+                  borderRadius: HERO_THEME.radiusContainer,
+                  padding: '14px',
+                  border: 'none',
+                  boxShadow: 'none',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  boxSizing: 'border-box',
+                }}
+              >
+                <div style={{ display: 'flex', flexDirection: 'column', flex: '1 1 0', minHeight: 0 }}>
+                  {/* Header Khối */}
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      marginBottom: '10px',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <Flame size={15} color={HERO_THEME.colorDanger} fill={HERO_THEME.colorDanger} />
+                    <h3
+                      style={{
+                        fontSize: '12px',
+                        fontWeight: 900,
+                        color: HERO_THEME.textPrimary,
+                        letterSpacing: '0.4px',
+                        textTransform: 'uppercase',
+                        margin: 0,
+                      }}
+                    >
+                      {activeCategory === 'hh3d' ? 'HH3D' : 'ANIME'} {rightTab === 'newest' ? 'MỚI NHẤT' : 'ĐƯỢC ĐÁNH GIÁ CAO'}
+                    </h3>
+                  </div>
+
+                  {/* Card Phim */}
+                  <Link
+                    href={`/movie/${displayedRightMovie.slug}`}
+                    style={{
+                      textDecoration: 'none',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      flex: '1 1 0',
+                      minHeight: 0,
+                    }}
+                  >
+                    {/* Poster lớn bo góc dãn linh hoạt theo không gian */}
+                    <div
+                      className="hero-rated-poster"
+                      style={{
+                        position: 'relative',
+                        width: '100%',
+                        flex: '1 1 0',
+                        minHeight: '140px',
+                        borderRadius: HERO_THEME.radiusCard,
+                        overflow: 'hidden',
+                        backgroundImage: `url(${displayedRightMovie.posterUrl || displayedRightMovie.backdropUrl})`,
+                        backgroundSize: 'cover',
+                        backgroundPosition: 'center 20%',
+                        marginBottom: '10px',
+                        boxShadow: 'none',
+                      }}
+                    >
+                      <div
+                        style={{
+                          position: 'absolute',
+                          inset: 0,
+                          background: 'linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 60%)',
+                        }}
+                      />
+                    </div>
+
+                    {/* Tên phim */}
+                    <h4
+                      style={{
+                        fontSize: '15px',
+                        fontWeight: 800,
+                        color: HERO_THEME.textPrimary,
+                        margin: '0 0 3px 0',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        flexShrink: 0,
+                      }}
+                    >
+                      {normalizeMovieTitle(displayedRightMovie.slug, displayedRightMovie.title)}
+                    </h4>
+
+                    <p
+                      style={{
+                        fontSize: '11.5px',
+                        color: HERO_THEME.textMuted,
+                        margin: '0 0 8px 0',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        flexShrink: 0,
+                      }}
+                    >
+                      {displayedRightMovie.originalTitle || displayedRightMovie.genres.slice(0, 2).join(' • ')}
+                    </p>
+
+                    {/* Thông số ⭐ Rating • Tập ... • Năm ... */}
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        fontSize: '11.5px',
+                        color: HERO_THEME.textSecondary,
+                        fontWeight: 700,
+                        marginBottom: '4px',
+                        flexShrink: 0,
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '3px', color: HERO_THEME.colorBrand }}>
+                        <Star size={12} fill={HERO_THEME.colorBrand} color={HERO_THEME.colorBrand} />
+                        <span>{displayedRightMovie.rating ? Number(displayedRightMovie.rating).toFixed(1) : '9.5'}</span>
+                      </div>
+                      <span style={{ color: HERO_THEME.textDim }}>•</span>
+                      <span style={{ color: HERO_THEME.textMuted }}>
+                        {displayedRightMovie.status === 'completed'
+                          ? 'Hoàn tất'
+                          : displayedRightMovie.currentEpisode
+                          ? `Tập ${displayedRightMovie.currentEpisode}`
+                          : 'Đang phát'}
+                      </span>
+                      <span style={{ color: HERO_THEME.textDim }}>•</span>
+                      <span style={{ color: HERO_THEME.textMuted }}>{displayedRightMovie.releaseYear || 2024}</span>
+                    </div>
+                  </Link>
+                </div>
+
+                {/* Tab Mới nhất | Nổi bật */}
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '10px',
+                    paddingTop: '8px',
+                    flexShrink: 0,
+                  }}
+                >
+                  <button
+                    onClick={() => setRightTab('newest')}
+                    style={{
+                      background: rightTab === 'newest' ? HERO_THEME.bgPillActive : 'transparent',
+                      border: 'none',
+                      padding: '4px 8px',
+                      borderRadius: HERO_THEME.radiusBadge,
+                      fontSize: '11.5px',
+                      fontWeight: 800,
+                      color: rightTab === 'newest' ? HERO_THEME.colorBrand : HERO_THEME.textMuted,
+                      cursor: 'pointer',
+                      transition: 'all 0.2s ease',
+                    }}
+                  >
+                    Mới nhất
+                  </button>
+                  <button
+                    onClick={() => setRightTab('highlight')}
+                    style={{
+                      background: rightTab === 'highlight' ? HERO_THEME.bgPillActive : 'transparent',
+                      border: 'none',
+                      padding: '4px 8px',
+                      borderRadius: HERO_THEME.radiusBadge,
+                      fontSize: '11.5px',
+                      fontWeight: 800,
+                      color: rightTab === 'highlight' ? HERO_THEME.colorBrand : HERO_THEME.textMuted,
+                      cursor: 'pointer',
+                      transition: 'all 0.2s ease',
+                    }}
+                  >
+                    Nổi bật
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* KHỐI DƯỚI: THÔNG TIN BẢN QUYỀN & TÁC GIẢ */}
+            <div
+              className="hero-copyright-box"
+              style={{
+                background: HERO_THEME.bgCard,
+                borderRadius: HERO_THEME.radiusContainer,
+                padding: '12px 14px',
+                border: 'none',
+                boxShadow: 'none',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '4px',
+                textAlign: 'center',
+                boxSizing: 'border-box',
+                flexShrink: 0,
+              }}
+            >
+              <p
+                style={{
+                  fontSize: '11px',
+                  fontWeight: 600,
+                  color: HERO_THEME.textMuted,
+                  margin: 0,
+                  letterSpacing: '0.2px',
+                }}
+              >
+                © 2026 FILMOVE. All rights reserved.
+              </p>
+              <p
+                style={{
+                  fontSize: '11.5px',
+                  fontWeight: 700,
+                  color: HERO_THEME.textSecondary,
+                  margin: 0,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                }}
+              >
+                Made with <span style={{ color: HERO_THEME.colorDanger }}>❤️</span> by{' '}
+                <span style={{ color: HERO_THEME.colorBrand, fontWeight: 900 }}>Bac</span>
+              </p>
+            </div>
+          </div>
+
+          {/* ================= 2. Ở GIỮA: BANNER SPOTLIGHT FULL CHIỀU CAO (NỘI DUNG DỒN XUỐNG DƯỚI) ================= */}
+          <div
+            className="hero-col-center"
             style={{
               display: 'flex',
               flexDirection: 'column',
@@ -430,7 +548,306 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
               height: '100%',
             }}
           >
-            {/* Header Cột Trái */}
+            {activeMovie && (
+              <div
+                style={{
+                  position: 'relative',
+                  width: '100%',
+                  height: '100%',
+                  flex: '1 1 0',
+                  minHeight: '400px',
+                  borderRadius: HERO_THEME.radiusContainer,
+                  overflow: 'hidden',
+                  background: HERO_THEME.bgSpotlight,
+                  border: 'none',
+                  boxShadow: 'none',
+                }}
+              >
+                {/* Backdrop Image */}
+                <img
+                  src={activeMovie.backdropUrl || activeMovie.posterUrl}
+                  alt={activeMovie.title}
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                    objectPosition: 'center top',
+                    transition: 'all 0.5s ease',
+                  }}
+                />
+
+                {/* Dark Gradient Overlay (tối ở trên cho badges và dồn đậm ở đáy cho title/buttons) */}
+                <div
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    background:
+                      'linear-gradient(to top, rgba(10, 10, 14, 0.98) 0%, rgba(10, 10, 14, 0.8) 45%, rgba(10, 10, 14, 0.2) 75%, transparent 100%), linear-gradient(to bottom, rgba(10, 10, 14, 0.6) 0%, transparent 30%)',
+                  }}
+                />
+
+                {/* Nội dung bên trong banner: Badges ở TOP, Title + Buttons ở BOTTOM */}
+                <div
+                  style={{
+                    position: 'relative',
+                    zIndex: 2,
+                    height: '100%',
+                    padding: '24px 28px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                    boxSizing: 'border-box',
+                  }}
+                >
+                  {/* TẦNG TRÊN (TOP): Badges: TOP # THỊNH HÀNH (MÀU ĐỎ) | HD Vietsub | Tập ... */}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: HERO_THEME.gapSm, flexWrap: 'wrap' }}>
+                    <span
+                      style={{
+                        padding: '4px 10px',
+                        borderRadius: HERO_THEME.radiusBadge,
+                        background: HERO_THEME.colorDangerGradient,
+                        color: HERO_THEME.textPrimary,
+                        fontSize: '11px',
+                        fontWeight: 900,
+                        letterSpacing: '0.4px',
+                        textTransform: 'uppercase',
+                        boxShadow: 'none',
+                      }}
+                    >
+                      TOP {selectedIndex + 1} THỊNH HÀNH
+                    </span>
+                    <span
+                      style={{
+                        padding: '4px 10px',
+                        borderRadius: HERO_THEME.radiusBadge,
+                        background: HERO_THEME.colorBadgeBlue,
+                        color: HERO_THEME.textPrimary,
+                        fontSize: '11px',
+                        fontWeight: 800,
+                      }}
+                    >
+                      HD Vietsub
+                    </span>
+                    <span
+                      style={{
+                        padding: '4px 10px',
+                        borderRadius: HERO_THEME.radiusBadge,
+                        background: 'rgba(255, 255, 255, 0.1)',
+                        color: HERO_THEME.textPrimary,
+                        fontSize: '11px',
+                        fontWeight: 800,
+                        backdropFilter: 'blur(4px)',
+                      }}
+                    >
+                      {activeMovie.status === 'completed'
+                        ? 'Hoàn tất'
+                        : activeMovie.currentEpisode
+                        ? `Tập ${activeMovie.currentEpisode}`
+                        : 'Đang phát'}
+                    </span>
+                  </div>
+
+                  {/* TẦNG DƯỚI (BOTTOM): Title & Metadata & Action Buttons */}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                    <h1
+                      style={{
+                        fontSize: '24px',
+                        fontWeight: 900,
+                        color: HERO_THEME.textPrimary,
+                        margin: 0,
+                        lineHeight: 1.25,
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.4px',
+                        textShadow: '0 2px 10px rgba(0,0,0,0.9)',
+                        maxWidth: '92%',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        display: '-webkit-box',
+                        WebkitLineClamp: 2,
+                        WebkitBoxOrient: 'vertical',
+                      }}
+                    >
+                      {normalizeMovieTitle(activeMovie.slug, activeMovie.title).replace(/\s*\(.*?\)\s*/g, '').trim()}
+                    </h1>
+
+                  {/* Metadata */}
+                  <div
+                    style={{
+                      fontSize: '12px',
+                      color: HERO_THEME.textMuted,
+                      margin: 0,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      flexWrap: 'wrap',
+                    }}
+                  >
+                    {activeMovie.originalTitle && <span>{activeMovie.originalTitle}</span>}
+                    {activeMovie.originalTitle && <span>•</span>}
+                    <span style={{ color: HERO_THEME.colorBrand, fontWeight: 800 }}>⭐ {activeMovie.rating ? Number(activeMovie.rating).toFixed(1) : '8.5'}</span>
+                    <span>•</span>
+                    <span>{activeMovie.releaseYear || 2026}</span>
+                    <span>•</span>
+                    <span>{activeMovie.genres.slice(0, 3).join(' • ')}</span>
+                  </div>
+
+                  {/* Mô Tả Phim (Overview / Description) */}
+                  {(() => {
+                    const raw = activeMovie.overview || activeMovie.description || '';
+                    const cleanDesc = raw
+                      .replace(/&quot;/g, '"')
+                      .replace(/&amp;/g, '&')
+                      .replace(/&lt;/g, '<')
+                      .replace(/&gt;/g, '>')
+                      .replace(/&#39;/g, "'")
+                      .replace(/&apos;/g, "'")
+                      .replace(/&nbsp;/g, ' ')
+                      .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)))
+                      .replace(/&#x([0-9a-fA-F]+);/g, (_, code) => String.fromCharCode(parseInt(code, 16)))
+                      .replace(/<[^>]+>/g, '')
+                      .trim();
+                    if (!cleanDesc) return null;
+                    return (
+                      <p
+                        style={{
+                          fontSize: '13px',
+                          color: '#cbd5e1',
+                          lineHeight: 1.5,
+                          margin: '2px 0 0 0',
+                          maxWidth: '92%',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          display: '-webkit-box',
+                          WebkitLineClamp: 2,
+                          WebkitBoxOrient: 'vertical',
+                          textShadow: '0 1px 6px rgba(0,0,0,0.8)',
+                        }}
+                      >
+                        {cleanDesc}
+                      </p>
+                    );
+                  })()}
+
+                  {/* Action Buttons: Xem ngay | Thư viện | Chi tiết (Đồng bộ chuẩn height 32px + Hover Effect) */}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: HERO_THEME.gapSm, flexWrap: 'wrap', marginTop: '4px' }}>
+                    <Link
+                      href={`/watch/${activeMovie.slug}/${activeMovie.episodes?.[0]?.slug || 'tap-1'}`}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '6px',
+                        height: '32px',
+                        padding: '0 16px',
+                        borderRadius: HERO_THEME.radiusBadge,
+                        background: HERO_THEME.colorBrand,
+                        color: '#000000',
+                        fontSize: '12px',
+                        fontWeight: 900,
+                        textDecoration: 'none',
+                        cursor: 'pointer',
+                        lineHeight: 1,
+                        boxSizing: 'border-box',
+                        transition: 'all 0.2s ease',
+                        boxShadow: 'none',
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.boxShadow = '0 3px 12px rgba(245, 158, 11, 0.35)';
+                        e.currentTarget.style.filter = 'brightness(1.06)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.boxShadow = 'none';
+                        e.currentTarget.style.filter = 'brightness(1)';
+                      }}
+                    >
+                      <Play size={13} fill="currentColor" />
+                      <span>Xem ngay</span>
+                    </Link>
+
+                    <button
+                      onClick={() => requireAuth(() => toggleWatchlist(activeMovie.id))}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '6px',
+                        height: '32px',
+                        padding: '0 14px',
+                        borderRadius: HERO_THEME.radiusBadge,
+                        background: HERO_THEME.bgPill,
+                        color: HERO_THEME.textPrimary,
+                        fontSize: '12px',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        border: 'none',
+                        lineHeight: 1,
+                        boxSizing: 'border-box',
+                        transition: 'all 0.2s ease',
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.color = '#f59e0b';
+                        e.currentTarget.style.background = 'rgba(255, 255, 255, 0.12)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.color = HERO_THEME.textPrimary;
+                        e.currentTarget.style.background = HERO_THEME.bgPill;
+                      }}
+                    >
+                      {isBookmarked ? <Check size={13} color={HERO_THEME.colorSuccess} /> : <Plus size={13} color="currentColor" />}
+                      <span>{isBookmarked ? 'Đã lưu' : 'Thư viện'}</span>
+                    </button>
+
+                    <Link
+                      href={`/movie/${activeMovie.slug}`}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '6px',
+                        height: '32px',
+                        padding: '0 14px',
+                        borderRadius: HERO_THEME.radiusBadge,
+                        background: HERO_THEME.bgPill,
+                        color: HERO_THEME.textPrimary,
+                        fontSize: '12px',
+                        fontWeight: 700,
+                        textDecoration: 'none',
+                        lineHeight: 1,
+                        boxSizing: 'border-box',
+                        transition: 'all 0.2s ease',
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.color = '#f59e0b';
+                        e.currentTarget.style.background = 'rgba(255, 255, 255, 0.12)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.color = HERO_THEME.textPrimary;
+                        e.currentTarget.style.background = HERO_THEME.bgPill;
+                      }}
+                    >
+                      <Info size={13} color="currentColor" />
+                      <span>Chi tiết</span>
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+          {/* ================= 3. CỘT PHẢI: LIST 10 PHIM CUỘN LINH HOẠT ================= */}
+          <div
+            className="hero-col-right"
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              minWidth: 0,
+              height: '100%',
+            }}
+          >
+            {/* Header Cột Phải */}
             <div
               style={{
                 display: 'flex',
@@ -500,23 +917,23 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                       boxShadow: 'none',
                     }}
                   >
-                    {/* Thumbnail ảnh poster dùng tỉ lệ Aspect Ratio linh hoạt */}
+                    {/* Thumbnail ảnh poster */}
                     <div
                       style={{
                         position: 'relative',
                         width: HERO_THEME.thumbnailWidth,
-                        minWidth: '105px',
-                        maxWidth: '125px',
+                        minWidth: '95px',
+                        maxWidth: '110px',
                         aspectRatio: '16 / 10',
                         height: '100%',
                         backgroundImage: `url(${movie.posterUrl || movie.backdropUrl})`,
                         backgroundSize: 'cover',
-                        backgroundPosition: 'center',
+                        backgroundPosition: 'center 20%',
                         backgroundColor: '#1e1e24',
                         flexShrink: 0,
                       }}
                     >
-                      {/* Badge số thứ hạng đặt đè lên góc trên bên trái của ảnh */}
+                      {/* Badge số thứ hạng */}
                       <div
                         style={{
                           position: 'absolute',
@@ -582,673 +999,11 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                         </div>
                         <span>•</span>
                         <span>{epText}</span>
-                        <span>•</span>
-                        <span>Vietsub</span>
                       </div>
                     </div>
                   </div>
                 );
               })}
-            </div>
-          </div>
-
-          {/* ================= 2. Ở GIỮA: 2 TẦNG CO GIÃN LINH HOẠT THEO TỶ LỆ FLEX ================= */}
-          <div
-            className="hero-col-center"
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: HERO_THEME.gapLg,
-              minWidth: 0,
-              height: '100%',
-            }}
-          >
-            {/* TẦNG TRÊN: BANNER SPOTLIGHT (CHIẾM ~58% KHÔNG GIAN CỘT GIỮA) */}
-            {activeMovie && (
-              <div
-                style={{
-                  position: 'relative',
-                  width: '100%',
-                  flex: '1.4 1 0',
-                  minHeight: '260px',
-                  borderRadius: HERO_THEME.radiusContainer,
-                  overflow: 'hidden',
-                  background: HERO_THEME.bgSpotlight,
-                  border: 'none',
-                  boxShadow: 'none',
-                }}
-              >
-                {/* Backdrop Image */}
-                <img
-                  src={activeMovie.backdropUrl || activeMovie.posterUrl}
-                  alt={activeMovie.title}
-                  style={{
-                    position: 'absolute',
-                    inset: 0,
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'cover',
-                    objectPosition: 'center top',
-                    transition: 'all 0.5s ease',
-                  }}
-                />
-
-                {/* Dark Gradient Overlay */}
-                <div
-                  style={{
-                    position: 'absolute',
-                    inset: 0,
-                    background:
-                      'linear-gradient(to right, rgba(10, 10, 14, 0.95) 0%, rgba(10, 10, 14, 0.75) 45%, rgba(10, 10, 14, 0.3) 100%), linear-gradient(to top, rgba(10, 10, 14, 0.95) 0%, transparent 50%)',
-                  }}
-                />
-
-                {/* Nội dung bên trong banner */}
-                <div
-                  style={{
-                    position: 'relative',
-                    zIndex: 2,
-                    height: '100%',
-                    padding: '22px 26px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                    boxSizing: 'border-box',
-                  }}
-                >
-                  {/* Badges: TOP # THỊNH HÀNH (MÀU ĐỎ) | HD Vietsub | Tập ... */}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: HERO_THEME.gapSm, flexWrap: 'wrap' }}>
-                    <span
-                      style={{
-                        padding: '4px 10px',
-                        borderRadius: HERO_THEME.radiusBadge,
-                        background: HERO_THEME.colorDangerGradient,
-                        color: HERO_THEME.textPrimary,
-                        fontSize: '11px',
-                        fontWeight: 900,
-                        letterSpacing: '0.4px',
-                        textTransform: 'uppercase',
-                        boxShadow: 'none',
-                      }}
-                    >
-                      TOP {selectedIndex + 1} THỊNH HÀNH
-                    </span>
-                    <span
-                      style={{
-                        padding: '4px 10px',
-                        borderRadius: HERO_THEME.radiusBadge,
-                        background: HERO_THEME.colorBadgeBlue,
-                        color: HERO_THEME.textPrimary,
-                        fontSize: '11px',
-                        fontWeight: 800,
-                      }}
-                    >
-                      HD Vietsub
-                    </span>
-                    <span
-                      style={{
-                        padding: '4px 10px',
-                        borderRadius: HERO_THEME.radiusBadge,
-                        background: 'rgba(255, 255, 255, 0.1)',
-                        color: HERO_THEME.textPrimary,
-                        fontSize: '11px',
-                        fontWeight: 800,
-                        backdropFilter: 'blur(4px)',
-                      }}
-                    >
-                      {activeMovie.status === 'completed'
-                        ? 'Hoàn tất'
-                        : activeMovie.currentEpisode
-                        ? `Tập ${activeMovie.currentEpisode}`
-                        : 'Đang phát'}
-                    </span>
-                  </div>
-
-                  {/* Title & Metadata & Actions */}
-                  <div>
-                    <h1
-                      style={{
-                        fontSize: '22px',
-                        fontWeight: 900,
-                        color: HERO_THEME.textPrimary,
-                        margin: '0 0 4px 0',
-                        lineHeight: 1.25,
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.4px',
-                        textShadow: '0 2px 10px rgba(0,0,0,0.8)',
-                        maxWidth: '90%',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        display: '-webkit-box',
-                        WebkitLineClamp: 2,
-                        WebkitBoxOrient: 'vertical',
-                      }}
-                    >
-                      {normalizeMovieTitle(activeMovie.slug, activeMovie.title).replace(/\s*\(.*?\)\s*/g, '').trim()}
-                    </h1>
-
-                    <div
-                      style={{
-                        fontSize: '12px',
-                        color: HERO_THEME.textMuted,
-                        margin: '0 0 6px 0',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                        flexWrap: 'wrap',
-                      }}
-                    >
-                      {activeMovie.originalTitle && <span>{activeMovie.originalTitle}</span>}
-                      {activeMovie.originalTitle && <span>•</span>}
-                      <span style={{ color: HERO_THEME.colorBrand, fontWeight: 800 }}>⭐ {activeMovie.rating ? Number(activeMovie.rating).toFixed(1) : '8.5'}</span>
-                      <span>•</span>
-                      <span>{activeMovie.releaseYear || 2026}</span>
-                      <span>•</span>
-                      <span>{activeMovie.genres.slice(0, 3).join(' • ')}</span>
-                    </div>
-
-
-                    {/* Action Buttons: Xem ngay | Thư viện | Chi tiết (Đồng bộ chuẩn height 32px + Hover Effect) */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: HERO_THEME.gapSm, flexWrap: 'wrap' }}>
-                      <Link
-                        href={`/watch/${activeMovie.slug}/${activeMovie.episodes?.[0]?.slug || 'tap-1'}`}
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          gap: '6px',
-                          height: '32px',
-                          padding: '0 16px',
-                          borderRadius: HERO_THEME.radiusBadge,
-                          background: HERO_THEME.colorBrand,
-                          color: '#000000',
-                          fontSize: '12px',
-                          fontWeight: 900,
-                          textDecoration: 'none',
-                          cursor: 'pointer',
-                          lineHeight: 1,
-                          boxSizing: 'border-box',
-                          transition: 'all 0.2s ease',
-                          boxShadow: 'none',
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.boxShadow = '0 3px 12px rgba(245, 158, 11, 0.35)';
-                          e.currentTarget.style.filter = 'brightness(1.06)';
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.boxShadow = 'none';
-                          e.currentTarget.style.filter = 'brightness(1)';
-                        }}
-                      >
-                        <Play size={13} fill="currentColor" />
-                        <span>Xem ngay</span>
-                      </Link>
-
-                      <button
-                        onClick={() => requireAuth(() => toggleWatchlist(activeMovie.id))}
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          gap: '6px',
-                          height: '32px',
-                          padding: '0 14px',
-                          borderRadius: HERO_THEME.radiusBadge,
-                          background: HERO_THEME.bgPill,
-                          color: HERO_THEME.textPrimary,
-                          fontSize: '12px',
-                          fontWeight: 700,
-                          cursor: 'pointer',
-                          border: 'none',
-                          lineHeight: 1,
-                          boxSizing: 'border-box',
-                          transition: 'all 0.2s ease',
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.color = '#f59e0b';
-                          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.12)';
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.color = HERO_THEME.textPrimary;
-                          e.currentTarget.style.background = HERO_THEME.bgPill;
-                        }}
-                      >
-                        {isBookmarked ? <Check size={13} color={HERO_THEME.colorSuccess} /> : <Plus size={13} color="currentColor" />}
-                        <span>{isBookmarked ? 'Đã lưu' : 'Thư viện'}</span>
-                      </button>
-
-                      <Link
-                        href={`/movie/${activeMovie.slug}`}
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          gap: '6px',
-                          height: '32px',
-                          padding: '0 14px',
-                          borderRadius: HERO_THEME.radiusBadge,
-                          background: HERO_THEME.bgPill,
-                          color: HERO_THEME.textPrimary,
-                          fontSize: '12px',
-                          fontWeight: 700,
-                          textDecoration: 'none',
-                          lineHeight: 1,
-                          boxSizing: 'border-box',
-                          transition: 'all 0.2s ease',
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.color = '#f59e0b';
-                          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.12)';
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.color = HERO_THEME.textPrimary;
-                          e.currentTarget.style.background = HERO_THEME.bgPill;
-                        }}
-                      >
-                        <Info size={13} color="currentColor" />
-                        <span>Chi tiết</span>
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* TẦNG DƯỚI: 4 CỘT TƯỢNG ĐÀI HUYỀN THOẠI (CHIẾM ~42% CỘT GIỮA) */}
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(4, 1fr)',
-                gap: '10px',
-                flex: '1 1 0',
-                minHeight: '180px',
-              }}
-            >
-              {pillars.map((pillar) => {
-                const matchMovie = [...movies, ...topHotMovies].find(
-                  (m) => m.slug === pillar.slug || m.title.toLowerCase().includes(pillar.name.toLowerCase())
-                );
-
-                const displayRating = matchMovie?.rating
-                  ? Number(matchMovie.rating).toFixed(1)
-                  : Number(pillar.rating).toFixed(1);
-
-                const displayEpisode = matchMovie?.status === 'completed'
-                  ? 'Hoàn tất'
-                  : matchMovie?.currentEpisode
-                  ? `Tập ${matchMovie.currentEpisode}`
-                  : pillar.episode;
-
-                const displayPoster = matchMovie?.posterUrl || matchMovie?.backdropUrl || pillar.posterUrl;
-
-                return (
-                  <Link
-                    key={pillar.id}
-                    href={`/movie/${matchMovie?.slug || pillar.slug}`}
-                    style={{
-                      position: 'relative',
-                      borderRadius: HERO_THEME.radiusCard,
-                      overflow: 'hidden',
-                      background: HERO_THEME.bgCard,
-                      textDecoration: 'none',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      justifyContent: 'space-between',
-                      padding: '8px 8px 10px 8px',
-                      boxSizing: 'border-box',
-                      border: 'none',
-                      boxShadow: 'none',
-                      height: '100%',
-                      transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.transform = 'translateY(-4px)';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.transform = 'translateY(0)';
-                    }}
-                  >
-                    {/* Poster Image */}
-                    <img
-                      src={displayPoster}
-                      alt={pillar.name}
-                      style={{
-                        position: 'absolute',
-                        inset: 0,
-                        width: '100%',
-                        height: '100%',
-                        objectFit: 'cover',
-                      }}
-                    />
-
-                    {/* Gradient Overlay */}
-                    <div
-                      style={{
-                        position: 'absolute',
-                        inset: 0,
-                        background:
-                          'linear-gradient(to top, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.2) 50%, transparent 100%)',
-                      }}
-                    />
-
-                    {/* Top Badges: Episode & Rating */}
-                    <div
-                      style={{
-                        position: 'relative',
-                        zIndex: 2,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: '4px',
-                      }}
-                    >
-                      <span
-                        style={{
-                          fontSize: '9.5px',
-                          fontWeight: 800,
-                          background: 'rgba(0, 0, 0, 0.7)',
-                          color: HERO_THEME.textPrimary,
-                          padding: '2px 5px',
-                          borderRadius: HERO_THEME.radiusPill,
-                          backdropFilter: 'blur(4px)',
-                        }}
-                      >
-                        {displayEpisode}
-                      </span>
-                      <div
-                        style={{
-                          fontSize: '10px',
-                          fontWeight: 800,
-                          background: 'rgba(0, 0, 0, 0.7)',
-                          color: HERO_THEME.colorBrand,
-                          padding: '2px 5px',
-                          borderRadius: HERO_THEME.radiusPill,
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '2px',
-                          backdropFilter: 'blur(4px)',
-                        }}
-                      >
-                        <Star size={9} fill={HERO_THEME.colorBrand} color={HERO_THEME.colorBrand} />
-                        <span>{displayRating}</span>
-                      </div>
-                    </div>
-
-                  {/* Title & SubName underneath */}
-                  <div style={{ position: 'relative', zIndex: 2 }}>
-                    <h5
-                      style={{
-                        fontSize: '12px',
-                        fontWeight: 900,
-                        color: HERO_THEME.textPrimary,
-                        margin: '0 0 2px 0',
-                        textAlign: 'left',
-                        textShadow: '0 2px 6px rgba(0,0,0,0.9)',
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                      }}
-                    >
-                      {pillar.name}
-                    </h5>
-                    <div
-                      style={{
-                        fontSize: '10px',
-                        color: HERO_THEME.textMuted,
-                        textAlign: 'left',
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                      }}
-                    >
-                      {pillar.subName}
-                    </div>
-                  </div>
-                </Link>
-              );
-            })}
-            </div>
-          </div>
-
-          {/* ================= 3. CỘT PHẢI: PHIM ĐƯỢC ĐÁNH GIÁ CAO / MỚI NHẤT + THÔNG TIN BẢN QUYỀN ================= */}
-          <div
-            className="hero-col-right"
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: HERO_THEME.gapLg,
-              minWidth: 0,
-              height: '100%',
-            }}
-          >
-            {displayedRightMovie && (
-              <div
-                style={{
-                  flex: '1 1 0',
-                  minHeight: 0,
-                  background: HERO_THEME.bgCard,
-                  borderRadius: HERO_THEME.radiusContainer,
-                  padding: '14px',
-                  border: 'none',
-                  boxShadow: 'none',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                  boxSizing: 'border-box',
-                }}
-              >
-                <div style={{ display: 'flex', flexDirection: 'column', flex: '1 1 0', minHeight: 0 }}>
-                  {/* Header Khối */}
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      marginBottom: '10px',
-                      flexShrink: 0,
-                    }}
-                  >
-                    <Flame size={15} color={HERO_THEME.colorDanger} fill={HERO_THEME.colorDanger} />
-                    <h3
-                      style={{
-                        fontSize: '12px',
-                        fontWeight: 900,
-                        color: HERO_THEME.textPrimary,
-                        letterSpacing: '0.4px',
-                        textTransform: 'uppercase',
-                        margin: 0,
-                      }}
-                    >
-                      {activeCategory === 'hh3d' ? 'HH3D' : 'ANIME'} {rightTab === 'newest' ? 'MỚI NHẤT' : 'ĐƯỢC ĐÁNH GIÁ CAO'}
-                    </h3>
-                  </div>
-
-                  {/* Card Phim */}
-                  <Link
-                    href={`/movie/${displayedRightMovie.slug}`}
-                    style={{
-                      textDecoration: 'none',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      flex: '1 1 0',
-                      minHeight: 0,
-                    }}
-                  >
-                    {/* Poster lớn bo góc dãn linh hoạt theo không gian */}
-                    <div
-                      style={{
-                        position: 'relative',
-                        width: '100%',
-                        flex: '1 1 0',
-                        minHeight: '220px',
-                        borderRadius: HERO_THEME.radiusCard,
-                        overflow: 'hidden',
-                        backgroundImage: `url(${displayedRightMovie.posterUrl || displayedRightMovie.backdropUrl})`,
-                        backgroundSize: 'cover',
-                        backgroundPosition: 'center',
-                        marginBottom: '10px',
-                        boxShadow: 'none',
-                      }}
-                    >
-                      <div
-                        style={{
-                          position: 'absolute',
-                          inset: 0,
-                          background: 'linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 60%)',
-                        }}
-                      />
-                    </div>
-
-                    {/* Tên phim */}
-                    <h4
-                      style={{
-                        fontSize: '15px',
-                        fontWeight: 800,
-                        color: HERO_THEME.textPrimary,
-                        margin: '0 0 3px 0',
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        flexShrink: 0,
-                      }}
-                    >
-                      {normalizeMovieTitle(displayedRightMovie.slug, displayedRightMovie.title)}
-                    </h4>
-
-                    <p
-                      style={{
-                        fontSize: '11.5px',
-                        color: HERO_THEME.textMuted,
-                        margin: '0 0 8px 0',
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        flexShrink: 0,
-                      }}
-                    >
-                      {displayedRightMovie.originalTitle || displayedRightMovie.genres.slice(0, 2).join(' • ')}
-                    </p>
-
-                    {/* Thông số ⭐ Rating • Tập ... • Năm ... (Gom lại liền mạch) */}
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                        fontSize: '11.5px',
-                        color: HERO_THEME.textSecondary,
-                        fontWeight: 700,
-                        marginBottom: '4px',
-                        flexShrink: 0,
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '3px', color: HERO_THEME.colorBrand }}>
-                        <Star size={12} fill={HERO_THEME.colorBrand} color={HERO_THEME.colorBrand} />
-                        <span>{displayedRightMovie.rating ? Number(displayedRightMovie.rating).toFixed(1) : '9.5'}</span>
-                      </div>
-                      <span style={{ color: HERO_THEME.textDim }}>•</span>
-                      <span style={{ color: HERO_THEME.textMuted }}>
-                        {displayedRightMovie.status === 'completed'
-                          ? 'Hoàn tất'
-                          : displayedRightMovie.currentEpisode
-                          ? `Tập ${displayedRightMovie.currentEpisode}`
-                          : 'Đang phát'}
-                      </span>
-                      <span style={{ color: HERO_THEME.textDim }}>•</span>
-                      <span style={{ color: HERO_THEME.textMuted }}>{displayedRightMovie.releaseYear || 2024}</span>
-                    </div>
-                  </Link>
-                </div>
-
-                {/* Tab Mới nhất | Nổi bật có hiệu ứng đổi tab */}
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '10px',
-                    paddingTop: '8px',
-                    flexShrink: 0,
-                  }}
-                >
-                  <button
-                    onClick={() => setRightTab('newest')}
-                    style={{
-                      background: rightTab === 'newest' ? HERO_THEME.bgPillActive : 'transparent',
-                      border: 'none',
-                      padding: '4px 8px',
-                      borderRadius: HERO_THEME.radiusBadge,
-                      fontSize: '11.5px',
-                      fontWeight: 800,
-                      color: rightTab === 'newest' ? HERO_THEME.colorBrand : HERO_THEME.textMuted,
-                      cursor: 'pointer',
-                      transition: 'all 0.2s ease',
-                    }}
-                  >
-                    Mới nhất
-                  </button>
-                  <button
-                    onClick={() => setRightTab('highlight')}
-                    style={{
-                      background: rightTab === 'highlight' ? HERO_THEME.bgPillActive : 'transparent',
-                      border: 'none',
-                      padding: '4px 8px',
-                      borderRadius: HERO_THEME.radiusBadge,
-                      fontSize: '11.5px',
-                      fontWeight: 800,
-                      color: rightTab === 'highlight' ? HERO_THEME.colorBrand : HERO_THEME.textMuted,
-                      cursor: 'pointer',
-                      transition: 'all 0.2s ease',
-                    }}
-                  >
-                    Nổi bật
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* KHỐI DƯỚI: THÔNG TIN BẢN QUYỀN & TÁC GIẢ (THEO YÊU CẦU) */}
-            <div
-              style={{
-                background: HERO_THEME.bgCard,
-                borderRadius: HERO_THEME.radiusContainer,
-                padding: '12px 14px',
-                border: 'none',
-                boxShadow: 'none',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '4px',
-                textAlign: 'center',
-                boxSizing: 'border-box',
-                flexShrink: 0,
-              }}
-            >
-              <p
-                style={{
-                  fontSize: '11px',
-                  fontWeight: 600,
-                  color: HERO_THEME.textMuted,
-                  margin: 0,
-                  letterSpacing: '0.2px',
-                }}
-              >
-                © 2026 FILMOVE. All rights reserved.
-              </p>
-              <p
-                style={{
-                  fontSize: '11.5px',
-                  fontWeight: 700,
-                  color: HERO_THEME.textSecondary,
-                  margin: 0,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                }}
-              >
-                Made with <span style={{ color: HERO_THEME.colorDanger }}>❤️</span> by{' '}
-                <span style={{ color: HERO_THEME.colorBrand, fontWeight: 900 }}>Bac</span>
-              </p>
             </div>
           </div>
         </div>

@@ -217,9 +217,6 @@ export default function HomePage() {
   return (
     <div className="home-page-container" style={{ paddingTop: '84px', paddingBottom: '32px' }}>
       <div className="container">
-        {/* ================= WELCOME GREETING ================= */}
-        <WelcomeGreetingBanner />
-
         {/* ================= 1. MASTER SPOTLIGHT HUB (TOP PHIM ĐANG HOT) ================= */}
         <HomeHeroSection
           movies={hotTodayMovies}
@@ -227,7 +224,7 @@ export default function HomePage() {
           isLoading={(isHotTodayLoading || isFeaturedLoading) && hotTodayMovies.length === 0}
         />
 
-        {/* ================= 2. 2 THẺ QUICK PROMO ================= */}
+        {/* ================= 2. 2 THẺ QUICK PROMO (ROW MÙA HÈ VỚI CỘNG ĐỒNG) ================= */}
         <QuickPromoCards />
 
         {/* ================= BỐ CỤC CHÍNH 2 CỘT ================= */}
@@ -462,8 +459,9 @@ export default function HomePage() {
             </section>
           </div>
 
-          {/* CỘT PHẢI (DESKTOP): Khối Bình Luận Sôi Nổi (Ở TRÊN) + Phim Sắp Chiếu Trailer (Ở DƯỚI) */}
+          {/* CỘT PHẢI (DESKTOP): Lời Chào + Khối Bình Luận Sôi Nổi (Ở TRÊN) + Phim Sắp Chiếu Trailer (Ở DƯỚI) */}
           <div className="home-main-right-col">
+            <WelcomeGreetingBanner />
             <HotDiscussionSidebar />
             <div className="desktop-upcoming-wrapper">
               <UpcomingMoviesSection />

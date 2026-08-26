@@ -133,14 +133,6 @@ export const QuickPromoCards: React.FC = () => {
             }}>
               {seasonInfo.title}
             </h3>
-            <p style={{
-              fontSize: '12px',
-              color: 'rgba(255,255,255,0.75)',
-              margin: 0,
-              lineHeight: 1.5,
-            }}>
-              Những bộ anime hot nhất mùa này — cập nhật Vietsub mỗi tuần!
-            </p>
             <div style={{
               display: 'inline-flex',
               alignItems: 'center',
