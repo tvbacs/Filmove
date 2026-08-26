@@ -22,7 +22,7 @@ export default function RootLoading() {
             style={{
               background: '#0e0e12',
               borderRadius: '8px',
-              padding: '20px',
+              padding: '16px',
               border: 'none',
               boxShadow: 'none',
             }}
@@ -32,99 +32,15 @@ export default function RootLoading() {
               style={{
                 display: 'grid',
                 gridTemplateColumns: 'minmax(260px, 1.15fr) minmax(0, 2.3fr) minmax(260px, 1.15fr)',
-                gap: '16px',
+                gap: '14px',
                 alignItems: 'stretch',
-                minHeight: '560px',
+                minHeight: '440px',
               }}
             >
-              {/* CỘT TRÁI SKELETON (TOP PHIM ĐANG HOT) */}
-              <div className="hero-col-left" style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+              {/* ================= CỘT TRÁI SKELETON: ANIME ĐƯỢC ĐÁNH GIÁ CAO + BẢN QUYỀN ================= */}
+              <div className="hero-col-left" style={{ display: 'flex', flexDirection: 'column', gap: '12px', height: '100%' }}>
                 <div
-                  className="hero-skeleton-box"
-                  style={{
-                    width: '130px',
-                    height: '18px',
-                    borderRadius: '4px',
-                    marginBottom: '14px',
-                  }}
-                />
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: '1 1 0' }}>
-                  {[...Array(6)].map((_, i) => (
-                    <div
-                      key={i}
-                      className={i >= 3 ? 'hero-skeleton-desktop-only' : ''}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '12px',
-                        padding: '0 10px 0 0',
-                        minHeight: '86px',
-                        borderRadius: '6px',
-                        background: '#121316',
-                        overflow: 'hidden',
-                      }}
-                    >
-                      <div
-                        className="hero-skeleton-box"
-                        style={{
-                          width: '38%',
-                          minWidth: '105px',
-                          maxWidth: '125px',
-                          aspectRatio: '16 / 10',
-                          flexShrink: 0,
-                        }}
-                      />
-                      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                        <div
-                          className="hero-skeleton-box"
-                          style={{ height: '14px', width: '80%', borderRadius: '3px' }}
-                        />
-                        <div
-                          className="hero-skeleton-box"
-                          style={{ height: '10px', width: '45%', borderRadius: '3px' }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* CỘT GIỮA SKELETON (SPOTLIGHT BANNER + 4 TƯỢNG ĐÀI) */}
-              <div className="hero-col-center" style={{ display: 'flex', flexDirection: 'column', gap: '14px', height: '100%' }}>
-                <div
-                  className="hero-skeleton-box"
-                  style={{
-                    width: '100%',
-                    flex: '1.4 1 0',
-                    minHeight: '260px',
-                    borderRadius: '8px',
-                  }}
-                />
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(4, 1fr)',
-                    gap: '10px',
-                    flex: '1 1 0',
-                    minHeight: '180px',
-                  }}
-                >
-                  {[...Array(4)].map((_, i) => (
-                    <div
-                      key={i}
-                      className="hero-skeleton-box"
-                      style={{
-                        borderRadius: '6px',
-                        height: '100%',
-                      }}
-                    />
-                  ))}
-                </div>
-              </div>
-
-              {/* CỘT PHẢI SKELETON (PHIM ĐÁNH GIÁ CAO + BẢN QUYỀN) */}
-              <div className="hero-col-right" style={{ display: 'flex', flexDirection: 'column', gap: '14px', height: '100%' }}>
-                <div
+                  className="hero-rated-card"
                   style={{
                     flex: '1 1 0',
                     background: '#141418',
@@ -145,7 +61,7 @@ export default function RootLoading() {
                       style={{
                         width: '100%',
                         flex: '1 1 0',
-                        minHeight: '220px',
+                        minHeight: '140px',
                         borderRadius: '6px',
                       }}
                     />
@@ -160,12 +76,79 @@ export default function RootLoading() {
                   </div>
                 </div>
                 <div
-                  className="hero-skeleton-box"
+                  className="hero-copyright-box hero-skeleton-box"
                   style={{
                     height: '46px',
                     borderRadius: '8px',
+                    background: '#141418',
                   }}
                 />
+              </div>
+
+              {/* ================= CỘT GIỮA SKELETON: FULL SPOTLIGHT BANNER ================= */}
+              <div className="hero-col-center" style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+                <div
+                  className="hero-skeleton-box"
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    flex: '1 1 0',
+                    minHeight: '380px',
+                    borderRadius: '8px',
+                  }}
+                />
+              </div>
+
+              {/* ================= CỘT PHẢI SKELETON: TOP PHIM ĐANG HOT ================= */}
+              <div className="hero-col-right" style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+                <div
+                  className="hero-skeleton-box"
+                  style={{
+                    width: '130px',
+                    height: '18px',
+                    borderRadius: '4px',
+                    marginBottom: '10px',
+                  }}
+                />
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: '1 1 0' }}>
+                  {[...Array(5)].map((_, i) => (
+                    <div
+                      key={i}
+                      className={i >= 3 ? 'hero-skeleton-desktop-only' : ''}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '10px',
+                        padding: '0 10px 0 0',
+                        minHeight: '82px',
+                        borderRadius: '6px',
+                        background: '#141418',
+                        overflow: 'hidden',
+                      }}
+                    >
+                      <div
+                        className="hero-skeleton-box"
+                        style={{
+                          width: '36%',
+                          minWidth: '95px',
+                          maxWidth: '110px',
+                          aspectRatio: '16 / 10',
+                          flexShrink: 0,
+                        }}
+                      />
+                      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        <div
+                          className="hero-skeleton-box"
+                          style={{ height: '14px', width: '80%', borderRadius: '3px' }}
+                        />
+                        <div
+                          className="hero-skeleton-box"
+                          style={{ height: '10px', width: '45%', borderRadius: '3px' }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
