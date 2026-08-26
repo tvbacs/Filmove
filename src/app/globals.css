@@ -626,43 +626,12 @@ input, textarea, select {
 
 @media (max-width: 768px) {
   #hero-section,
-  .home-master-hero-hub {
-    display: block !important;
-    margin-bottom: 20px !important;
-  }
-
+  .home-master-hero-hub,
   .home-hero-section-wrapper {
-    display: block !important;
-  }
-
-  .home-master-hero-hub .master-hero-grid-3col {
-    display: flex !important;
-    flex-direction: column !important;
-    min-height: auto !important;
-    gap: 14px !important;
-  }
-
-  /* Hiện khối Anime được đánh giá cao (Cột Trái) trên mobile */
-  .home-master-hero-hub .hero-col-left {
-    display: flex !important;
-    width: 100% !important;
-    gap: 10px !important;
-  }
-
-  /* Ẩn các cột desktop khác (banner giữa & list 10 phim phải) trên mobile */
-  .home-master-hero-hub .hero-col-center,
-  .home-master-hero-hub .hero-col-right {
     display: none !important;
   }
 
-  /* Poster anime hiển thị tỉ lệ đẹp mắt trên màn hình điện thoại */
-  .hero-rated-poster {
-    min-height: 180px !important;
-    height: 180px !important;
-  }
-
-  /* Ẩn box copyright trong hero card trên mobile để giữ thẻ gọn gàng */
-  .hero-copyright-box {
+  .season-promo-desc {
     display: none !important;
   }
 

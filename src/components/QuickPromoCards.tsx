@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Play, Users, ChevronRight, Sparkles } from 'lucide-react';
+import { Play, Users, ChevronRight } from 'lucide-react';
 
 // Fallback cứng để tránh lỗi khi API chưa trả về
 const FALLBACK_BANNER = 'https://image.tmdb.org/t/p/original/qJeU7KM4nT2C1WpOrwPcSDGFUWE.jpg';
@@ -116,9 +116,7 @@ export const QuickPromoCards: React.FC = () => {
                 textTransform: 'uppercase',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '4px',
               }}>
-                <Sparkles size={11} />
                 {seasonInfo.badge}
               </span>
             </div>
@@ -133,6 +131,17 @@ export const QuickPromoCards: React.FC = () => {
             }}>
               {seasonInfo.title}
             </h3>
+            <p
+              className="season-promo-desc"
+              style={{
+                fontSize: '12px',
+                color: 'rgba(255,255,255,0.75)',
+                margin: 0,
+                lineHeight: 1.5,
+              }}
+            >
+              Những bộ anime hot nhất mùa này — cập nhật Vietsub mỗi tuần!
+            </p>
             <div style={{
               display: 'inline-flex',
               alignItems: 'center',

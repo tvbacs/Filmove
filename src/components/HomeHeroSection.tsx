@@ -689,8 +689,6 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                     <span style={{ color: HERO_THEME.colorBrand, fontWeight: 800 }}>⭐ {activeMovie.rating ? Number(activeMovie.rating).toFixed(1) : '8.5'}</span>
                     <span>•</span>
                     <span>{activeMovie.releaseYear || 2026}</span>
-                    <span>•</span>
-                    <span>{activeMovie.genres.slice(0, 3).join(' • ')}</span>
                   </div>
 
                   {/* Mô Tả Phim (Overview / Description) */}

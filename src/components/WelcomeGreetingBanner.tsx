@@ -23,10 +23,10 @@ export const WelcomeGreetingBanner: React.FC = () => {
       {isLoggedIn ? (
         <div>
           <p style={{
-            fontSize: '18px',
+            fontSize: '15px',
             fontWeight: 800,
             color: '#ffffff',
-            margin: '0 0 6px',
+            margin: '0 0 4px',
             letterSpacing: '0.2px',
             lineHeight: 1.3,
           }}>
@@ -37,9 +37,9 @@ export const WelcomeGreetingBanner: React.FC = () => {
             !
           </p>
           <p style={{
-            fontSize: '13px',
+            fontSize: '12.5px',
             color: '#94a3b8',
-            lineHeight: 1.55,
+            lineHeight: 1.5,
             margin: 0,
           }}>
             Chúc bạn có những giây phút xem phim thư giãn và vui vẻ! Đừng quên điểm danh nhận EXP mỗi ngày nhé.
@@ -48,10 +48,10 @@ export const WelcomeGreetingBanner: React.FC = () => {
       ) : (
         <div>
           <p style={{
-            fontSize: '18px',
+            fontSize: '15px',
             fontWeight: 800,
             color: '#ffffff',
-            margin: '0 0 6px',
+            margin: '0 0 4px',
             letterSpacing: '0.2px',
             lineHeight: 1.3,
           }}>
@@ -59,9 +59,9 @@ export const WelcomeGreetingBanner: React.FC = () => {
             <span style={{ color: '#f59e0b', fontWeight: 900 }}>Filmove</span>!
           </p>
           <p style={{
-            fontSize: '13px',
+            fontSize: '12.5px',
             color: '#94a3b8',
-            lineHeight: 1.55,
+            lineHeight: 1.5,
             margin: 0,
           }}>
             <button
