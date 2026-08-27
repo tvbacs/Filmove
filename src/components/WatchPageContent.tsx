@@ -150,7 +150,7 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
   }, [currentEp, effectiveAudioMode]);
 
   return (
-    <div className="container" style={{ paddingTop: isTheaterMode ? '12px' : '20px', paddingBottom: '60px' }}>
+    <div className="container" style={{ paddingTop: '24px', paddingBottom: '60px' }}>
       {/* Breadcrumbs Navigation */}
       <nav aria-label="Breadcrumb" style={{
         display: 'flex',
@@ -159,7 +159,7 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
         fontSize: '13px',
         lineHeight: 1,
         color: 'var(--text-muted)',
-        marginBottom: isTheaterMode ? '10px' : '14px',
+        marginBottom: '18px',
         flexWrap: 'wrap',
       }}>
         <Link href="/" style={{ color: 'var(--text-secondary)', display: 'inline-flex', alignItems: 'center', lineHeight: 1, textDecoration: 'none' }}>

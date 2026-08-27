@@ -26,7 +26,7 @@ const FEATURED_ANIME_SLUGS = [
   'thanh-guom-diet-quy-phan-4-lang-tho-ren',             // #1 Thanh Gươm Diệt Quỷ (Kimetsu no Yaiba)
   'thang-cap-mot-minh-phan-2',                           // #2 Solo Leveling (Tôi Thăng Cấp Một Mình)
   'chu-thuat-hoi-chien-phan-2',                          // #3 Chú Thuật Hồi Chiến (Jujutsu Kaisen)
-  'dai-chien-titan-phan-1',                              // #4 Đại Chiến Titan (Attack on Titan)
+  'tho-san-quy-2022',                                    // #4 Thợ Săn Quỷ (Chainsaw Man)
   'dao-hai-tac',                                         // #5 One Piece (Đảo Hải Tặc)
   'naruto',                                              // #6 Naruto
   'ta-muon-tro-thanh-chua-te-bong-toi-phan-2',           // #7 Chúa Tể Bóng Tối (The Eminence in Shadow)
