@@ -1254,23 +1254,17 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           >
             <div
               style={{
-                width: '74px',
-                height: '74px',
-                borderRadius: '50%',
-                background: 'rgba(0, 0, 0, 0.75)',
-                backdropFilter: 'blur(12px)',
-                border: '1.5px solid rgba(245, 158, 11, 0.5)',
-                boxShadow: '0 6px 20px rgba(0, 0, 0, 0.6), 0 0 10px rgba(245, 158, 11, 0.2)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 animation: 'scaleUp 0.45s ease-out forwards',
+                filter: 'drop-shadow(0 4px 14px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 20px rgba(0, 0, 0, 0.7))',
               }}
             >
               {clickFeedback.type === 'play' ? (
-                <Play size={36} fill="#f59e0b" color="#f59e0b" style={{ transform: 'translateX(2.5px)' }} />
+                <Play size={56} fill="#ffffff" color="#ffffff" style={{ transform: 'translateX(3px)' }} />
               ) : (
-                <Pause size={36} fill="#f59e0b" color="#f59e0b" />
+                <Pause size={56} fill="#ffffff" color="#ffffff" />
               )}
             </div>
           </div>
