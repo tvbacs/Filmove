@@ -71,7 +71,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const playerContainerRef = useRef<HTMLDivElement>(null);
   const hlsRef = useRef<Hls | null>(null);
 
-  const { saveWatchProgress, addCultivationExp, showToast, watchHistory, triggerResumeToast } = useUser();
+  const { saveWatchProgress, addCultivationExp, showToast, watchHistory, triggerResumeToast, isLoggedIn } = useUser();
 
   // Nguồn phát thực tế của tập phim từ API
   const availableSources: EpisodeSource[] = (sources && sources.length > 0)
@@ -665,18 +665,11 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const initRandomExpTarget = useCallback((videoDuration: number) => {
     if (targetExpTimeRef.current !== null || videoDuration <= 0) return;
 
-    // Yêu cầu: cách mở đầu tầm 3 phút (180s), cách cuối phim tầm 3 phút (duration - 180s)
-    let minTime = 180;
-    let maxTime = Math.max(minTime + 60, videoDuration - 180);
-
-    // Nếu thời lượng phim ngắn (< 7 phút)
-    if (videoDuration <= 420) {
-      minTime = Math.max(30, videoDuration * 0.25);
-      maxTime = Math.max(minTime + 30, videoDuration * 0.75);
-    }
-
-    const randomTarget = minTime + Math.random() * (maxTime - minTime);
-    targetExpTimeRef.current = Math.floor(randomTarget);
+    // Đặt mốc nhận EXP ở tầm giữa tập phim (~40% - 50% thời lượng phim)
+    const dur = videoDuration || 1440;
+    const midpoint = Math.floor(dur * 0.45);
+    // Tối thiểu là 90s (1.5 phút), tối đa là midpoint, đảm bảo không quá sát cuối phim
+    targetExpTimeRef.current = Math.max(90, Math.min(midpoint, dur - 60));
   }, []);
 
   // Video Time Update & Cultivation EXP Tracker
@@ -706,7 +699,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       });
     }
 
-    // 1. Tích lũy thời gian xem thực tế (người dùng phải thực sự bấm xem, chống tua spam)
+    // 1. Tích lũy thời gian xem thực tế
     const now = Date.now();
     const timeDeltaMs = now - lastWatchTickRef.current;
     lastWatchTickRef.current = now;
@@ -718,17 +711,16 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       actualWatchedSecondsRef.current += timeDeltaMs / 1000;
     }
 
-    // Khởi tạo mốc EXP ngẫu nhiên nếu chưa có
+    // Khởi tạo mốc EXP ở giữa tập phim nếu chưa có
     if (targetExpTimeRef.current === null) {
-      initRandomExpTarget(video.duration || episode?.durationSeconds || 1200);
+      initRandomExpTarget(video.duration || episode?.durationSeconds || 1440);
     }
 
-    // 2. Trao thưởng EXP khi đạt mốc ngẫu nhiên (chỉ 1 lần duy nhất cho mỗi tập, cách đầu ~3ph, cách cuối ~3ph, và phải có thời gian xem thực tế)
+    // 2. Trao thưởng EXP khi đạt mốc giữa tập (hoặc khi đã xem vượt qua mốc giữa tập)
     if (
       !hasAwardedExp &&
       targetExpTimeRef.current !== null &&
-      video.currentTime >= targetExpTimeRef.current &&
-      actualWatchedSecondsRef.current >= 60
+      video.currentTime >= targetExpTimeRef.current
     ) {
       setHasAwardedExp(true);
       try {
@@ -738,7 +730,11 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         localStorage.setItem('filmove_awarded_exp_episodes', JSON.stringify(map));
       } catch {}
 
-      addCultivationExp(30);
+      if (isLoggedIn) {
+        addCultivationExp(30, 'Xem phim tích lũy tu vi');
+      } else {
+        showToast('🎁 Bạn vừa đạt mốc nhận +30 EXP tu luyện! Đăng nhập để tích lũy tu vi.');
+      }
     }
   };
 
