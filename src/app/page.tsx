@@ -3,7 +3,6 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { useUser } from '@/context/UserContext';
 import { HomeHeroSection } from '@/components/HomeHeroSection';
-import { WelcomeGreetingBanner } from '@/components/WelcomeGreetingBanner';
 import { QuickPromoCards } from '@/components/QuickPromoCards';
 import { TrendingRankedRow } from '@/components/TrendingRankedRow';
 import { ContinueWatchingRow } from '@/components/ContinueWatchingRow';
@@ -459,9 +458,8 @@ export default function HomePage() {
             </section>
           </div>
 
-          {/* CỘT PHẢI (DESKTOP): Lời Chào + Khối Bình Luận Sôi Nổi (Ở TRÊN) + Phim Sắp Chiếu Trailer (Ở DƯỚI) */}
+          {/* CỘT PHẢI (DESKTOP): Khối Bình Luận Sôi Nổi (Ở TRÊN) + Phim Sắp Chiếu Trailer (Ở DƯỚI) */}
           <div className="home-main-right-col">
-            <WelcomeGreetingBanner />
             <HotDiscussionSidebar />
             <div className="desktop-upcoming-wrapper">
               <UpcomingMoviesSection />

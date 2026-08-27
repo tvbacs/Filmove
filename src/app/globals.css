@@ -624,11 +624,18 @@ input, textarea, select {
   gap: 26px;
 }
 
+@media (max-width: 1024px) {
+  .quick-promo-grid-3col {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+}
+
 @media (max-width: 768px) {
   #hero-section,
-  .home-master-hero-hub,
-  .home-hero-section-wrapper {
-    display: none !important;
+  .home-master-hero-hub {
+    display: block !important;
+    margin-bottom: 20px !important;
   }
 
   .season-promo-desc {
@@ -2304,14 +2311,7 @@ input, textarea, select {
   }
 }
 
-/* ================= MASTER HERO ================= */
-@media (max-width: 768px) {
-  #hero-section,
-  .home-master-hero-hub,
-  .home-hero-section-wrapper {
-    display: none !important;
-  }
-}
+
 
 .top10-scroll-list {
   scrollbar-width: none !important;

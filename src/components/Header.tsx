@@ -151,9 +151,9 @@ export const Header: React.FC = () => {
           right: 0,
           width: '100%',
           zIndex: isMobileMenuOpen ? 999999 : 1000,
-          backgroundColor: 'rgba(27, 28, 36, 0.96)',
-          borderBottom: 'none',
-          boxShadow: 'none',
+          backgroundColor: '#090a0d',
+          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+          boxShadow: '0 4px 20px rgba(0, 0, 0, 0.4)',
           backdropFilter: 'blur(16px)',
           WebkitBackdropFilter: 'blur(16px)',
         }}
@@ -313,7 +313,7 @@ export const Header: React.FC = () => {
           </div>
 
           {/* RIGHT: Search Box + Bookmark Icon + Check-in Icon + User Profile Pill */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
             {/* Search Box ngay bên phải trên Desktop */}
             <div
               ref={searchContainerRef}
@@ -328,15 +328,15 @@ export const Header: React.FC = () => {
                   display: 'flex',
                   alignItems: 'center',
                   gap: '8px',
-                  background: isSearchOpen ? 'rgba(255, 255, 255, 0.15)' : 'rgba(255, 255, 255, 0.08)',
-                  border: isSearchOpen ? '1px solid #f59e0b' : 'none',
+                  background: isSearchOpen ? '#14151a' : '#0e0f13',
+                  border: isSearchOpen ? '1px solid #f59e0b' : '1px solid rgba(255, 255, 255, 0.06)',
                   borderRadius: '20px',
                   padding: '0 14px',
                   height: '36px',
                   width: '100%',
                   boxSizing: 'border-box',
                   transition: 'all 0.2s ease',
-                  boxShadow: 'none',
+                  boxShadow: isSearchOpen ? '0 0 14px rgba(245, 158, 11, 0.2)' : 'none',
                 }}
               >
                 <Search size={14} color={isSearchOpen ? '#f59e0b' : '#cbd5e1'} style={{ flexShrink: 0 }} />
@@ -714,9 +714,9 @@ export const Header: React.FC = () => {
                 width: '36px',
                 height: '36px',
                 borderRadius: '6px',
-                background: 'rgba(255, 255, 255, 0.08)',
+                background: 'transparent',
                 border: 'none',
-                color: '#e2e8f0',
+                color: '#cbd5e1',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -726,16 +726,14 @@ export const Header: React.FC = () => {
                 flexShrink: 0,
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.16)';
                 e.currentTarget.style.color = '#f59e0b';
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
-                e.currentTarget.style.color = '#e2e8f0';
+                e.currentTarget.style.color = '#cbd5e1';
               }}
               title="Phim đã lưu"
             >
-              <Bookmark size={16} />
+              <Bookmark size={17} />
               {isLoggedIn && watchlist.length > 0 && (
                 <span
                   style={{
@@ -765,9 +763,9 @@ export const Header: React.FC = () => {
                 width: '36px',
                 height: '36px',
                 borderRadius: '6px',
-                background: 'rgba(255, 255, 255, 0.08)',
+                background: 'transparent',
                 border: 'none',
-                color: isCheckedIn ? '#10b981' : '#e2e8f0',
+                color: isCheckedIn ? '#10b981' : '#cbd5e1',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -778,19 +776,17 @@ export const Header: React.FC = () => {
               }}
               onMouseEnter={(e) => {
                 if (!isCheckedIn) {
-                  e.currentTarget.style.background = 'rgba(255, 255, 255, 0.16)';
                   e.currentTarget.style.color = '#f59e0b';
                 }
               }}
               onMouseLeave={(e) => {
                 if (!isCheckedIn) {
-                  e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
-                  e.currentTarget.style.color = '#e2e8f0';
+                  e.currentTarget.style.color = '#cbd5e1';
                 }
               }}
               title={isCheckedIn ? 'Hôm nay đã điểm danh (+50 EXP)' : 'Điểm danh nhận +50 EXP'}
             >
-              <CalendarCheck size={16} color={isCheckedIn ? '#10b981' : 'currentColor'} />
+              <CalendarCheck size={17} color={isCheckedIn ? '#10b981' : 'currentColor'} />
               {!isCheckedIn && (
                 <span
                   style={{
@@ -816,9 +812,9 @@ export const Header: React.FC = () => {
                     alignItems: 'center',
                     justifyContent: 'center',
                     gap: '6px',
-                    height: '36px',
-                    minHeight: '36px',
-                    padding: '0 16px',
+                    height: '34px',
+                    minHeight: '34px',
+                    padding: '0 14px',
                     borderRadius: '6px',
                     background: 'linear-gradient(135deg, #f59e0b, #d97706)',
                     color: '#000',
@@ -843,19 +839,19 @@ export const Header: React.FC = () => {
                       gap: '8px',
                       height: '36px',
                       minHeight: '36px',
-                      background: 'rgba(255, 255, 255, 0.08)',
+                      background: 'transparent',
                       border: 'none',
                       borderRadius: '6px',
-                      padding: '0 10px 0 5px',
+                      padding: '0 4px',
                       cursor: 'pointer',
                       transition: 'all 0.2s',
                       boxSizing: 'border-box',
                     }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.background = 'rgba(255, 255, 255, 0.16)';
+                      e.currentTarget.style.opacity = '0.9';
                     }}
                     onMouseLeave={(e) => {
-                      e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
+                      e.currentTarget.style.opacity = '1';
                     }}
                   >
                     <UserAvatar
