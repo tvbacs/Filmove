@@ -1258,7 +1258,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 alignItems: 'center',
                 justifyContent: 'center',
                 animation: 'scaleUp 0.45s ease-out forwards',
-                filter: 'drop-shadow(0 4px 14px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 20px rgba(0, 0, 0, 0.7))',
+                filter: 'drop-shadow(0 2px 6px rgba(0, 0, 0, 0.65))',
               }}
             >
               {clickFeedback.type === 'play' ? (
