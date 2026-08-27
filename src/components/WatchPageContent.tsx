@@ -150,7 +150,7 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
   }, [currentEp, effectiveAudioMode]);
 
   return (
-    <div className="container" style={{ paddingTop: '24px', paddingBottom: '60px' }}>
+    <div className="container" style={{ paddingTop: isTheaterMode ? '12px' : '20px', paddingBottom: '60px' }}>
       {/* Breadcrumbs Navigation */}
       <nav aria-label="Breadcrumb" style={{
         display: 'flex',
@@ -159,7 +159,7 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
         fontSize: '13px',
         lineHeight: 1,
         color: 'var(--text-muted)',
-        marginBottom: '16px',
+        marginBottom: isTheaterMode ? '10px' : '14px',
         flexWrap: 'wrap',
       }}>
         <Link href="/" style={{ color: 'var(--text-secondary)', display: 'inline-flex', alignItems: 'center', lineHeight: 1, textDecoration: 'none' }}>
@@ -196,17 +196,6 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
           </span>
         )}
       </nav>
-
-      {/* Seasons / Multi-part Selector (Chuyển Mùa / Phần Nhanh) */}
-      {(() => {
-        const effectiveSeasons = getSeasonsForMovie(movie.slug, movie.title) || movie.seasons;
-        if (!effectiveSeasons || effectiveSeasons.length <= 1) return null;
-        return (
-          <div style={{ marginBottom: '20px' }}>
-            <SeasonPartSelector currentSlug={movie.slug} seasons={effectiveSeasons} mode="watch" />
-          </div>
-        );
-      })()}
 
       {/* KHUNG BỐ CỤC XEM PHIM (Desktop: Player + Episodes bên phải + Comments bên dưới; Mobile: Player -> Episodes -> Comments dưới cùng) */}
       <div className={`watch-layout-grid ${isTheaterMode ? 'is-theater-mode' : ''}`}>

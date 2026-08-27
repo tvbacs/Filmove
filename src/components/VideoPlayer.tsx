@@ -1077,8 +1077,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             ? '0 0 100px rgba(0, 0, 0, 1)' 
             : 'none',
           aspectRatio: '16/9',
-          maxHeight: theaterActive ? 'calc(100vh - 140px)' : 'none',
-          minHeight: theaterActive ? '460px' : 'auto',
+          maxHeight: theaterActive ? 'calc(100vh - 135px)' : 'none',
+          minHeight: 'auto',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
