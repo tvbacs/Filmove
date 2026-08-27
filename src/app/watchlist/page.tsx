@@ -13,50 +13,89 @@ export default function WatchlistPage() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    if (watchlist.length === 0) {
+    if (!watchlist || watchlist.length === 0) {
       setSavedMovies([]);
       setIsLoading(false);
       return;
     }
 
-    setIsLoading(true);
+    let isCancelled = false;
 
-    // Tải nhiều trang từ API để tìm đủ tất cả phim đã lưu
-    Promise.all([
-      fetch('/api/movies?category=all&page=1&limit=60').then(r => r.json()),
-      fetch('/api/movies?category=all&page=2&limit=60').then(r => r.json()),
-    ])
-      .then(([data1, data2]) => {
+    async function loadWatchlistMovies() {
+      setIsLoading(true);
+      try {
+        // 1. Tải danh sách phim phổ biến để khớp nhanh
+        const [data1, data2] = await Promise.all([
+          fetch('/api/movies?category=all&page=1&limit=60').then((r) => r.json()).catch(() => ({})),
+          fetch('/api/movies?category=all&page=2&limit=60').then((r) => r.json()).catch(() => ({})),
+        ]);
+
         const allMovies: Movie[] = [
-          ...(data1?.movies || []),
-          ...(data2?.movies || []),
+          ...(data1?.movies || data1?.data || []),
+          ...(data2?.movies || data2?.data || []),
         ];
 
-        // Loại bỏ trùng lặp
         const uniqueMap = new Map<string, Movie>();
         allMovies.forEach((m) => {
-          if (!uniqueMap.has(m.id)) uniqueMap.set(m.id, m);
-          if (!uniqueMap.has(m.slug)) uniqueMap.set(m.slug, m);
+          if (m.id) uniqueMap.set(String(m.id), m);
+          if (m.slug) uniqueMap.set(String(m.slug), m);
         });
 
-        // Khớp với watchlist (có thể lưu bằng id hoặc slug)
         const matched: Movie[] = [];
         const seen = new Set<string>();
+        const unmatchedKeys: string[] = [];
 
         watchlist.forEach((savedKey) => {
-          const byId = uniqueMap.get(savedKey);
-          const bySlug = byId ?? [...uniqueMap.values()].find(m => m.slug === savedKey || m.id === savedKey);
-          const found = byId || bySlug;
+          const keyStr = String(savedKey);
+          const found =
+            uniqueMap.get(keyStr) ||
+            [...uniqueMap.values()].find((m) => m.slug === keyStr || String(m.id) === keyStr);
           if (found && !seen.has(found.id)) {
             seen.add(found.id);
             matched.push(found);
+          } else if (!found) {
+            unmatchedKeys.push(keyStr);
           }
         });
 
-        setSavedMovies(matched);
-      })
-      .catch(console.error)
-      .finally(() => setIsLoading(false));
+        // 2. Fetch chi tiết riêng cho những phim chưa tìm thấy trong batch đầu
+        if (unmatchedKeys.length > 0) {
+          const individualFetches = await Promise.all(
+            unmatchedKeys.map(async (key) => {
+              try {
+                const res = await fetch(`/api/movies/${encodeURIComponent(key)}`);
+                if (!res.ok) return null;
+                const json = await res.json();
+                return json?.data || json?.movie || null;
+              } catch {
+                return null;
+              }
+            })
+          );
+
+          individualFetches.forEach((m) => {
+            if (m && m.id && !seen.has(m.id)) {
+              seen.add(m.id);
+              matched.push(m);
+            }
+          });
+        }
+
+        if (!isCancelled) {
+          setSavedMovies(matched);
+        }
+      } catch (err) {
+        console.error('Error loading watchlist movies:', err);
+      } finally {
+        if (!isCancelled) setIsLoading(false);
+      }
+    }
+
+    loadWatchlistMovies();
+
+    return () => {
+      isCancelled = true;
+    };
   }, [watchlist]);
 
   return (

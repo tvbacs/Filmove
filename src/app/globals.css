@@ -2346,3 +2346,23 @@ input, textarea, select {
   animation: heroShimmerSlide 1.5s infinite linear !important;
 }
 
+/* Hero Ranked Card Responsive trên Mobile: Giảm chiều cao thẻ gọn gàng */
+@media (max-width: 768px) {
+  .hero-ranked-card-item {
+    width: 156px !important;
+  }
+  .hero-ranked-card-poster {
+    aspect-ratio: 2 / 2.5 !important;
+  }
+  .hero-ranked-card-content {
+    padding: 8px 10px 10px !important;
+    gap: 3px !important;
+  }
+  .hero-ranked-card-desc {
+    min-height: 0 !important;
+    -webkit-line-clamp: 1 !important;
+    display: -webkit-box !important;
+  }
+}
+
+

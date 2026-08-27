@@ -29,7 +29,7 @@ function formatUpdateDate(dateStr?: string, fallbackYear?: number): string {
 
 export const MovieCard: React.FC<MovieCardProps> = ({ movie, displayMode = 'default' }) => {
   const { watchlist, toggleWatchlist, watchHistory } = useUser();
-  const isBookmarked = watchlist.includes(movie.id);
+  const isBookmarked = watchlist.includes(movie.id) || (movie.slug ? watchlist.includes(movie.slug) : false);
 
   // Check if watched progress exists
   const historyItem = watchHistory.find((h) => h.movieSlug === movie.slug);
@@ -73,7 +73,7 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie, displayMode = 'defa
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
-            toggleWatchlist(movie.id);
+            toggleWatchlist(movie.id || movie.slug);
           }}
           className={`movie-card-bookmark ${isBookmarked ? 'bookmarked' : ''}`}
           title={isBookmarked ? 'Xóa khỏi thư viện' : 'Lưu vào thư viện'}

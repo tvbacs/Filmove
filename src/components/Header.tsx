@@ -714,26 +714,28 @@ export const Header: React.FC = () => {
                 width: '36px',
                 height: '36px',
                 borderRadius: '6px',
-                background: 'transparent',
+                background: 'rgba(255, 255, 255, 0.08)',
                 border: 'none',
-                color: '#cbd5e1',
+                color: '#e2e8f0',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 cursor: 'pointer',
                 position: 'relative',
-                transition: 'all 0.2s',
+                transition: 'all 0.2s ease',
                 flexShrink: 0,
               }}
               onMouseEnter={(e) => {
+                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.16)';
                 e.currentTarget.style.color = '#f59e0b';
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.color = '#cbd5e1';
+                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
+                e.currentTarget.style.color = '#e2e8f0';
               }}
               title="Phim đã lưu"
             >
-              <Bookmark size={17} />
+              <Bookmark size={16} />
               {isLoggedIn && watchlist.length > 0 && (
                 <span
                   style={{
@@ -763,30 +765,32 @@ export const Header: React.FC = () => {
                 width: '36px',
                 height: '36px',
                 borderRadius: '6px',
-                background: 'transparent',
+                background: 'rgba(255, 255, 255, 0.08)',
                 border: 'none',
-                color: isCheckedIn ? '#10b981' : '#cbd5e1',
+                color: isCheckedIn ? '#10b981' : '#e2e8f0',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 cursor: isCheckedIn ? 'default' : 'pointer',
                 position: 'relative',
-                transition: 'all 0.2s',
+                transition: 'all 0.2s ease',
                 flexShrink: 0,
               }}
               onMouseEnter={(e) => {
                 if (!isCheckedIn) {
+                  e.currentTarget.style.background = 'rgba(255, 255, 255, 0.16)';
                   e.currentTarget.style.color = '#f59e0b';
                 }
               }}
               onMouseLeave={(e) => {
                 if (!isCheckedIn) {
-                  e.currentTarget.style.color = '#cbd5e1';
+                  e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
+                  e.currentTarget.style.color = '#e2e8f0';
                 }
               }}
               title={isCheckedIn ? 'Hôm nay đã điểm danh (+50 EXP)' : 'Điểm danh nhận +50 EXP'}
             >
-              <CalendarCheck size={17} color={isCheckedIn ? '#10b981' : 'currentColor'} />
+              <CalendarCheck size={16} color={isCheckedIn ? '#10b981' : 'currentColor'} />
               {!isCheckedIn && (
                 <span
                   style={{

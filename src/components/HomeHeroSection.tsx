@@ -272,6 +272,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                   {/* Poster Link */}
                   <Link
                     href={`/movie/${movie.slug}`}
+                    className="hero-ranked-card-poster"
                     style={{
                       position: 'relative',
                       width: '100%',
@@ -311,7 +312,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                       }}
                     />
 
-                    {/* Badge # Thứ hạng sát mép trên, tăng height */}
+                    {/* Badge # Thứ hạng sát mép trên: #1 Vàng, #2 Đỏ, #3 Cam đậm, #4+ Xanh đen */}
                     <div
                       style={{
                         position: 'absolute',
@@ -320,8 +321,15 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                         height: '26px',
                         padding: '0 8px',
                         borderRadius: '0 0 5px 5px',
-                        background: '#f59e0b',
-                        color: '#000000',
+                        background:
+                          rank === 1
+                            ? '#f59e0b'
+                            : rank === 2
+                            ? '#ef4444'
+                            : rank === 3
+                            ? '#d97706'
+                            : '#1e293b',
+                        color: rank === 1 || rank === 2 || rank === 3 ? '#000000' : '#ffffff',
                         fontSize: '12px',
                         fontWeight: 900,
                         display: 'inline-flex',
@@ -363,6 +371,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
 
                   {/* Card Content */}
                   <div
+                    className="hero-ranked-card-content"
                     style={{
                       padding: '10px 12px 12px',
                       display: 'flex',
@@ -424,6 +433,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
 
                     {/* Mô tả phim 2 dòng */}
                     <p
+                      className="hero-ranked-card-desc"
                       style={{
                         fontSize: '11px',
                         color: '#64748b',
@@ -440,80 +450,6 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                       {cleanDesc || 'Xem ngay bộ phim hấp dẫn với chất lượng Full HD Vietsub siêu nét trên Filmove.'}
                     </p>
 
-                    {/* Bộ 2 Nút: Xem ngay + Lưu Thư Viện */}
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                        marginTop: 'auto',
-                        paddingTop: '6px',
-                      }}
-                    >
-                      {/* Nút Xem thêm (trỏ vào trang thông tin chi tiết phim) */}
-                      <Link
-                        href={`/movie/${movie.slug}`}
-                        style={{
-                          flex: 1,
-                          height: '30px',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          gap: '5px',
-                          background: 'rgba(255, 255, 255, 0.08)',
-                          borderRadius: '4px',
-                          color: '#ffffff',
-                          fontSize: '11.5px',
-                          fontWeight: 800,
-                          textDecoration: 'none',
-                          lineHeight: 1,
-                          boxSizing: 'border-box',
-                          transition: 'all 0.2s ease',
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.16)';
-                          e.currentTarget.style.color = '#f59e0b';
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
-                          e.currentTarget.style.color = '#ffffff';
-                        }}
-                      >
-                        <Play size={11} fill="currentColor" />
-                        <span>Xem thêm</span>
-                      </Link>
-
-                      {/* Nút Bookmark (Lưu vào thư viện) */}
-                      <button
-                        onClick={() => requireAuth(() => toggleWatchlist(movie.id))}
-                        aria-label="Lưu vào thư viện"
-                        style={{
-                          width: '30px',
-                          height: '30px',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          background: 'rgba(255, 255, 255, 0.08)',
-                          borderRadius: '4px',
-                          border: 'none',
-                          color: isBookmarked ? '#10b981' : '#94a3b8',
-                          cursor: 'pointer',
-                          boxSizing: 'border-box',
-                          transition: 'all 0.2s ease',
-                          flexShrink: 0,
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.16)';
-                          if (!isBookmarked) e.currentTarget.style.color = '#f59e0b';
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
-                          if (!isBookmarked) e.currentTarget.style.color = '#94a3b8';
-                        }}
-                      >
-                        {isBookmarked ? <Check size={13} color="#10b981" /> : <Bookmark size={13} color="currentColor" />}
-                      </button>
-                    </div>
                   </div>
                 </div>
               );

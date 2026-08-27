@@ -117,16 +117,6 @@ export const TrendingRankedRow: React.FC<TrendingRankedRowProps> = ({
                 overflow: 'hidden',
               }}>
                 <div className="skeleton-shimmer" style={{ width: '100%', height: '100%' }} />
-                {/* Rank badge skeleton */}
-                <div style={{
-                  position: 'absolute',
-                  top: '0',
-                  left: '0',
-                  width: '32px',
-                  height: '24px',
-                  borderRadius: '0 0 var(--radius-sm) 0',
-                  background: 'rgba(0, 0, 0, 0.45)',
-                }} />
                 {/* Rating badge skeleton */}
                 <div style={{
                   position: 'absolute',
@@ -145,22 +135,7 @@ export const TrendingRankedRow: React.FC<TrendingRankedRowProps> = ({
             </div>
           ))
         ) : (
-          displayList.map((movie, idx) => {
-            const rank = idx + 1;
-            const isTop1 = rank === 1;
-            const isTop2 = rank === 2;
-            const isTop3 = rank === 3;
-
-            const rankBg = isTop1
-              ? '#f59e0b'
-              : isTop2
-              ? '#ef4444'
-              : isTop3
-              ? '#d97706'
-              : 'rgba(30, 41, 59, 0.95)';
-
-            const rankColor = isTop1 || isTop2 || isTop3 ? '#000' : '#fff';
-
+          displayList.map((movie) => {
             const epText = movie.status === 'completed'
               ? (movie.totalEpisodes ? `Full (${movie.totalEpisodes} tập)` : 'Hoàn tất')
               : (movie.currentEpisode ? `Tập ${movie.currentEpisode}` : 'Đang chiếu');
@@ -207,28 +182,6 @@ export const TrendingRankedRow: React.FC<TrendingRankedRowProps> = ({
                     }}
                     className="trending-poster-img"
                   />
-
-                  {/* Rank badge top-left */}
-                  <div style={{
-                    position: 'absolute',
-                    top: '0',
-                    left: '0',
-                    minWidth: '28px',
-                    height: '24px',
-                    padding: '0 6px',
-                    borderRadius: '0 0 var(--radius-sm) 0',
-                    background: rankBg,
-                    color: rankColor,
-                    fontSize: '12px',
-                    fontWeight: 900,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    boxShadow: '0 2px 8px rgba(0,0,0,0.45)',
-                    zIndex: 2,
-                  }}>
-                    #{rank}
-                  </div>
 
                   {/* Rating badge bottom-right */}
                   <div style={{

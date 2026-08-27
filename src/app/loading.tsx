@@ -62,10 +62,6 @@ export default function RootLoading() {
                   <div className="hero-skeleton-box" style={{ width: '85%', height: '14px', borderRadius: '4px' }} />
                   <div className="hero-skeleton-box" style={{ width: '55%', height: '11px', borderRadius: '3px' }} />
                   <div className="hero-skeleton-box" style={{ width: '95%', height: '24px', borderRadius: '3px' }} />
-                  <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
-                    <div className="hero-skeleton-box" style={{ flex: 1, height: '30px', borderRadius: '4px' }} />
-                    <div className="hero-skeleton-box" style={{ width: '30px', height: '30px', borderRadius: '4px' }} />
-                  </div>
                 </div>
               </div>
             ))}
