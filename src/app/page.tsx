@@ -300,10 +300,16 @@ export default function HomePage() {
                           fontWeight: 700,
                           cursor: 'pointer',
                           transition: 'all 0.2s ease',
-                          border: 'none',
-                          background: isActive ? '#f59e0b' : 'rgba(255,255,255,0.06)',
-                          color: isActive ? '#000' : 'var(--text-primary)',
-                          boxShadow: isActive ? '0 2px 8px rgba(0, 0, 0, 0.4)' : 'none',
+                          border: isActive ? 'none' : '1px solid rgba(255,255,255,0.08)',
+                          background: isActive ? 'linear-gradient(135deg, #6366f1, #8b5cf6)' : 'transparent',
+                          color: isActive ? '#ffffff' : '#94a3b8',
+                          boxShadow: isActive ? '0 2px 10px rgba(99, 102, 241, 0.4)' : 'none',
+                        }}
+                        onMouseEnter={(e) => {
+                          if (!isActive) e.currentTarget.style.color = '#ffffff';
+                        }}
+                        onMouseLeave={(e) => {
+                          if (!isActive) e.currentTarget.style.color = '#94a3b8';
                         }}
                       >
                         {tab.id === 'movie' 

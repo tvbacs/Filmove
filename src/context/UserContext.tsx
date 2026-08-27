@@ -32,6 +32,7 @@ interface UserContextType {
   checkInToday: () => void;
   watchlist: string[];
   toggleWatchlist: (movieId: string) => void;
+  purgeStaleWatchlistIds: (validIds: string[]) => void;
   watchHistory: WatchHistoryItem[];
   saveWatchProgress: (item: WatchHistoryItem) => void;
   watchedEpisodes: Record<string, number[]>;
@@ -1164,6 +1165,39 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
   };
 
+  // Xóa các ID cũ/không hợp lệ khỏi watchlist (không tìm thấy phim tương ứng)
+  const purgeStaleWatchlistIds = useCallback((validIds: string[]) => {
+    setWatchlist((prev) => {
+      const staleIds = prev.filter((id) => !validIds.includes(id));
+      if (staleIds.length === 0) return prev;
+
+      const updated = prev.filter((id) => validIds.includes(id));
+
+      // Xóa khỏi localStorage
+      if (currentUserId) {
+        localStorage.setItem(userStorageKey(currentUserId, 'watchlist'), JSON.stringify(updated));
+      }
+
+      // Xóa từng entry cũ khỏi Supabase
+      if (supabase) {
+        const doDelete = async () => {
+          let userId = currentUserId;
+          if (!userId) {
+            const { data } = await supabase!.auth.getUser();
+            userId = data?.user?.id || null;
+          }
+          if (!userId) return;
+          for (const staleId of staleIds) {
+            toggleWatchlistInDb(userId, staleId, false).catch(() => {});
+          }
+        };
+        doDelete().catch(console.warn);
+      }
+
+      return updated;
+    });
+  }, [currentUserId]);
+
   const markEpisodeWatched = useCallback((movieSlug: string, episodeNumber: number) => {
     if (!movieSlug || !episodeNumber) return;
     setWatchedEpisodes((prev) => {
@@ -1402,6 +1436,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         checkInToday,
         watchlist,
         toggleWatchlist,
+        purgeStaleWatchlistIds,
         watchHistory,
         saveWatchProgress,
         watchedEpisodes,

@@ -8,7 +8,7 @@ import { MovieCard } from '@/components/MovieCard';
 import { Bookmark, Loader2 } from 'lucide-react';
 
 export default function WatchlistPage() {
-  const { watchlist, toggleWatchlist } = useUser();
+  const { watchlist, purgeStaleWatchlistIds } = useUser();
   const [savedMovies, setSavedMovies] = useState<Movie[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -83,6 +83,11 @@ export default function WatchlistPage() {
 
         if (!isCancelled) {
           setSavedMovies(matched);
+          // Dọn sạch các ID cũ/không hợp lệ khỏi watchlist và Supabase
+          const validIds = matched.map((m) => m.id).filter(Boolean);
+          if (validIds.length < watchlist.length) {
+            purgeStaleWatchlistIds(validIds);
+          }
         }
       } catch (err) {
         console.error('Error loading watchlist movies:', err);
@@ -96,7 +101,7 @@ export default function WatchlistPage() {
     return () => {
       isCancelled = true;
     };
-  }, [watchlist]);
+  }, [watchlist, purgeStaleWatchlistIds]);
 
   return (
     <div className="container" style={{ paddingTop: '40px', paddingBottom: '60px' }}>
