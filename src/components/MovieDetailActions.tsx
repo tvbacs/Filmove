@@ -33,7 +33,14 @@ export const MovieDetailActions: React.FC<MovieDetailActionsProps> = ({ movie })
   const tmLabel = isMovie ? 'Thuyết Minh: Bản Full' : `Thuyết Minh: Tập ${latestTMEpNumber}`;
 
   return (
-    <div className="movie-detail-actions-container">
+    <div className="movie-detail-actions-container" style={{
+      display: 'flex',
+      gap: '12px',
+      alignItems: 'center',
+      flexWrap: 'wrap',
+      width: 'fit-content',
+      maxWidth: '100%',
+    }}>
       {/* Nút 1: Xem Vietsub tập mới nhất / Bản Full */}
       <Link
         href={`/watch/${movie.slug}/tap-${latestVSEpNumber}?mode=vietsub`}
@@ -46,7 +53,7 @@ export const MovieDetailActions: React.FC<MovieDetailActionsProps> = ({ movie })
           alignItems: 'center',
           justifyContent: 'center',
           gap: '6px',
-          padding: '11px 16px',
+          padding: '10px 18px',
           borderRadius: '8px',
           fontSize: '13.5px',
           fontWeight: 800,
@@ -57,6 +64,7 @@ export const MovieDetailActions: React.FC<MovieDetailActionsProps> = ({ movie })
           whiteSpace: 'nowrap',
           textDecoration: 'none',
           transition: 'transform 0.15s, box-shadow 0.15s',
+          flexShrink: 0,
         }}
         onMouseEnter={(e) => {
           e.currentTarget.style.transform = 'translateY(-1px)';

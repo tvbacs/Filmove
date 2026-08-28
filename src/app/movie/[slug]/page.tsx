@@ -77,12 +77,12 @@ export default async function MovieDetailPage({
         className="movie-detail-hero-section"
         style={{
           position: 'relative',
-          minHeight: '430px',
+          minHeight: '520px',
           width: '100%',
           display: 'flex',
           alignItems: 'flex-start',
           paddingTop: '0px',
-          paddingBottom: '28px',
+          paddingBottom: '48px',
           backgroundImage: `url(${movie.backdropUrl})`,
           backgroundSize: 'cover',
           backgroundPosition: 'center top',
@@ -99,12 +99,14 @@ export default async function MovieDetailPage({
           zIndex: 1,
         }} />
 
-        <div className="container movie-detail-hero-container" style={{ position: 'relative', zIndex: 2, width: '100%', paddingTop: '54px' }}>
+        <div className="container movie-detail-hero-container" style={{ position: 'relative', zIndex: 2, width: '100%', maxWidth: '1200px', margin: '0 auto', paddingTop: '72px', paddingBottom: '24px' }}>
           <div className="movie-detail-hero-row" style={{
             display: 'flex',
+            width: '100%',
             gap: '28px',
             alignItems: 'flex-start',
-            flexWrap: 'wrap',
+            justifyContent: 'center',
+            flexWrap: 'nowrap',
           }}>
             {/* Poster Card */}
             <div className="movie-detail-poster-card" style={{
@@ -218,92 +220,25 @@ export default async function MovieDetailPage({
                 initialRatingCount={movie.ratingCount}
               />
 
-              {/* Season / Multi-part Selector (Nếu có từ 2 phần trở lên) */}
-              {(() => {
-                const seasonsList = getSeasonsForMovie(movie.slug, movie.title) || movie.seasons;
-                const hasMultiSeasons = seasonsList && seasonsList.length > 1;
-
-                if (hasMultiSeasons) {
-                  return (
-                    <SeasonPartSelector 
-                      currentSlug={movie.slug} 
-                      seasons={seasonsList} 
-                      mode="movie" 
-                    />
-                  );
-                }
-
-                return (
-                  /* Row thông tin cân bằng chiều cao bằng ảnh poster bên trái khi phim không có nhiều phần */
-                  <div style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '10px',
-                    marginTop: '12px',
-                    marginBottom: '16px',
-                    flexWrap: 'wrap',
-                  }}>
-                    {movie.releaseSchedule ? (
-                      <div style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                        padding: '8px 14px',
-                        borderRadius: '8px',
-                        background: 'rgba(245, 158, 11, 0.12)',
-                        fontSize: '13px',
-                        color: '#cbd5e1',
-                        fontWeight: 600,
-                      }}>
-                        <Calendar size={14} color="#f59e0b" />
-                        <span>Lịch chiếu: <strong style={{ color: '#f59e0b' }}>{movie.releaseSchedule.dayName}</strong> lúc <strong style={{ color: '#ffffff' }}>{movie.releaseSchedule.time}</strong></span>
-                      </div>
-                    ) : (
-                      <div className="movie-detail-year-badge" style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                        padding: '8px 14px',
-                        borderRadius: '8px',
-                        background: 'rgba(255, 255, 255, 0.06)',
-                        fontSize: '13px',
-                        color: '#cbd5e1',
-                        fontWeight: 600,
-                      }}>
-                        <Calendar size={14} color="#f59e0b" />
-                        <span>Năm phát hành: <strong style={{ color: '#ffffff' }}>{movie.releaseYear || '2024'}</strong></span>
-                      </div>
-                    )}
-
-                    <div style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      padding: '8px 14px',
-                      borderRadius: '8px',
-                      background: 'rgba(255, 255, 255, 0.06)',
-                      fontSize: '13px',
-                      color: '#cbd5e1',
-                      fontWeight: 600,
-                    }}>
-                      <Tv size={14} color="#94a3b8" />
-                      <span>Bản dịch: <strong style={{ color: '#ffffff' }}>{movie.hasThuyetMinh ? 'Vietsub + Thuyết Minh' : 'Vietsub Chuẩn'}</strong></span>
-                    </div>
-                  </div>
-                );
-              })()}
+              {/* Nội dung tóm tắt phim: Nằm gọn gàng trong cột giữa, không tiêu đề */}
+              <MovieOverviewBox
+                overview={movie.overview}
+                genres={movie.genres}
+                variant="inline"
+                hideTitle={true}
+              />
 
               {/* Action Buttons */}
-              <div style={{ marginTop: '16px' }}>
+              <div style={{ marginTop: '14px' }}>
                 <MovieDetailActions movie={movie} />
               </div>
             </div>
 
-            {/* Right: Khối Thông Tin Chi Tiết (Tăng padding rộng rãi, thoáng đãng) */}
+            {/* Right: Khối Thông Tin Chi Tiết */}
             <div className="movie-detail-metadata-card" style={{
               width: '300px',
               flexShrink: 0,
-              background: 'var(--bg-card)',
+              background: 'rgb(255 255 255 / .1019607843)',
               border: 'none',
               borderRadius: 'var(--radius-card, 12px)',
               padding: '22px 20px',
@@ -311,8 +246,9 @@ export default async function MovieDetailPage({
               display: 'flex',
               flexDirection: 'column',
               gap: '12px',
-              backdropFilter: 'blur(16px)',
-              boxShadow: '0 12px 36px rgba(0, 0, 0, 0.7)',
+              backdropFilter: 'blur(100px)',
+              WebkitBackdropFilter: 'blur(100px)',
+              boxShadow: 'none',
               alignSelf: 'flex-start',
             }}>
               <h4 style={{
@@ -390,6 +326,42 @@ export default async function MovieDetailPage({
               </div>
             </div>
           </div>
+
+          {/* Full-width Season / Part Selector Row */}
+          {(() => {
+            const seasonsList = getSeasonsForMovie(movie.slug, movie.title) || movie.seasons;
+            const hasMultiSeasons = Boolean(seasonsList && seasonsList.length > 1);
+            if (!hasMultiSeasons) return null;
+
+            return (
+              <div style={{
+                width: '100%',
+                marginTop: '24px',
+                paddingTop: '18px',
+                borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+              }}>
+                <div style={{
+                  fontSize: '13px',
+                  fontWeight: 800,
+                  color: '#ffffff',
+                  marginBottom: '10px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.4px',
+                }}>
+                  <Tv size={15} color="#f59e0b" />
+                  <span>Danh Sách Các Phần</span>
+                </div>
+                <SeasonPartSelector
+                  currentSlug={movie.slug}
+                  seasons={seasonsList!}
+                  mode="movie"
+                />
+              </div>
+            );
+          })()}
         </div>
       </section>
 
@@ -401,11 +373,8 @@ export default async function MovieDetailPage({
           gap: '32px',
         }} className="detail-layout">
           
-          {/* Left: Synopsis & Episode Selector */}
+          {/* Left: Episode Selector & Comments */}
           <div>
-            {/* Overview Box với nút Xem thêm / Thu gọn */}
-            <MovieOverviewBox overview={movie.overview} genres={movie.genres} />
-
             {/* Episode Grid */}
             <EpisodeSelector
               movieSlug={movie.slug}

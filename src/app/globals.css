@@ -1714,6 +1714,30 @@ input, textarea, select {
     margin-top: 16px !important;
   }
 
+  /* 2 Nút Xem Phim trên Mobile: Nằm chung 1 hàng chia đều 50-50 */
+  .movie-detail-actions-container {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .movie-detail-actions-container .movie-action-play-btn {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    padding: 10px 6px !important;
+    font-size: 12.5px !important;
+    justify-content: center !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+  }
+  .movie-detail-actions-container .movie-action-play-btn span {
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
   /* Thông báo bản quyền trên mobile: cho các nút xuống hàng */
   .source-disclaimer-banner {
     flex-direction: column !important;
@@ -1794,6 +1818,12 @@ input, textarea, select {
   /* Hide less important text info */
   .movie-card-meta-secondary {
     display: none !important;
+  }
+
+  .movie-detail-actions-container .movie-action-play-btn {
+    font-size: 11.5px !important;
+    padding: 9px 4px !important;
+    gap: 4px !important;
   }
 }
 
