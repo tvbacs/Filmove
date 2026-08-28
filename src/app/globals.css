@@ -718,13 +718,15 @@ input, textarea, select {
 
 .quick-promo-grid {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 2.35fr) minmax(290px, 1fr);
   gap: 16px;
+  align-items: stretch;
 }
 
-@media (max-width: 800px) {
+@media (max-width: 900px) {
   .quick-promo-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
   }
 }
 

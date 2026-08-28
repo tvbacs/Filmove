@@ -29,15 +29,7 @@ export const QuickPromoCards: React.FC = () => {
 
   return (
     <section className="quick-promo-section" style={{ marginBottom: '32px' }}>
-      <div
-        className="quick-promo-grid"
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'minmax(0, 2.35fr) minmax(290px, 1fr)',
-          gap: '16px',
-          alignItems: 'stretch',
-        }}
-      >
+      <div className="quick-promo-grid">
         {/* ================= CARD 1: ANIME MÙA HÈ 2026 (WIDE BANNER) ================= */}
         <Link
           href="/season/summer-2026"

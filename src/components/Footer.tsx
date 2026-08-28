@@ -47,8 +47,7 @@ export const Footer: React.FC = () => {
           <span>© 2026 <strong style={{ color: '#cbd5e1' }}>FILMOVE</strong>. All rights reserved.</span>
           <span>•</span>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-            Made with <span style={{ color: '#ef4444' }}>❤️</span> by{' '}
-            <strong style={{ color: '#f59e0b' }}>Bac</strong>
+            Made by <strong style={{ color: '#f59e0b' }}>Bac</strong>
           </span>
         </div>
       </div>
