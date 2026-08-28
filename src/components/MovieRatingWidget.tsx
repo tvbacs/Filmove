@@ -126,9 +126,9 @@ export const MovieRatingWidget: React.FC<MovieRatingWidgetProps> = ({
             >
               <Star
                 size={18}
-                color={isFilled ? '#f59e0b' : '#4b5563'}
-                fill={isFilled ? '#f59e0b' : 'none'}
-                strokeWidth={isFilled ? 0 : 2}
+                color={isFilled ? '#f59e0b' : 'rgba(255, 255, 255, 0.55)'}
+                fill={isFilled ? '#f59e0b' : 'rgba(255, 255, 255, 0.08)'}
+                strokeWidth={isFilled ? 0 : 1.75}
               />
             </button>
           );

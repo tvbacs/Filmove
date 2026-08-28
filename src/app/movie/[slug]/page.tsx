@@ -212,7 +212,7 @@ export default async function MovieDetailPage({
                     margin: 0,
                     fontSize: 'clamp(16px, 1.4vw, 18.5px)',
                     fontWeight: 800,
-                    color: '#ffffff',
+                    color: '#f59e0b',
                     letterSpacing: '-0.2px',
                     lineHeight: 1.3,
                     fontFamily: 'var(--font-main)',
