@@ -3,7 +3,6 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { MovieSeasonPart } from '@/types/movie';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface SeasonPartSelectorProps {
   currentSlug: string;
@@ -17,9 +16,19 @@ export const SeasonPartSelector: React.FC<SeasonPartSelectorProps> = ({
   mode = 'movie',
 }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
   const [canScroll, setCanScroll] = useState(false);
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [thumbWidthPercent, setThumbWidthPercent] = useState(30);
+
+  // Mouse Drag to scroll states
+  const [isDraggingList, setIsDraggingList] = useState(false);
+  const [startX, setStartX] = useState(0);
+  const [scrollLeftStart, setScrollLeftStart] = useState(0);
+  const [hasDragged, setHasDragged] = useState(false);
+
+  // Track dragging state
+  const [isDraggingTrack, setIsDraggingTrack] = useState(false);
 
   if (!seasons || seasons.length <= 1) {
     return null;
@@ -32,11 +41,11 @@ export const SeasonPartSelector: React.FC<SeasonPartSelectorProps> = ({
     setCanScroll(isOverflowing);
 
     if (isOverflowing) {
-      setCanScrollLeft(el.scrollLeft > 6);
-      setCanScrollRight(el.scrollLeft < el.scrollWidth - el.clientWidth - 6);
-    } else {
-      setCanScrollLeft(false);
-      setCanScrollRight(false);
+      const maxScroll = el.scrollWidth - el.clientWidth;
+      const progress = maxScroll > 0 ? el.scrollLeft / maxScroll : 0;
+      setScrollProgress(Math.max(0, Math.min(1, progress)));
+      const ratio = el.clientWidth / el.scrollWidth;
+      setThumbWidthPercent(Math.max(18, Math.min(60, ratio * 100)));
     }
   }, []);
 
@@ -46,6 +55,7 @@ export const SeasonPartSelector: React.FC<SeasonPartSelectorProps> = ({
     return () => window.removeEventListener('resize', updateScrollState);
   }, [updateScrollState]);
 
+  // Cuộn phần hiện tại vào tầm nhìn trong nội bộ container mà KHÔNG làm trượt trang
   useEffect(() => {
     const container = scrollRef.current;
     if (!container) return;
@@ -56,89 +66,113 @@ export const SeasonPartSelector: React.FC<SeasonPartSelectorProps> = ({
       const offset = elRect.left - containerRect.left + container.scrollLeft - (container.clientWidth / 2) + (activeEl.clientWidth / 2);
       container.scrollTo({ left: Math.max(0, offset), behavior: 'smooth' });
     }
-    setTimeout(updateScrollState, 350);
-  }, [currentSlug, updateScrollState]);
+  }, [currentSlug]);
 
-  const handleScroll = (amount: number) => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollBy({ left: amount, behavior: 'smooth' });
-      setTimeout(updateScrollState, 350);
-    }
-  };
-
+  // Cuộn bằng chuột giữa
   const handleWheel = (e: React.WheelEvent) => {
     if (scrollRef.current && canScroll) {
       if (Math.abs(e.deltaY) > 0 && Math.abs(e.deltaX) === 0) {
         scrollRef.current.scrollLeft += e.deltaY;
-        updateScrollState();
       }
     }
   };
 
+  // Kéo chuột trên danh sách phần (Mouse Drag-to-scroll)
+  const handleMouseDownList = (e: React.MouseEvent) => {
+    if (!scrollRef.current || !canScroll) return;
+    setIsDraggingList(true);
+    setHasDragged(false);
+    setStartX(e.pageX - scrollRef.current.offsetLeft);
+    setScrollLeftStart(scrollRef.current.scrollLeft);
+  };
+
+  const handleMouseMoveList = (e: React.MouseEvent) => {
+    if (!isDraggingList || !scrollRef.current) return;
+    e.preventDefault();
+    const x = e.pageX - scrollRef.current.offsetLeft;
+    const walk = (x - startX) * 1.5;
+    if (Math.abs(walk) > 4) {
+      setHasDragged(true);
+    }
+    scrollRef.current.scrollLeft = scrollLeftStart - walk;
+    updateScrollState();
+  };
+
+  const handleMouseUpList = () => {
+    setIsDraggingList(false);
+  };
+
+  // Kéo và click trực tiếp trên thanh cuộn vàng (Track Drag-to-scroll)
+  const updateScrollFromTrackEvent = (clientX: number) => {
+    const track = trackRef.current;
+    const el = scrollRef.current;
+    if (!track || !el) return;
+    const rect = track.getBoundingClientRect();
+    const clickX = clientX - rect.left;
+    const percentage = Math.max(0, Math.min(1, clickX / rect.width));
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    el.scrollLeft = percentage * maxScroll;
+    updateScrollState();
+  };
+
+  const handleTrackMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDraggingTrack(true);
+    updateScrollFromTrackEvent(e.clientX);
+  };
+
+  useEffect(() => {
+    const handleGlobalMouseMove = (e: MouseEvent) => {
+      if (isDraggingTrack) {
+        e.preventDefault();
+        updateScrollFromTrackEvent(e.clientX);
+      }
+    };
+
+    const handleGlobalMouseUp = () => {
+      if (isDraggingTrack) {
+        setIsDraggingTrack(false);
+      }
+      if (isDraggingList) {
+        setIsDraggingList(false);
+      }
+    };
+
+    if (isDraggingTrack || isDraggingList) {
+      window.addEventListener('mousemove', handleGlobalMouseMove);
+      window.addEventListener('mouseup', handleGlobalMouseUp);
+    }
+    return () => {
+      window.removeEventListener('mousemove', handleGlobalMouseMove);
+      window.removeEventListener('mouseup', handleGlobalMouseUp);
+    };
+  }, [isDraggingTrack, isDraggingList]);
+
   return (
     <div style={{
       width: '100%',
-      maxWidth: '100%',
-      marginTop: mode === 'watch' ? '12px' : '0px',
-      marginBottom: mode === 'watch' ? '16px' : '0px',
+      marginTop: '12px',
+      marginBottom: '16px',
       position: 'relative',
-      display: 'flex',
-      alignItems: 'center',
-      gap: '4px',
-      overflow: 'hidden',
+      userSelect: isDraggingList || isDraggingTrack ? 'none' : 'auto',
     }}>
-      {canScroll && (
-        <button
-          onClick={() => handleScroll(-180)}
-          disabled={!canScrollLeft}
-          aria-label="Cuộn sang trái"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: '24px',
-            height: '24px',
-            borderRadius: '50%',
-            background: canScrollLeft ? 'rgba(255, 255, 255, 0.12)' : 'rgba(255, 255, 255, 0.03)',
-            color: canScrollLeft ? '#ffffff' : '#475569',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
-            cursor: canScrollLeft ? 'pointer' : 'default',
-            flexShrink: 0,
-            transition: 'all 0.18s ease',
-            opacity: canScrollLeft ? 1 : 0.35,
-          }}
-          onMouseEnter={(e) => {
-            if (canScrollLeft) {
-              e.currentTarget.style.background = '#f59e0b';
-              e.currentTarget.style.color = '#000000';
-            }
-          }}
-          onMouseLeave={(e) => {
-            if (canScrollLeft) {
-              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.12)';
-              e.currentTarget.style.color = '#ffffff';
-            }
-          }}
-        >
-          <ChevronLeft size={14} />
-        </button>
-      )}
-
+      {/* Scrollable Horizontal Pills List */}
       <div
         ref={scrollRef}
         onScroll={updateScrollState}
         onWheel={handleWheel}
+        onMouseDown={handleMouseDownList}
+        onMouseMove={handleMouseMoveList}
+        onMouseUp={handleMouseUpList}
+        onMouseLeave={handleMouseUpList}
         style={{
           display: 'flex',
-          gap: '6px',
+          gap: '8px',
           overflowX: 'auto',
-          maxWidth: '100%',
-          width: '100%',
-          padding: '2px 0',
+          paddingBottom: canScroll ? '8px' : '2px',
           scrollbarWidth: 'none',
           WebkitOverflowScrolling: 'touch',
-          touchAction: 'pan-x',
-          alignItems: 'center',
+          cursor: canScroll ? (isDraggingList ? 'grabbing' : 'grab') : 'default',
         }}
       >
         {seasons.map((season) => {
@@ -152,17 +186,22 @@ export const SeasonPartSelector: React.FC<SeasonPartSelectorProps> = ({
               key={season.id || season.slug}
               href={href}
               className={isCurrent ? 'active-season-pill' : ''}
+              onClick={(e) => {
+                if (hasDragged) {
+                  e.preventDefault();
+                }
+              }}
               style={{
                 flexShrink: 0,
-                padding: mode === 'watch' ? '9px 18px' : '5px 12px',
-                borderRadius: '6px',
-                fontSize: mode === 'watch' ? '13.5px' : '12.5px',
+                padding: '9px 18px',
+                borderRadius: '8px',
+                fontSize: '13.5px',
                 fontWeight: isCurrent ? 800 : 600,
                 textDecoration: 'none',
-                background: isCurrent ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'rgba(255, 255, 255, 0.06)',
+                background: isCurrent ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'rgba(255, 255, 255, 0.05)',
                 color: isCurrent ? '#000000' : '#cbd5e1',
-                border: isCurrent ? 'none' : '1px solid rgba(255, 255, 255, 0.08)',
-                boxShadow: isCurrent ? '0 0 12px rgba(245, 158, 11, 0.4)' : 'none',
+                border: 'none',
+                boxShadow: isCurrent ? '0 0 14px rgba(245, 158, 11, 0.45)' : 'none',
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -178,7 +217,7 @@ export const SeasonPartSelector: React.FC<SeasonPartSelectorProps> = ({
               }}
               onMouseLeave={(e) => {
                 if (!isCurrent) {
-                  e.currentTarget.style.background = 'rgba(255, 255, 255, 0.06)';
+                  e.currentTarget.style.background = 'rgba(255, 255, 255, 0.05)';
                   e.currentTarget.style.color = '#cbd5e1';
                 }
               }}
@@ -189,41 +228,37 @@ export const SeasonPartSelector: React.FC<SeasonPartSelectorProps> = ({
         })}
       </div>
 
+      {/* Thanh Scroll Vàng: Hỗ trợ Rê chuột và Kéo cuộn trực tiếp */}
       {canScroll && (
-        <button
-          onClick={() => handleScroll(180)}
-          disabled={!canScrollRight}
-          aria-label="Cuộn sang phải"
+        <div
+          ref={trackRef}
+          onMouseDown={handleTrackMouseDown}
           style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: '24px',
-            height: '24px',
-            borderRadius: '50%',
-            background: canScrollRight ? 'rgba(255, 255, 255, 0.12)' : 'rgba(255, 255, 255, 0.03)',
-            color: canScrollRight ? '#ffffff' : '#475569',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
-            cursor: canScrollRight ? 'pointer' : 'default',
-            flexShrink: 0,
-            transition: 'all 0.18s ease',
-            opacity: canScrollRight ? 1 : 0.35,
+            width: '100%',
+            height: '8px',
+            background: 'rgba(255, 255, 255, 0.08)',
+            borderRadius: '4px',
+            overflow: 'hidden',
+            marginTop: '2px',
+            position: 'relative',
+            cursor: 'pointer',
+            padding: '1px 0',
           }}
-          onMouseEnter={(e) => {
-            if (canScrollRight) {
-              e.currentTarget.style.background = '#f59e0b';
-              e.currentTarget.style.color = '#000000';
-            }
-          }}
-          onMouseLeave={(e) => {
-            if (canScrollRight) {
-              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.12)';
-              e.currentTarget.style.color = '#ffffff';
-            }
-          }}
+          title='Kéo chuột để cuộn danh sách phần'
         >
-          <ChevronRight size={14} />
-        </button>
+          <div style={{
+            position: 'absolute',
+            top: '1px',
+            bottom: '1px',
+            left: `${scrollProgress * (100 - thumbWidthPercent)}%`,
+            width: `${thumbWidthPercent}%`,
+            background: 'linear-gradient(90deg, #f59e0b, #fbbf24)',
+            borderRadius: '3px',
+            boxShadow: '0 0 10px rgba(245, 158, 11, 0.9)',
+            cursor: isDraggingTrack ? 'grabbing' : 'grab',
+            transition: isDraggingTrack ? 'none' : 'left 0.08s ease-out',
+          }} />
+        </div>
       )}
     </div>
   );

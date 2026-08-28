@@ -46,25 +46,25 @@ export const MovieDetailActions: React.FC<MovieDetailActionsProps> = ({ movie })
           alignItems: 'center',
           justifyContent: 'center',
           gap: '6px',
-          padding: '11px 20px',
-          borderRadius: '30px',
+          padding: '11px 16px',
+          borderRadius: '8px',
           fontSize: '13.5px',
           fontWeight: 800,
           color: '#000000',
           background: 'linear-gradient(135deg, #f59e0b, #d97706)',
-          boxShadow: 'none',
+          boxShadow: '0 0 16px rgba(245, 158, 11, 0.4)',
           cursor: 'pointer',
           whiteSpace: 'nowrap',
           textDecoration: 'none',
-          transition: 'transform 0.15s, filter 0.15s',
+          transition: 'transform 0.15s, box-shadow 0.15s',
         }}
         onMouseEnter={(e) => {
           e.currentTarget.style.transform = 'translateY(-1px)';
-          e.currentTarget.style.filter = 'brightness(1.08)';
+          e.currentTarget.style.boxShadow = '0 0 24px rgba(245, 158, 11, 0.65)';
         }}
         onMouseLeave={(e) => {
           e.currentTarget.style.transform = 'translateY(0)';
-          e.currentTarget.style.filter = 'none';
+          e.currentTarget.style.boxShadow = '0 0 16px rgba(245, 158, 11, 0.4)';
         }}
       >
         <Play size={14} fill="#000" style={{ flexShrink: 0 }} />
@@ -84,14 +84,14 @@ export const MovieDetailActions: React.FC<MovieDetailActionsProps> = ({ movie })
             alignItems: 'center',
             justifyContent: 'center',
             gap: '6px',
-            padding: '11px 20px',
-            borderRadius: '30px',
+            padding: '11px 16px',
+            borderRadius: '8px',
             fontSize: '13.5px',
             fontWeight: 800,
             color: '#ffffff',
             background: 'rgba(255, 255, 255, 0.1)',
             border: '1px solid rgba(255, 255, 255, 0.08)',
-            boxShadow: 'none',
+            boxShadow: '0 4px 14px rgba(0, 0, 0, 0.3)',
             cursor: 'pointer',
             whiteSpace: 'nowrap',
             textDecoration: 'none',
@@ -123,14 +123,13 @@ export const MovieDetailActions: React.FC<MovieDetailActionsProps> = ({ movie })
             alignItems: 'center',
             justifyContent: 'center',
             gap: '6px',
-            padding: '11px 20px',
-            borderRadius: '30px',
+            padding: '11px 16px',
+            borderRadius: '8px',
             fontSize: '13px',
             fontWeight: 600,
             color: '#64748b',
             background: 'rgba(255, 255, 255, 0.04)',
             border: '1px solid rgba(255, 255, 255, 0.06)',
-            boxShadow: 'none',
             cursor: 'not-allowed',
             whiteSpace: 'nowrap',
             userSelect: 'none',
