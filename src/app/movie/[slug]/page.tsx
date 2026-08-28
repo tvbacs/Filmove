@@ -77,7 +77,7 @@ export default async function MovieDetailPage({
         className="movie-detail-hero-section"
         style={{
           position: 'relative',
-          minHeight: '430px',
+          minHeight: '480px',
           width: '100%',
           display: 'flex',
           flexDirection: 'column',
@@ -106,7 +106,7 @@ export default async function MovieDetailPage({
           }}
         />
 
-        <div className="container movie-detail-hero-container" style={{ position: 'relative', zIndex: 2, width: '100%', paddingTop: '64px', paddingBottom: '64px' }}>
+        <div className="container movie-detail-hero-container" style={{ position: 'relative', zIndex: 2, width: '100%', paddingTop: '84px', paddingBottom: '84px' }}>
           <div className="movie-detail-hero-row" style={{
             display: 'flex',
             width: '100%',
