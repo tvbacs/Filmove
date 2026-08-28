@@ -68,7 +68,7 @@ export default async function MovieDetailPage({
 
   // Kích thước poster chuẩn tỉ lệ 2:3
   const posterWidth = '230px';
-  const posterHeight = '326px';
+  const posterHeight = '336px';
 
   return (
     <div style={{ width: '100%', maxWidth: '100vw', overflowX: 'hidden' }}>

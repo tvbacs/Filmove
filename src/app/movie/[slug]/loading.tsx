@@ -37,7 +37,7 @@ export default function MovieDetailLoading() {
               className="movie-detail-poster-card skeleton-shimmer"
               style={{
                 width: '230px',
-                height: '326px',
+                height: '336px',
                 borderRadius: '12px',
                 flexShrink: 0,
                 boxShadow: '0 16px 40px rgba(0, 0, 0, 0.85)',
