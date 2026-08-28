@@ -159,11 +159,11 @@ export const Header: React.FC = () => {
         }}
       >
         {/* ================= SINGLE TIER HEADER BAR ================= */}
-        <div className="container" style={{
+        <div className="container header-inner-container" style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          height: '60px',
+          height: '68px',
           gap: '16px',
         }}>
           {/* LEFT: Logo + Nav Links (Trang chủ, Thể loại, Lịch chiếu, Anime / HH3D) */}
@@ -173,7 +173,7 @@ export const Header: React.FC = () => {
               <img
                 src="/logo.png"
                 alt="FILMOVE"
-                style={{ height: '34px', width: 'auto', maxHeight: '34px', objectFit: 'contain', display: 'block' }}
+                style={{ height: '36px', width: 'auto', maxHeight: '36px', objectFit: 'contain', display: 'block' }}
               />
             </Link>
 

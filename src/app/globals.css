@@ -1037,6 +1037,17 @@ input, textarea, select {
   stroke: #f59e0b !important;
 }
 
+/* Header Inner Container Height */
+.header-inner-container {
+  height: 68px !important;
+}
+
+@media (max-width: 768px) {
+  .header-inner-container {
+    height: 58px !important;
+  }
+}
+
 /* Header Login Button */
 .header-login-btn {
   height: 38px !important;
