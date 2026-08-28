@@ -99,13 +99,15 @@ export default async function MovieDetailPage({
           <div className="movie-detail-hero-row" style={{
             display: 'flex',
             gap: '32px',
-            alignItems: 'flex-start',
+            alignItems: 'stretch',
             flexWrap: 'wrap',
           }}>
-            {/* Poster Card (Desktop: 230px x 330px ngang hàng đỉnh với Info Block; Mobile: Ẩn card, hiện trọn vẹn banner) */}
+            {/* Poster Card (Desktop: Tự động co giãn theo chiều cao khối Info ở giữa, giữ nguyên tỉ lệ 2:3 tăng đều cả width; Mobile: Căn giữa gọn gàng) */}
             <div className="movie-detail-poster-card" style={{
-              width: '230px',
-              height: '330px',
+              height: '100%',
+              aspectRatio: '2 / 3',
+              width: 'auto',
+              minHeight: '330px',
               borderRadius: 'var(--radius-card, 12px)',
               overflow: 'hidden',
               boxShadow: '0 16px 40px rgba(0, 0, 0, 0.85), 0 0 20px rgba(0, 0, 0, 0.5)',
@@ -113,7 +115,7 @@ export default async function MovieDetailPage({
               flexShrink: 0,
               position: 'relative',
               backgroundColor: '#0c0c0c',
-              alignSelf: 'flex-start',
+              alignSelf: 'stretch',
             }}>
               <img
                 src={movie.posterUrl}
@@ -148,125 +150,149 @@ export default async function MovieDetailPage({
             </div>
 
             {/* Info Block */}
-            <div className="movie-detail-info-block" style={{ flex: 1, minWidth: '280px', paddingBottom: '4px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px', flexWrap: 'wrap' }}>
-                {/* Category Badge - Hiển thị trên Mobile khi ẩn card poster */}
-                <span className={`mobile-category-badge ${movie.category === 'hh3d' ? 'badge-hh3d' : 'badge-anime'}`} style={{ display: 'none' }}>
-                  {movie.category === 'hh3d' ? 'HH3D' : 'ANIME'}
-                </span>
+            <div className="movie-detail-info-block" style={{
+              flex: 1,
+              minWidth: '280px',
+              paddingBottom: '4px',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+            }}>
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px', flexWrap: 'wrap' }}>
+                  {/* Category Badge - Hiển thị trên Mobile khi ẩn card poster */}
+                  <span className={`mobile-category-badge ${movie.category === 'hh3d' ? 'badge-hh3d' : 'badge-anime'}`} style={{ display: 'none' }}>
+                    {movie.category === 'hh3d' ? 'HH3D' : 'ANIME'}
+                  </span>
 
-                <span style={{
-                  padding: '4px 10px',
-                  borderRadius: '4px',
-                  background: isOngoing ? 'rgba(52, 211, 153, 0.15)' : 'rgba(99, 102, 241, 0.15)',
-                  color: isOngoing ? '#34d399' : '#818cf8',
-                  fontSize: '12px',
-                  fontWeight: 800,
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                }}>
-                  {isOngoing ? <Radio size={12} /> : <CheckCircle2 size={12} />}
-                  {isOngoing ? `Đang Chiếu: Tập ${movie.currentEpisode}/${movie.totalEpisodes}` : (isSingleMovie(movie) ? 'Phim Lẻ (Full Movie)' : `Trọn Bộ ${movie.totalEpisodes} Tập`)}
-                </span>
+                  <span style={{
+                    padding: '4px 10px',
+                    borderRadius: '4px',
+                    background: isOngoing ? 'rgba(52, 211, 153, 0.15)' : 'rgba(99, 102, 241, 0.15)',
+                    color: isOngoing ? '#34d399' : '#818cf8',
+                    fontSize: '12px',
+                    fontWeight: 800,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                  }}>
+                    {isOngoing ? <Radio size={12} /> : <CheckCircle2 size={12} />}
+                    {isOngoing ? `Đang Chiếu: Tập ${movie.currentEpisode}/${movie.totalEpisodes}` : (isSingleMovie(movie) ? 'Phim Lẻ (Full Movie)' : `Trọn Bộ ${movie.totalEpisodes} Tập`)}
+                  </span>
 
-                <span style={{
-                  padding: '4px 10px',
-                  borderRadius: '4px',
-                  background: has4K ? 'rgba(245, 158, 11, 0.18)' : 'rgba(255, 255, 255, 0.08)',
-                  color: has4K ? '#f59e0b' : '#cbd5e1',
-                  fontSize: '12px',
-                  fontWeight: 800,
-                  border: 'none',
-                }}>
-                  {qualityBadgeText}
-                </span>
-              </div>
-
-              <h1 style={{
-                fontSize: 'clamp(24px, 3.5vw, 34px)',
-                fontWeight: 900,
-                color: '#ffffff',
-                marginBottom: '6px',
-                lineHeight: 1.25,
-                letterSpacing: '-0.3px',
-                fontFamily: 'var(--font-main)',
-              }}>
-                {movie.title}
-              </h1>
-
-              {/* Tên Phụ / Tên Gốc */}
-              {movie.originalTitle && (
-                <div style={{ fontSize: '13px', color: '#94a3b8', fontWeight: 500, marginBottom: '6px', lineHeight: 1.4 }}>
-                  {movie.originalTitle}
-                </div>
-              )}
-
-              {/* Thể Loại (Xuống hàng riêng - Ẩn trên Mobile để màn hình gọn gàng) */}
-              <div className="movie-detail-genres-row" style={{ fontSize: '13px', color: '#cbd5e1', fontWeight: 600, marginBottom: '12px', lineHeight: 1.4 }}>
-                {movie.genres.join(' • ')}
-              </div>
-
-              {/* Thông Tin Thời Lượng (Xấp xỉ trên PC - Ẩn trên Mobile) */}
-              <div className="movie-detail-duration-row" style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '13px', color: '#f59e0b', fontWeight: 600 }}>
-                  <Clock size={15} className="mobile-hidden-icon" />
-                  <span>
-                    {formatMovieDuration(movie.durationPerEp, isSingleMovie(movie))}
+                  <span style={{
+                    padding: '4px 10px',
+                    borderRadius: '4px',
+                    background: has4K ? 'rgba(245, 158, 11, 0.18)' : 'rgba(255, 255, 255, 0.08)',
+                    color: has4K ? '#f59e0b' : '#cbd5e1',
+                    fontSize: '12px',
+                    fontWeight: 800,
+                    border: 'none',
+                  }}>
+                    {qualityBadgeText}
                   </span>
                 </div>
-              </div>
 
-              {/* ROW RIÊNG: ĐÁNH GIÁ TỪ 0 ĐẾN 5 SAO */}
-              <MovieRatingWidget
-                movieSlug={movie.slug}
-                movieTitle={movie.title}
-                initialRating={movie.rating}
-                initialRatingCount={movie.ratingCount}
-              />
+                <h1 style={{
+                  fontSize: 'clamp(24px, 3.5vw, 34px)',
+                  fontWeight: 900,
+                  color: '#ffffff',
+                  marginBottom: '6px',
+                  lineHeight: 1.25,
+                  letterSpacing: '-0.3px',
+                  fontFamily: 'var(--font-main)',
+                }}>
+                  {movie.title}
+                </h1>
 
-              {/* Season / Multi-part Selector (Nếu có từ 2 phần trở lên) */}
-              {(() => {
-                const seasonsList = getSeasonsForMovie(movie.slug, movie.title) || movie.seasons;
-                const hasMultiSeasons = seasonsList && seasonsList.length > 1;
+                {/* Tên Phụ / Tên Gốc */}
+                {movie.originalTitle && (
+                  <div style={{ fontSize: '13px', color: '#94a3b8', fontWeight: 500, marginBottom: '6px', lineHeight: 1.4 }}>
+                    {movie.originalTitle}
+                  </div>
+                )}
 
-                if (hasMultiSeasons) {
+                {/* Thể Loại (Xuống hàng riêng - Ẩn trên Mobile để màn hình gọn gàng) */}
+                <div className="movie-detail-genres-row" style={{ fontSize: '13px', color: '#cbd5e1', fontWeight: 600, marginBottom: '12px', lineHeight: 1.4 }}>
+                  {movie.genres.join(' • ')}
+                </div>
+
+                {/* Thông Tin Thời Lượng (Xấp xỉ trên PC - Ẩn trên Mobile) */}
+                <div className="movie-detail-duration-row" style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '13px', color: '#f59e0b', fontWeight: 600 }}>
+                    <Clock size={15} className="mobile-hidden-icon" />
+                    <span>
+                      {formatMovieDuration(movie.durationPerEp, isSingleMovie(movie))}
+                    </span>
+                  </div>
+                </div>
+
+                {/* ROW RIÊNG: ĐÁNH GIÁ TỪ 0 ĐẾN 5 SAO */}
+                <MovieRatingWidget
+                  movieSlug={movie.slug}
+                  movieTitle={movie.title}
+                  initialRating={movie.rating}
+                  initialRatingCount={movie.ratingCount}
+                />
+
+                {/* Season / Multi-part Selector (Nếu có từ 2 phần trở lên) */}
+                {(() => {
+                  const seasonsList = getSeasonsForMovie(movie.slug, movie.title) || movie.seasons;
+                  const hasMultiSeasons = seasonsList && seasonsList.length > 1;
+
+                  if (hasMultiSeasons) {
+                    return (
+                      <SeasonPartSelector 
+                        currentSlug={movie.slug} 
+                        seasons={seasonsList} 
+                        mode="movie" 
+                      />
+                    );
+                  }
+
                   return (
-                    <SeasonPartSelector 
-                      currentSlug={movie.slug} 
-                      seasons={seasonsList} 
-                      mode="movie" 
-                    />
-                  );
-                }
+                    /* Row thông tin cân bằng chiều cao bằng ảnh poster bên trái khi phim không có nhiều phần */
+                    <div style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '10px',
+                      marginTop: '12px',
+                      marginBottom: '16px',
+                      flexWrap: 'wrap',
+                    }}>
+                      {movie.releaseSchedule ? (
+                        <div style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          padding: '8px 14px',
+                          borderRadius: '8px',
+                          background: 'rgba(245, 158, 11, 0.12)',
+                          fontSize: '13px',
+                          color: '#cbd5e1',
+                          fontWeight: 600,
+                        }}>
+                          <Calendar size={14} color="#f59e0b" />
+                          <span>Lịch chiếu: <strong style={{ color: '#f59e0b' }}>{movie.releaseSchedule.dayName}</strong> lúc <strong style={{ color: '#ffffff' }}>{movie.releaseSchedule.time}</strong></span>
+                        </div>
+                      ) : (
+                        <div className="movie-detail-year-badge" style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          padding: '8px 14px',
+                          borderRadius: '8px',
+                          background: 'rgba(255, 255, 255, 0.06)',
+                          fontSize: '13px',
+                          color: '#cbd5e1',
+                          fontWeight: 600,
+                        }}>
+                          <Calendar size={14} color="#f59e0b" />
+                          <span>Năm phát hành: <strong style={{ color: '#ffffff' }}>{movie.releaseYear || '2024'}</strong></span>
+                        </div>
+                      )}
 
-                return (
-                  /* Row thông tin cân bằng chiều cao bằng ảnh poster bên trái khi phim không có nhiều phần */
-                  <div style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '10px',
-                    marginTop: '12px',
-                    marginBottom: '16px',
-                    flexWrap: 'wrap',
-                  }}>
-                    {movie.releaseSchedule ? (
                       <div style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                        padding: '8px 14px',
-                        borderRadius: '8px',
-                        background: 'rgba(245, 158, 11, 0.12)',
-                        fontSize: '13px',
-                        color: '#cbd5e1',
-                        fontWeight: 600,
-                      }}>
-                        <Calendar size={14} color="#f59e0b" />
-                        <span>Lịch chiếu: <strong style={{ color: '#f59e0b' }}>{movie.releaseSchedule.dayName}</strong> lúc <strong style={{ color: '#ffffff' }}>{movie.releaseSchedule.time}</strong></span>
-                      </div>
-                    ) : (
-                      <div className="movie-detail-year-badge" style={{
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: '6px',
@@ -277,31 +303,18 @@ export default async function MovieDetailPage({
                         color: '#cbd5e1',
                         fontWeight: 600,
                       }}>
-                        <Calendar size={14} color="#f59e0b" />
-                        <span>Năm phát hành: <strong style={{ color: '#ffffff' }}>{movie.releaseYear || '2024'}</strong></span>
+                        <Tv size={14} color="#94a3b8" />
+                        <span>Bản dịch: <strong style={{ color: '#ffffff' }}>{movie.hasThuyetMinh ? 'Vietsub + Thuyết Minh' : 'Vietsub Chuẩn'}</strong></span>
                       </div>
-                    )}
-
-                    <div style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      padding: '8px 14px',
-                      borderRadius: '8px',
-                      background: 'rgba(255, 255, 255, 0.06)',
-                      fontSize: '13px',
-                      color: '#cbd5e1',
-                      fontWeight: 600,
-                    }}>
-                      <Tv size={14} color="#94a3b8" />
-                      <span>Bản dịch: <strong style={{ color: '#ffffff' }}>{movie.hasThuyetMinh ? 'Vietsub + Thuyết Minh' : 'Vietsub Chuẩn'}</strong></span>
                     </div>
-                  </div>
-                );
-              })()}
+                  );
+                })()}
+              </div>
 
               {/* Action Buttons */}
-              <MovieDetailActions movie={movie} />
+              <div style={{ marginTop: '16px' }}>
+                <MovieDetailActions movie={movie} />
+              </div>
             </div>
 
             {/* Right: Khối Thông Tin Chi Tiết (Cùng 1 hàng với Poster và Nội Dung) */}
@@ -335,20 +348,6 @@ export default async function MovieDetailPage({
                 <span>Thông Tin Chi Tiết</span>
               </h4>
 
-              {/* Tình Trạng (Đang Chiếu / Đã Hoàn Thành) */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '9px' }}>
-                <span style={{ color: '#94a3b8' }}>Tình trạng</span>
-                <span style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  color: isOngoing ? '#34d399' : '#f59e0b',
-                  fontWeight: 800,
-                }}>
-                  {isOngoing ? <Radio size={12} /> : <CheckCircle2 size={12} />}
-                  <span>{isOngoing ? 'Đang Chiếu' : 'Đã Hoàn Thành'}</span>
-                </span>
-              </div>
 
               {/* Năm Phát Hành */}
               <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '9px' }}>
