@@ -8,22 +8,28 @@ export default function MovieDetailLoading() {
         className="movie-detail-hero-section"
         style={{
           position: 'relative',
-          minHeight: '440px',
+          minHeight: '430px',
           width: '100%',
           display: 'flex',
-          alignItems: 'flex-start',
-          paddingTop: '96px',
-          paddingBottom: '40px',
-          background: 'linear-gradient(to bottom, #121216 0%, #08080a 100%)',
+          flexDirection: 'column',
+          justifyContent: 'center',
+          alignItems: 'center',
+          paddingTop: '0px',
+          paddingBottom: '0px',
+          overflow: 'hidden',
+          backgroundColor: '#0c0d10',
         }}
       >
-        <div className="container movie-detail-hero-container" style={{ position: 'relative', zIndex: 2, width: '100%' }}>
+        <div className="container movie-detail-hero-container" style={{ position: 'relative', zIndex: 2, width: '100%', paddingTop: '64px', paddingBottom: '64px' }}>
           <div
             className="movie-detail-hero-row"
             style={{
               display: 'flex',
-              gap: '32px',
+              width: '100%',
+              gap: '28px',
               alignItems: 'flex-start',
+              justifyContent: 'center',
+              flexWrap: 'nowrap',
             }}
           >
             {/* Poster Card Skeleton */}
@@ -31,64 +37,74 @@ export default function MovieDetailLoading() {
               className="movie-detail-poster-card skeleton-shimmer"
               style={{
                 width: '230px',
-                height: '330px',
-                borderRadius: '16px',
+                height: '326px',
+                borderRadius: '12px',
                 flexShrink: 0,
                 boxShadow: '0 16px 40px rgba(0, 0, 0, 0.85)',
               }}
             />
 
-            {/* Info Block Skeleton */}
-            <div className="movie-detail-info-block" style={{ flex: 1, minWidth: '280px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              {/* Badges Row */}
-              <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-                <div className="skeleton-shimmer" style={{ width: '60px', height: '24px', borderRadius: '4px' }} />
-                <div className="skeleton-shimmer" style={{ width: '150px', height: '24px', borderRadius: '4px' }} />
-                <div className="skeleton-shimmer" style={{ width: '110px', height: '24px', borderRadius: '4px' }} />
-              </div>
-
-              {/* Title & Original Title Skeleton */}
-              <div className="skeleton-shimmer" style={{ width: '80%', height: '38px', borderRadius: '8px', marginTop: '2px' }} />
-              <div className="skeleton-shimmer" style={{ width: '45%', height: '18px', borderRadius: '4px' }} />
-
-              {/* Genres & Duration Row */}
-              <div style={{ display: 'flex', gap: '14px', alignItems: 'center', margin: '4px 0' }}>
-                <div className="skeleton-shimmer" style={{ width: '160px', height: '18px', borderRadius: '4px' }} />
-                <div className="skeleton-shimmer" style={{ width: '90px', height: '18px', borderRadius: '4px' }} />
-              </div>
-
-              {/* Rating Widget Skeleton */}
-              <div className="skeleton-shimmer" style={{ width: '280px', height: '42px', borderRadius: '8px', marginBottom: '4px' }} />
-
-              {/* Action Buttons Skeleton */}
-              <div style={{ display: 'flex', gap: '12px', marginTop: '8px', flexWrap: 'wrap' }}>
-                <div className="skeleton-shimmer" style={{ width: '180px', height: '44px', borderRadius: '999px' }} />
-                <div className="skeleton-shimmer" style={{ width: '120px', height: '44px', borderRadius: '999px' }} />
-                <div className="skeleton-shimmer" style={{ width: '44px', height: '44px', borderRadius: '50%' }} />
-              </div>
-            </div>
-
-            {/* Metadata Card Skeleton (Cột Phải Desktop) */}
+            {/* Info Block Skeleton (White Frosted Glass Style) */}
             <div
-              className="movie-detail-metadata-card"
+              className="movie-detail-info-block"
               style={{
-                width: '300px',
-                flexShrink: 0,
-                background: '#121212',
-                borderRadius: '16px',
-                padding: '20px',
+                flex: 1,
+                maxWidth: '620px',
+                minWidth: '320px',
+                background: 'rgb(255 255 255 / .1019607843)',
+                backdropFilter: 'blur(24px)',
+                borderRadius: '14px',
+                padding: '24px',
                 display: 'flex',
                 flexDirection: 'column',
-                gap: '14px',
-                boxShadow: '0 8px 24px rgba(0,0,0,0.5)',
+                gap: '12px',
               }}
             >
-              <div className="skeleton-shimmer" style={{ width: '140px', height: '20px', borderRadius: '4px' }} />
-              <div className="skeleton-shimmer" style={{ width: '100%', height: '16px', borderRadius: '4px' }} />
-              <div className="skeleton-shimmer" style={{ width: '100%', height: '16px', borderRadius: '4px' }} />
-              <div className="skeleton-shimmer" style={{ width: '100%', height: '16px', borderRadius: '4px' }} />
-              <div className="skeleton-shimmer" style={{ width: '100%', height: '16px', borderRadius: '4px' }} />
-              <div className="skeleton-shimmer" style={{ width: '80%', height: '16px', borderRadius: '4px' }} />
+              {/* Row 1: Tên Phim */}
+              <div style={{ display: 'flex', alignItems: 'center', borderBottom: '1px solid rgba(255, 255, 255, 0.1)', paddingBottom: '12px' }}>
+                <div className="skeleton-shimmer" style={{ width: '80px', height: '16px', borderRadius: '4px', marginRight: '40px', flexShrink: 0 }} />
+                <div className="skeleton-shimmer" style={{ width: '60%', height: '22px', borderRadius: '6px' }} />
+              </div>
+
+              {/* Row 2: Tên Khác */}
+              <div style={{ display: 'flex', alignItems: 'center', borderBottom: '1px solid rgba(255, 255, 255, 0.1)', paddingBottom: '12px' }}>
+                <div className="skeleton-shimmer" style={{ width: '80px', height: '16px', borderRadius: '4px', marginRight: '40px', flexShrink: 0 }} />
+                <div className="skeleton-shimmer" style={{ width: '45%', height: '16px', borderRadius: '4px' }} />
+              </div>
+
+              {/* Row 3: Tình Trạng */}
+              <div style={{ display: 'flex', alignItems: 'center', borderBottom: '1px solid rgba(255, 255, 255, 0.1)', paddingBottom: '12px' }}>
+                <div className="skeleton-shimmer" style={{ width: '80px', height: '16px', borderRadius: '4px', marginRight: '40px', flexShrink: 0 }} />
+                <div className="skeleton-shimmer" style={{ width: '110px', height: '20px', borderRadius: '4px' }} />
+              </div>
+
+              {/* Row 4: Lịch Chiếu */}
+              <div style={{ display: 'flex', alignItems: 'center', borderBottom: '1px solid rgba(255, 255, 255, 0.1)', paddingBottom: '12px' }}>
+                <div className="skeleton-shimmer" style={{ width: '80px', height: '16px', borderRadius: '4px', marginRight: '40px', flexShrink: 0 }} />
+                <div className="skeleton-shimmer" style={{ width: '160px', height: '16px', borderRadius: '4px' }} />
+              </div>
+
+              {/* Row 5: Đánh Giá */}
+              <div style={{ display: 'flex', alignItems: 'center', borderBottom: '1px solid rgba(255, 255, 255, 0.1)', paddingBottom: '12px' }}>
+                <div className="skeleton-shimmer" style={{ width: '80px', height: '16px', borderRadius: '4px', marginRight: '40px', flexShrink: 0 }} />
+                <div className="skeleton-shimmer" style={{ width: '200px', height: '20px', borderRadius: '4px' }} />
+              </div>
+
+              {/* Row 6: Chọn Phần */}
+              <div style={{ display: 'flex', alignItems: 'center', borderBottom: '1px solid rgba(255, 255, 255, 0.1)', paddingBottom: '12px' }}>
+                <div className="skeleton-shimmer" style={{ width: '80px', height: '16px', borderRadius: '4px', marginRight: '40px', flexShrink: 0 }} />
+                <div style={{ display: 'flex', gap: '6px' }}>
+                  <div className="skeleton-shimmer" style={{ width: '64px', height: '28px', borderRadius: '6px' }} />
+                  <div className="skeleton-shimmer" style={{ width: '64px', height: '28px', borderRadius: '6px' }} />
+                  <div className="skeleton-shimmer" style={{ width: '64px', height: '28px', borderRadius: '6px' }} />
+                </div>
+              </div>
+
+              {/* Row 7: Action Buttons Skeleton */}
+              <div style={{ display: 'flex', gap: '12px', paddingTop: '2px', flexWrap: 'wrap' }}>
+                <div className="skeleton-shimmer" style={{ width: '160px', height: '42px', borderRadius: '30px' }} />
+                <div className="skeleton-shimmer" style={{ width: '180px', height: '42px', borderRadius: '30px' }} />
+              </div>
             </div>
           </div>
         </div>
