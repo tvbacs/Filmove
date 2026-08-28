@@ -192,11 +192,11 @@ export default async function MovieDetailPage({
               </div>
 
               <h1 style={{
-                fontSize: 'clamp(24px, 3.5vw, 34px)',
+                fontSize: 'clamp(18px, 2.2vw, 24px)',
                 fontWeight: 900,
                 color: '#ffffff',
                 marginBottom: '6px',
-                lineHeight: 1.25,
+                lineHeight: 1.3,
                 letterSpacing: '-0.3px',
                 fontFamily: 'var(--font-main)',
               }}>
@@ -205,25 +205,10 @@ export default async function MovieDetailPage({
 
               {/* Tên Phụ / Tên Gốc */}
               {movie.originalTitle && (
-                <div style={{ fontSize: '13px', color: '#94a3b8', fontWeight: 500, marginBottom: '6px', lineHeight: 1.4 }}>
+                <div style={{ fontSize: '13px', color: '#94a3b8', fontWeight: 500, marginBottom: '14px', lineHeight: 1.4 }}>
                   {movie.originalTitle}
                 </div>
               )}
-
-              {/* Thể Loại (Xuống hàng riêng - Ẩn trên Mobile để màn hình gọn gàng) */}
-              <div className="movie-detail-genres-row" style={{ fontSize: '13px', color: '#cbd5e1', fontWeight: 600, marginBottom: '12px', lineHeight: 1.4 }}>
-                {movie.genres.join(' • ')}
-              </div>
-
-              {/* Thông Tin Thời Lượng (Xấp xỉ trên PC - Ẩn trên Mobile) */}
-              <div className="movie-detail-duration-row" style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '13px', color: '#f59e0b', fontWeight: 600 }}>
-                  <Clock size={15} className="mobile-hidden-icon" />
-                  <span>
-                    {formatMovieDuration(movie.durationPerEp, isSingleMovie(movie))}
-                  </span>
-                </div>
-              </div>
 
               {/* ROW RIÊNG: ĐÁNH GIÁ TỪ 0 ĐẾN 5 SAO */}
               <MovieRatingWidget

@@ -91,23 +91,21 @@ export const MovieRatingWidget: React.FC<MovieRatingWidgetProps> = ({
     <div className="movie-detail-rating-widget" style={{
       display: 'flex',
       alignItems: 'center',
-      gap: '16px',
-      padding: '10px 16px',
-      borderRadius: '8px',
-      background: 'rgba(18, 18, 18, 0.75)',
-      backdropFilter: 'blur(8px)',
+      gap: '12px',
+      padding: '0px',
+      background: 'transparent',
       width: 'fit-content',
       maxWidth: '100%',
       flexWrap: 'wrap',
-      marginBottom: '14px',
+      marginBottom: '16px',
       border: 'none',
     }}>
       {/* 1. Dãy 5 Sao tương tác trực tiếp (0 đến 5 sao) */}
       <div 
-        style={{ display: 'flex', alignItems: 'center', gap: '4px' }}
+        style={{ display: 'flex', alignItems: 'center', gap: '3px' }}
         onMouseLeave={() => setHoverRating(null)}
       >
-        <span style={{ fontSize: '13px', fontWeight: 700, color: '#94a3b8', marginRight: '4px' }}>
+        <span style={{ fontSize: '13px', fontWeight: 700, color: '#ffffff', marginRight: '4px' }}>
           Đánh giá:
         </span>
 
@@ -128,15 +126,15 @@ export const MovieRatingWidget: React.FC<MovieRatingWidgetProps> = ({
                 alignItems: 'center',
                 justifyContent: 'center',
                 transition: 'transform 0.15s ease',
-                transform: hoverRating === starIndex ? 'scale(1.3)' : 'scale(1)',
+                transform: hoverRating === starIndex ? 'scale(1.25)' : 'scale(1)',
               }}
               title={`${starIndex}/5 sao`}
             >
               <Star
-                size={20}
-                color={isFilled ? '#f59e0b' : '#3f3f46'}
-                fill={isFilled ? '#f59e0b' : 'none'}
-                strokeWidth={isFilled ? 0 : 2}
+                size={18}
+                color={isFilled ? '#f59e0b' : 'rgba(255, 255, 255, 0.45)'}
+                fill={isFilled ? '#f59e0b' : 'rgba(255, 255, 255, 0.08)'}
+                strokeWidth={isFilled ? 0 : 1.75}
               />
             </button>
           );
@@ -144,17 +142,17 @@ export const MovieRatingWidget: React.FC<MovieRatingWidgetProps> = ({
       </div>
 
       {/* 2. Điểm số trung bình & Số lượt đánh giá */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px' }}>
         {hasRatings ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#f59e0b', fontWeight: 800 }}>
-            <span style={{ fontSize: '15px' }}>{rating.toFixed(1)}</span>
-            <span style={{ fontSize: '12px', color: '#94a3b8', fontWeight: 600 }}>/ 5.0</span>
-            <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 500, marginLeft: '2px' }}>
+            <span style={{ fontSize: '14.5px' }}>{rating.toFixed(1)}</span>
+            <span style={{ fontSize: '12px', color: '#ffffff', fontWeight: 600 }}>/ 5.0</span>
+            <span style={{ fontSize: '12px', color: '#cbd5e1', fontWeight: 500, marginLeft: '2px', opacity: 0.85 }}>
               ({ratingCount.toLocaleString('vi-VN')} đánh giá)
             </span>
           </div>
         ) : (
-          <span style={{ color: '#94a3b8', fontSize: '12.5px', fontWeight: 600 }}>
+          <span style={{ color: '#cbd5e1', fontSize: '12.5px', fontWeight: 600 }}>
             Chưa có đánh giá (0/5 ★)
           </span>
         )}
@@ -162,22 +160,22 @@ export const MovieRatingWidget: React.FC<MovieRatingWidgetProps> = ({
         {/* 3. Text mô tả khi rê chuột hoặc đã đánh giá */}
         {hoverRating !== null ? (
           <span style={{
-            fontSize: '12px',
+            fontSize: '11.5px',
             color: '#f59e0b',
             fontWeight: 800,
             background: 'rgba(245, 158, 11, 0.15)',
-            padding: '2px 8px',
+            padding: '2px 7px',
             borderRadius: '4px',
           }}>
             {getStarLabel(hoverRating)}
           </span>
         ) : userRating !== null ? (
           <span style={{
-            fontSize: '12px',
+            fontSize: '11.5px',
             color: '#34d399',
             fontWeight: 800,
             background: 'rgba(52, 211, 153, 0.15)',
-            padding: '2px 8px',
+            padding: '2px 7px',
             borderRadius: '4px',
             display: 'inline-flex',
             alignItems: 'center',
@@ -186,14 +184,7 @@ export const MovieRatingWidget: React.FC<MovieRatingWidgetProps> = ({
             <Check size={12} />
             Bạn đã cho {userRating}★
           </span>
-        ) : (
-          <span style={{
-            fontSize: '11.5px',
-            color: '#64748b',
-          }}>
-            Nhấn sao để bình chọn
-          </span>
-        )}
+        ) : null}
       </div>
     </div>
   );
