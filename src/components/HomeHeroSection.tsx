@@ -75,6 +75,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
     <section
       id="hero-section"
       className="home-master-hero-hub"
+      suppressHydrationWarning
       style={{ marginBottom: '28px', width: '100%', position: 'relative' }}
     >
       {/* ================= HEADER: TOP PHIM ĐANG HOT ================= */}
@@ -109,6 +110,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
         <button
           onClick={() => handleScroll('left')}
           aria-label="Cuộn trái"
+          suppressHydrationWarning
           style={{
             position: 'absolute',
             left: '-14px',
@@ -147,6 +149,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
         <button
           onClick={() => handleScroll('right')}
           aria-label="Cuộn phải"
+          suppressHydrationWarning
           style={{
             position: 'absolute',
             right: '-14px',

@@ -214,8 +214,8 @@ export default function HomePage() {
   }, [totalPages, currentPage]);
 
   return (
-    <div className="home-page-container" style={{ paddingTop: '84px', paddingBottom: '32px' }}>
-      <div className="container">
+    <div className="home-page-container" suppressHydrationWarning style={{ paddingTop: '84px', paddingBottom: '32px' }}>
+      <div className="container" suppressHydrationWarning>
         {/* ================= 1. MASTER SPOTLIGHT HUB (TOP PHIM ĐANG HOT) ================= */}
         <HomeHeroSection
           movies={hotTodayMovies}

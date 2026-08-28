@@ -1694,25 +1694,20 @@ input, textarea, select {
   }
   .movie-detail-info-block {
     width: 100% !important;
-    padding: 0 !important;
+    padding: 18px 16px !important;
   }
-  .movie-detail-metadata-card {
+  .movie-detail-info-row {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 6px !important;
+    padding-bottom: 10px !important;
+  }
+  .movie-detail-info-label {
     width: 100% !important;
-    max-width: 100% !important;
-    margin-top: 20px !important;
-    background: var(--bg-card) !important;
+    font-size: 12px !important;
+    color: #94a3b8 !important;
   }
-  .mobile-category-badge {
-    display: none !important;
-  }
-  .movie-detail-genres-row,
-  .movie-detail-duration-row,
-  .movie-detail-year-badge {
-    display: none !important;
-  }
-  .movie-detail-rating-widget {
-    margin-top: 16px !important;
-  }
+
 
   /* Thông báo bản quyền trên mobile: cho các nút xuống hàng */
   .source-disclaimer-banner {
