@@ -72,12 +72,11 @@ export default async function MovieDetailPage({
 
   return (
     <div style={{ width: '100%', maxWidth: '100vw', overflowX: 'hidden' }}>
-      {/* Hero Backdrop Banner */}
+      {/* Hero Section */}
       <section
         className="movie-detail-hero-section"
         style={{
           position: 'relative',
-          minHeight: '480px',
           width: '100%',
           display: 'flex',
           flexDirection: 'column',
@@ -85,27 +84,8 @@ export default async function MovieDetailPage({
           alignItems: 'center',
           paddingTop: '0px',
           paddingBottom: '0px',
-          overflow: 'hidden',
         }}
       >
-        {/* Backdrop Image Layer with Direct Blur & Opacity */}
-        <div
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            width: '100%',
-            height: '100%',
-            backgroundImage: `url(${movie.backdropUrl})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center center',
-            filter: 'blur(20px)',
-            opacity: 0.35,
-            transform: 'scale(1.08)',
-            zIndex: 0,
-          }}
-        />
-
         <div className="container movie-detail-hero-container" style={{ position: 'relative', zIndex: 2, width: '100%', paddingTop: '84px', paddingBottom: '84px' }}>
           <div className="movie-detail-hero-row" style={{
             display: 'flex',
