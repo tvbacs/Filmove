@@ -103,6 +103,8 @@ export type WatchHistoryItem = {
   movieTitle: string;
   posterUrl: string;
   episodeNumber: number;
+  hasNextEpisode?: boolean;
+  nextEpisodeNumber?: number;
   currentTimeSeconds: number;
   durationSeconds: number;
   skipOutroSeconds?: number;

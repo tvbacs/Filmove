@@ -60,14 +60,18 @@ export const ResumeWatchToast: React.FC = () => {
   const secs = resumeToastItem.currentTimeSeconds % 60;
   const formattedTime = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
 
-  const nextEpisodeNumber = resumeToastItem.episodeNumber + 1;
+  // Kiểm tra có tập tiếp theo thực tế không (tránh nhảy tập ảo khi xem đến tập cuối)
+  const hasNext = Boolean(
+    resumeToastItem.hasNextEpisode ?? (resumeToastItem.nextEpisodeNumber !== undefined)
+  );
+  const nextEpisodeNumber = resumeToastItem.nextEpisodeNumber || (resumeToastItem.episodeNumber + 1);
 
   const handleResumeClick = () => {
     setIsExiting(true);
     setTimeout(() => {
       setIsVisible(false);
       setResumeToastItem(null);
-      if (isNearEnd) {
+      if (isNearEnd && hasNext) {
         router.push(`/watch/${resumeToastItem.movieSlug}/tap-${nextEpisodeNumber}`);
       } else {
         router.push(`/watch/${resumeToastItem.movieSlug}/tap-${resumeToastItem.episodeNumber}`);
@@ -152,10 +156,12 @@ export const ResumeWatchToast: React.FC = () => {
               gap: '3px',
             }}>
               {isNearEnd ? <CheckCircle2 size={11} /> : <History size={10} />}
-              {isNearEnd ? 'Đã Xong Tập ' + resumeToastItem.episodeNumber : 'Đang Xem'}
+              {isNearEnd
+                ? (hasNext ? `Đã Xong Tập ${resumeToastItem.episodeNumber}` : `Đã Xong Tập Cuối`)
+                : `Đang Xem Tập ${resumeToastItem.episodeNumber}`}
             </span>
             <span style={{ fontSize: '11px', color: '#94a3b8', fontWeight: 600 }}>
-              {isNearEnd ? 'Qua tập mới' : formattedTime}
+              {isNearEnd ? (hasNext ? 'Qua tập mới' : 'Tập cuối') : formattedTime}
             </span>
           </div>
 
@@ -173,7 +179,7 @@ export const ResumeWatchToast: React.FC = () => {
           </h4>
         </div>
 
-        {/* Nút Đóng (Tuyệt đối không bị méo trên mobile) */}
+        {/* Nút Đóng */}
         <button
           onClick={handleDismiss}
           style={{
@@ -237,11 +243,13 @@ export const ResumeWatchToast: React.FC = () => {
         >
           <Play size={11} fill="#000" />
           <span>
-            {isNearEnd ? `Phát Tập ${nextEpisodeNumber} Tiếp Theo` : `Xem Tiếp (Phút ${formattedTime})`}
+            {isNearEnd
+              ? (hasNext ? `Phát Tập ${nextEpisodeNumber} Tiếp Theo` : `Xem Lại Tập ${resumeToastItem.episodeNumber} Từ Đầu`)
+              : `Xem Tiếp (Phút ${formattedTime})`}
           </span>
         </button>
 
-        {isNearEnd && (
+        {isNearEnd && hasNext && (
           <button
             onClick={handleReplayCurrentEpisode}
             style={{

@@ -388,11 +388,13 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       movieTitle,
       posterUrl,
       episodeNumber: episode?.episodeNumber || 1,
+      hasNextEpisode: Boolean(hasNextEpisode || (nextEpisode !== undefined)),
+      nextEpisodeNumber: nextEpisode?.episodeNumber,
       currentTime,
       duration,
       skipOutroSeconds: episode?.skipOutroSeconds,
     };
-  }, [movieSlug, movieTitle, posterUrl, episode?.episodeNumber, episode?.skipOutroSeconds, currentTime, duration]);
+  }, [movieSlug, movieTitle, posterUrl, episode?.episodeNumber, episode?.skipOutroSeconds, currentTime, duration, hasNextEpisode, nextEpisode?.episodeNumber]);
 
   // CHỈ CHẠY 1 LẦN DUY NHẤT KHI COMPONENT THỰC SỰ UNMOUNT (Người dùng thoát trang)
   useEffect(() => {
@@ -405,6 +407,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           movieTitle: s.movieTitle,
           posterUrl: s.posterUrl,
           episodeNumber: s.episodeNumber,
+          hasNextEpisode: s.hasNextEpisode,
+          nextEpisodeNumber: s.nextEpisodeNumber,
           currentTimeSeconds: Math.floor(s.currentTime),
           durationSeconds: Math.floor(s.duration),
           skipOutroSeconds: s.skipOutroSeconds,
@@ -692,6 +696,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         movieTitle,
         posterUrl,
         episodeNumber: episode.episodeNumber,
+        hasNextEpisode: Boolean(hasNextEpisode || (nextEpisode !== undefined)),
+        nextEpisodeNumber: nextEpisode?.episodeNumber,
         currentTimeSeconds: currentSec,
         durationSeconds: Math.floor(video.duration || episode.durationSeconds || 0),
         skipOutroSeconds: episode.skipOutroSeconds,
