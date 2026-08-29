@@ -157,11 +157,11 @@ export const ResumeWatchToast: React.FC = () => {
             }}>
               {isNearEnd ? <CheckCircle2 size={11} /> : <History size={10} />}
               {isNearEnd
-                ? (hasNext ? `Đã Xong Tập ${resumeToastItem.episodeNumber}` : `Đã Xong Tập Cuối`)
+                ? `Đã Xong Tập ${resumeToastItem.episodeNumber}`
                 : `Đang Xem Tập ${resumeToastItem.episodeNumber}`}
             </span>
             <span style={{ fontSize: '11px', color: '#94a3b8', fontWeight: 600 }}>
-              {isNearEnd ? (hasNext ? 'Qua tập mới' : 'Tập cuối') : formattedTime}
+              {isNearEnd ? (hasNext ? 'Qua tập mới' : 'Mới nhất') : formattedTime}
             </span>
           </div>
 
@@ -244,7 +244,7 @@ export const ResumeWatchToast: React.FC = () => {
           <Play size={11} fill="#000" />
           <span>
             {isNearEnd
-              ? (hasNext ? `Phát Tập ${nextEpisodeNumber} Tiếp Theo` : `Xem Lại Tập ${resumeToastItem.episodeNumber} Từ Đầu`)
+              ? (hasNext ? `Phát Tập ${nextEpisodeNumber} Tiếp Theo` : `Xem Lại Tập ${resumeToastItem.episodeNumber}`)
               : `Xem Tiếp (Phút ${formattedTime})`}
           </span>
         </button>
