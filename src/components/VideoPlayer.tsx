@@ -361,6 +361,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     movieTitle: string;
     posterUrl: string;
     episodeNumber: number;
+    hasNextEpisode?: boolean;
+    nextEpisodeNumber?: number;
     currentTime: number;
     duration: number;
     skipOutroSeconds?: number;
@@ -369,6 +371,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     movieTitle,
     posterUrl,
     episodeNumber: episode?.episodeNumber || 1,
+    hasNextEpisode: Boolean(hasNextEpisode || (nextEpisode !== undefined)),
+    nextEpisodeNumber: nextEpisode?.episodeNumber,
     currentTime: 0,
     duration: 0,
     skipOutroSeconds: episode?.skipOutroSeconds,
