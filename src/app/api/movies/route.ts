@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { fetchRealMoviesList } from '@/services/movieApi';
 import { Movie } from '@/types/movie';
+import { getMovieBySlug } from '@/data/movies';
 
 const API_BASE_URL = 'https://phimapi.com';
 const IMAGE_CDN_URL = 'https://phimimg.com';
@@ -23,16 +24,17 @@ const FEATURED_HH3D_SLUGS = [
 ];
 
 const FEATURED_ANIME_SLUGS = [
-  'thanh-guom-diet-quy-phan-4-lang-tho-ren',             // #1 Thanh Gươm Diệt Quỷ (Kimetsu no Yaiba)
-  'thang-cap-mot-minh-phan-2',                           // #2 Solo Leveling (Tôi Thăng Cấp Một Mình)
-  'chu-thuat-hoi-chien-phan-2',                          // #3 Chú Thuật Hồi Chiến (Jujutsu Kaisen)
-  'tho-san-quy-2022',                                    // #4 Thợ Săn Quỷ (Chainsaw Man)
-  'dao-hai-tac',                                         // #5 One Piece (Đảo Hải Tặc)
-  'naruto',                                              // #6 Naruto
-  'ta-muon-tro-thanh-chua-te-bong-toi-phan-2',           // #7 Chúa Tể Bóng Tối (The Eminence in Shadow)
-  'the-gioi-phep-thuat-hac-tam',                         // #8 Black Clover (Thế Giới Phép Thuật)
-  'bleach-huyet-chien-ngan-nam-kiep-nan',                // #9 Bleach: Huyết Chiến Ngàn Năm
-  'frieren-phap-su-tien-tang-phan-1',                    // #10 Pháp Sư Tiễn Táng Frieren
+  'dau-si-lbx',                                         // #1 Đấu Sĩ LBX (Danball Senki)
+  'thanh-guom-diet-quy-phan-4-lang-tho-ren',             // #2 Thanh Gươm Diệt Quỷ (Kimetsu no Yaiba)
+  'thang-cap-mot-minh-phan-2',                           // #3 Solo Leveling (Tôi Thăng Cấp Một Mình)
+  'chu-thuat-hoi-chien-phan-2',                          // #4 Chú Thuật Hồi Chiến (Jujutsu Kaisen)
+  'tho-san-quy-2022',                                    // #5 Thợ Săn Quỷ (Chainsaw Man)
+  'dao-hai-tac',                                         // #6 One Piece (Đảo Hải Tặc)
+  'naruto',                                              // #7 Naruto
+  'ta-muon-tro-thanh-chua-te-bong-toi-phan-2',           // #8 Chúa Tể Bóng Tối (The Eminence in Shadow)
+  'the-gioi-phep-thuat-hac-tam',                         // #9 Black Clover (Thế Giới Phép Thuật)
+  'bleach-huyet-chien-ngan-nam-kiep-nan',                // #10 Bleach: Huyết Chiến Ngàn Năm
+  'frieren-phap-su-tien-tang-phan-1',                    // #11 Pháp Sư Tiễn Táng Frieren
 ];
 
 function formatImg(url: string): string {
@@ -43,11 +45,13 @@ function formatImg(url: string): string {
 }
 
 async function fetchMovieDetail(slug: string): Promise<Movie | null> {
+  const localMovie = getMovieBySlug(slug);
   try {
     const res = await fetch(`${API_BASE_URL}/phim/${slug}`, {
       next: { revalidate: 7200 },
     });
     if (!res.ok) {
+      if (localMovie) return localMovie;
       if (slug === 'quang-am-chi-ngoai') {
         return {
           id: 'quang-am-chi-ngoai',
@@ -77,7 +81,7 @@ async function fetchMovieDetail(slug: string): Promise<Movie | null> {
     }
     const data = await res.json();
     const m = data?.movie;
-    if (!m) return null;
+    if (!m) return localMovie || null;
 
     const epStr = m.episode_current || '';
     const nums = epStr.match(/\d+/g);

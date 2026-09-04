@@ -283,6 +283,19 @@ export const FRANCHISE_GROUPS: FranchiseGroup[] = [
       { id: 'nnvh-s3', name: 'Phần 3', slug: 'nhat-niem-vinh-hang-phan-3', releaseYear: 2024 },
     ],
   },
+
+  // 23. Đấu Sĩ LBX (Little Battlers eXperience / Danball Senki)
+  {
+    id: 'franchise-lbx',
+    name: 'Đấu Sĩ LBX (Danball Senki)',
+    keywords: ['lbx', 'danball-senki', 'danball senki', 'dau-si-lbx', 'dau si lbx', 'đấu sĩ lbx', 'chien-binh-lbx', 'yamano ban', 'soukou musume'],
+    parts: [
+      { id: 'lbx-s1', name: 'Phần 1: Đấu Sĩ LBX (44 Tập)', slug: 'dau-si-lbx', releaseYear: 2011, totalEpisodes: 44 },
+      { id: 'lbx-s2', name: 'Phần 2: Đấu Sĩ LBX W (58 Tập)', slug: 'dau-si-lbx-w', releaseYear: 2012, totalEpisodes: 58 },
+      { id: 'lbx-s3', name: 'Phần 3: Đấu Sĩ LBX Wars (37 Tập)', slug: 'dau-si-lbx-wars', releaseYear: 2013, totalEpisodes: 37 },
+      { id: 'lbx-sp', name: 'Ngoại Truyện: Nữ Binh Máy LBX Girls', slug: 'nu-binh-may-lbx-girls', releaseYear: 2021, totalEpisodes: 12 },
+    ],
+  },
 ];
 
 /**

@@ -17,6 +17,7 @@ export const SearchModal: React.FC = () => {
   const router = useRouter();
 
   const hotKeywords = [
+    'Đấu Sĩ LBX',
     'Đấu Phá Thương Khung',
     'Solo Leveling',
     'Tiên Nghịch',

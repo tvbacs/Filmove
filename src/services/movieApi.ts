@@ -168,6 +168,8 @@ function detectCategory(
 }
 
 export const TOP_POPULAR_ANIME_SLUGS = [
+  'dau-si-lbx',                                         // Đấu Sĩ LBX (Danball Senki)
+  'nu-binh-may-lbx-girls',                              // Nữ Binh Máy LBX Girls
   'thanh-guom-diet-quy-phan-4-lang-tho-ren',             // Thanh Gươm Diệt Quỷ (Kimetsu no Yaiba)
   'thang-cap-mot-minh-phan-2',                           // Solo Leveling (Tôi Thăng Cấp Một Mình)
   'chu-thuat-hoi-chien-phan-2',                          // Chú Thuật Hồi Chiến (Jujutsu Kaisen)
@@ -984,10 +986,12 @@ export async function searchRealMovies(keyword: string): Promise<Movie[]> {
   const cleanKey = keyword.trim().toLowerCase();
   if (!cleanKey) return [];
 
-  // Chuẩn hóa từ khóa tìm kiếm phổ biến (Kamen Rider, Tokusatsu...)
+  // Chuẩn hóa từ khóa tìm kiếm phổ biến (Kamen Rider, Tokusatsu, LBX...)
   let searchKeyword = keyword.trim();
   if (cleanKey.includes('kamenraider') || cleanKey.includes('kamenrider')) {
     searchKeyword = 'kamen rider';
+  } else if (cleanKey.includes('dau si lbx') || cleanKey.includes('đấu sĩ lbx') || cleanKey.includes('danball') || cleanKey.includes('dau-si-lbx')) {
+    searchKeyword = 'lbx';
   }
 
   const cacheKey = `search:${cleanKey}`;
@@ -1003,7 +1007,7 @@ export async function searchRealMovies(keyword: string): Promise<Movie[]> {
       const data = await res.json();
       const rawItems: ApiMovieItem[] = data?.data?.items || [];
 
-      // Lọc: Giữ lại Hoạt Hình, Anime, HH3D và Tokusatsu / Kamen Rider / Siêu nhân
+      // Lọc: Giữ lại Hoạt Hình, Anime, HH3D, LBX và Tokusatsu / Kamen Rider / Siêu nhân
       const items = rawItems.filter((item: any) => {
         const typeStr = (item.type || '').toLowerCase();
         const catNames = Array.isArray(item.category)
@@ -1035,7 +1039,13 @@ export async function searchRealMovies(keyword: string): Promise<Movie[]> {
           nameLower.includes('sentai') ||
           nameLower.includes('tokusatsu');
 
-        return isAnimationType || hasAnimationGenre || hasDonghuaKeywords || hasTokusatsuKeywords;
+        const hasLbxKeywords =
+          nameLower.includes('lbx') ||
+          nameLower.includes('danball') ||
+          nameLower.includes('đấu sĩ') ||
+          nameLower.includes('dau si');
+
+        return isAnimationType || hasAnimationGenre || hasDonghuaKeywords || hasTokusatsuKeywords || hasLbxKeywords;
       });
 
       return items.map((item) => {
