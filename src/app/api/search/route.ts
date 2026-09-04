@@ -12,11 +12,8 @@ export async function GET(request: NextRequest) {
   }
 
   const isKamenQuery = query.includes('kamen') || query.includes('kamenraider') || query.includes('kamenrider') || query.includes('hiep si mat na') || query.includes('hiệp sĩ mặt nạ');
-  const isLbxQuery = query.includes('lbx') || query.includes('danball') || query.includes('đấu sĩ lbx') || query.includes('dau si lbx') || query.includes('dau-si-lbx') || query.includes('chien binh lbx') || query.includes('chiến binh lbx');
   const searchTerms = isKamenQuery 
     ? [query, 'kamen rider', 'kamen', 'hiệp sĩ mặt nạ', 'tokusatsu'] 
-    : isLbxQuery
-    ? [query, 'lbx', 'danball', 'đấu sĩ lbx', 'dau si lbx']
     : [query];
 
   // 1. Local database matches
@@ -35,13 +32,6 @@ export async function GET(request: NextRequest) {
     apiMatches = await searchRealMovies(query);
     if (isKamenQuery && apiMatches.length < 5) {
       const extra = await searchRealMovies('kamen rider');
-      extra.forEach((em) => {
-        if (!apiMatches.some((m) => m.slug === em.slug)) {
-          apiMatches.push(em);
-        }
-      });
-    } else if (isLbxQuery && apiMatches.length < 5) {
-      const extra = await searchRealMovies('lbx');
       extra.forEach((em) => {
         if (!apiMatches.some((m) => m.slug === em.slug)) {
           apiMatches.push(em);

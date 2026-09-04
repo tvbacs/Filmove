@@ -24,10 +24,9 @@ const FEATURED_HH3D_SLUGS = [
 ];
 
 const FEATURED_ANIME_SLUGS = [
-  'dau-si-lbx',                                         // #1 Đấu Sĩ LBX (Danball Senki)
-  'thanh-guom-diet-quy-phan-4-lang-tho-ren',             // #2 Thanh Gươm Diệt Quỷ (Kimetsu no Yaiba)
-  'thang-cap-mot-minh-phan-2',                           // #3 Solo Leveling (Tôi Thăng Cấp Một Mình)
-  'chu-thuat-hoi-chien-phan-2',                          // #4 Chú Thuật Hồi Chiến (Jujutsu Kaisen)
+  'thanh-guom-diet-quy-phan-4-lang-tho-ren',             // #1 Thanh Gươm Diệt Quỷ (Kimetsu no Yaiba)
+  'thang-cap-mot-minh-phan-2',                           // #2 Solo Leveling (Tôi Thăng Cấp Một Mình)
+  'chu-thuat-hoi-chien-phan-2',                          // #3 Chú Thuật Hồi Chiến (Jujutsu Kaisen)
   'tho-san-quy-2022',                                    // #5 Thợ Săn Quỷ (Chainsaw Man)
   'dao-hai-tac',                                         // #6 One Piece (Đảo Hải Tặc)
   'naruto',                                              // #7 Naruto
