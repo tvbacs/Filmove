@@ -97,6 +97,15 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     quality: '1080p',
     streamUrl: episode?.videoUrl || '',
   });
+
+  const isEmbedSource = Boolean(
+    selectedSource?.type === 'embed' ||
+    selectedSource?.streamUrl?.includes('embed') ||
+    selectedSource?.streamUrl?.includes('streamc.xyz') ||
+    selectedSource?.streamUrl?.includes('player.phimapi.com') ||
+    selectedSource?.streamUrl?.includes('youtube.com') ||
+    selectedSource?.streamUrl?.includes('youtu.be')
+  );
   const [isPlaying, setIsPlaying] = useState(false);
   const [hasStartedPlayback, setHasStartedPlayback] = useState(autoPlay || false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -436,7 +445,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   // Initialize HLS stream on video element with buffering detection and recovery
   const loadStream = useCallback((url: string, seekTime: number = 0, shouldAutoPlay: boolean = false) => {
     const video = videoRef.current;
-    if (!video || !url) return;
+    if (!video || !url || isEmbedSource) return;
 
     if (hlsRef.current) {
       hlsRef.current.destroy();
@@ -553,6 +562,16 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
   useEffect(() => {
     if (selectedSource?.streamUrl) {
+      if (isEmbedSource) {
+        if (hlsRef.current) {
+          hlsRef.current.destroy();
+          hlsRef.current = null;
+        }
+        setIsBuffering(false);
+        setHasStartedPlayback(true);
+        return;
+      }
+
       if (prevSourceUrlRef.current && prevSourceUrlRef.current !== selectedSource.streamUrl) {
         // Đổi server / đổi Thuyết Minh / Vietsub: giữ nguyên tiến độ đang xem dở
         const currentTimePos = videoRef.current ? videoRef.current.currentTime : 0;
@@ -569,7 +588,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         hlsRef.current = null;
       }
     };
-  }, [selectedSource, loadStream]);
+  }, [selectedSource, loadStream, isEmbedSource]);
 
   // Keyboard Shortcuts
   useEffect(() => {
@@ -1092,8 +1111,25 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           transition: 'all 0.45s cubic-bezier(0.25, 1, 0.5, 1)',
         }}
       >
-        {/* Video Element */}
-        <video
+        {/* Video Element or Embed Iframe */}
+        {isEmbedSource ? (
+          <iframe
+            key={`embed-${selectedSource.streamUrl}`}
+            src={selectedSource.streamUrl}
+            title={episodeTitle || movieTitle || 'Player'}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+            allowFullScreen
+            style={{
+              width: '100%',
+              height: '100%',
+              border: 'none',
+              backgroundColor: '#000000',
+              zIndex: 2,
+            }}
+          />
+        ) : (
+          <>
+            <video
           ref={videoRef}
           onPlay={() => {
             setHasStartedPlayback(true);
@@ -1979,6 +2015,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             </div>
           </div>
         </div>
+          </>
+        )}
       </div>
 
       {/* KHỐI NÚT CHUYỂN TẬP TRƯỚC / TẬP SAU (NẰM DƯỚI KHUNG XEM, TRÊN CHỌN SERVER, PHÍA TAY PHẢI) */}

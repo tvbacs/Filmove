@@ -1,124 +1,6 @@
 import { Movie, Episode } from '@/types/movie';
 import { getSeasonsForMovie } from '@/data/franchises';
-
-const LBX_S1_TITLES = [
-  'Cuộc gặp gỡ định mệnh với LBX Achilles',
-  'Bí ẩn về chiếc hộp Platinum Capsule',
-  'Sàn đấu hộp các-tông khốc liệt',
-  'Sức mạnh tiềm ẩn của AX-00',
-  'Đối thủ định mệnh Jin Kaidou',
-  'Nỗi đau và sự trỗi dậy của The Emperor',
-  'Chiến thuật đột phá đấu trường Angora',
-  'Âm mưu bóng tối của tổ chức Hội Đổi Mới',
-  'Nâng cấp tuyệt kỹ Thần Binh Achilles',
-  'Trận thư hùng đỉnh cao: Ban đối đầu Jin',
-  'Sự xuất sắc của thợ cơ khí Kazu và Ami',
-  'Đột kích cứ điểm bí mật',
-  'Công nghệ V-Mode thức tỉnh',
-  'Trận chiến trong lòng thành phố',
-  'Cuộc chạm trán tại sa mạc hoang dã',
-  'Giải mã bí mật lõi năng lượng vĩnh cửu',
-  'Đấu trường sinh tử ngầm',
-  'Sự phản bội bất ngờ',
-  'Giới hạn sức mạnh của Achilles',
-  'Cuộc phục kích nghẹt thở',
-  'Kế hoạch cứu viện tiến sĩ Yamano',
-  'Vũ khí tối thượng của Hội Đổi Mới',
-  'Sức mạnh tình bạn không thể khuất phục',
-  'Tiến vào sào huyệt đối phương',
-  'Phản công thần tốc',
-  'Sự xuất hiện của chiến binh mới',
-  'Bước ngoặt định mệnh',
-  'Thần thú Odin giáng trần',
-  'Trận không chiến ngoạn mục',
-  'Cạm bẫy trong bóng tối',
-  'Quyết chiến tại thung lũng sấm sét',
-  'Ý chí kiên định của Ban',
-  'Sức mạnh tổng lực của nhóm bạn',
-  'Giải phóng tiềm năng tối thượng',
-  'Đột phá hàng phòng ngự cuối cùng',
-  'Sự thật về quá khứ của Jin',
-  'Hợp lực cùng chiến tuyến',
-  'Cuộc đua với thời gian',
-  'Bảo vệ trung tâm điều khiển',
-  'Chiến dịch ngăn chặn thảm họa',
-  'Trận chiến quyết định trên không',
-  'Niềm tin và hy vọng của nhân loại',
-  'Đòn tấn công tổng lực cuối cùng',
-  'Vì một tương lai hòa bình tươi sáng',
-];
-
-function createLbxEpisodes(slug: string, titles: string[], thumb: string): Episode[] {
-  return titles.map((title, idx) => {
-    const epNum = idx + 1;
-    return {
-      id: `${slug}-ep-${epNum}`,
-      episodeNumber: epNum,
-      title: `Tập ${epNum}: ${title}`,
-      slug: `tap-${epNum}`,
-      videoUrl: 'https://s1.phim1280.tv/20240222/atpTdlpE/index.m3u8',
-      durationSeconds: 1440,
-      thumbnailUrl: thumb,
-      hasThuyetMinh: false,
-      hasVietsub: true,
-      hasLongTieng: true,
-      sources: [
-        {
-          serverId: `${slug}-lt-${epNum}`,
-          serverName: 'Lồng Tiếng HTV3 (Full HD)',
-          type: 'hls',
-          quality: '1080p',
-          streamUrl: 'https://s1.phim1280.tv/20240222/atpTdlpE/index.m3u8',
-          audioMode: 'long-tieng',
-        },
-        {
-          serverId: `${slug}-vs-${epNum}`,
-          serverName: 'Vietsub (1080p)',
-          type: 'hls',
-          quality: '1080p',
-          streamUrl: 'https://s1.phim1280.tv/20240222/atpTdlpE/index.m3u8',
-          audioMode: 'vietsub',
-        },
-      ],
-    };
-  });
-}
-
-function createNumberedEpisodes(slug: string, total: number, thumb: string): Episode[] {
-  return Array.from({ length: total }, (_, idx) => {
-    const epNum = idx + 1;
-    return {
-      id: `${slug}-ep-${epNum}`,
-      episodeNumber: epNum,
-      title: `Tập ${epNum}`,
-      slug: `tap-${epNum}`,
-      videoUrl: 'https://s1.phim1280.tv/20240222/atpTdlpE/index.m3u8',
-      durationSeconds: 1440,
-      thumbnailUrl: thumb,
-      hasThuyetMinh: false,
-      hasVietsub: true,
-      hasLongTieng: true,
-      sources: [
-        {
-          serverId: `${slug}-lt-${epNum}`,
-          serverName: 'Lồng Tiếng HTV3 (Full HD)',
-          type: 'hls',
-          quality: '1080p',
-          streamUrl: 'https://s1.phim1280.tv/20240222/atpTdlpE/index.m3u8',
-          audioMode: 'long-tieng',
-        },
-        {
-          serverId: `${slug}-vs-${epNum}`,
-          serverName: 'Vietsub (1080p)',
-          type: 'hls',
-          quality: '1080p',
-          streamUrl: 'https://s1.phim1280.tv/20240222/atpTdlpE/index.m3u8',
-          audioMode: 'vietsub',
-        },
-      ],
-    };
-  });
-}
+import { LBX_S1_EPISODES, LBX_S2_EPISODES, LBX_S3_EPISODES } from '@/data/lbxEpisodes';
 
 export const MOVIES_DATABASE: Movie[] = [
   // ==================== HOẠT HÌNH 3D TRUNG QUỐC (HH3D) ====================
@@ -1107,11 +989,11 @@ export const MOVIES_DATABASE: Movie[] = [
     durationPerEp: '24 phút/tập',
     hasThuyetMinh: false,
     hasVietsub: true,
-    hasLongTieng: true,
+    hasLongTieng: false,
     isHot: true,
     isSpotlight: true,
-    badgeLabel: 'Tuổi Thơ HTV3',
-    episodes: createLbxEpisodes('dau-si-lbx', LBX_S1_TITLES, 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b7081-rjsRHnnJDtFi.jpg'),
+    badgeLabel: 'Tuổi Thơ',
+    episodes: LBX_S1_EPISODES,
   },
   {
     id: 'anime-lbx-02',
@@ -1136,9 +1018,9 @@ export const MOVIES_DATABASE: Movie[] = [
     durationPerEp: '24 phút/tập',
     hasThuyetMinh: false,
     hasVietsub: true,
-    hasLongTieng: true,
+    hasLongTieng: false,
     isHot: true,
-    episodes: createNumberedEpisodes('dau-si-lbx-w', 58, 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b12651-0jrOUCHSad7p.jpg'),
+    episodes: LBX_S2_EPISODES,
   },
   {
     id: 'anime-lbx-03',
@@ -1163,9 +1045,9 @@ export const MOVIES_DATABASE: Movie[] = [
     durationPerEp: '24 phút/tập',
     hasThuyetMinh: false,
     hasVietsub: true,
-    hasLongTieng: true,
+    hasLongTieng: false,
     isHot: false,
-    episodes: createNumberedEpisodes('dau-si-lbx-wars', 37, 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx17917-GbEBPto3bo9L.jpg'),
+    episodes: LBX_S3_EPISODES,
   },
   {
     id: 'anime-lbx-04',
