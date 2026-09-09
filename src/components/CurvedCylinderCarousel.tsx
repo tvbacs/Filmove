@@ -676,7 +676,7 @@ export const CurvedCylinderCarousel: React.FC<CurvedCylinderCarouselProps> = ({ 
                           Tập {movie.currentEpisode}
                         </span>
                         <span style={{ fontSize: '11.5px', color: '#f59e0b', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '3px' }}>
-                          ⭐ {movie.rating || '9.8'}
+                          ★ {movie.rating || '9.8'}
                         </span>
                       </div>
                     </div>

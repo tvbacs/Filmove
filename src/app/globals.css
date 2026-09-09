@@ -997,6 +997,10 @@ input, textarea, select {
   max-width: 420px;
 }
 
+.toast-notification {
+  max-width: min(90vw, 380px);
+}
+
 @media (max-width: 768px) {
   .resume-watch-toast-container,
   .new-episode-toast-container {
@@ -1004,6 +1008,18 @@ input, textarea, select {
     left: 12px !important;
     right: 12px !important;
     max-width: calc(100vw - 24px) !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .toast-notification {
+    bottom: 16px !important;
+    left: 16px !important;
+    right: 16px !important;
+    max-width: calc(100vw - 32px) !important;
+    justify-content: center !important;
+    padding: 8px 14px !important;
+    font-size: 12px !important;
   }
 }
 

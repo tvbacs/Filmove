@@ -63,6 +63,7 @@ export const TrendingRankedRow: React.FC<TrendingRankedRowProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <div style={{ display: 'flex', gap: '6px' }}>
             <button
+              suppressHydrationWarning
               onClick={() => scroll('left')}
               className="carousel-arrow-btn"
               aria-label="Scroll left"
@@ -70,6 +71,7 @@ export const TrendingRankedRow: React.FC<TrendingRankedRowProps> = ({
               <ChevronLeft size={16} />
             </button>
             <button
+              suppressHydrationWarning
               onClick={() => scroll('right')}
               className="carousel-arrow-btn"
               aria-label="Scroll right"

@@ -29,19 +29,50 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
   const { activeCategory, watchlist, toggleWatchlist, requireAuth } = useUser();
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  // Sắp xếp và lấy danh sách phim hot nhất (12 phim)
+  const PINNED_HERO_ANIME_SLUGS = [
+    'cau-va-to-la-hai-thai-cuc-doi-lap-seihantai-na-kimi-to-boku-phan-2', // #1 Cậu Và Tớ Là Hai Thái Cực Đối Lập (Phần 2)
+    'oi-troi-toi-da-sai-lam-ve-co-ay',                                   // #2 Ôi Trời, Tôi Đã Sai Lầm Về Cô Ấy
+    'tinh-yeu-vo-hinh-noi-man-dem-trong-vat',                            // #3 Tình Yêu Vô Hình Nơi Màn Đêm Trong Vắt
+    'bao-mau-bi-mat-cua-tieu-thu',                                       // #4 Bảo Mẫu Bí Mật Của Tiểu Thư
+  ];
+
+  // Sắp xếp và lấy danh sách anime mới nhất đang hot hiện tại (12 phim)
   const rankedPool = (() => {
     const seen = new Set<string>();
     const pool: Movie[] = [];
-    for (const m of [...topHotMovies, ...movies]) {
+    const isAnimePriority = activeCategory === 'all' || activeCategory === 'anime';
+
+    for (const m of [...movies, ...topHotMovies]) {
       const key = String(m.id || m.slug);
       if (seen.has(key)) continue;
+      // Khi đang xem Tất cả hoặc Anime, chỉ hiển thị Anime ở top Hero
+      if (isAnimePriority && m.category === 'hh3d') continue;
       seen.add(key);
       pool.push(m);
     }
     return pool.sort((a, b) => {
-      const scoreA = (a.rating || 8.0) * 1000 + (a.ratingCount || a.views || 0) * 0.01;
-      const scoreB = (b.rating || 8.0) * 1000 + (b.ratingCount || b.views || 0) * 0.01;
+      // Đưa 4 anime yêu cầu lên hàng đầu theo thứ tự chính xác
+      if (isAnimePriority) {
+        const pinA = PINNED_HERO_ANIME_SLUGS.indexOf(a.slug);
+        const pinB = PINNED_HERO_ANIME_SLUGS.indexOf(b.slug);
+        if (pinA !== -1 && pinB !== -1) return pinA - pinB;
+        if (pinA !== -1) return -1;
+        if (pinB !== -1) return 1;
+      }
+
+      const timeA = a.updatedAt ? new Date(a.updatedAt).getTime() : 0;
+      const timeB = b.updatedAt ? new Date(b.updatedAt).getTime() : 0;
+      const yearA = a.releaseYear || 2024;
+      const yearB = b.releaseYear || 2024;
+
+      // Phim quá cũ (< 2023) bị trừ điểm nặng để nhường chỗ cho anime mới nhất
+      const penaltyA = yearA < 2023 ? 1000000000 : 0;
+      const penaltyB = yearB < 2023 ? 1000000000 : 0;
+
+      // Ưu tiên thời gian cập nhật/phát sóng mới nhất và năm phát hành mới (2026/2025/2024)
+      const scoreA = (!isNaN(timeA) && timeA > 0 ? timeA / 1000 : 0) + (yearA - 2020) * 86400 * 30 - penaltyA + (a.views || 0) * 0.001;
+      const scoreB = (!isNaN(timeB) && timeB > 0 ? timeB / 1000 : 0) + (yearB - 2020) * 86400 * 30 - penaltyB + (b.views || 0) * 0.001;
+
       return scoreB - scoreA;
     });
   })();
@@ -408,7 +439,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                       </h3>
                     </Link>
 
-                    {/* Thông số: ⭐ Rating • Tập ... • Vietsub */}
+                    {/* Thong so: Rating • Tap ... • Vietsub */}
                     <div
                       style={{
                         display: 'flex',
@@ -429,9 +460,9 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                         </span>
                       </div>
                       <span>•</span>
-                      <span>{epText}</span>
+                      <span style={{ color: '#e2e8f0', fontWeight: 800 }}>{movie.releaseYear || 2026}</span>
                       <span>•</span>
-                      <span>Vietsub</span>
+                      <span>{epText}</span>
                     </div>
 
                     {/* Mô tả phim 2 dòng */}

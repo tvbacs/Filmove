@@ -743,7 +743,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       if (isLoggedIn) {
         addCultivationExp(30, 'Xem phim tích lũy tu vi');
       } else {
-        showToast('🎁 Bạn vừa đạt mốc nhận +30 EXP tu luyện! Đăng nhập để tích lũy tu vi.');
+        showToast('Bạn vừa đạt mốc nhận +30 EXP tu luyện! Đăng nhập để tích lũy tu vi.');
       }
     }
   };

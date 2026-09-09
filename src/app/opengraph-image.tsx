@@ -183,7 +183,7 @@ export default async function Image() {
             letterSpacing: '1px',
           }}
         >
-          <span>🌐 filmove.vercel.app</span>
+          <span>filmove.vercel.app</span>
           <span>•</span>
           <span>Hệ thống Cảnh giới Tu tiên độc quyền</span>
         </div>

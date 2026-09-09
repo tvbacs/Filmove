@@ -727,7 +727,7 @@ export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> 
       if (ophimData?.episodes && Array.isArray(ophimData.episodes)) {
         ophimData.episodes.forEach((opServer: any) => {
           episodesGroup.push({
-            server_name: opServer.server_name || 'Server Dự Phòng (OPhim)',
+            server_name: opServer.server_name || 'Server Dự Phòng',
             server_data: opServer.server_data || [],
           });
         });

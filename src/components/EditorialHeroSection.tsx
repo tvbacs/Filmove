@@ -517,7 +517,7 @@ export const EditorialHeroSection: React.FC<EditorialHeroSectionProps> = ({
                         />
                       </button>
 
-                      {/* Bottom-Right Rating Badge (e.g. 4.6 ⭐) */}
+                      {/* Bottom-Right Rating Badge (e.g. 4.6 sao) */}
                       <div style={{
                         position: 'absolute',
                         bottom: '8px',

@@ -42,7 +42,25 @@ export type UserProfile = {
   dailyCheckinDate: string | null;
   consecutiveCheckinDays: number;
   systemSwitchCount?: number;
+  role?: 'admin' | 'user';
+  createdAt?: string;
+  lastActive?: string;
 };
+
+export interface UserActivityLog {
+  id: string;
+  type: 'LOGIN' | 'LOGOUT' | 'REGISTER' | 'WATCH_MOVIE' | 'CHECK_IN' | 'BOOKMARK' | 'VISIT' | 'PAGE_VIEW';
+  userId?: string;
+  username: string;
+  email?: string;
+  userAvatar?: string;
+  movieTitle?: string;
+  movieSlug?: string;
+  episodeNumber?: number;
+  details?: string;
+  timestamp: number;
+  device?: string;
+}
 
 export type CommentItem = {
   id: string;

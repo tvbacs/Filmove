@@ -59,7 +59,7 @@ export const MovieRatingWidget: React.FC<MovieRatingWidgetProps> = ({
           setRatingCount(newCount);
           addCultivationExp(15, `Đã đánh giá ${score} sao cho "${movieTitle}"!`);
         } else {
-          showToast(`Đã cập nhật đánh giá thành ${score}/5 ⭐!`);
+          showToast(`Đã cập nhật đánh giá thành ${score}/5 sao!`);
         }
       } catch (e) {
         console.error(e);

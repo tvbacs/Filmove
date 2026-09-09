@@ -19,9 +19,11 @@ const WEEK_DAYS = [
 
 export const WeeklyScheduleSection: React.FC = () => {
   const { activeCategory } = useUser();
-  // Lấy ngày hiện tại trong tuần (0 = CN, 1 = T2, ..., 5 = T6, 6 = T7)
-  const todayDayIndex = new Date().getDay();
-  const [selectedDay, setSelectedDay] = useState<number>(todayDayIndex);
+  // Khởi tạo ngày mặc định ổn định tránh hydration mismatch giữa SSR và Client timezone
+  const [selectedDay, setSelectedDay] = useState<number>(1);
+  useEffect(() => {
+    setSelectedDay(new Date().getDay());
+  }, []);
   const [scheduleData, setScheduleData] = useState<Record<number, Movie[]>>({});
   const [isLoading, setIsLoading] = useState(true);
   const scrollRef = React.useRef<HTMLDivElement>(null);
@@ -100,7 +102,7 @@ export const WeeklyScheduleSection: React.FC = () => {
       : 'Lịch Chiếu Phim';
 
   return (
-    <section id="schedule-section" className="schedule-section" style={{ marginBottom: '48px', scrollMarginTop: '90px' }}>
+    <section id="schedule-section" className="schedule-section" suppressHydrationWarning style={{ marginBottom: '48px', scrollMarginTop: '90px' }}>
       {/* Section Header */}
       <div style={{
         display: 'flex',
@@ -142,6 +144,7 @@ export const WeeklyScheduleSection: React.FC = () => {
             return (
               <button
                 key={tab.dayIndex}
+                suppressHydrationWarning
                 onClick={() => handleSelectDay(tab.dayIndex)}
                 style={{
                   padding: '7px 15px',

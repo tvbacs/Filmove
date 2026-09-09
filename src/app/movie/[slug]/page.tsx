@@ -438,7 +438,7 @@ export default async function MovieDetailPage({
                       <div style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'flex', gap: '6px', alignItems: 'center' }}>
                         <span style={{ color: '#34d399', fontWeight: 700 }}>Tập {rel.currentEpisode}</span>
                         {rel.rating > 0 && (
-                          <span style={{ color: '#f59e0b' }}>⭐ {rel.rating}</span>
+                          <span style={{ color: '#f59e0b' }}>★ {rel.rating}</span>
                         )}
                       </div>
                     </div>

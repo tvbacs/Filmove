@@ -26,13 +26,13 @@ const HOME_TABS = [
 type HomeTabId = typeof HOME_TABS[number]['id'];
 
 export default function HomePage() {
-  const { activeCategory } = useUser();
+  const { activeCategory, isLoggedIn, showToast } = useUser();
   const [activeTab, setActiveTab] = useState<HomeTabId>('popular');
   const [currentPage, setCurrentPage] = useState(1);
   const [popularMovies, setPopularMovies] = useState<Movie[]>([]);
-  /** Top HH3D/Anime: danh sách curated cứng (featured) */
+  /** Top HH3D/Anime: danh sách curated cứng (featured) cho Bảng Xếp Hạng phía dưới */
   const [featuredTopMovies, setFeaturedTopMovies] = useState<Movie[]>([]);
-  /** Đang Hot Hôm Nay: lượt xem + đánh giá cao */
+  /** Đang Hot Hôm Nay: 4 anime mới nhất ghim trên top + phim hot mới nhất cho Hero */
   const [hotTodayMovies, setHotTodayMovies] = useState<Movie[]>([]);
   const [totalPages, setTotalPages] = useState(1);
   const [, setTotalItems] = useState(0);
@@ -45,6 +45,19 @@ export default function HomePage() {
   const popularSectionRef = useRef<HTMLDivElement>(null);
   // Tập hợp slug đã hiển thị — lọc trùng lặp across pages (không reset khi đổi trang)
   const seenSlugsRef = useRef<Set<string>>(new Set());
+
+  // Hiển thị toast nhắc đăng nhập điểm danh khi mới vào web (1 lần mỗi phiên)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const hasSeenLoginToast = sessionStorage.getItem('filmove_login_checkin_toast_shown');
+    if (!hasSeenLoginToast && !isLoggedIn) {
+      const timer = setTimeout(() => {
+        sessionStorage.setItem('filmove_login_checkin_toast_shown', '1');
+        showToast('Đăng nhập để điểm danh nhận EXP!');
+      }, 1500);
+      return () => clearTimeout(timer);
+    }
+  }, [isLoggedIn, showToast]);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -67,7 +80,7 @@ export default function HomePage() {
     seenSlugsRef.current = new Set();
   }, [activeCategory, activeTab]);
 
-  // 1. Top HH3D / Anime — danh sách curated cứng (featured top 10)
+  // 1. Top HH3D / Anime phía dưới — danh sách curated cố định như cũ
   useEffect(() => {
     let isSubscribed = true;
     setIsFeaturedLoading(true);
@@ -76,7 +89,7 @@ export default function HomePage() {
       if (isSubscribed) setIsFeaturedLoading(false);
     }, 12000);
 
-    fetch(`/api/movies?featured=true&category=${activeCategory}&limit=10`)
+    fetch(`/api/movies?featured=true&category=${activeCategory}&limit=20`)
       .then((res) => res.json())
       .then((json) => {
         if (isSubscribed && json.success && Array.isArray(json.movies) && json.movies.length > 0) {
@@ -95,37 +108,22 @@ export default function HomePage() {
     };
   }, [activeCategory]);
 
-  // 2. Đang Hot Hôm Nay — phim vừa cập nhật + đánh giá cao
+  // 2. Đang Hot Hôm Nay (Hero Spotlight) — 4 anime ghim mới nhất + các anime mới nhất hiện tại
   useEffect(() => {
     let isSubscribed = true;
     setIsHotTodayLoading(true);
 
-    // Fetch 2 trang song song để có pool phim đủ lớn, tránh lặp
-    Promise.all([
-      fetch(`/api/movies?category=${activeCategory}&page=1&limit=20&sort=popular`).then((r) => r.json()),
-      fetch(`/api/movies?category=${activeCategory}&page=2&limit=20&sort=popular`).then((r) => r.json()),
-    ])
-      .then(([json1, json2]) => {
+    const heroCategory = activeCategory === 'hh3d' ? 'hh3d' : 'anime';
+
+    fetch(`/api/movies?hero=true&category=${heroCategory}&limit=16`)
+      .then((res) => res.json())
+      .then((json) => {
         if (!isSubscribed) return;
-        const all: Movie[] = [];
-        const seenHot = new Set<string>();
-        for (const m of [...(json1.movies || []), ...(json2.movies || [])]) {
-          if (!m.slug || seenHot.has(m.slug)) continue;
-          seenHot.add(m.slug);
-          all.push(m);
+        if (json.success && Array.isArray(json.movies) && json.movies.length > 0) {
+          setHotTodayMovies(json.movies);
         }
-        if (all.length === 0) return;
-
-        // Sắp xếp giảm dần theo điểm hot (rating cao và lượt xem/đánh giá)
-        const ranked = all.sort((a: Movie, b: Movie) => {
-          const scoreA = (a.rating || 8.0) * 1000 + (a.views || 0) * 0.01;
-          const scoreB = (b.rating || 8.0) * 1000 + (b.views || 0) * 0.01;
-          return scoreB - scoreA;
-        });
-
-        setHotTodayMovies(ranked);
       })
-      .catch((err) => console.error('Failed to load hot-today API:', err))
+      .catch((err) => console.error('Failed to load hero API:', err))
       .finally(() => {
         if (isSubscribed) setIsHotTodayLoading(false);
       });
@@ -219,8 +217,8 @@ export default function HomePage() {
         {/* ================= 1. MASTER SPOTLIGHT HUB (TOP PHIM ĐANG HOT) ================= */}
         <HomeHeroSection
           movies={hotTodayMovies}
-          topHotMovies={featuredTopMovies.length > 0 ? featuredTopMovies : hotTodayMovies}
-          isLoading={(isHotTodayLoading || isFeaturedLoading) && hotTodayMovies.length === 0}
+          topHotMovies={hotTodayMovies}
+          isLoading={isHotTodayLoading && hotTodayMovies.length === 0}
         />
 
         {/* ================= 2. 2 THẺ QUICK PROMO (ROW MÙA HÈ VỚI CỘNG ĐỒNG) ================= */}

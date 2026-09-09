@@ -60,7 +60,7 @@ export const SourceDisclaimerBanner: React.FC = () => {
           lineHeight: 1.55,
           color: '#cbd5e1',
         }}>
-          Tất cả nội dung video, hình ảnh và lịch phát sóng trên <strong style={{ color: '#fff' }}>Filmove</strong> được tổng hợp tự động từ các dịch vụ phát trực tuyến công cộng trên Internet (PhimAPI, Ophim, TMDB...). Filmove hoàn toàn không sở hữu hay trực tiếp lưu trữ bất kỳ tệp video nào trên máy chủ. Mọi bản quyền thuộc về các nhà sản xuất gốc.
+          Tất cả nội dung video, hình ảnh và lịch phát sóng trên <strong style={{ color: '#fff' }}>Filmove</strong> được tổng hợp tự động từ các dịch vụ phát trực tuyến công cộng trên Internet. Filmove hoàn toàn không sở hữu hay trực tiếp lưu trữ bất kỳ tệp video nào trên máy chủ. Mọi bản quyền thuộc về các nhà sản xuất gốc.
         </p>
       </div>
 

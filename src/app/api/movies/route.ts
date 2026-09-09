@@ -24,9 +24,10 @@ const FEATURED_HH3D_SLUGS = [
 ];
 
 const FEATURED_ANIME_SLUGS = [
-  'thanh-guom-diet-quy-phan-4-lang-tho-ren',             // #1 Thanh Gươm Diệt Quỷ (Kimetsu no Yaiba)
-  'thang-cap-mot-minh-phan-2',                           // #2 Solo Leveling (Tôi Thăng Cấp Một Mình)
-  'chu-thuat-hoi-chien-phan-2',                          // #3 Chú Thuật Hồi Chiến (Jujutsu Kaisen)
+  'dau-si-lbx',                                         // #1 Đấu Sĩ LBX (Danball Senki)
+  'thanh-guom-diet-quy-phan-4-lang-tho-ren',             // #2 Thanh Gươm Diệt Quỷ (Kimetsu no Yaiba)
+  'thang-cap-mot-minh-phan-2',                           // #3 Solo Leveling (Tôi Thăng Cấp Một Mình)
+  'chu-thuat-hoi-chien-phan-2',                          // #4 Chú Thuật Hồi Chiến (Jujutsu Kaisen)
   'tho-san-quy-2022',                                    // #5 Thợ Săn Quỷ (Chainsaw Man)
   'dao-hai-tac',                                         // #6 One Piece (Đảo Hải Tặc)
   'naruto',                                              // #7 Naruto
@@ -34,6 +35,16 @@ const FEATURED_ANIME_SLUGS = [
   'the-gioi-phep-thuat-hac-tam',                         // #9 Black Clover (Thế Giới Phép Thuật)
   'bleach-huyet-chien-ngan-nam-kiep-nan',                // #10 Bleach: Huyết Chiến Ngàn Năm
   'frieren-phap-su-tien-tang-phan-1',                    // #11 Pháp Sư Tiễn Táng Frieren
+];
+
+// ════════════════════════════════════════════════════════════
+// Danh sách 4 siêu phẩm Anime Mới Nhất ghim ở Top Phim Đang Hot (Hero)
+// ════════════════════════════════════════════════════════════
+const HERO_PINNED_ANIME_SLUGS = [
+  'cau-va-to-la-hai-thai-cuc-doi-lap-seihantai-na-kimi-to-boku-phan-2', // #1 Cậu Và Tớ Là Hai Thái Cực Đối Lập (Phần 2)
+  'oi-troi-toi-da-sai-lam-ve-co-ay',                                   // #2 Ôi Trời, Tôi Đã Sai Lầm Về Cô Ấy
+  'tinh-yeu-vo-hinh-noi-man-dem-trong-vat',                            // #3 Tình Yêu Vô Hình Nơi Màn Đêm Trong Vắt
+  'bao-mau-bi-mat-cua-tieu-thu',                                       // #4 Bảo Mẫu Bí Mật Của Tiểu Thư
 ];
 
 function formatImg(url: string): string {
@@ -171,9 +182,59 @@ export async function GET(request: NextRequest) {
   const page = parseInt(searchParams.get('page') || '1', 10);
   const limit = parseInt(searchParams.get('limit') || '10', 10);
   const isFeatured = searchParams.get('featured') === 'true';
+  const isHero = searchParams.get('hero') === 'true';
   const sort = (searchParams.get('sort') || 'popular') as 'popular' | 'latest' | 'top_rated' | 'views' | 'completed' | 'movie';
 
   try {
+    // ── HERO SPOTLIGHT MODE: Top Phim Đang Hot (Hero Section) ──
+    if (isHero) {
+      if (category === 'hh3d') {
+        const results = await Promise.allSettled(
+          FEATURED_HH3D_SLUGS.map((slug) => fetchMovieDetail(slug))
+        );
+        const list: Movie[] = [];
+        results.forEach((r) => {
+          if (r.status === 'fulfilled' && r.value !== null) list.push(r.value);
+        });
+        return NextResponse.json({ success: true, movies: list.slice(0, limit) });
+      }
+
+      // Hero Anime: 4 phim ghim đầu tiên theo yêu cầu + các anime mới nhất đang phát sóng
+      const pinnedResults = await Promise.allSettled(
+        HERO_PINNED_ANIME_SLUGS.map((slug) => fetchMovieDetail(slug))
+      );
+      const pinnedMap = new Map<string, Movie>();
+      pinnedResults.forEach((r) => {
+        if (r.status === 'fulfilled' && r.value !== null) {
+          pinnedMap.set(r.value.slug, r.value);
+        }
+      });
+      const pinnedList: Movie[] = [];
+      for (const slug of HERO_PINNED_ANIME_SLUGS) {
+        const found = pinnedMap.get(slug);
+        if (found) pinnedList.push(found);
+      }
+
+      // Bổ sung các anime mới nhất đang chiếu
+      const freshData = await fetchRealMoviesList('anime', 1, 24, 'latest');
+      const seen = new Set<string>(HERO_PINNED_ANIME_SLUGS);
+      const remaining: Movie[] = [];
+      for (const m of freshData.movies || []) {
+        if (!seen.has(m.slug)) {
+          seen.add(m.slug);
+          remaining.push(m);
+        }
+      }
+
+      const heroMovies = [...pinnedList, ...remaining].slice(0, limit);
+      return NextResponse.json({
+        success: true,
+        movies: heroMovies,
+        totalPages: 1,
+        totalItems: heroMovies.length,
+      });
+    }
+
     // ── FEATURED MODE: Thứ tự cố định chuẩn xác theo danh sách đề cử ──
     if (isFeatured) {
       let candidateSlugs: string[] = [];

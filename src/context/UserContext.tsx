@@ -19,8 +19,16 @@ import {
   fetchUserLikedCommentIds,
   likeCommentInDb
 } from '@/lib/supabase';
+import { 
+  isUserAdmin, 
+  logActivity, 
+  registerUserInDirectory, 
+  ADMIN_EMAIL, 
+  ADMIN_USERNAME 
+} from '@/services/activityTracker';
 
 interface UserContextType {
+  isAdmin: boolean;
   isLoggedIn: boolean;
   userProfile: UserProfile;
   activeCategory: 'all' | 'hh3d' | 'anime';
@@ -270,6 +278,10 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const fallbackExp = Math.max(100, cachedProfile?.cultivationExp || 0);
       const fallbackSystem = cachedProfile?.selectedSystemId || 'dau-pha';
 
+      const rawEmail = (user.email || '').toLowerCase().trim();
+      const rawUsername = (cachedProfile?.username || metadataName || '').toLowerCase().trim();
+      const userIsAdmin = rawEmail === ADMIN_EMAIL.toLowerCase() || rawUsername === ADMIN_USERNAME.toLowerCase() || isUserAdmin(dbProfile);
+
       // Nếu profile chưa tồn tại trên DB, tạo profile và bảo lưu EXP nếu có trong cache
       const profile: UserProfile = {
         ...(dbProfile || {
@@ -286,6 +298,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         id: userId,
         userId: userId,
         email: user.email || '',
+        role: userIsAdmin ? 'admin' : (dbProfile?.role || 'user'),
       };
 
       if (!dbProfile) {
@@ -294,6 +307,15 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           console.warn('Không thể tạo profile trên Supabase cho user:', userId);
         }
       }
+
+      registerUserInDirectory(profile);
+      logActivity({
+        type: 'LOGIN',
+        username: profile.nickname || profile.username || metadataName,
+        email: user.email,
+        userAvatar: profile.avatar,
+        details: userIsAdmin ? 'Quản trị viên đăng nhập vào hệ thống' : 'Đăng nhập vào hệ thống',
+      });
 
       const sanitizedHistory = sanitizeAndLimitWatchHistory(dbHist || []);
       const finalWatchlist = Array.isArray(dbWl) ? dbWl : [];
@@ -497,6 +519,11 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (localUsername) {
         const account = getLocalFallbackAccount(localUsername);
         if (account) {
+          const userIsAdmin = isUserAdmin(account.profile) || localUsername.toLowerCase() === ADMIN_USERNAME.toLowerCase() || (account.profile.email && account.profile.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
+          if (userIsAdmin) {
+            account.profile.role = 'admin';
+          }
+          registerUserInDirectory(account.profile);
           setIsLoggedIn(true);
           setUserProfile(account.profile);
           setWatchHistory(account.watchHistory || []);
@@ -510,6 +537,23 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       mounted = false;
     };
   }, []);
+
+  // Ghi nhận lượt truy cập của phiên làm việc (Session Visit)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const hasLogged = sessionStorage.getItem('filmove_session_logged');
+      if (!hasLogged) {
+        sessionStorage.setItem('filmove_session_logged', '1');
+        logActivity({
+          type: 'PAGE_VIEW',
+          username: userProfile.username || 'Khách truy cập',
+          email: userProfile.email,
+          details: 'Truy cập trang web Filmove',
+        });
+      }
+    } catch {}
+  }, [userProfile.username, userProfile.email]);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -611,6 +655,23 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         error: 'Email hoặc mật khẩu không chính xác',
       };
     }
+
+    const userIsAdmin = isUserAdmin(account.profile) || cleanEmail.toLowerCase() === ADMIN_EMAIL.toLowerCase() || username.toLowerCase() === ADMIN_USERNAME.toLowerCase();
+    if (userIsAdmin) {
+      account.profile.role = 'admin';
+    }
+    if (cleanEmail) {
+      account.profile.email = cleanEmail;
+    }
+
+    registerUserInDirectory(account.profile);
+    logActivity({
+      type: 'LOGIN',
+      username: account.profile.nickname || account.profile.username || username,
+      email: cleanEmail,
+      userAvatar: account.profile.avatar,
+      details: userIsAdmin ? 'Quản trị viên đăng nhập bằng Email' : 'Đăng nhập thành công',
+    });
 
     setUserProfile(account.profile);
     setWatchHistory(account.watchHistory || []);
@@ -715,6 +776,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setCurrentUserId(data.user.id);
         setIsLoggedIn(true);
 
+        const isAdminAccount = cleanEmail.toLowerCase() === ADMIN_EMAIL.toLowerCase() || cleanUsername.toLowerCase() === ADMIN_USERNAME.toLowerCase();
         const profile: UserProfile = {
           username: cleanUsername,
           nickname: cleanUsername,
@@ -725,9 +787,18 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           dailyCheckinDate: null,
           consecutiveCheckinDays: 0,
           systemSwitchCount: 0,
+          role: isAdminAccount ? 'admin' : 'user',
+          email: cleanEmail,
         };
 
         await updateUserProfileInDb(data.user.id, profile);
+        registerUserInDirectory(profile);
+        logActivity({
+          type: 'REGISTER',
+          username: cleanUsername,
+          email: cleanEmail,
+          details: 'Đăng ký tài khoản mới qua Email',
+        });
         setUserProfile(profile);
         saveUserCache(data.user.id, profile, [], []);
 
@@ -756,6 +827,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       };
     }
 
+    const isAdminAccount = cleanEmail.toLowerCase() === ADMIN_EMAIL.toLowerCase() || cleanUsername.toLowerCase() === ADMIN_USERNAME.toLowerCase();
     const profile: UserProfile = {
       username: cleanUsername,
       nickname: cleanUsername,
@@ -766,10 +838,19 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       dailyCheckinDate: null,
       consecutiveCheckinDays: 0,
       systemSwitchCount: 0,
+      role: isAdminAccount ? 'admin' : 'user',
+      email: cleanEmail,
     };
 
     saveLocalFallbackAccount(accountKey, profile, [], []);
     localStorage.setItem('filmove_local_session_user', accountKey);
+    registerUserInDirectory(profile);
+    logActivity({
+      type: 'REGISTER',
+      username: cleanUsername,
+      email: cleanEmail,
+      details: 'Đăng ký tài khoản mới qua Email',
+    });
     setUserProfile(profile);
     setWatchHistory([]);
     setWatchlist([]);
@@ -810,6 +891,19 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return;
     }
 
+    const userIsAdmin = isUserAdmin(account.profile) || cleanName.toLowerCase() === ADMIN_USERNAME.toLowerCase();
+    if (userIsAdmin) {
+      account.profile.role = 'admin';
+    }
+    registerUserInDirectory(account.profile);
+    logActivity({
+      type: 'LOGIN',
+      username: account.profile.nickname || account.profile.username,
+      email: account.profile.email,
+      userAvatar: account.profile.avatar,
+      details: userIsAdmin ? 'Quản trị viên đăng nhập nhanh' : 'Đăng nhập nhanh',
+    });
+
     setUserProfile(account.profile);
     setWatchHistory(account.watchHistory || []);
     setWatchlist(account.watchlist || []);
@@ -837,6 +931,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return;
     }
 
+    const isAdminAccount = cleanName.toLowerCase() === ADMIN_USERNAME.toLowerCase();
     const newUser: UserProfile = {
       username: cleanName,
       nickname: cleanName,
@@ -847,10 +942,17 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       dailyCheckinDate: null,
       consecutiveCheckinDays: 0,
       systemSwitchCount: 0,
+      role: isAdminAccount ? 'admin' : 'user',
     };
 
     saveLocalFallbackAccount(cleanName, newUser, [], []);
     localStorage.setItem('filmove_local_session_user', cleanName.toLowerCase());
+    registerUserInDirectory(newUser);
+    logActivity({
+      type: 'REGISTER',
+      username: cleanName,
+      details: 'Đăng ký nhanh',
+    });
 
     setUserProfile(newUser);
     setWatchHistory([]);
@@ -863,6 +965,15 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const logoutUser = () => {
     const userId = currentUserId;
+
+    if (userProfile.username) {
+      logActivity({
+        type: 'LOGOUT',
+        username: userProfile.nickname || userProfile.username,
+        email: userProfile.email,
+        details: 'Đăng xuất khỏi hệ thống',
+      });
+    }
 
     if (supabase) {
       supabase.auth.signOut().catch((error) => {
@@ -1139,6 +1250,14 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           cultivationExp: updatedExp,
         });
 
+        logActivity({
+          type: 'CHECK_IN',
+          username: userProfile.nickname || userProfile.username || 'Thành viên',
+          email: userProfile.email,
+          userAvatar: userProfile.avatar,
+          details: `Điểm danh nhận +50 EXP (Chuỗi: ${updatedConsecutive} ngày)`,
+        });
+
         return updated;
       });
 
@@ -1221,6 +1340,17 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       localStorage.setItem(`filmove_progress_${item.movieSlug}_${item.episodeNumber}`, String(item.currentTimeSeconds));
     } catch {}
 
+    logActivity({
+      type: 'WATCH_MOVIE',
+      username: userProfile.nickname || userProfile.username || 'Khách (Chưa đăng nhập)',
+      email: userProfile.email,
+      userAvatar: userProfile.avatar,
+      movieTitle: item.movieTitle || item.movieSlug,
+      movieSlug: item.movieSlug,
+      episodeNumber: item.episodeNumber,
+      details: `Đang xem tập ${item.episodeNumber} - ${item.movieTitle || item.movieSlug}`,
+    });
+
     setWatchHistory((prev) => {
       const now = new Date().toISOString();
       const updatedItem = { ...item, lastWatchedAt: now };
@@ -1244,7 +1374,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       return updated;
     });
-  }, [currentUserId, markEpisodeWatched]);
+  }, [currentUserId, markEpisodeWatched, userProfile]);
 
   const triggerResumeToast = useCallback((item: WatchHistoryItem) => {
     setResumeToastItem(item);
@@ -1422,9 +1552,12 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }, 'Vui lòng đăng nhập để thích bình luận!');
   };
 
+  const isAdmin = isUserAdmin(userProfile);
+
   return (
     <UserContext.Provider
       value={{
+        isAdmin,
         isLoggedIn,
         userProfile,
         activeCategory,

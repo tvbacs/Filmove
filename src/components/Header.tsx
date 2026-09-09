@@ -29,13 +29,15 @@ import {
   Pencil,
   Check,
   Square,
-  SlidersHorizontal
+  SlidersHorizontal,
+  Shield
 } from 'lucide-react';
 
 export const Header: React.FC = () => {
   const pathname = usePathname();
   const router = useRouter();
   const { 
+    isAdmin,
     isLoggedIn,
     userProfile, 
     activeCategory, 
@@ -171,7 +173,7 @@ export const Header: React.FC = () => {
             {/* Logo */}
             <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '9px', flexShrink: 0 }}>
               <img
-                src="/logo.png"
+                src="/logofm.png"
                 alt="FILMOVE"
                 style={{ height: '36px', width: 'auto', maxHeight: '36px', objectFit: 'contain', display: 'block' }}
               />
@@ -362,6 +364,7 @@ export const Header: React.FC = () => {
                     }
                   }}
                   placeholder="Tìm kiếm anime, phim..."
+                  suppressHydrationWarning
                   style={{
                     flex: 1,
                     background: 'transparent',
@@ -704,6 +707,7 @@ export const Header: React.FC = () => {
 
             {/* Bookmark / Watchlist (Chỉ chừa Icon) */}
             <button
+              suppressHydrationWarning
               onClick={() => {
                 requireAuth(() => {
                   router.push('/watchlist');
@@ -758,6 +762,7 @@ export const Header: React.FC = () => {
 
             {/* Điểm danh Checkin (Chỉ chừa Icon) */}
             <button
+              suppressHydrationWarning
               onClick={checkInToday}
               disabled={isCheckedIn}
               className="desktop-only-icon"
@@ -805,6 +810,45 @@ export const Header: React.FC = () => {
                 />
               )}
             </button>
+
+            {/* Nút Admin trên Desktop Header (Khi là Admin) */}
+            {isMounted && isAdmin && (
+              <Link
+                href="/admin"
+                className="desktop-only-icon"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  height: '34px',
+                  padding: '0 12px',
+                  borderRadius: '6px',
+                  background: pathname === '/admin' ? 'rgba(239, 68, 68, 0.25)' : 'rgba(239, 68, 68, 0.14)',
+                  border: pathname === '/admin' ? '1px solid #ef4444' : '1px solid rgba(239, 68, 68, 0.35)',
+                  color: '#f87171',
+                  fontSize: '12.5px',
+                  fontWeight: 800,
+                  textDecoration: 'none',
+                  transition: 'all 0.2s ease',
+                  boxShadow: pathname === '/admin' ? '0 0 12px rgba(239, 68, 68, 0.3)' : 'none',
+                  flexShrink: 0,
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = 'rgba(239, 68, 68, 0.25)';
+                  e.currentTarget.style.borderColor = '#ef4444';
+                  e.currentTarget.style.color = '#ffffff';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = pathname === '/admin' ? 'rgba(239, 68, 68, 0.25)' : 'rgba(239, 68, 68, 0.14)';
+                  e.currentTarget.style.borderColor = pathname === '/admin' ? '#ef4444' : 'rgba(239, 68, 68, 0.35)';
+                  e.currentTarget.style.color = '#f87171';
+                }}
+                title="Trang quản trị (Admin Dashboard)"
+              >
+                <Shield size={14} color="#ef4444" />
+                <span>Quản Trị</span>
+              </Link>
+            )}
 
             {/* User Account Profile Pill / Login Button */}
             <div className="desktop-only-user">
@@ -921,6 +965,38 @@ export const Header: React.FC = () => {
                       </div>
 
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                        {isAdmin && (
+                          <Link
+                            href="/admin"
+                            onClick={() => setIsAccountOpen(false)}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '8px',
+                              padding: '8px 10px',
+                              borderRadius: '6px',
+                              background: 'rgba(239, 68, 68, 0.14)',
+                              border: '1px solid rgba(239, 68, 68, 0.3)',
+                              color: '#f87171',
+                              fontSize: '12.5px',
+                              fontWeight: 700,
+                              textDecoration: 'none',
+                              marginBottom: '2px',
+                            }}
+                            onMouseEnter={(e) => {
+                              e.currentTarget.style.background = 'rgba(239, 68, 68, 0.25)';
+                              e.currentTarget.style.color = '#fff';
+                            }}
+                            onMouseLeave={(e) => {
+                              e.currentTarget.style.background = 'rgba(239, 68, 68, 0.14)';
+                              e.currentTarget.style.color = '#f87171';
+                            }}
+                          >
+                            <Shield size={14} color="#ef4444" />
+                            <span>Bảng Quản Trị (Admin)</span>
+                          </Link>
+                        )}
+
                         <button
                           onClick={() => {
                             setIsAccountOpen(false);
@@ -1107,8 +1183,8 @@ export const Header: React.FC = () => {
               padding: '14px 18px',
               borderBottom: '1px solid rgba(255,255,255,0.07)',
             }}>
-              <Link href="/" onClick={() => setIsMobileMenuOpen(false)}>
-                <img src="/logo.png" alt="FILMOVE" style={{ height: '28px', width: 'auto' }} />
+              <Link href="/" onClick={() => setIsMobileMenuOpen(false)} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <img src="/logofm.png" alt="FILMOVE" style={{ height: '28px', width: 'auto' }} />
               </Link>
               <button
                 onClick={() => setIsMobileMenuOpen(false)}
@@ -1474,6 +1550,46 @@ export const Header: React.FC = () => {
               </Link>
             </div>
 
+            {/* Nút Bảng Quản Trị trong Mobile Drawer (Khi là Admin) */}
+            {isMounted && isAdmin && (
+              <div style={{ padding: '4px 14px 4px 14px' }}>
+                <Link
+                  href="/admin"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '10px 14px',
+                    borderRadius: '8px',
+                    background: 'linear-gradient(90deg, rgba(239, 68, 68, 0.22), rgba(245, 158, 11, 0.15))',
+                    border: '1px solid rgba(239, 68, 68, 0.4)',
+                    color: '#f87171',
+                    fontSize: '13px',
+                    fontWeight: 800,
+                    textDecoration: 'none',
+                    boxShadow: '0 0 16px rgba(239, 68, 68, 0.2)',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <Shield size={16} color="#ef4444" />
+                    <span>Bảng Quản Trị Website</span>
+                  </div>
+                  <span style={{
+                    fontSize: '10px',
+                    fontWeight: 900,
+                    padding: '2px 7px',
+                    borderRadius: '4px',
+                    background: '#ef4444',
+                    color: '#fff',
+                    letterSpacing: '0.5px',
+                  }}>
+                    ADMIN
+                  </span>
+                </Link>
+              </div>
+            )}
+
             {/* Subheading: ĐIỀU HƯỚNG */}
             <div style={{
               fontSize: '10.5px',
@@ -1495,6 +1611,10 @@ export const Header: React.FC = () => {
                 { href: '/watchlist', label: `Thư Viện Phim (${isLoggedIn ? watchlist.length : 0})`, icon: <Bookmark size={17} color="#f59e0b" /> },
                 { href: '/history', label: 'Lịch Sử Xem', icon: <History size={17} color="#f59e0b" /> },
                 { href: '/cultivation', label: 'Bảng Xếp Hạng Tu Tiên', icon: <Swords size={17} color="#f59e0b" /> },
+                ...(isAdmin
+                  ? [{ href: '/admin', label: 'Bảng Quản Trị (Admin)', icon: <Shield size={17} color="#ef4444" /> }]
+                  : [{ href: '/admin', label: 'Quản Trị Viên (Admin)', icon: <Shield size={17} color="#94a3b8" /> }]
+                ),
               ].map(({ href, label, icon }) => (
                 <Link
                   key={href}

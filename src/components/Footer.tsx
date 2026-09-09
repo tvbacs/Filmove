@@ -28,7 +28,7 @@ export const Footer: React.FC = () => {
             marginRight: 'auto',
           }}
         >
-          Tất cả nội dung video, hình ảnh và lịch phát sóng trên <strong style={{ color: '#94a3b8' }}>Filmove</strong> được tổng hợp tự động từ các dịch vụ phát trực tuyến công cộng trên Internet (PhimAPI, Ophim, TMDB...). Filmove hoàn toàn không sở hữu hay trực tiếp lưu trữ bất kỳ tệp video nào trên máy chủ. Mọi bản quyền và quyền sở hữu trí tuệ thuộc về các nhà sản xuất và đơn vị phát hành gốc.
+          Tất cả nội dung video, hình ảnh và lịch phát sóng trên <strong style={{ color: '#94a3b8' }}>Filmove</strong> được tổng hợp tự động từ các dịch vụ phát trực tuyến công cộng trên Internet. Filmove hoàn toàn không sở hữu hay trực tiếp lưu trữ bất kỳ tệp video nào trên máy chủ. Mọi bản quyền và quyền sở hữu trí tuệ thuộc về các nhà sản xuất và đơn vị phát hành gốc.
         </p>
 
         {/* Disclaimer & Copyright */}
@@ -49,6 +49,24 @@ export const Footer: React.FC = () => {
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
             Made by <strong style={{ color: '#f59e0b' }}>Bac</strong>
           </span>
+          <span>•</span>
+          <a
+            href="https://www.tiktok.com/@iswordandyou"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '4px',
+              color: '#38bdf8',
+              textDecoration: 'none',
+              transition: 'color 0.15s ease',
+            }}
+            onMouseEnter={(e) => (e.currentTarget.style.color = '#fe2c55')}
+            onMouseLeave={(e) => (e.currentTarget.style.color = '#38bdf8')}
+          >
+            <span>Kênh TikTok</span>
+          </a>
         </div>
       </div>
     </footer>
