@@ -459,6 +459,38 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const syncFromSession = async () => {
       if (!supabase) return;
 
+      // Xử lý và dọn dẹp URL khi Supabase redirect về sau khi đăng nhập Google (OAuth)
+      if (typeof window !== 'undefined' && window.location.hash) {
+        const rawHash = window.location.hash;
+        if (rawHash.includes('access_token=')) {
+          try {
+            // Chuẩn hóa chuỗi hash, loại bỏ tất cả dấu # ở đầu (bao gồm lỗi double hash ##)
+            const cleanHash = rawHash.replace(/^#+/, '');
+            const params = new URLSearchParams(cleanHash);
+            const accessToken = params.get('access_token');
+            const refreshToken = params.get('refresh_token');
+
+            if (accessToken) {
+              const { data: sData, error: sErr } = await supabase.auth.setSession({
+                access_token: accessToken,
+                refresh_token: refreshToken || '',
+              });
+
+              if (!sErr && sData?.session?.user) {
+                await syncSessionUser(sData.session.user);
+              }
+            }
+          } catch (e) {
+            console.warn('Lỗi phân giải session OAuth từ URL:', e);
+          } finally {
+            // Xóa sạch đoạn access_token dài dòng trên thanh địa chỉ URL để URL sạch sẽ
+            try {
+              window.history.replaceState(null, '', window.location.pathname + window.location.search);
+            } catch {}
+          }
+        }
+      }
+
       const { data, error } = await supabase.auth.getSession();
       if (error) {
         console.warn('Không thể lấy session:', error.message);
@@ -466,6 +498,12 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       await syncSessionUser(data.session?.user || null);
+
+      if (typeof window !== 'undefined' && window.location.hash && window.location.hash.includes('access_token')) {
+        try {
+          window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        } catch {}
+      }
     };
 
     if (typeof window !== 'undefined') {
@@ -487,6 +525,11 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         // Không đọc localStorage profile ở đây.
         // Session Supabase quyết định user hiện tại.
         void syncSessionUser(session?.user || null);
+        if (typeof window !== 'undefined' && window.location.hash && window.location.hash.includes('access_token')) {
+          try {
+            window.history.replaceState(null, '', window.location.pathname + window.location.search);
+          } catch {}
+        }
       });
 
       authSubscription = auth.data.subscription;
@@ -864,13 +907,16 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const loginWithGoogle = async (): Promise<void> => {
     if (supabase) {
+      // Chỉ lấy origin + pathname, loại bỏ toàn bộ hash (#) để tránh lỗi double hash ##access_token
+      const redirectUrl =
+        typeof window !== 'undefined'
+          ? `${window.location.origin}${window.location.pathname}`
+          : undefined;
+
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo:
-            typeof window !== 'undefined'
-              ? window.location.href
-              : undefined,
+          redirectTo: redirectUrl,
         },
       });
 
