@@ -88,7 +88,7 @@ export const CultivationModal: React.FC = () => {
         style={{
           background: '#121212',
           border: 'none',
-          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.95), 0 0 40px rgba(245, 158, 11, 0.1)',
+          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.95)',
           borderRadius: 'var(--radius-xl)',
           width: '100%',
           maxWidth: '720px',
@@ -122,13 +122,13 @@ export const CultivationModal: React.FC = () => {
               minWidth: '38px',
               minHeight: '38px',
               borderRadius: '10px',
-              background: 'rgba(245, 158, 11, 0.15)',
+              background: 'rgba(6, 128, 255, 0.15)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               flexShrink: 0,
             }}>
-              <Scroll size={20} color="#f59e0b" />
+              <Scroll size={20} color="var(--primary, #0680FF)" />
             </div>
             <div>
               <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#fff', margin: 0, lineHeight: 1.2 }}>
@@ -178,7 +178,7 @@ export const CultivationModal: React.FC = () => {
           {/* User Status */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', fontSize: '12px' }}>
             <span style={{ color: '#94a3b8' }}>Tu Vi Của Bạn:</span>
-            <strong style={{ color: '#f59e0b', fontSize: '13px' }}>
+            <strong style={{ color: 'var(--primary, #0680FF)', fontSize: '13px' }}>
               {userProfile.cultivationExp.toLocaleString()} EXP
             </strong>
             <span style={{
@@ -189,8 +189,8 @@ export const CultivationModal: React.FC = () => {
               borderRadius: '999px',
               fontSize: '11px',
               fontWeight: 700,
-              background: isFirstTime ? 'rgba(16, 185, 129, 0.15)' : 'rgba(245, 158, 11, 0.15)',
-              color: isFirstTime ? '#34d399' : '#f59e0b',
+              background: isFirstTime ? 'rgba(16, 185, 129, 0.15)' : 'rgba(6, 128, 255, 0.15)',
+              color: isFirstTime ? '#34d399' : 'var(--primary, #0680FF)',
             }}>
               <Coins size={11} />
               {isFirstTime ? 'Miễn phí lần đầu' : 'Phí đổi: 1.000 EXP'}
@@ -215,8 +215,8 @@ export const CultivationModal: React.FC = () => {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '5px',
-                color: activeTab === 'hh3d' ? '#000' : '#94a3b8',
-                background: activeTab === 'hh3d' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'transparent',
+                color: activeTab === 'hh3d' ? '#fff' : '#94a3b8',
+                background: activeTab === 'hh3d' ? 'var(--primary, #0680FF)' : 'transparent',
                 border: 'none',
                 cursor: 'pointer',
                 transition: 'all 0.2s',
@@ -276,7 +276,7 @@ export const CultivationModal: React.FC = () => {
                   borderRadius: '12px',
                   background: isSelected ? '#1e1e1e' : 'rgba(255, 255, 255, 0.03)',
                   border: 'none',
-                  boxShadow: isSelected ? '0 0 18px rgba(245, 158, 11, 0.2)' : 'none',
+                  boxShadow: isSelected ? '0 0 18px rgba(6, 128, 255, 0.2)' : 'none',
                   overflow: 'hidden',
                   cursor: 'pointer',
                   transition: 'all 0.2s',
@@ -298,7 +298,7 @@ export const CultivationModal: React.FC = () => {
                       minWidth: '20px',
                       minHeight: '20px',
                       borderRadius: '50%',
-                      border: isSelected ? '5px solid #f59e0b' : '2px solid rgba(255,255,255,0.25)',
+                      border: isSelected ? '5px solid var(--primary, #0680FF)' : '2px solid rgba(255,255,255,0.25)',
                       background: isSelected ? '#ffffff' : 'transparent',
                       flexShrink: 0,
                       boxSizing: 'border-box',
@@ -309,7 +309,7 @@ export const CultivationModal: React.FC = () => {
                         <h4 style={{
                           fontSize: '14px',
                           fontWeight: 800,
-                          color: isSelected ? '#f59e0b' : '#ffffff',
+                          color: isSelected ? 'var(--primary, #0680FF)' : '#ffffff',
                           margin: 0,
                           lineHeight: 1.2,
                         }}>
@@ -355,7 +355,7 @@ export const CultivationModal: React.FC = () => {
                       borderRadius: '6px',
                       background: 'rgba(255, 255, 255, 0.06)',
                       border: 'none',
-                      color: isExpanded ? '#f59e0b' : '#cbd5e1',
+                      color: isExpanded ? 'var(--primary, #0680FF)' : '#cbd5e1',
                       fontSize: '11px',
                       fontWeight: 700,
                       cursor: 'pointer',
@@ -371,7 +371,7 @@ export const CultivationModal: React.FC = () => {
                 {isSelected && !isExpanded && (
                   <div style={{
                     padding: '8px 16px 12px 48px',
-                    background: 'rgba(245, 158, 11, 0.05)',
+                    background: 'rgba(6, 128, 255, 0.05)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
@@ -397,7 +397,7 @@ export const CultivationModal: React.FC = () => {
                     <div style={{
                       fontSize: '11px',
                       fontWeight: 800,
-                      color: '#f59e0b',
+                      color: 'var(--primary, #0680FF)',
                       textTransform: 'uppercase',
                       letterSpacing: '0.5px',
                       marginBottom: '8px',
@@ -420,7 +420,7 @@ export const CultivationModal: React.FC = () => {
                               gap: '10px',
                               padding: '8px 10px',
                               borderRadius: '6px',
-                              background: isUserCurrentTier ? 'rgba(245, 158, 11, 0.15)' : 'rgba(255, 255, 255, 0.02)',
+                              background: isUserCurrentTier ? 'rgba(6, 128, 255, 0.12)' : 'rgba(255, 255, 255, 0.02)',
                               border: 'none',
                             }}
                           >
@@ -428,7 +428,7 @@ export const CultivationModal: React.FC = () => {
                               <span style={{
                                 fontSize: '11px',
                                 fontWeight: 800,
-                                color: isUnlocked ? '#f59e0b' : '#64748b',
+                                color: isUnlocked ? 'var(--primary, #0680FF)' : '#64748b',
                                 width: '18px',
                                 flexShrink: 0,
                               }}>
@@ -438,15 +438,15 @@ export const CultivationModal: React.FC = () => {
                                 <div style={{
                                   fontSize: '12px',
                                   fontWeight: 800,
-                                  color: isUserCurrentTier ? '#f59e0b' : isUnlocked ? '#ffffff' : '#94a3b8',
+                                  color: isUserCurrentTier ? 'var(--primary, #0680FF)' : isUnlocked ? '#ffffff' : '#94a3b8',
                                 }}>
                                   {tier.name}
                                   {isUserCurrentTier && (
                                     <span style={{
                                       fontSize: '9px',
                                       fontWeight: 800,
-                                      color: '#000',
-                                      background: '#f59e0b',
+                                      color: '#fff',
+                                      background: 'var(--primary, #0680FF)',
                                       padding: '1px 5px',
                                       borderRadius: '3px',
                                       marginLeft: '6px',
@@ -495,7 +495,7 @@ export const CultivationModal: React.FC = () => {
         }}>
           {/* Left: Summary */}
           <div style={{ fontSize: '12px', color: '#cbd5e1' }}>
-            Đang chọn: <strong style={{ color: '#f59e0b' }}>{previewSystem.name}</strong> 
+            Đang chọn: <strong style={{ color: 'var(--primary, #0680FF)' }}>{previewSystem.name}</strong> 
             <span style={{ color: '#94a3b8', marginLeft: '6px' }}>
               ({currentRank.currentTier.name})
             </span>
@@ -518,11 +518,11 @@ export const CultivationModal: React.FC = () => {
                 ? 'rgba(255, 255, 255, 0.08)'
                 : !canAfford 
                   ? 'rgba(239, 68, 68, 0.2)' 
-                  : 'linear-gradient(135deg, #f59e0b, #d97706)',
-              color: isCurrentlyActive ? '#94a3b8' : !canAfford ? '#ef4444' : '#000000',
+                  : 'var(--primary, #0680FF)',
+              color: isCurrentlyActive ? '#94a3b8' : !canAfford ? '#ef4444' : '#ffffff',
               border: 'none',
               cursor: isCurrentlyActive || (!isFirstTime && !canAfford) ? 'not-allowed' : 'pointer',
-              boxShadow: isCurrentlyActive || !canAfford ? 'none' : '0 0 16px rgba(245, 158, 11, 0.35)',
+              boxShadow: isCurrentlyActive || !canAfford ? 'none' : '0 0 16px rgba(6, 128, 255, 0.35)',
               transition: 'all 0.2s',
             }}
           >

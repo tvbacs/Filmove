@@ -8,10 +8,9 @@ import {
   X, 
   Check, 
   Lock, 
-  Square, 
   Upload, 
   Camera,
-  Sparkles,
+  Image,
   Award
 } from 'lucide-react';
 
@@ -95,7 +94,7 @@ export const AvatarFrameModal: React.FC = () => {
           background: '#101014',
           border: 'none',
           borderRadius: 'var(--radius-xl)',
-          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.95), 0 0 40px rgba(245, 158, 11, 0.1)',
+          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.95)',
           overflow: 'hidden',
           display: 'flex',
           flexDirection: 'column',
@@ -117,12 +116,12 @@ export const AvatarFrameModal: React.FC = () => {
               width: '36px',
               height: '36px',
               borderRadius: '9px',
-              background: '#22222a',
+              background: 'rgba(6, 128, 255, 0.15)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
             }}>
-              <Sparkles size={18} color="#f59e0b" />
+              <Award size={18} color="var(--primary, #0680FF)" />
             </div>
             <div>
               <h3 style={{ fontSize: '17px', fontWeight: 800, color: '#fff' }}>
@@ -167,10 +166,10 @@ export const AvatarFrameModal: React.FC = () => {
               padding: '13px',
               fontSize: '13px',
               fontWeight: 800,
-              color: activeTab === 'frame' ? '#f59e0b' : '#94a3b8',
-              background: activeTab === 'frame' ? 'rgba(245, 158, 11, 0.08)' : 'transparent',
+              color: activeTab === 'frame' ? 'var(--primary, #0680FF)' : '#94a3b8',
+              background: activeTab === 'frame' ? 'rgba(6, 128, 255, 0.08)' : 'transparent',
               border: 'none',
-              borderBottom: activeTab === 'frame' ? '2px solid #f59e0b' : '2px solid transparent',
+              borderBottom: activeTab === 'frame' ? '2px solid var(--primary, #0680FF)' : '2px solid transparent',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
@@ -179,7 +178,7 @@ export const AvatarFrameModal: React.FC = () => {
               transition: 'all 0.2s',
             }}
           >
-            <Sparkles size={15} />
+            <Award size={15} />
             <span>Kho Khung Avatar ({AVATAR_FRAMES.length})</span>
           </button>
 
@@ -190,10 +189,10 @@ export const AvatarFrameModal: React.FC = () => {
               padding: '13px',
               fontSize: '13px',
               fontWeight: 800,
-              color: activeTab === 'avatar' ? '#f59e0b' : '#94a3b8',
-              background: activeTab === 'avatar' ? 'rgba(245, 158, 11, 0.08)' : 'transparent',
+              color: activeTab === 'avatar' ? 'var(--primary, #0680FF)' : '#94a3b8',
+              background: activeTab === 'avatar' ? 'rgba(6, 128, 255, 0.08)' : 'transparent',
               border: 'none',
-              borderBottom: activeTab === 'avatar' ? '2px solid #f59e0b' : '2px solid transparent',
+              borderBottom: activeTab === 'avatar' ? '2px solid var(--primary, #0680FF)' : '2px solid transparent',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
@@ -214,7 +213,7 @@ export const AvatarFrameModal: React.FC = () => {
           flex: 1,
         }}>
           {activeTab === 'frame' ? (
-            /* ================= TAB 1: DANH SÁCH KHUNG AVATAR LỘNG LẪY ================= */
+            /* ================= TAB 1: DANH SÁCH KHUNG AVATAR ================= */
             <div>
               {/* Top Showcase Preview Box */}
               <div style={{
@@ -250,8 +249,8 @@ export const AvatarFrameModal: React.FC = () => {
                         <span style={{
                           fontSize: '11px',
                           fontWeight: 900,
-                          background: 'linear-gradient(135deg, #f59e0b, #d97706)',
-                          color: '#000',
+                          background: 'var(--primary, #0680FF)',
+                          color: '#fff',
                           padding: '1px 7px',
                           borderRadius: '4px',
                         }}>
@@ -289,12 +288,12 @@ export const AvatarFrameModal: React.FC = () => {
                       background: isPreviewSelected 
                         ? 'rgba(255, 255, 255, 0.08)' 
                         : isPreviewUnlocked 
-                          ? 'linear-gradient(135deg, #f59e0b, #d97706)' 
+                          ? 'var(--primary, #0680FF)' 
                           : 'rgba(255, 255, 255, 0.05)',
-                      color: isPreviewSelected ? '#94a3b8' : isPreviewUnlocked ? '#000000' : '#64748b',
+                      color: isPreviewSelected ? '#94a3b8' : isPreviewUnlocked ? '#ffffff' : '#64748b',
                       border: 'none',
                       cursor: isPreviewUnlocked && !isPreviewSelected ? 'pointer' : 'not-allowed',
-                      boxShadow: isPreviewUnlocked && !isPreviewSelected ? '0 4px 16px rgba(245, 158, 11, 0.4)' : 'none',
+                      boxShadow: isPreviewUnlocked && !isPreviewSelected ? '0 4px 16px rgba(6, 128, 255, 0.35)' : 'none',
                       transition: 'all 0.2s',
                     }}
                   >
@@ -303,7 +302,7 @@ export const AvatarFrameModal: React.FC = () => {
                 </div>
               </div>
 
-              {/* Grid 16 Khung Avatar (Chuẩn layout như ảnh mẫu) */}
+              {/* Grid Khung Avatar */}
               <div style={{
                 display: 'grid',
                 gridTemplateColumns: 'repeat(auto-fill, minmax(84px, 1fr))',
@@ -323,8 +322,8 @@ export const AvatarFrameModal: React.FC = () => {
                         aspectRatio: '1 / 1',
                         borderRadius: '12px',
                         background: '#16161c',
-                        border: isPreviewing ? '2px solid #f59e0b' : '2px solid transparent',
-                        boxShadow: isPreviewing ? '0 0 16px rgba(245, 158, 11, 0.5)' : 'none',
+                        border: isPreviewing ? '2px solid var(--primary, #0680FF)' : '2px solid transparent',
+                        boxShadow: isPreviewing ? '0 0 16px rgba(6, 128, 255, 0.4)' : 'none',
                         cursor: 'pointer',
                         display: 'flex',
                         flexDirection: 'column',
@@ -405,7 +404,7 @@ export const AvatarFrameModal: React.FC = () => {
                         style={{
                           fontSize: '10.5px',
                           fontWeight: 700,
-                          color: isPreviewing ? '#f59e0b' : isUnlocked ? '#cbd5e1' : '#64748b',
+                          color: isPreviewing ? 'var(--primary, #0680FF)' : isUnlocked ? '#cbd5e1' : '#64748b',
                           whiteSpace: 'nowrap',
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
@@ -477,12 +476,12 @@ export const AvatarFrameModal: React.FC = () => {
                   width: '32px',
                   height: '32px',
                   borderRadius: '50%',
-                  background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+                  background: 'var(--primary, #0680FF)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   boxShadow: '0 2px 10px rgba(0, 0, 0, 0.8)',
-                  color: '#000',
+                  color: '#fff',
                   zIndex: 10,
                 }}>
                   <Camera size={16} />
@@ -516,13 +515,13 @@ export const AvatarFrameModal: React.FC = () => {
                     width: '100%',
                     padding: '13px 20px',
                     borderRadius: '10px',
-                    background: 'linear-gradient(135deg, #f59e0b, #d97706)',
-                    color: '#000000',
+                    background: 'var(--primary, #0680FF)',
+                    color: '#ffffff',
                     fontSize: '14px',
                     fontWeight: 800,
                     border: 'none',
                     cursor: 'pointer',
-                    boxShadow: '0 4px 20px rgba(245, 158, 11, 0.4)',
+                    boxShadow: '0 4px 20px rgba(6, 128, 255, 0.35)',
                     transition: 'all 0.2s',
                   }}
                 >
