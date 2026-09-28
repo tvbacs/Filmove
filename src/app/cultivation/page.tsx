@@ -87,16 +87,17 @@ export default function CultivationPage() {
             display: 'inline-flex',
             alignItems: 'center',
             gap: '6px',
-            background: 'rgba(245, 158, 11, 0.1)',
+            background: 'rgba(255, 255, 255, 0.06)',
+            border: '1px solid rgba(255, 255, 255, 0.08)',
             padding: '5px 12px',
             borderRadius: '999px',
-            color: '#f59e0b',
+            color: '#cbd5e1',
             fontSize: '12px',
             fontWeight: 700,
             textDecoration: 'none',
           }}
         >
-          <Trophy size={13} /> Bảng Xếp Hạng
+          <Trophy size={13} color="var(--star-yellow, #f59e0b)" /> Bảng Xếp Hạng
         </Link>
       </div>
 
@@ -126,6 +127,7 @@ export default function CultivationPage() {
         justifyContent: 'space-between',
         flexWrap: 'wrap',
         gap: '12px',
+        border: '1px solid rgba(255, 255, 255, 0.06)',
       }}>
         {/* Left: User details */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px', minWidth: 0 }}>
@@ -145,8 +147,9 @@ export default function CultivationPage() {
               <span style={{
                 fontSize: '11px',
                 fontWeight: 700,
-                color: '#f59e0b',
-                background: 'rgba(245, 158, 11, 0.12)',
+                color: '#ffffff',
+                background: 'rgba(255, 255, 255, 0.08)',
+                border: '1px solid rgba(255, 255, 255, 0.1)',
                 padding: '2px 7px',
                 borderRadius: '4px',
               }}>
@@ -163,7 +166,7 @@ export default function CultivationPage() {
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
           <div>
             <span style={{ fontSize: '11px', color: '#94a3b8', marginRight: '6px' }}>Tu Vi:</span>
-            <strong style={{ fontSize: '15px', color: '#f59e0b' }}>
+            <strong style={{ fontSize: '15px', color: '#ffffff' }}>
               {userProfile.cultivationExp.toLocaleString()} EXP
             </strong>
           </div>
@@ -176,8 +179,9 @@ export default function CultivationPage() {
             borderRadius: '999px',
             fontSize: '11px',
             fontWeight: 700,
-            background: isFirstTime ? 'rgba(16, 185, 129, 0.15)' : 'rgba(245, 158, 11, 0.15)',
-            color: isFirstTime ? '#34d399' : '#f59e0b',
+            background: isFirstTime ? 'rgba(16, 185, 129, 0.15)' : 'rgba(255, 255, 255, 0.08)',
+            border: isFirstTime ? '1px solid rgba(16, 185, 129, 0.25)' : '1px solid rgba(255, 255, 255, 0.08)',
+            color: isFirstTime ? '#34d399' : '#cbd5e1',
           }}>
             <Coins size={12} />
             {isFirstTime ? 'Đổi lần đầu: Miễn Phí' : 'Phí: 1.000 EXP'}
@@ -197,6 +201,7 @@ export default function CultivationPage() {
           borderRadius: '999px',
           padding: '3px',
           gap: '4px',
+          border: '1px solid rgba(255, 255, 255, 0.06)',
         }}>
           <button
             onClick={() => setActiveTab('hh3d')}
@@ -208,9 +213,9 @@ export default function CultivationPage() {
               display: 'flex',
               alignItems: 'center',
               gap: '6px',
-              color: activeTab === 'hh3d' ? '#000000' : '#94a3b8',
-              background: activeTab === 'hh3d' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'transparent',
-              border: 'none',
+              color: activeTab === 'hh3d' ? '#ffffff' : '#94a3b8',
+              background: activeTab === 'hh3d' ? 'rgba(255, 255, 255, 0.12)' : 'transparent',
+              border: activeTab === 'hh3d' ? '1px solid rgba(255, 255, 255, 0.12)' : '1px solid transparent',
               cursor: 'pointer',
               transition: 'all 0.2s',
             }}
@@ -230,8 +235,8 @@ export default function CultivationPage() {
               alignItems: 'center',
               gap: '6px',
               color: activeTab === 'anime' ? '#ffffff' : '#94a3b8',
-              background: activeTab === 'anime' ? 'linear-gradient(135deg, #6366f1, #3b82f6)' : 'transparent',
-              border: 'none',
+              background: activeTab === 'anime' ? 'rgba(255, 255, 255, 0.12)' : 'transparent',
+              border: activeTab === 'anime' ? '1px solid rgba(255, 255, 255, 0.12)' : '1px solid transparent',
               cursor: 'pointer',
               transition: 'all 0.2s',
             }}
@@ -264,6 +269,8 @@ export default function CultivationPage() {
                 flexDirection: 'column',
                 justifyContent: 'space-between',
                 gap: '12px',
+                border: isCurrent ? '1px solid rgba(16, 185, 129, 0.3)' : '1px solid rgba(255, 255, 255, 0.06)',
+                transition: 'all 0.2s ease',
               }}
             >
               {/* Top: System Name & Current Rank */}
@@ -308,7 +315,7 @@ export default function CultivationPage() {
                   <span style={{ color: '#94a3b8' }}>
                     Cảnh giới đạt: <strong style={{ color: '#fff' }}>{rankInThisSys.currentTier.name}</strong>
                   </span>
-                  <span style={{ color: rankInThisSys.currentTier.badgeColor, fontWeight: 700, fontSize: '11px' }}>
+                  <span style={{ color: '#cbd5e1', fontWeight: 600, fontSize: '11px' }}>
                     {rankInThisSys.currentTier.description}
                   </span>
                 </div>
@@ -323,13 +330,14 @@ export default function CultivationPage() {
                       borderRadius: '6px',
                       background: 'transparent',
                       border: 'none',
-                      color: isExpanded ? '#f59e0b' : '#94a3b8',
+                      color: isExpanded ? '#ffffff' : '#94a3b8',
                       fontSize: '11px',
                       fontWeight: 700,
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
+                      transition: 'color 0.15s ease',
                     }}
                   >
                     <span>{isExpanded ? 'Thu gọn bậc cảnh giới' : `Xem toàn bộ ${sys.tiers.length} bậc`}</span>
@@ -362,12 +370,12 @@ export default function CultivationPage() {
                               gap: '6px',
                               padding: '5px 8px',
                               borderRadius: '4px',
-                              background: isUserCurrentTier ? 'rgba(245, 158, 11, 0.15)' : 'transparent',
+                              background: isUserCurrentTier ? 'rgba(255, 255, 255, 0.08)' : 'transparent',
                               fontSize: '11px',
                             }}
                           >
                             <span style={{
-                              color: isUserCurrentTier ? '#f59e0b' : isUnlocked ? '#ffffff' : '#64748b',
+                              color: isUserCurrentTier ? '#ffffff' : isUnlocked ? '#cbd5e1' : '#64748b',
                               fontWeight: isUserCurrentTier ? 800 : 600,
                             }}>
                               #{idx + 1} {tier.name} {isUserCurrentTier && '(Hiện tại)'}
@@ -390,7 +398,7 @@ export default function CultivationPage() {
                   disabled={isCurrent || (!isFirstTime && !canAfford)}
                   style={{
                     width: '100%',
-                    padding: '10px',
+                    padding: '9px 14px',
                     borderRadius: '8px',
                     fontSize: '12px',
                     fontWeight: 800,
@@ -398,15 +406,25 @@ export default function CultivationPage() {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    gap: '5px',
+                    gap: '6px',
                     cursor: isCurrent || (!isFirstTime && !canAfford) ? 'not-allowed' : 'pointer',
                     background: isCurrent 
                       ? 'rgba(255, 255, 255, 0.06)' 
                       : !canAfford 
                         ? 'rgba(239, 68, 68, 0.15)' 
-                        : 'linear-gradient(135deg, #f59e0b, #d97706)',
-                    color: isCurrent ? '#64748b' : !canAfford ? '#ef4444' : '#000000',
+                        : 'rgba(255, 255, 255, 0.1)',
+                    color: isCurrent ? '#64748b' : !canAfford ? '#ef4444' : '#ffffff',
                     transition: 'all 0.2s',
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!isCurrent && canAfford) {
+                      e.currentTarget.style.background = 'rgba(255, 255, 255, 0.16)';
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!isCurrent && canAfford) {
+                      e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)';
+                    }
                   }}
                 >
                   {isCurrent ? (

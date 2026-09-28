@@ -175,7 +175,7 @@ export const NewEpisodeNotification: React.FC = () => {
           alignItems: 'center',
           justifyContent: 'center',
         }}>
-          <Play size={16} fill="#f59e0b" color="#f59e0b" />
+          <Play size={16} fill="#ffffff" color="#ffffff" />
         </div>
       </div>
 
@@ -183,20 +183,20 @@ export const NewEpisodeNotification: React.FC = () => {
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '3px' }}>
           <span style={{
-            fontSize: '10.5px',
+            fontSize: '10px',
             fontWeight: 800,
-            color: '#000',
-            background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+            color: '#f87171',
+            background: 'rgba(239, 68, 68, 0.15)',
+            border: '1px solid rgba(239, 68, 68, 0.3)',
             padding: '2px 7px',
             borderRadius: '4px',
             textTransform: 'uppercase',
             letterSpacing: '0.4px',
             display: 'inline-flex',
             alignItems: 'center',
-            gap: '3px',
-            boxShadow: '0 0 10px rgba(245, 158, 11, 0.5)',
+            gap: '4px',
           }}>
-            <Flame size={12} fill="#000" /> TẬP MỚI RA MẮT
+            <Flame size={11} fill="currentColor" /> TẬP MỚI RA MẮT
           </span>
         </div>
 
@@ -213,8 +213,8 @@ export const NewEpisodeNotification: React.FC = () => {
           {normalizeMovieTitle(notification.movieSlug, notification.movieTitle)}
         </h4>
 
-        <div style={{ fontSize: '12px', color: '#f59e0b', fontWeight: 700 }}>
-          Vừa cập nhật Tập {notification.episodeNumber}!
+        <div style={{ fontSize: '12px', color: '#94a3b8', fontWeight: 600 }}>
+          Vừa cập nhật <span style={{ color: '#ffffff', fontWeight: 700 }}>Tập {notification.episodeNumber}</span>
         </div>
       </div>
 
@@ -224,21 +224,22 @@ export const NewEpisodeNotification: React.FC = () => {
         <button
           onClick={handleWatchNow}
           style={{
-            background: 'linear-gradient(135deg, #f59e0b, #d97706)',
-            color: '#000000',
+            background: 'var(--primary, #0680FF)',
+            color: '#ffffff',
             border: 'none',
             borderRadius: '8px',
             padding: '6px 12px',
             fontSize: '12px',
-            fontWeight: 900,
+            fontWeight: 800,
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
-            gap: '4px',
-            boxShadow: '0 2px 10px rgba(245, 158, 11, 0.4)',
+            gap: '5px',
+            boxShadow: '0 2px 10px rgba(6, 128, 255, 0.3)',
+            transition: 'all 0.2s',
           }}
         >
-          <Play size={12} fill="#000" />
+          <Play size={11} fill="#ffffff" color="#ffffff" />
           <span>Xem Ngay</span>
         </button>
 
