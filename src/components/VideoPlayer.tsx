@@ -1172,16 +1172,22 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 : 'linear-gradient(135deg, rgba(16, 16, 20, 0.95), rgba(8, 8, 10, 0.98))',
               backdropFilter: 'blur(8px)',
               userSelect: 'none',
-              padding: '24px',
-              gap: '16px',
+              padding: isMobile ? '12px 14px' : '24px',
+              gap: isMobile ? '8px' : '16px',
               animation: 'fadeIn 0.25s ease-out',
             }}
           >
             {/* Large Glowing Play Button */}
             <div
               style={{
-                width: '72px',
-                height: '72px',
+                width: isMobile ? '56px' : '72px',
+                height: isMobile ? '56px' : '72px',
+                minWidth: isMobile ? '56px' : '72px',
+                minHeight: isMobile ? '56px' : '72px',
+                maxWidth: isMobile ? '56px' : '72px',
+                maxHeight: isMobile ? '56px' : '72px',
+                aspectRatio: '1 / 1',
+                flexShrink: 0,
                 borderRadius: '50%',
                 background: 'var(--primary, #0680FF)',
                 display: 'flex',
@@ -1200,28 +1206,37 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 e.currentTarget.style.boxShadow = '0 6px 20px rgba(0, 0, 0, 0.6), 0 0 12px var(--primary-glow, rgba(6, 128, 255, 0.3))';
               }}
             >
-              <Play size={32} fill="#ffffff" color="#ffffff" style={{ transform: 'translateX(2.5px)' }} />
+              <Play size={isMobile ? 26 : 32} fill="#ffffff" color="#ffffff" style={{ transform: isMobile ? 'translateX(2px)' : 'translateX(2.5px)' }} />
             </div>
 
             {/* Title & Prompt */}
-            <div style={{ textAlign: 'center', maxWidth: '85%' }}>
+            <div style={{ textAlign: 'center', maxWidth: isMobile ? '92%' : '85%', minWidth: 0, flexShrink: 1 }}>
               <h3 style={{
-                fontSize: '17px',
+                fontSize: isMobile ? '13.5px' : '17px',
                 fontWeight: 800,
                 color: '#ffffff',
-                marginBottom: '6px',
+                marginBottom: isMobile ? '3px' : '6px',
                 textShadow: '0 2px 10px rgba(0,0,0,0.9)',
                 lineHeight: 1.3,
+                display: '-webkit-box',
+                WebkitLineClamp: isMobile ? 2 : 3,
+                WebkitBoxOrient: 'vertical',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
               }}>
                 {isSingleMovie({ slug: movieSlug, title: movieTitle })
                   ? movieTitle
                   : `${movieTitle} ${episode ? `- Tập ${episode.episodeNumber}` : ''}`}
               </h3>
               <p style={{
-                fontSize: '13px',
+                fontSize: isMobile ? '11.5px' : '13px',
                 color: '#cbd5e1',
                 fontWeight: 600,
                 textShadow: '0 2px 8px rgba(0,0,0,0.8)',
+                margin: 0,
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
               }}>
                 {savedProgressRef.current > 5
                   ? `Nhấn để tiếp tục xem từ ${Math.floor(savedProgressRef.current / 60)}:${Math.floor(savedProgressRef.current % 60) < 10 ? '0' : ''}${Math.floor(savedProgressRef.current % 60)}`
