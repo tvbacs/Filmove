@@ -29,14 +29,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
   const { activeCategory, watchlist, toggleWatchlist, requireAuth } = useUser();
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  const PINNED_HERO_ANIME_SLUGS = [
-    'cau-va-to-la-hai-thai-cuc-doi-lap-seihantai-na-kimi-to-boku-phan-2', // #1 Cậu Và Tớ Là Hai Thái Cực Đối Lập (Phần 2)
-    'oi-troi-toi-da-sai-lam-ve-co-ay',                                   // #2 Ôi Trời, Tôi Đã Sai Lầm Về Cô Ấy
-    'tinh-yeu-vo-hinh-noi-man-dem-trong-vat',                            // #3 Tình Yêu Vô Hình Nơi Màn Đêm Trong Vắt
-    'bao-mau-bi-mat-cua-tieu-thu',                                       // #4 Bảo Mẫu Bí Mật Của Tiểu Thư
-  ];
-
-  // Sắp xếp và lấy danh sách anime mới nhất đang hot hiện tại (12 phim)
+  // Sắp xếp và lấy danh sách phim hot hiện tại từ API động (12 phim)
   const rankedPool = (() => {
     const seen = new Set<string>();
     const pool: Movie[] = [];
@@ -45,34 +38,15 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
     for (const m of [...movies, ...topHotMovies]) {
       const key = String(m.id || m.slug);
       if (seen.has(key)) continue;
-      // Khi đang xem Tất cả hoặc Anime, chỉ hiển thị Anime ở top Hero
       if (isAnimePriority && m.category === 'hh3d') continue;
       seen.add(key);
       pool.push(m);
     }
     return pool.sort((a, b) => {
-      // Đưa 4 anime yêu cầu lên hàng đầu theo thứ tự chính xác
-      if (isAnimePriority) {
-        const pinA = PINNED_HERO_ANIME_SLUGS.indexOf(a.slug);
-        const pinB = PINNED_HERO_ANIME_SLUGS.indexOf(b.slug);
-        if (pinA !== -1 && pinB !== -1) return pinA - pinB;
-        if (pinA !== -1) return -1;
-        if (pinB !== -1) return 1;
-      }
-
       const timeA = a.updatedAt ? new Date(a.updatedAt).getTime() : 0;
       const timeB = b.updatedAt ? new Date(b.updatedAt).getTime() : 0;
-      const yearA = a.releaseYear || 2024;
-      const yearB = b.releaseYear || 2024;
-
-      // Phim quá cũ (< 2023) bị trừ điểm nặng để nhường chỗ cho anime mới nhất
-      const penaltyA = yearA < 2023 ? 1000000000 : 0;
-      const penaltyB = yearB < 2023 ? 1000000000 : 0;
-
-      // Ưu tiên thời gian cập nhật/phát sóng mới nhất và năm phát hành mới (2026/2025/2024)
-      const scoreA = (!isNaN(timeA) && timeA > 0 ? timeA / 1000 : 0) + (yearA - 2020) * 86400 * 30 - penaltyA + (a.views || 0) * 0.001;
-      const scoreB = (!isNaN(timeB) && timeB > 0 ? timeB / 1000 : 0) + (yearB - 2020) * 86400 * 30 - penaltyB + (b.views || 0) * 0.001;
-
+      const scoreA = (!isNaN(timeA) && timeA > 0 ? timeA / 1000 : 0) + (a.views || 0) * 0.001 + (a.rating || 9) * 100;
+      const scoreB = (!isNaN(timeB) && timeB > 0 ? timeB / 1000 : 0) + (b.views || 0) * 0.001 + (b.rating || 9) * 100;
       return scoreB - scoreA;
     });
   })();
@@ -163,9 +137,9 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
             transition: 'all 0.2s ease',
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.background = '#f59e0b';
-            e.currentTarget.style.color = '#000000';
-            e.currentTarget.style.borderColor = '#f59e0b';
+            e.currentTarget.style.background = 'rgba(255, 255, 255, 0.2)';
+            e.currentTarget.style.color = '#ffffff';
+            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.4)';
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.background = 'rgba(18, 19, 24, 0.85)';
@@ -202,9 +176,9 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
             transition: 'all 0.2s ease',
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.background = '#f59e0b';
-            e.currentTarget.style.color = '#000000';
-            e.currentTarget.style.borderColor = '#f59e0b';
+            e.currentTarget.style.background = 'rgba(255, 255, 255, 0.2)';
+            e.currentTarget.style.color = '#ffffff';
+            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.4)';
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.background = 'rgba(18, 19, 24, 0.85)';
@@ -432,7 +406,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                           lineHeight: 1.3,
                           transition: 'color 0.2s ease',
                         }}
-                        onMouseEnter={(e) => (e.currentTarget.style.color = '#f59e0b')}
+                        onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--primary, #0680FF)')}
                         onMouseLeave={(e) => (e.currentTarget.style.color = '#ffffff')}
                       >
                         {normalizedTitle}
@@ -453,8 +427,8 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                         textOverflow: 'ellipsis',
                       }}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '2px', color: '#f59e0b' }}>
-                        <Star size={11} fill="#f59e0b" color="#f59e0b" />
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '2px', color: 'var(--star-yellow, #f59e0b)' }}>
+                        <Star size={11} fill="var(--star-yellow, #f59e0b)" color="var(--star-yellow, #f59e0b)" />
                         <span style={{ fontWeight: 900 }}>
                           {movie.rating ? Number(movie.rating).toFixed(1) : '8.5'}
                         </span>

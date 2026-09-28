@@ -404,8 +404,8 @@ function FilterContent() {
     borderRadius: '4px',
     fontSize: '12.5px',
     fontWeight: active ? (800 as const) : (600 as const),
-    background: active ? '#f59e0b' : 'rgba(255, 255, 255, 0.06)',
-    color: active ? '#000000' : '#cbd5e1',
+    background: 'rgba(255, 255, 255, 0.06)',
+    color: active ? 'var(--primary, #0680FF)' : '#cbd5e1',
     border: 'none',
     cursor: 'pointer' as const,
     transition: 'all 0.15s ease',
@@ -438,7 +438,7 @@ function FilterContent() {
           fontWeight: 700, cursor: 'pointer',
           transition: 'all 0.2s',
         }}
-        onMouseEnter={(e) => { e.currentTarget.style.color = '#f59e0b'; }}
+        onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--primary, #0680FF)'; }}
         onMouseLeave={(e) => { e.currentTarget.style.color = '#cbd5e1'; }}
         >
           <RotateCcw size={14} /> Đặt Lại Bộ Lọc
@@ -492,7 +492,7 @@ function FilterContent() {
         {/* 2. Thể Loại Riêng Biệt Cho Từng Loại */}
         {category === 'anime' ? (
           <div className="filter-group-row">
-            <span className="filter-group-label" style={{ color: '#38bdf8' }}>Thể Loại Anime:</span>
+            <span className="filter-group-label" style={{ color: '#ffffff' }}>Thể Loại Anime:</span>
             <div className="filter-group-pills">
               <button onClick={() => setGenreSlug('all')} style={btnStyle(genreSlug === 'all')}>
                 Tất Cả Anime
@@ -507,7 +507,7 @@ function FilterContent() {
           </div>
         ) : category === 'hh3d' ? (
           <div className="filter-group-row">
-            <span className="filter-group-label" style={{ color: '#f59e0b' }}>Thể Loại HH3D:</span>
+            <span className="filter-group-label" style={{ color: '#ffffff' }}>Thể Loại HH3D:</span>
             <div className="filter-group-pills">
               <button onClick={() => setGenreSlug('all')} style={btnStyle(genreSlug === 'all')}>
                 Tất Cả HH3D
@@ -524,7 +524,7 @@ function FilterContent() {
           <>
             {/* Khi chọn Tất Cả: Tách 2 dòng riêng biệt rõ ràng không gộp chung */}
             <div className="filter-group-row">
-              <span className="filter-group-label" style={{ color: '#38bdf8' }}>Thể Loại Anime:</span>
+              <span className="filter-group-label" style={{ color: '#ffffff' }}>Thể Loại Anime:</span>
               <div className="filter-group-pills">
                 {ANIME_GENRES.map((g) => (
                   <button key={g.slug} onClick={() => { setCategory('anime'); setGenreSlug(g.slug); }}
@@ -536,7 +536,7 @@ function FilterContent() {
             </div>
 
             <div className="filter-group-row">
-              <span className="filter-group-label" style={{ color: '#f59e0b' }}>Thể Loại HH3D:</span>
+              <span className="filter-group-label" style={{ color: '#ffffff' }}>Thể Loại HH3D:</span>
               <div className="filter-group-pills">
                 {HH3D_GENRES.map((g) => (
                   <button key={g.slug} onClick={() => { setCategory('hh3d'); setGenreSlug(g.slug); }}
@@ -665,9 +665,9 @@ function FilterContent() {
                     style={{
                       width: '36px', height: '36px', borderRadius: '8px', fontSize: '13px',
                       fontWeight: 800,
-                      background: isActive ? 'linear-gradient(135deg, #f59e0b, #d97706)' : '#121212',
-                      border: 'none', color: isActive ? '#000' : 'var(--text-secondary)',
-                      boxShadow: isActive ? '0 0 14px rgba(245, 158, 11, 0.45)' : 'none',
+                      background: isActive ? 'var(--primary, #0680FF)' : '#121212',
+                      border: 'none', color: isActive ? '#ffffff' : 'var(--text-secondary)',
+                      boxShadow: 'none',
                       cursor: 'pointer',
                     }}>
                     {pageNum}

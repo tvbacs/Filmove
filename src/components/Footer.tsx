@@ -51,7 +51,7 @@ export const Footer: React.FC = () => {
           </span>
           <span>•</span>
           <a
-            href="https://www.tiktok.com/@iswordandyou"
+            href="https://www.tiktok.com/@vuamoinhapdao?_r=1&_t=ZS-9A644sA8ObU"
             target="_blank"
             rel="noopener noreferrer"
             style={{

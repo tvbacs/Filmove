@@ -136,8 +136,8 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
               padding: '6px 16px',
               fontSize: '13px',
               fontWeight: 800,
-              color: currentMode === 'thuyet-minh' ? '#000000' : (epHasTM ? '#94a3b8' : '#64748b'),
-              background: currentMode === 'thuyet-minh' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'transparent',
+              color: currentMode === 'thuyet-minh' ? '#ffffff' : (epHasTM ? '#cbd5e1' : '#64748b'),
+              background: currentMode === 'thuyet-minh' ? 'var(--primary, #0680FF)' : 'transparent',
               border: 'none',
               borderRadius: 'var(--radius-sm, 6px)',
               cursor: epHasTM ? 'pointer' : 'not-allowed',
@@ -162,8 +162,8 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
               padding: '6px 16px',
               fontSize: '13px',
               fontWeight: 800,
-              color: currentMode === 'vietsub' ? '#000000' : '#94a3b8',
-              background: currentMode === 'vietsub' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'transparent',
+              color: currentMode === 'vietsub' ? '#ffffff' : '#cbd5e1',
+              background: currentMode === 'vietsub' ? 'var(--primary, #0680FF)' : 'transparent',
               border: 'none',
               borderRadius: '6px',
               cursor: 'pointer',
@@ -187,7 +187,7 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <ListFilter size={16} color="#f59e0b" />
+            <ListFilter size={16} color="#ffffff" />
             <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#fff', textTransform: 'uppercase', letterSpacing: '0.5px', margin: 0 }}>
               {isSingleMovie({ slug: movieSlug, totalEpisodes: episodes.length, episodes }) 
                 ? 'Bản Chiếu (Movie)' 
@@ -213,8 +213,8 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
                     borderRadius: '4px',
                     fontSize: '11px',
                     fontWeight: 700,
-                    background: isSelected ? 'linear-gradient(135deg, #f59e0b, #d97706)' : '#141414',
-                    color: isSelected ? '#000' : '#94a3b8',
+                    background: isSelected ? 'var(--primary, #0680FF)' : 'rgba(255, 255, 255, 0.06)',
+                    color: isSelected ? '#ffffff' : '#cbd5e1',
                     border: isSelected ? 'none' : '1px solid rgba(255, 255, 255, 0.06)',
                     cursor: 'pointer',
                     transition: 'all 0.2s',

@@ -186,52 +186,21 @@ export async function GET(request: NextRequest) {
   const sort = (searchParams.get('sort') || 'popular') as 'popular' | 'latest' | 'top_rated' | 'views' | 'completed' | 'movie';
 
   try {
-    // ── HERO SPOTLIGHT MODE: Top Phim Đang Hot (Hero Section) ──
+    // ── HERO SPOTLIGHT MODE: Top Phim Đang Hot (Hero Section) - DYNAMIC DATA ──
     if (isHero) {
-      if (category === 'hh3d') {
-        const results = await Promise.allSettled(
-          FEATURED_HH3D_SLUGS.map((slug) => fetchMovieDetail(slug))
-        );
-        const list: Movie[] = [];
-        results.forEach((r) => {
-          if (r.status === 'fulfilled' && r.value !== null) list.push(r.value);
-        });
-        return NextResponse.json({ success: true, movies: list.slice(0, limit) });
-      }
-
-      // Hero Anime: 4 phim ghim đầu tiên theo yêu cầu + các anime mới nhất đang phát sóng
-      const pinnedResults = await Promise.allSettled(
-        HERO_PINNED_ANIME_SLUGS.map((slug) => fetchMovieDetail(slug))
-      );
-      const pinnedMap = new Map<string, Movie>();
-      pinnedResults.forEach((r) => {
-        if (r.status === 'fulfilled' && r.value !== null) {
-          pinnedMap.set(r.value.slug, r.value);
-        }
+      const heroCategory = category === 'all' ? 'anime' : category;
+      const data = await fetchRealMoviesList(heroCategory, 1, Math.max(limit, 24), 'popular');
+      const sorted = (data.movies || []).sort((a, b) => {
+        const scoreA = (a.views || 0) + (a.rating || 9) * 1000 + (a.releaseYear || 2024) * 100;
+        const scoreB = (b.views || 0) + (b.rating || 9) * 1000 + (b.releaseYear || 2024) * 100;
+        return scoreB - scoreA;
       });
-      const pinnedList: Movie[] = [];
-      for (const slug of HERO_PINNED_ANIME_SLUGS) {
-        const found = pinnedMap.get(slug);
-        if (found) pinnedList.push(found);
-      }
 
-      // Bổ sung các anime mới nhất đang chiếu
-      const freshData = await fetchRealMoviesList('anime', 1, 24, 'latest');
-      const seen = new Set<string>(HERO_PINNED_ANIME_SLUGS);
-      const remaining: Movie[] = [];
-      for (const m of freshData.movies || []) {
-        if (!seen.has(m.slug)) {
-          seen.add(m.slug);
-          remaining.push(m);
-        }
-      }
-
-      const heroMovies = [...pinnedList, ...remaining].slice(0, limit);
       return NextResponse.json({
         success: true,
-        movies: heroMovies,
+        movies: sorted.slice(0, limit),
         totalPages: 1,
-        totalItems: heroMovies.length,
+        totalItems: sorted.length,
       });
     }
 

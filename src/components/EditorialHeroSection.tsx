@@ -658,7 +658,7 @@ export const EditorialHeroSection: React.FC<EditorialHeroSectionProps> = ({
                 fontFamily: 'var(--font-display)',
                 letterSpacing: '0.2px',
               }}>
-                Chào Mừng Bạn Đến Với <span style={{ color: '#f59e0b', fontWeight: 900 }}>Filmove</span>!
+                Chào Mừng Bạn Đến Với <span style={{ color: 'var(--primary, #0680FF)', fontWeight: 900 }}>Filmove</span>!
               </p>
               <p style={{
                 fontSize: '13px',

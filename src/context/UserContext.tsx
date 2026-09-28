@@ -309,13 +309,19 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       registerUserInDirectory(profile);
-      logActivity({
-        type: 'LOGIN',
-        username: profile.nickname || profile.username || metadataName,
-        email: user.email,
-        userAvatar: profile.avatar,
-        details: userIsAdmin ? 'Quản trị viên đăng nhập vào hệ thống' : 'Đăng nhập vào hệ thống',
-      });
+
+      // Chỉ log sự kiện LOGIN 1 lần duy nhất trong mỗi phiên đăng nhập
+      const sessionLoggedKey = `filmove_logged_in_session_${userId}`;
+      if (typeof window !== 'undefined' && !sessionStorage.getItem(sessionLoggedKey)) {
+        sessionStorage.setItem(sessionLoggedKey, String(Date.now()));
+        logActivity({
+          type: 'LOGIN',
+          username: profile.nickname || profile.username || metadataName,
+          email: user.email,
+          userAvatar: profile.avatar,
+          details: userIsAdmin ? 'Quản trị viên đăng nhập vào hệ thống' : 'Đăng nhập vào hệ thống',
+        });
+      }
 
       const sanitizedHistory = sanitizeAndLimitWatchHistory(dbHist || []);
       const finalWatchlist = Array.isArray(dbWl) ? dbWl : [];
@@ -1011,6 +1017,12 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const logoutUser = () => {
     const userId = currentUserId;
+
+    if (userId && typeof window !== 'undefined') {
+      try {
+        sessionStorage.removeItem(`filmove_logged_in_session_${userId}`);
+      } catch {}
+    }
 
     if (userProfile.username) {
       logActivity({

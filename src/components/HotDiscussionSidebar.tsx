@@ -369,9 +369,9 @@ export const HotDiscussionSidebar: React.FC = () => {
               marginBottom: '14px',
             }}
           >
-            <MessageCircle size={15} color="#f59e0b" />
+            <MessageCircle size={15} color="var(--primary, #0680FF)" />
             <span style={{ fontSize: '12.5px', color: '#cbd5e1' }}>
-              <strong style={{ color: '#f59e0b', fontWeight: 800 }}>{comments.length}</strong> bình luận
+              <strong style={{ color: 'var(--primary, #0680FF)', fontWeight: 800 }}>{comments.length}</strong> bình luận
             </span>
           </div>
 
@@ -409,7 +409,7 @@ export const HotDiscussionSidebar: React.FC = () => {
                     left: 0,
                     right: 0,
                     height: '2px',
-                    background: '#f59e0b',
+                    background: 'var(--primary, #0680FF)',
                     borderRadius: '2px',
                   }}
                 />
@@ -439,7 +439,7 @@ export const HotDiscussionSidebar: React.FC = () => {
                     left: 0,
                     right: 0,
                     height: '2px',
-                    background: '#f59e0b',
+                    background: 'var(--primary, #0680FF)',
                     borderRadius: '2px',
                   }}
                 />
@@ -476,25 +476,11 @@ export const HotDiscussionSidebar: React.FC = () => {
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
-                <LogIn size={14} color="#f59e0b" style={{ flexShrink: 0 }} />
+                <LogIn size={15} color="#ffffff" style={{ flexShrink: 0 }} />
                 <span style={{ fontSize: '12.5px', color: '#cbd5e1', fontWeight: 600 }}>
-                  <strong style={{ color: '#f59e0b' }}>Đăng nhập</strong> để bình luận
+                  <strong style={{ color: '#ffffff' }}>Đăng nhập</strong> để bình luận
                 </span>
               </div>
-              <span
-                style={{
-                  fontSize: '11px',
-                  fontWeight: 800,
-                  color: '#000000',
-                  background: '#f59e0b',
-                  padding: '4px 9px',
-                  borderRadius: '4px',
-                  flexShrink: 0,
-                  boxShadow: '0 2px 6px rgba(245, 158, 11, 0.25)',
-                }}
-              >
-                Đăng nhập
-              </span>
             </div>
           ) : (
             <form
@@ -535,7 +521,7 @@ export const HotDiscussionSidebar: React.FC = () => {
                 type="submit"
                 disabled={!inputComment.trim()}
                 style={{
-                  background: inputComment.trim() ? '#f59e0b' : 'rgba(255, 255, 255, 0.06)',
+                  background: inputComment.trim() ? 'var(--primary, #0680FF)' : 'rgba(255, 255, 255, 0.06)',
                   border: 'none',
                   borderRadius: '4px',
                   width: '28px',
@@ -544,7 +530,7 @@ export const HotDiscussionSidebar: React.FC = () => {
                   alignItems: 'center',
                   justifyContent: 'center',
                   cursor: inputComment.trim() ? 'pointer' : 'default',
-                  color: inputComment.trim() ? '#000000' : '#64748b',
+                  color: inputComment.trim() ? '#ffffff' : '#64748b',
                   flexShrink: 0,
                   transition: 'all 0.2s',
                 }}
@@ -606,8 +592,8 @@ export const HotDiscussionSidebar: React.FC = () => {
                         {Boolean(c.cultivationTier && c.cultivationTier !== 'VIP') && (
                           <span
                             style={{
-                              background: 'rgba(245, 158, 11, 0.15)',
-                              color: '#f59e0b',
+                              background: 'var(--primary-subtle, rgba(6, 128, 255, 0.12))',
+                              color: 'var(--primary, #0680FF)',
                               fontSize: '9.5px',
                               fontWeight: 800,
                               padding: '1px 6px',
@@ -641,7 +627,7 @@ export const HotDiscussionSidebar: React.FC = () => {
                           style={{
                             background: 'none',
                             border: 'none',
-                            color: isLiked ? '#f59e0b' : '#94a3b8',
+                            color: isLiked ? 'var(--primary, #0680FF)' : '#94a3b8',
                             fontSize: '11.5px',
                             fontWeight: 700,
                             cursor: 'pointer',
@@ -652,7 +638,7 @@ export const HotDiscussionSidebar: React.FC = () => {
                             transition: 'color 0.2s',
                           }}
                         >
-                          <ThumbsUp size={12} color={isLiked ? '#f59e0b' : '#94a3b8'} />
+                          <ThumbsUp size={12} color={isLiked ? 'var(--primary, #0680FF)' : '#94a3b8'} />
                           <span>{typeof likesCount === 'number' ? likesCount : 0}</span>
                         </button>
                       </div>

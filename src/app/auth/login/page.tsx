@@ -25,10 +25,10 @@ export default function LoginPage() {
       <div style={{ minHeight: '75vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '30px' }}>
         <div style={{ textAlign: 'center' }}>
           <div style={{ fontSize: '16px', fontWeight: 800, color: '#fff', marginBottom: '6px' }}>
-            Bạn đã đăng nhập với tài khoản <span style={{ color: '#f59e0b' }}>{userProfile.username || 'Filmove'}</span>!
+            Bạn đã đăng nhập với tài khoản <span style={{ color: 'var(--primary, #0680FF)' }}>{userProfile.username || 'Filmove'}</span>!
           </div>
           <p style={{ fontSize: '13px', color: '#94a3b8', margin: '0 0 16px 0' }}>Đang chuyển hướng về trang chủ...</p>
-          <Link href='/' style={{ padding: '8px 18px', background: 'linear-gradient(135deg, #f59e0b, #d97706)', color: '#000', borderRadius: '8px', fontSize: '13px', fontWeight: 800, textDecoration: 'none' }}>
+          <Link href='/' style={{ padding: '8px 18px', background: 'var(--primary, #0680FF)', color: '#fff', borderRadius: '8px', fontSize: '13px', fontWeight: 800, textDecoration: 'none' }}>
             Về Trang Chủ Ngay
           </Link>
         </div>
@@ -85,8 +85,8 @@ export default function LoginPage() {
     <div style={{ minHeight: '75vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '30px 16px' }}>
       <div style={{ width: '100%', maxWidth: '420px', background: 'var(--bg-card)', borderRadius: '16px', border: 'none', padding: '30px 24px', boxShadow: '0 20px 50px rgba(0,0,0,0.8)' }}>
         <div style={{ textAlign: 'center', marginBottom: '24px' }}>
-          <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'linear-gradient(135deg, #f59e0b, #ef4444)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: '12px' }}>
-            <LogIn size={24} color='#000' />
+          <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'rgba(255, 255, 255, 0.08)', border: '1px solid rgba(255, 255, 255, 0.15)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: '12px' }}>
+            <LogIn size={22} color='#ffffff' />
           </div>
           <h1 style={{ fontSize: '20px', fontWeight: 800, color: '#fff', margin: '0 0 6px 0' }}>Đăng Nhập Filmove</h1>
           <p style={{ fontSize: '13px', color: '#94a3b8', margin: 0 }}>Chào mừng bạn quay trở lại!</p>
@@ -139,14 +139,14 @@ export default function LoginPage() {
           <button
             type='submit'
             disabled={isLoading}
-            style={{ height: '44px', background: 'linear-gradient(135deg, #f59e0b, #d97706)', color: '#000', border: 'none', borderRadius: '8px', fontSize: '14px', fontWeight: 800, cursor: 'pointer', marginTop: '6px' }}
+            style={{ height: '44px', background: 'var(--primary, #0680FF)', color: '#ffffff', border: 'none', borderRadius: '8px', fontSize: '14px', fontWeight: 800, cursor: 'pointer', marginTop: '6px' }}
           >
             {isLoading ? 'Đang xử lý...' : 'Đăng Nhập'}
           </button>
         </form>
 
         <p style={{ textAlign: 'center', fontSize: '13px', color: '#94a3b8', marginTop: '20px', marginBottom: 0 }}>
-          Chưa có tài khoản? <Link href='/auth/register' style={{ color: '#f59e0b', fontWeight: 700 }}>Đăng Ký Ngay</Link>
+          Chưa có tài khoản? <Link href='/auth/register' style={{ color: 'var(--primary, #0680FF)', fontWeight: 700 }}>Đăng Ký Ngay</Link>
         </p>
       </div>
     </div>

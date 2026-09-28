@@ -1,4 +1,4 @@
-﻿import { UserProfile, UserActivityLog } from '@/types/cultivation';
+import { UserProfile, UserActivityLog } from '@/types/cultivation';
 import { supabase } from '@/lib/supabase';
 
 export const ADMIN_EMAIL = 'bactrv.52@gmail.com';
@@ -55,6 +55,19 @@ export function logActivity(
       }
     }
 
+    // Tránh spam duplicate sự kiện LOGIN liên tiếp của cùng 1 user trong vòng 15 phút
+    if (newLog.type === 'LOGIN' && list.length > 0) {
+      const recentLogin = list.find(
+        (l) =>
+          l.type === 'LOGIN' &&
+          ((l.email && l.email === newLog.email) || l.username === newLog.username) &&
+          Date.now() - l.timestamp < 15 * 60 * 1000
+      );
+      if (recentLogin) {
+        return recentLogin;
+      }
+    }
+
     // Đưa lên đầu và giữ tối đa 300 logs gần nhất
     const updated = [newLog, ...list].slice(0, 300);
     localStorage.setItem('filmove_activity_logs', JSON.stringify(updated));
@@ -70,13 +83,42 @@ export function logActivity(
 }
 
 /**
- * Lấy danh sách nhật ký hoạt động
+ * Lấy danh sách nhật ký hoạt động (tự động khử trùng lặp các dòng log giống nhau liên tiếp)
  */
 export function getActivityLogs(): UserActivityLog[] {
   if (typeof window === 'undefined') return [];
   try {
     const raw = localStorage.getItem('filmove_activity_logs');
-    return raw ? JSON.parse(raw) : [];
+    if (!raw) return [];
+    const list: UserActivityLog[] = JSON.parse(raw);
+    if (!Array.isArray(list)) return [];
+
+    // Tự động lọc bỏ các log duplicate liên tiếp cùng user và cùng action
+    const deduped: UserActivityLog[] = [];
+    for (let i = 0; i < list.length; i++) {
+      const current = list[i];
+      const prev = deduped[deduped.length - 1];
+      if (
+        prev &&
+        prev.type === current.type &&
+        prev.username === current.username &&
+        prev.email === current.email &&
+        prev.movieSlug === current.movieSlug &&
+        Math.abs(prev.timestamp - current.timestamp) < 15 * 60 * 1000
+      ) {
+        continue;
+      }
+      deduped.push(current);
+    }
+
+    // Cập nhật lại storage nếu đã dọn dẹp các log rác bị duplicate
+    if (deduped.length !== list.length) {
+      try {
+        localStorage.setItem('filmove_activity_logs', JSON.stringify(deduped));
+      } catch {}
+    }
+
+    return deduped;
   } catch {
     return [];
   }

@@ -168,8 +168,8 @@ export default async function MovieDetailPage({
                 <span style={{
                   padding: '4px 10px',
                   borderRadius: '4px',
-                  background: isOngoing ? 'rgba(52, 211, 153, 0.15)' : 'rgba(99, 102, 241, 0.15)',
-                  color: isOngoing ? '#34d399' : '#818cf8',
+                  background: 'rgba(52, 211, 153, 0.15)',
+                  color: '#34d399',
                   fontSize: '12px',
                   fontWeight: 800,
                   display: 'inline-flex',
@@ -183,8 +183,8 @@ export default async function MovieDetailPage({
                 <span style={{
                   padding: '4px 10px',
                   borderRadius: '4px',
-                  background: has4K ? 'rgba(245, 158, 11, 0.18)' : 'rgba(255, 255, 255, 0.08)',
-                  color: has4K ? '#f59e0b' : '#cbd5e1',
+                  background: has4K ? 'var(--primary-subtle, rgba(6, 128, 255, 0.15))' : 'rgba(255, 255, 255, 0.08)',
+                  color: has4K ? 'var(--primary, #0680FF)' : '#cbd5e1',
                   fontSize: '12px',
                   fontWeight: 800,
                   border: 'none',
@@ -262,18 +262,18 @@ export default async function MovieDetailPage({
                 gap: '6px',
                 letterSpacing: '0.3px',
               }}>
-                <Tv size={16} color="#f59e0b" />
+                <Tv size={16} color="#ffffff" />
                 <span>Thông Tin Chi Tiết</span>
               </h4>
 
               {/* Tình Trạng (Đang Chiếu / Đã Hoàn Thành) */}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '9px' }}>
-                <span style={{ color: '#94a3b8' }}>Tình trạng</span>
+                <span style={{ color: '#cbd5e1' }}>Tình trạng</span>
                 <span style={{
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '4px',
-                  color: isOngoing ? '#34d399' : '#f59e0b',
+                  color: isOngoing ? '#34d399' : '#10b981',
                   fontWeight: 800,
                 }}>
                   {isOngoing ? <Radio size={12} /> : <CheckCircle2 size={12} />}
@@ -283,19 +283,19 @@ export default async function MovieDetailPage({
 
               {/* Năm Phát Hành */}
               <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '9px' }}>
-                <span style={{ color: '#94a3b8' }}>Năm phát hành</span>
+                <span style={{ color: '#cbd5e1' }}>Năm phát hành</span>
                 <span style={{ color: '#fff', fontWeight: 800 }}>{movie.releaseYear || 2024}</span>
               </div>
 
               {/* Quốc Gia */}
               <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '9px' }}>
-                <span style={{ color: '#94a3b8' }}>Quốc gia</span>
+                <span style={{ color: '#cbd5e1' }}>Quốc gia</span>
                 <span style={{ color: '#fff', fontWeight: 600 }}>{movie.category === 'hh3d' ? 'Trung Quốc' : 'Nhật Bản'}</span>
               </div>
 
               {/* Tiến Độ Tập */}
               <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '9px' }}>
-                <span style={{ color: '#94a3b8' }}>Tiến độ phát sóng</span>
+                <span style={{ color: '#cbd5e1' }}>Tiến độ phát sóng</span>
                 <span style={{ color: '#fff', fontWeight: 700 }}>
                   {isOngoing ? `Tập ${movie.currentEpisode} / ${movie.totalEpisodes} Tập` : (isSingleMovie(movie) ? 'Phim Lẻ (Full Movie)' : `Trọn Bộ ${movie.totalEpisodes} Tập`)}
                 </span>
@@ -303,15 +303,15 @@ export default async function MovieDetailPage({
 
               {/* Lịch Chiếu Phim Hàng Tuần */}
               <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '9px' }}>
-                <span style={{ color: '#94a3b8' }}>Lịch chiếu</span>
-                <span style={{ color: isOngoing ? '#f59e0b' : '#cbd5e1', fontWeight: 700, textAlign: 'right' }}>
+                <span style={{ color: '#cbd5e1' }}>Lịch chiếu</span>
+                <span style={{ color: isOngoing ? 'var(--primary, #0680FF)' : '#cbd5e1', fontWeight: 700, textAlign: 'right' }}>
                   {isOngoing ? scheduleInfo.displaySchedule : 'Đã hoàn tất trọn bộ'}
                 </span>
               </div>
 
               {/* Studio Sản Xuất */}
               <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '9px' }}>
-                <span style={{ color: '#94a3b8' }}>Studio Sản Xuất</span>
+                <span style={{ color: '#cbd5e1' }}>Studio Sản Xuất</span>
                 <span style={{ color: '#fff', fontWeight: 600, textAlign: 'right', maxWidth: '160px' }}>
                   {movie.studio && !movie.studio.includes('Đang cập nhật') ? movie.studio : (scheduleInfo.studio || 'Đang cập nhật')}
                 </span>
@@ -319,8 +319,8 @@ export default async function MovieDetailPage({
 
               {/* Tổng Lượt Xem */}
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: '#94a3b8' }}>Tổng lượt xem</span>
-                <span style={{ color: '#f59e0b', fontWeight: 800 }}>
+                <span style={{ color: '#cbd5e1' }}>Tổng lượt xem</span>
+                <span style={{ color: 'var(--primary, #0680FF)', fontWeight: 800 }}>
                   {movie.views > 0 ? `${movie.views.toLocaleString()} lượt` : 'Đang cập nhật'}
                 </span>
               </div>
@@ -351,7 +351,7 @@ export default async function MovieDetailPage({
                   textTransform: 'uppercase',
                   letterSpacing: '0.4px',
                 }}>
-                  <Tv size={15} color="#f59e0b" />
+                  <Tv size={15} color="#ffffff" />
                   <span>Danh Sách Các Phần</span>
                 </div>
                 <SeasonPartSelector
@@ -438,7 +438,7 @@ export default async function MovieDetailPage({
                       <div style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'flex', gap: '6px', alignItems: 'center' }}>
                         <span style={{ color: '#34d399', fontWeight: 700 }}>Tập {rel.currentEpisode}</span>
                         {rel.rating > 0 && (
-                          <span style={{ color: '#f59e0b' }}>★ {rel.rating}</span>
+                          <span style={{ color: 'var(--star-yellow, #f59e0b)' }}>★ {rel.rating}</span>
                         )}
                       </div>
                     </div>

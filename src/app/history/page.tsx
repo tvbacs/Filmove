@@ -277,14 +277,14 @@ export default function HistoryPage() {
                     width: '24px',
                     height: '24px',
                     borderRadius: '6px',
-                    background: isSelected ? '#f59e0b' : 'rgba(255, 255, 255, 0.1)',
+                    background: isSelected ? 'var(--primary, #0680FF)' : 'rgba(255, 255, 255, 0.1)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     flexShrink: 0,
                     transition: 'all 0.2s',
                   }}>
-                    {isSelected && <Check size={16} color="#000" strokeWidth={3} />}
+                    {isSelected && <Check size={15} color="#ffffff" strokeWidth={3} />}
                   </div>
                 )}
 

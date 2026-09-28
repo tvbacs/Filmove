@@ -60,13 +60,13 @@ export default async function GenrePage({
           width: '40px',
           height: '40px',
           borderRadius: '10px',
-          background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+          background: 'rgba(255, 255, 255, 0.08)',
+          border: '1px solid rgba(255, 255, 255, 0.15)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          boxShadow: '0 0 16px rgba(245, 158, 11, 0.45)',
         }}>
-          <Compass size={22} color="#000" />
+          <Compass size={20} color="#ffffff" />
         </div>
         <div>
           <h1 style={{ fontSize: '24px', fontWeight: 900, color: '#fff', textTransform: 'uppercase' }}>

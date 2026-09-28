@@ -78,10 +78,23 @@ export default function AdminPage() {
   useEffect(() => {
     refreshData();
 
-    // Lắng nghe sự kiện realtime khi có activity mới
+    // Lắng nghe sự kiện realtime khi có activity mới (lọc duplicate)
     const handleNewActivity = (e: any) => {
       if (e.detail) {
-        setLogs((prev) => [e.detail, ...prev.filter(item => item.id !== e.detail.id)].slice(0, 300));
+        const item = e.detail;
+        setLogs((prev) => {
+          if (
+            prev.length > 0 &&
+            prev[0].type === item.type &&
+            prev[0].username === item.username &&
+            prev[0].email === item.email &&
+            prev[0].movieSlug === item.movieSlug &&
+            Math.abs(prev[0].timestamp - item.timestamp) < 60 * 1000
+          ) {
+            return prev;
+          }
+          return [item, ...prev.filter((x) => x.id !== item.id)].slice(0, 300);
+        });
       } else {
         setLogs([]);
       }
@@ -351,7 +364,7 @@ export default function AdminPage() {
             textAlign: 'left',
             lineHeight: 1.5,
           }}>
-            <strong>Hướng dẫn truy cập:</strong> Hãy đăng nhập với email <code style={{ color: '#f59e0b' }}>{ADMIN_EMAIL}</code> để quản lý người dùng và xem nhật ký hoạt động.
+            <strong>Hướng dẫn truy cập:</strong> Hãy đăng nhập với email <code style={{ color: 'var(--primary, #0680FF)' }}>{ADMIN_EMAIL}</code> để quản lý người dùng và xem nhật ký hoạt động.
           </div>
 
           <div style={{ display: 'flex', gap: '10px', justifyContent: 'center' }}>
@@ -361,9 +374,9 @@ export default function AdminPage() {
                 flex: 1,
                 padding: '12px 18px',
                 borderRadius: '8px',
-                background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+                background: 'var(--primary, #0680FF)',
                 border: 'none',
-                color: '#000',
+                color: '#ffffff',
                 fontSize: '13.5px',
                 fontWeight: 800,
                 cursor: 'pointer',

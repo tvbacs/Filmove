@@ -68,8 +68,8 @@ export default function SchedulePage() {
             borderRadius: 'var(--radius-btn, 12px)',
             fontSize: '13px',
             fontWeight: 700,
-            background: scheduleCategory === 'all' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'rgba(255, 255, 255, 0.08)',
-            color: scheduleCategory === 'all' ? '#000' : '#cbd5e1',
+            background: scheduleCategory === 'all' ? '#0680FF' : 'rgba(255, 255, 255, 0.08)',
+            color: scheduleCategory === 'all' ? '#ffffff' : '#cbd5e1',
             border: 'none',
             cursor: 'pointer',
             transition: 'all 0.2s',
@@ -85,8 +85,8 @@ export default function SchedulePage() {
             borderRadius: 'var(--radius-btn, 12px)',
             fontSize: '13px',
             fontWeight: 700,
-            background: scheduleCategory === 'hh3d' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'rgba(255, 255, 255, 0.08)',
-            color: scheduleCategory === 'hh3d' ? '#000' : '#cbd5e1',
+            background: scheduleCategory === 'hh3d' ? '#0680FF' : 'rgba(255, 255, 255, 0.08)',
+            color: scheduleCategory === 'hh3d' ? '#ffffff' : '#cbd5e1',
             border: 'none',
             cursor: 'pointer',
             transition: 'all 0.2s',
@@ -103,8 +103,8 @@ export default function SchedulePage() {
             borderRadius: 'var(--radius-btn, 12px)',
             fontSize: '13px',
             fontWeight: 700,
-            background: scheduleCategory === 'anime' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'rgba(255, 255, 255, 0.08)',
-            color: scheduleCategory === 'anime' ? '#000' : '#cbd5e1',
+            background: scheduleCategory === 'anime' ? '#0680FF' : 'rgba(255, 255, 255, 0.08)',
+            color: scheduleCategory === 'anime' ? '#ffffff' : '#cbd5e1',
             border: 'none',
             cursor: 'pointer',
             transition: 'all 0.2s',
@@ -132,7 +132,7 @@ export default function SchedulePage() {
               <span style={{
                 fontSize: '13px',
                 fontWeight: isSelected || isToday ? 800 : 600,
-                color: isSelected ? '#000' : isToday ? '#f59e0b' : '#cbd5e1',
+                color: isSelected ? '#0680FF' : isToday ? '#38bdf8' : '#cbd5e1',
                 whiteSpace: 'nowrap',
                 display: 'flex',
                 alignItems: 'center',
@@ -157,7 +157,7 @@ export default function SchedulePage() {
                 fontSize: '11px',
                 fontWeight: 800,
                 letterSpacing: '0.3px',
-                color: isSelected ? 'rgba(0, 0, 0, 0.75)' : isToday ? '#34d399' : 'var(--text-muted)',
+                color: isSelected ? '#0680FF' : isToday ? '#34d399' : 'var(--text-muted)',
                 whiteSpace: 'nowrap',
               }}>
                 <span className="schedule-day-eng-desktop">
@@ -244,15 +244,16 @@ export default function SchedulePage() {
                   position: 'absolute',
                   top: '4px',
                   left: '4px',
-                  fontSize: '9px',
-                  fontWeight: 900,
+                  fontSize: '9.5px',
+                  fontWeight: 800,
                   padding: '2px 6px',
                   borderRadius: '4px',
-                  border: 'none',
-                  background: movie.category === 'hh3d' 
-                    ? 'linear-gradient(135deg, #f59e0b, #d97706)' 
-                    : 'linear-gradient(135deg, #0284c7, #0369a1)',
-                  color: '#fff',
+                  border: '1px solid rgba(255, 255, 255, 0.2)',
+                  background: 'rgba(0, 0, 0, 0.75)',
+                  backdropFilter: 'blur(6px)',
+                  color: '#ffffff',
+                  letterSpacing: '0.4px',
+                  textTransform: 'uppercase',
                 }}>
                   {movie.category === 'hh3d' ? 'HH3D' : 'ANIME'}
                 </span>
@@ -266,13 +267,14 @@ export default function SchedulePage() {
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '4px',
-                    background: 'rgba(56, 189, 248, 0.12)',
+                    background: 'rgba(255, 255, 255, 0.08)',
                     padding: '2px 8px',
                     borderRadius: '5px',
                     fontSize: '11.5px',
                     fontWeight: 800,
+                    color: '#f8fafc',
                   }}>
-                    <Clock size={11.5}   />
+                    <Clock size={11.5} />
                     <span>{movie.releaseSchedule?.time || '10:00'}</span>
                   </div>
 
@@ -323,15 +325,15 @@ export default function SchedulePage() {
                       gap: '5px',
                       padding: '5px 12px',
                       borderRadius: '6px',
-                      background: '#f59e0b',
-                      color: '#000000',
+                      background: 'var(--primary, #0680FF)',
+                      color: '#ffffff',
                       fontSize: '11.5px',
                       fontWeight: 800,
                       textDecoration: 'none',
-                      boxShadow: '0 2px 8px rgba(245, 158, 11, 0.3)',
+                      boxShadow: '0 2px 8px var(--primary-glow, rgba(6, 128, 255, 0.3))',
                     }}
                   >
-                    <Play size={11} fill="#000000" color="#000000" />
+                    <Play size={11} fill="#ffffff" color="#ffffff" />
                     <span>Xem Tập {movie.currentEpisode || 1}</span>
                   </Link>
 

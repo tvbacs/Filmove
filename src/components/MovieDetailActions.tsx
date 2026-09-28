@@ -57,9 +57,9 @@ export const MovieDetailActions: React.FC<MovieDetailActionsProps> = ({ movie })
           borderRadius: '8px',
           fontSize: '13.5px',
           fontWeight: 800,
-          color: '#000000',
-          background: 'linear-gradient(135deg, #f59e0b, #d97706)',
-          boxShadow: '0 0 16px rgba(245, 158, 11, 0.4)',
+          color: '#ffffff',
+          background: 'var(--primary, #0680FF)',
+          boxShadow: '0 0 16px var(--primary-glow, rgba(6, 128, 255, 0.4))',
           cursor: 'pointer',
           whiteSpace: 'nowrap',
           textDecoration: 'none',
@@ -68,14 +68,14 @@ export const MovieDetailActions: React.FC<MovieDetailActionsProps> = ({ movie })
         }}
         onMouseEnter={(e) => {
           e.currentTarget.style.transform = 'translateY(-1px)';
-          e.currentTarget.style.boxShadow = '0 0 24px rgba(245, 158, 11, 0.65)';
+          e.currentTarget.style.boxShadow = '0 0 24px var(--primary-glow, rgba(6, 128, 255, 0.65))';
         }}
         onMouseLeave={(e) => {
           e.currentTarget.style.transform = 'translateY(0)';
-          e.currentTarget.style.boxShadow = '0 0 16px rgba(245, 158, 11, 0.4)';
+          e.currentTarget.style.boxShadow = '0 0 16px var(--primary-glow, rgba(6, 128, 255, 0.4))';
         }}
       >
-        <Play size={14} fill="#000" style={{ flexShrink: 0 }} />
+        <Play size={14} fill="#ffffff" color="#ffffff" style={{ flexShrink: 0 }} />
         <span>{vsLabel}</span>
       </Link>
 
@@ -108,7 +108,7 @@ export const MovieDetailActions: React.FC<MovieDetailActionsProps> = ({ movie })
           onMouseEnter={(e) => {
             e.currentTarget.style.transform = 'translateY(-1px)';
             e.currentTarget.style.background = 'rgba(255, 255, 255, 0.18)';
-            e.currentTarget.style.color = '#f59e0b';
+            e.currentTarget.style.color = 'var(--primary, #0680FF)';
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.transform = 'translateY(0)';
@@ -116,7 +116,7 @@ export const MovieDetailActions: React.FC<MovieDetailActionsProps> = ({ movie })
             e.currentTarget.style.color = '#ffffff';
           }}
         >
-          <Play size={14} fill="#ffffff" style={{ flexShrink: 0 }} />
+          <Play size={14} fill="#ffffff" color="#ffffff" style={{ flexShrink: 0 }} />
           <span>{tmLabel}</span>
         </Link>
       ) : (

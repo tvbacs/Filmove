@@ -42,7 +42,7 @@ export const MovieOverviewBox: React.FC<MovieOverviewBoxProps> = ({
       <div style={{ width: '100%', marginBottom: '16px' }}>
         {!hideTitle && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-            <Info size={15} color="#f59e0b" />
+            <Info size={15} color="#ffffff" />
             <h3 style={{ fontSize: '13.5px', fontWeight: 800, color: '#fff', textTransform: 'uppercase', letterSpacing: '0.3px', margin: 0 }}>
               Nội Dung Phim
             </h3>
@@ -79,15 +79,15 @@ export const MovieOverviewBox: React.FC<MovieOverviewBoxProps> = ({
               gap: '4px',
               background: 'none',
               border: 'none',
-              color: '#f59e0b',
+              color: 'var(--primary, #0680FF)',
               fontSize: '12px',
               fontWeight: 800,
               cursor: 'pointer',
               padding: '2px 0 4px 0',
               transition: 'color 0.2s',
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = '#fbbf24')}
-            onMouseLeave={(e) => (e.currentTarget.style.color = '#f59e0b')}
+            onMouseEnter={(e) => (e.currentTarget.style.color = '#38bdf8')}
+            onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--primary, #0680FF)')}
           >
             <span>{isExpanded ? 'Thu gọn' : 'Xem thêm'}</span>
             <ChevronDown
@@ -147,7 +147,7 @@ export const MovieOverviewBox: React.FC<MovieOverviewBoxProps> = ({
     >
       {!hideTitle && (
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
-          <Info size={16} color="#f59e0b" />
+          <Info size={16} color="#ffffff" />
           <h3 style={{ fontSize: '14.5px', fontWeight: 800, color: '#fff', textTransform: 'uppercase', letterSpacing: '0.3px', margin: 0 }}>
             Nội Dung Phim
           </h3>
@@ -159,7 +159,7 @@ export const MovieOverviewBox: React.FC<MovieOverviewBoxProps> = ({
         ref={textRef}
         style={{
           fontSize: '13.5px',
-          color: '#94a3b8',
+          color: '#cbd5e1',
           lineHeight: 1.65,
           marginBottom: showToggle ? '10px' : '20px',
           display: '-webkit-box',
@@ -183,7 +183,7 @@ export const MovieOverviewBox: React.FC<MovieOverviewBoxProps> = ({
             gap: '4px',
             background: 'none',
             border: 'none',
-            color: '#f59e0b',
+            color: 'var(--primary, #0680FF)',
             fontSize: '13px',
             fontWeight: 800,
             cursor: 'pointer',
@@ -191,8 +191,8 @@ export const MovieOverviewBox: React.FC<MovieOverviewBoxProps> = ({
             marginBottom: '16px',
             transition: 'color 0.2s',
           }}
-          onMouseEnter={(e) => (e.currentTarget.style.color = '#fbbf24')}
-          onMouseLeave={(e) => (e.currentTarget.style.color = '#f59e0b')}
+          onMouseEnter={(e) => (e.currentTarget.style.color = '#38bdf8')}
+          onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--primary, #0680FF)')}
         >
           <span>{isExpanded ? 'Thu gọn' : 'Xem thêm'}</span>
           <ChevronDown

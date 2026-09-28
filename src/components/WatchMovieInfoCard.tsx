@@ -60,7 +60,7 @@ export const WatchMovieInfoCard: React.FC<WatchMovieInfoCardProps> = ({ movie })
         paddingBottom: '12px',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
-          <Info size={17} color="#f59e0b" />
+          <Info size={17} color="#ffffff" />
           <h3 style={{ fontSize: '14.5px', fontWeight: 800, color: '#fff', margin: 0, textTransform: 'uppercase', letterSpacing: '0.4px' }}>
             Thông Tin Phim
           </h3>
@@ -120,8 +120,8 @@ export const WatchMovieInfoCard: React.FC<WatchMovieInfoCardProps> = ({ movie })
             <span style={{
               fontSize: '10px',
               fontWeight: 800,
-              background: movie.status === 'completed' ? 'rgba(52, 211, 153, 0.15)' : 'rgba(245, 158, 11, 0.15)',
-              color: movie.status === 'completed' ? '#34d399' : '#f59e0b',
+              background: movie.status === 'completed' ? 'rgba(52, 211, 153, 0.15)' : 'var(--primary-subtle, rgba(6, 128, 255, 0.15))',
+              color: movie.status === 'completed' ? '#34d399' : 'var(--primary, #0680FF)',
               padding: '2px 7px',
               borderRadius: '4px',
             }}>
@@ -149,8 +149,8 @@ export const WatchMovieInfoCard: React.FC<WatchMovieInfoCardProps> = ({ movie })
 
           {/* Rating */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '5px', marginTop: '2px' }}>
-            <Star size={13} fill="#f59e0b" color="#f59e0b" />
-            <span style={{ fontSize: '13px', fontWeight: 800, color: '#f59e0b' }}>
+            <Star size={13} fill="var(--star-yellow, #f59e0b)" color="var(--star-yellow, #f59e0b)" />
+            <span style={{ fontSize: '13px', fontWeight: 800, color: 'var(--star-yellow, #f59e0b)' }}>
               {formattedRating}
             </span>
             <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
@@ -211,14 +211,14 @@ export const WatchMovieInfoCard: React.FC<WatchMovieInfoCardProps> = ({ movie })
           alignItems: 'center',
           gap: '8px',
           padding: '8px 12px',
-          background: 'rgba(245, 158, 11, 0.1)',
+          background: 'var(--primary-subtle, rgba(6, 128, 255, 0.1))',
           borderRadius: '8px',
           border: 'none',
           fontSize: '12px',
         }}>
-          <Calendar size={14} color="#f59e0b" />
+          <Calendar size={14} color="var(--primary, #0680FF)" />
           <span style={{ color: '#cbd5e1' }}>
-            Phát sóng: <strong style={{ color: '#f59e0b' }}>{movie.releaseSchedule.dayName}</strong> lúc <strong style={{ color: '#fff' }}>{movie.releaseSchedule.time}</strong>
+            Phát sóng: <strong style={{ color: 'var(--primary, #0680FF)' }}>{movie.releaseSchedule.dayName}</strong> lúc <strong style={{ color: '#fff' }}>{movie.releaseSchedule.time}</strong>
           </span>
         </div>
       )}
@@ -245,8 +245,8 @@ export const WatchMovieInfoCard: React.FC<WatchMovieInfoCardProps> = ({ movie })
                   transition: 'all 0.15s',
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.color = '#f59e0b';
-                  e.currentTarget.style.background = 'rgba(245, 158, 11, 0.15)';
+                  e.currentTarget.style.color = 'var(--primary, #0680FF)';
+                  e.currentTarget.style.background = 'var(--primary-subtle, rgba(6, 128, 255, 0.15))';
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.color = '#cbd5e1';
@@ -268,7 +268,7 @@ export const WatchMovieInfoCard: React.FC<WatchMovieInfoCardProps> = ({ movie })
           </div>
           <p style={{
             fontSize: '12.5px',
-            color: '#94a3b8',
+            color: '#cbd5e1',
             lineHeight: 1.55,
             margin: 0,
             display: isOverviewExpanded ? 'block' : '-webkit-box',
@@ -288,7 +288,7 @@ export const WatchMovieInfoCard: React.FC<WatchMovieInfoCardProps> = ({ movie })
                 gap: '3px',
                 fontSize: '11.5px',
                 fontWeight: 700,
-                color: '#f59e0b',
+                color: 'var(--primary, #0680FF)',
                 background: 'none',
                 border: 'none',
                 cursor: 'pointer',
@@ -314,9 +314,9 @@ export const WatchMovieInfoCard: React.FC<WatchMovieInfoCardProps> = ({ movie })
             gap: '7px',
             padding: '9px 16px',
             borderRadius: '999px',
-            background: isSaved ? 'rgba(245, 158, 11, 0.18)' : 'rgba(255, 255, 255, 0.08)',
-            border: isSaved ? '1px solid rgba(245, 158, 11, 0.4)' : 'none',
-            color: isSaved ? '#f59e0b' : '#fff',
+            background: isSaved ? 'var(--primary-subtle, rgba(6, 128, 255, 0.18))' : 'rgba(255, 255, 255, 0.08)',
+            border: isSaved ? '1px solid var(--primary, #0680FF)' : 'none',
+            color: isSaved ? 'var(--primary, #0680FF)' : '#fff',
             fontSize: '12.5px',
             fontWeight: 800,
             cursor: 'pointer',
@@ -329,7 +329,7 @@ export const WatchMovieInfoCard: React.FC<WatchMovieInfoCardProps> = ({ movie })
             if (!isSaved) e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
           }}
         >
-          <Bookmark size={14} fill={isSaved ? '#f59e0b' : 'none'} color={isSaved ? '#f59e0b' : '#cbd5e1'} />
+          <Bookmark size={14} fill={isSaved ? 'var(--primary, #0680FF)' : 'none'} color={isSaved ? 'var(--primary, #0680FF)' : '#cbd5e1'} />
           <span>{isSaved ? 'Đã Lưu Vào Thư Viện' : 'Lưu Vào Thư Viện'}</span>
         </button>
       </div>

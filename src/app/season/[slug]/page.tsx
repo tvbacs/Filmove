@@ -21,10 +21,10 @@ import {
 } from 'lucide-react';
 
 const SEASONS_CONFIG = [
-  { id: 'spring', slugPrefix: 'spring', viSlug: 'xuan', name: 'Mùa Xuân', icon: Flower2, color: '#10b981', gradient: 'linear-gradient(135deg, #10b981, #059669)' },
-  { id: 'summer', slugPrefix: 'summer', viSlug: 'he', name: 'Mùa Hè', icon: Sun, color: '#f59e0b', gradient: 'linear-gradient(135deg, #f59e0b, #ef4444)' },
-  { id: 'fall', slugPrefix: 'fall', viSlug: 'thu', name: 'Mùa Thu', icon: TreeDeciduous, color: '#f97316', gradient: 'linear-gradient(135deg, #f97316, #dc2626)' },
-  { id: 'winter', slugPrefix: 'winter', viSlug: 'dong', name: 'Mùa Đông', icon: Snowflake, color: '#38bdf8', gradient: 'linear-gradient(135deg, #38bdf8, #2563eb)' },
+  { id: 'spring', slugPrefix: 'spring', viSlug: 'xuan', name: 'Mùa Xuân', icon: Flower2, color: 'var(--primary, #0680FF)', gradient: 'rgba(255, 255, 255, 0.08)' },
+  { id: 'summer', slugPrefix: 'summer', viSlug: 'he', name: 'Mùa Hè', icon: Sun, color: 'var(--primary, #0680FF)', gradient: 'rgba(255, 255, 255, 0.08)' },
+  { id: 'fall', slugPrefix: 'fall', viSlug: 'thu', name: 'Mùa Thu', icon: TreeDeciduous, color: 'var(--primary, #0680FF)', gradient: 'rgba(255, 255, 255, 0.08)' },
+  { id: 'winter', slugPrefix: 'winter', viSlug: 'dong', name: 'Mùa Đông', icon: Snowflake, color: 'var(--primary, #0680FF)', gradient: 'rgba(255, 255, 255, 0.08)' },
 ];
 
 const AVAILABLE_YEARS = [2026, 2025, 2024, 2023, 2022];
@@ -198,7 +198,7 @@ function SeasonPageContent({ slug }: { slug: string }) {
               width: '450px',
               height: '250px',
               borderRadius: '50%',
-              background: `radial-gradient(circle, ${currentSeason.color}25 0%, transparent 70%)`,
+              background: 'radial-gradient(circle, rgba(6, 128, 255, 0.08) 0%, transparent 70%)',
               filter: 'blur(50px)',
               pointerEvents: 'none',
             }}
@@ -210,18 +210,19 @@ function SeasonPageContent({ slug }: { slug: string }) {
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '5px',
-                  background: currentSeason.gradient,
-                  color: '#000',
+                  gap: '6px',
+                  background: 'rgba(255, 255, 255, 0.08)',
+                  border: '1px solid rgba(255, 255, 255, 0.16)',
+                  color: '#ffffff',
                   fontSize: '11px',
-                  fontWeight: 900,
-                  padding: '3px 10px',
-                  borderRadius: '4px',
+                  fontWeight: 800,
+                  padding: '4px 10px',
+                  borderRadius: '6px',
                   letterSpacing: '0.5px',
                   textTransform: 'uppercase',
                 }}
               >
-                <SeasonIcon size={12} fill="#000" />
+                <SeasonIcon size={13} color="var(--primary, #0680FF)" />
                 {currentSeason.name.toUpperCase()} {year}
               </span>
             </div>
@@ -253,15 +254,15 @@ function SeasonPageContent({ slug }: { slug: string }) {
             {/* Quick stats (Inline không viền hộp) */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '20px', flexWrap: 'wrap' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', color: '#cbd5e1', fontWeight: 600 }}>
-                <Layers size={14} color={currentSeason.color} />
+                <Layers size={14} color="#cbd5e1" />
                 <span><strong style={{ color: '#fff' }}>{movies.length || 60}+</strong> Bộ Anime</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', color: '#cbd5e1', fontWeight: 600 }}>
-                <Star size={14} color="#f59e0b" fill="#f59e0b" />
-                <span>Đánh giá trung bình: <strong style={{ color: '#f59e0b' }}>9.6/10</strong></span>
+                <Star size={14} color="var(--star-yellow, #f59e0b)" fill="var(--star-yellow, #f59e0b)" />
+                <span>Đánh giá trung bình: <strong style={{ color: 'var(--star-yellow, #f59e0b)' }}>9.6/10</strong></span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', color: '#cbd5e1', fontWeight: 600 }}>
-                <Calendar size={14} color="#38bdf8" />
+                <Calendar size={14} color="#cbd5e1" />
                 <span>Cập nhật Vietsub mỗi ngày</span>
               </div>
             </div>
@@ -343,29 +344,44 @@ function SeasonPageContent({ slug }: { slug: string }) {
               >
                 <ArrowUpDown size={13} /> Sắp xếp:
               </span>
-              <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
-                {SORT_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.id}
-                    onClick={() => {
-                      setSortBy(opt.id as any);
-                      setCurrentPage(1);
-                    }}
-                    style={{
-                      padding: '6px 12px',
-                      borderRadius: '4px',
-                      fontSize: '12px',
-                      fontWeight: sortBy === opt.id ? 800 : 600,
-                      background: sortBy === opt.id ? currentSeason.color : 'rgba(255, 255, 255, 0.06)',
-                      color: sortBy === opt.id ? '#000000' : '#cbd5e1',
-                      border: 'none',
-                      cursor: 'pointer',
-                      transition: 'all 0.15s',
-                    }}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
+              <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                {SORT_OPTIONS.map((opt) => {
+                  const active = sortBy === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      onClick={() => {
+                        setSortBy(opt.id as any);
+                        setCurrentPage(1);
+                      }}
+                      style={{
+                        padding: '6px 12px',
+                        borderRadius: '6px',
+                        fontSize: '12px',
+                        fontWeight: active ? 700 : 500,
+                        background: active ? 'rgba(255, 255, 255, 0.08)' : 'rgba(255, 255, 255, 0.04)',
+                        color: active ? 'var(--primary, #0680FF)' : '#cbd5e1',
+                        border: active ? '1px solid var(--primary, #0680FF)' : '1px solid transparent',
+                        cursor: 'pointer',
+                        transition: 'all 0.15s ease',
+                      }}
+                      onMouseEnter={(e) => {
+                        if (!active) {
+                          e.currentTarget.style.color = '#ffffff';
+                          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
+                        }
+                      }}
+                      onMouseLeave={(e) => {
+                        if (!active) {
+                          e.currentTarget.style.color = '#cbd5e1';
+                          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.04)';
+                        }
+                      }}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -389,16 +405,28 @@ function SeasonPageContent({ slug }: { slug: string }) {
                   onClick={() => handleTabChange(tab.id)}
                   style={{
                     padding: '6px 13px',
-                    borderRadius: '4px',
+                    borderRadius: '6px',
                     fontSize: '12px',
-                    fontWeight: active ? 800 : 600,
-                    background: active ? currentSeason.gradient : 'rgba(255, 255, 255, 0.05)',
-                    color: active ? '#000000' : '#cbd5e1',
-                    border: 'none',
+                    fontWeight: active ? 700 : 500,
+                    background: active ? 'rgba(255, 255, 255, 0.08)' : 'rgba(255, 255, 255, 0.04)',
+                    color: active ? 'var(--primary, #0680FF)' : '#cbd5e1',
+                    border: active ? '1px solid var(--primary, #0680FF)' : '1px solid transparent',
                     cursor: 'pointer',
                     whiteSpace: 'nowrap',
-                    transition: 'all 0.15s',
+                    transition: 'all 0.15s ease',
                     flexShrink: 0,
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!active) {
+                      e.currentTarget.style.color = '#ffffff';
+                      e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!active) {
+                      e.currentTarget.style.color = '#cbd5e1';
+                      e.currentTarget.style.background = 'rgba(255, 255, 255, 0.04)';
+                    }
                   }}
                 >
                   {tab.label}
@@ -461,7 +489,7 @@ function SeasonPageContent({ slug }: { slug: string }) {
               border: 'none',
             }}
           >
-            <SeasonIcon size={36} color={currentSeason.color} style={{ margin: '0 auto 12px' }} />
+            <SeasonIcon size={36} color="var(--primary, #0680FF)" style={{ margin: '0 auto 12px' }} />
             <h3 style={{ fontSize: '16px', color: '#fff', margin: '0 0 6px 0' }}>
               Không tìm thấy anime nào phù hợp
             </h3>
@@ -476,12 +504,21 @@ function SeasonPageContent({ slug }: { slug: string }) {
               style={{
                 padding: '8px 18px',
                 borderRadius: '6px',
-                background: currentSeason.color,
-                color: '#000',
+                background: 'rgba(255, 255, 255, 0.08)',
+                border: '1px solid var(--primary, #0680FF)',
+                color: 'var(--primary, #0680FF)',
                 fontSize: '13px',
-                fontWeight: 800,
-                border: 'none',
+                fontWeight: 700,
                 cursor: 'pointer',
+                transition: 'all 0.15s ease',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.12)';
+                e.currentTarget.style.color = '#ffffff';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
+                e.currentTarget.style.color = 'var(--primary, #0680FF)';
               }}
             >
               Xem tất cả Anime {currentSeason.name}
@@ -524,12 +561,19 @@ function SeasonPageContent({ slug }: { slug: string }) {
                 gap: '4px',
                 padding: '8px 14px',
                 borderRadius: '8px',
-                background: 'rgba(255, 255, 255, 0.08)',
-                color: currentPage === 1 ? 'rgba(255,255,255,0.25)' : '#fff',
-                border: 'none',
+                background: 'rgba(255, 255, 255, 0.06)',
+                color: currentPage === 1 ? 'rgba(255,255,255,0.25)' : '#cbd5e1',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
                 cursor: currentPage === 1 ? 'not-allowed' : 'pointer',
                 fontSize: '13px',
-                fontWeight: 700,
+                fontWeight: 600,
+                transition: 'all 0.15s ease',
+              }}
+              onMouseEnter={(e) => {
+                if (currentPage !== 1) e.currentTarget.style.color = '#ffffff';
+              }}
+              onMouseLeave={(e) => {
+                if (currentPage !== 1) e.currentTarget.style.color = '#cbd5e1';
               }}
             >
               <ChevronLeft size={16} /> Trang trước
@@ -542,6 +586,7 @@ function SeasonPageContent({ slug }: { slug: string }) {
                 pageNum === totalPages ||
                 (pageNum >= currentPage - 2 && pageNum <= currentPage + 2)
               ) {
+                const isCurrent = currentPage === pageNum;
                 return (
                   <button
                     key={pageNum}
@@ -553,12 +598,19 @@ function SeasonPageContent({ slug }: { slug: string }) {
                       width: '36px',
                       height: '36px',
                       borderRadius: '8px',
-                      background: currentPage === pageNum ? currentSeason.color : 'rgba(255, 255, 255, 0.06)',
-                      color: currentPage === pageNum ? '#000000' : '#ffffff',
-                      border: 'none',
+                      background: isCurrent ? 'rgba(255, 255, 255, 0.08)' : 'rgba(255, 255, 255, 0.04)',
+                      border: isCurrent ? '1px solid var(--primary, #0680FF)' : '1px solid transparent',
+                      color: isCurrent ? 'var(--primary, #0680FF)' : '#cbd5e1',
                       cursor: 'pointer',
                       fontSize: '13px',
-                      fontWeight: 800,
+                      fontWeight: isCurrent ? 800 : 600,
+                      transition: 'all 0.15s ease',
+                    }}
+                    onMouseEnter={(e) => {
+                      if (!isCurrent) e.currentTarget.style.color = '#ffffff';
+                    }}
+                    onMouseLeave={(e) => {
+                      if (!isCurrent) e.currentTarget.style.color = '#cbd5e1';
                     }}
                   >
                     {pageNum}
@@ -587,12 +639,19 @@ function SeasonPageContent({ slug }: { slug: string }) {
                 gap: '4px',
                 padding: '8px 14px',
                 borderRadius: '8px',
-                background: 'rgba(255, 255, 255, 0.08)',
-                color: currentPage === totalPages ? 'rgba(255,255,255,0.25)' : '#fff',
-                border: 'none',
+                background: 'rgba(255, 255, 255, 0.06)',
+                color: currentPage === totalPages ? 'rgba(255,255,255,0.25)' : '#cbd5e1',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
                 cursor: currentPage === totalPages ? 'not-allowed' : 'pointer',
                 fontSize: '13px',
-                fontWeight: 700,
+                fontWeight: 600,
+                transition: 'all 0.15s ease',
+              }}
+              onMouseEnter={(e) => {
+                if (currentPage !== totalPages) e.currentTarget.style.color = '#ffffff';
+              }}
+              onMouseLeave={(e) => {
+                if (currentPage !== totalPages) e.currentTarget.style.color = '#cbd5e1';
               }}
             >
               Trang sau <ChevronRight size={16} />

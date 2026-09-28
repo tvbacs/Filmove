@@ -57,7 +57,7 @@ export const ContinueWatchingRow: React.FC = () => {
               textDecoration: 'none',
               transition: 'color 0.2s',
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = '#f59e0b')}
+            onMouseEnter={(e) => (e.currentTarget.style.color = '#ffffff')}
             onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--text-muted)')}
           >
             Lịch sử <ChevronRight size={14} />
@@ -160,11 +160,11 @@ export const ContinueWatchingRow: React.FC = () => {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    color: '#f59e0b',
-                    border: '1px solid rgba(245, 158, 11, 0.4)',
-                    boxShadow: '0 0 12px rgba(245, 158, 11, 0.3)',
+                    color: '#ffffff',
+                    border: '1px solid rgba(255, 255, 255, 0.25)',
+                    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.4)',
                   }}>
-                    <Play size={16} fill="#f59e0b" style={{ marginLeft: '2px' }} />
+                    <Play size={16} fill="#ffffff" color="#ffffff" style={{ marginLeft: '2px' }} />
                   </div>
                 </div>
 
@@ -181,8 +181,8 @@ export const ContinueWatchingRow: React.FC = () => {
                   <div style={{
                     width: `${progressPercent}%`,
                     height: '100%',
-                    background: '#f59e0b',
-                    boxShadow: '0 0 8px rgba(245, 158, 11, 0.8)',
+                    background: 'var(--primary, #0680FF)',
+                    boxShadow: '0 0 8px var(--primary-glow, rgba(6, 128, 255, 0.8))',
                   }} />
                 </div>
               </div>

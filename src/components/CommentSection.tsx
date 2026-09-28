@@ -117,7 +117,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
         gap: '12px',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <MessageSquare size={20} color="#f59e0b" />
+          <MessageSquare size={20} color="#ffffff" />
           <h3 style={{ fontSize: '18px', fontWeight: 800, color: '#fff' }}>
             {isWhole ? 'Đánh Giá Phim' : `Bình Luận Tập ${episodeNumber}`} ({commentList.length})
           </h3>
@@ -142,8 +142,8 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
                 borderRadius: '6px',
                 fontSize: '12px',
                 fontWeight: 700,
-                background: sortOrder === 'newest' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'transparent',
-                color: sortOrder === 'newest' ? '#000' : 'var(--text-secondary)',
+                background: sortOrder === 'newest' ? 'var(--primary, #0680FF)' : 'transparent',
+                color: sortOrder === 'newest' ? '#ffffff' : 'var(--text-secondary)',
                 border: 'none',
                 cursor: 'pointer',
                 transition: 'all 0.2s',
@@ -163,8 +163,8 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
                 borderRadius: '6px',
                 fontSize: '12px',
                 fontWeight: 700,
-                background: sortOrder === 'top' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'transparent',
-                color: sortOrder === 'top' ? '#000' : 'var(--text-secondary)',
+                background: sortOrder === 'top' ? 'var(--primary, #0680FF)' : 'transparent',
+                color: sortOrder === 'top' ? '#ffffff' : 'var(--text-secondary)',
                 border: 'none',
                 cursor: 'pointer',
                 transition: 'all 0.2s',
@@ -215,29 +215,30 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
 
           <button
             onClick={() => setIsAuthModalOpen(true)}
+            title="Đăng nhập ngay"
+            aria-label="Đăng nhập ngay"
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '6px',
-              padding: '8px 16px',
-              borderRadius: 'var(--radius-btn-sm, 8px)',
-              background: 'transparent',
-              color: '#f59e0b',
-              fontSize: '13px',
-              fontWeight: 800,
+              justifyContent: 'center',
+              width: '36px',
+              height: '36px',
+              borderRadius: '8px',
+              background: 'rgba(255, 255, 255, 0.08)',
+              color: '#ffffff',
               border: 'none',
               cursor: 'pointer',
               transition: 'all 0.2s ease',
+              flexShrink: 0,
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.background = 'rgba(245, 158, 11, 0.12)';
+              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.16)';
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.background = 'transparent';
+              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
             }}
           >
-            <LogIn size={15} color="#f59e0b" />
-            <span>Đăng Nhập Ngay</span>
+            <LogIn size={18} color="#ffffff" />
           </button>
         </div>
       ) : (
@@ -306,8 +307,8 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
                     gap: '6px',
                     padding: '7px 18px',
                     borderRadius: '8px',
-                    background: content.trim() ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'rgba(255,255,255,0.1)',
-                    color: content.trim() ? '#000' : 'var(--text-muted)',
+                    background: content.trim() ? 'var(--primary, #0680FF)' : 'rgba(255,255,255,0.1)',
+                    color: content.trim() ? '#ffffff' : 'var(--text-muted)',
                     fontSize: '12px',
                     fontWeight: 800,
                     cursor: content.trim() ? 'pointer' : 'not-allowed',
@@ -473,10 +474,10 @@ export const CommentSection: React.FC<CommentSectionProps> = ({
                   borderRadius: '8px',
                   fontSize: '12px',
                   fontWeight: 800,
-                  background: isActive ? 'linear-gradient(135deg, #f59e0b, #d97706)' : '#181818',
+                  background: isActive ? 'var(--primary, #0680FF)' : '#181818',
                   border: 'none',
-                  color: isActive ? '#000' : 'var(--text-secondary)',
-                  boxShadow: isActive ? '0 0 14px rgba(245, 158, 11, 0.45)' : '0 2px 8px rgba(0,0,0,0.4)',
+                  color: isActive ? '#ffffff' : 'var(--text-secondary)',
+                  boxShadow: isActive ? '0 0 14px var(--primary-glow, rgba(6, 128, 255, 0.45))' : '0 2px 8px rgba(0,0,0,0.4)',
                   cursor: 'pointer',
                   transition: 'all 0.2s',
                 }}

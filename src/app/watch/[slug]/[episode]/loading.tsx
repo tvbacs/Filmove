@@ -56,20 +56,20 @@ export default function WatchPageLoading() {
                 width: '64px',
                 height: '64px',
                 borderRadius: '50%',
-                background: 'rgba(245, 158, 11, 0.15)',
+                background: 'rgba(255, 255, 255, 0.08)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                boxShadow: '0 0 25px rgba(245, 158, 11, 0.25)',
+                boxShadow: '0 0 25px rgba(255, 255, 255, 0.15)',
               }}
             >
               <div
                 style={{
-                  width: '24px',
-                  height: '24px',
+                  width: '26px',
+                  height: '26px',
                   border: '2.5px solid transparent',
-                  borderTopColor: '#f59e0b',
-                  borderRightColor: '#f59e0b',
+                  borderTopColor: '#ffffff',
+                  borderRightColor: 'rgba(255, 255, 255, 0.65)',
                   borderRadius: '50%',
                   animation: 'spin 0.8s linear infinite',
                 }}

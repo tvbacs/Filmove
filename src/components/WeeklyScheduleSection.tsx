@@ -114,7 +114,7 @@ export const WeeklyScheduleSection: React.FC = () => {
       }}>
         {/* Title */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Calendar size={18} color="#f59e0b" />
+          <Calendar size={18} color="#0680FF" />
           <h2 style={{
             fontSize: '16px',
             fontWeight: 800,
@@ -150,14 +150,14 @@ export const WeeklyScheduleSection: React.FC = () => {
                   padding: '7px 15px',
                   borderRadius: '4px',
                   fontSize: '13px',
-                  fontWeight: 700,
+                  fontWeight: isSelected ? 800 : 600,
                   cursor: 'pointer',
                   border: 'none',
                   whiteSpace: 'nowrap',
                   flexShrink: 0,
-                  background: isSelected ? '#f59e0b' : 'rgba(255,255,255,0.06)',
-                  color: isSelected ? '#000' : 'var(--text-primary)',
-                  boxShadow: isSelected ? '0 0 12px rgba(245, 158, 11, 0.4)' : 'none',
+                  background: 'rgba(255, 255, 255, 0.06)',
+                  color: isSelected ? 'var(--primary, #0680FF)' : 'var(--text-primary)',
+                  boxShadow: 'none',
                   transition: 'all 0.2s ease',
                 }}
               >
@@ -182,7 +182,7 @@ export const WeeklyScheduleSection: React.FC = () => {
               whiteSpace: 'nowrap',
               flexShrink: 0,
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = '#f59e0b')}
+            onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--primary, #0680FF)')}
             onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--text-muted)')}
           >
             Chi tiết <ChevronRight size={14} />
@@ -313,25 +313,28 @@ export const WeeklyScheduleSection: React.FC = () => {
                     {/* Time Badge */}
                     <span style={{
                       fontSize: '10px',
-                      fontWeight: 800,
-                      background: '#f59e0b',
-                      color: '#000',
+                      fontWeight: 700,
+                      background: 'rgba(0, 0, 0, 0.75)',
+                      color: '#f8fafc',
                       padding: '2px 6px',
                       borderRadius: '4px',
-                      boxShadow: '0 2px 6px rgba(0,0,0,0.6)',
+                      backdropFilter: 'blur(4px)',
+                      border: '1px solid rgba(255, 255, 255, 0.12)',
                     }}>
                       {timeStr}
                     </span>
 
                     {/* Category Badge */}
                     <span style={{
-                      fontSize: '9px',
+                      fontSize: '9.5px',
                       fontWeight: 800,
-                      background: 'rgba(0,0,0,0.7)',
-                      color: movie.category === 'hh3d' ? '#f59e0b' : '#38bdf8',
-                      padding: '2px 5px',
-                      borderRadius: '3px',
-                      backdropFilter: 'blur(4px)',
+                      background: 'rgba(0, 0, 0, 0.75)',
+                      color: '#ffffff',
+                      padding: '2px 6px',
+                      borderRadius: '4px',
+                      backdropFilter: 'blur(6px)',
+                      border: '1px solid rgba(255, 255, 255, 0.2)',
+                      letterSpacing: '0.4px',
                       textTransform: 'uppercase',
                     }}>
                       {movie.category === 'hh3d' ? 'HH3D' : 'ANIME'}

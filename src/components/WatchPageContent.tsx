@@ -174,7 +174,7 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
         <span style={{ color: 'rgba(255,255,255,0.25)', display: 'inline-flex', alignItems: 'center', lineHeight: 1, userSelect: 'none', margin: '0 2px' }}>
           /
         </span>
-        <span style={{ color: '#f59e0b', fontWeight: 700, display: 'inline-flex', alignItems: 'center', lineHeight: 1 }}>
+        <span style={{ color: '#ffffff', fontWeight: 700, display: 'inline-flex', alignItems: 'center', lineHeight: 1 }}>
           {isSingleMovie(movie) ? 'Bản Full (Movie)' : `Tập ${currentEpisodeNumber}`}
         </span>
         {isTheaterMode && (

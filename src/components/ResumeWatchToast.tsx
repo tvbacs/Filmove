@@ -145,8 +145,8 @@ export const ResumeWatchToast: React.FC = () => {
             <span style={{
               fontSize: '10px',
               fontWeight: 800,
-              color: isNearEnd ? '#34d399' : '#f59e0b',
-              background: isNearEnd ? 'rgba(52, 211, 153, 0.15)' : 'rgba(245, 158, 11, 0.15)',
+              color: isNearEnd ? '#34d399' : '#ffffff',
+              background: isNearEnd ? 'rgba(52, 211, 153, 0.15)' : 'rgba(255, 255, 255, 0.1)',
               padding: '1px 6px',
               borderRadius: '4px',
               textTransform: 'uppercase',
@@ -223,25 +223,25 @@ export const ResumeWatchToast: React.FC = () => {
           onClick={handleResumeClick}
           style={{
             width: '100%',
-            background: 'linear-gradient(135deg, #f59e0b, #d97706)',
-            color: '#000000',
+            background: 'var(--primary, #0680FF)',
+            color: '#ffffff',
             border: 'none',
             borderRadius: '6px',
-            padding: '5px 10px',
-            fontSize: '11.5px',
-            fontWeight: 900,
+            padding: '7px 12px',
+            fontSize: '12px',
+            fontWeight: 800,
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: '4px',
-            boxShadow: 'none',
+            gap: '6px',
+            boxShadow: '0 4px 14px var(--primary-glow, rgba(6, 128, 255, 0.35))',
             transition: 'transform 0.15s ease',
           }}
           onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.02)')}
           onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
         >
-          <Play size={11} fill="#000" />
+          <Play size={12} fill="#ffffff" color="#ffffff" />
           <span>
             {isNearEnd
               ? (hasNext ? `Phát Tập ${nextEpisodeNumber} Tiếp Theo` : `Xem Lại Tập ${resumeToastItem.episodeNumber}`)
@@ -264,7 +264,7 @@ export const ResumeWatchToast: React.FC = () => {
               textDecoration: 'underline',
               transition: 'color 0.15s',
             }}
-            onMouseEnter={(e) => { e.currentTarget.style.color = '#f59e0b'; }}
+            onMouseEnter={(e) => { e.currentTarget.style.color = '#ffffff'; }}
             onMouseLeave={(e) => { e.currentTarget.style.color = '#94a3b8'; }}
           >
             Hoặc xem lại Tập {resumeToastItem.episodeNumber} từ đầu

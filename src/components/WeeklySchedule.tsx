@@ -72,12 +72,8 @@ export const WeeklySchedule: React.FC = () => {
                 flex: '1 0 100px',
                 padding: '12px 14px',
                 borderRadius: 'var(--radius-md)',
-                background: isSelected 
-                  ? 'linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(217, 119, 6, 0.35))' 
-                  : 'var(--bg-card)',
-                border: isSelected 
-                  ? '1px solid rgba(245, 158, 11, 0.5)' 
-                  : '1px solid var(--border-subtle)',
+                background: 'var(--bg-card)',
+                border: 'none',
                 boxShadow: 'none',
                 display: 'flex',
                 flexDirection: 'column',
@@ -91,7 +87,7 @@ export const WeeklySchedule: React.FC = () => {
                 <span style={{
                   fontSize: '13px',
                   fontWeight: 800,
-                  color: isSelected ? '#f59e0b' : 'var(--text-secondary)',
+                  color: isSelected ? 'var(--primary, #0680FF)' : 'var(--text-secondary)',
                 }}>
                   {label}
                 </span>
@@ -228,8 +224,8 @@ export const WeeklySchedule: React.FC = () => {
                     fontWeight: 800,
                     padding: '2px 6px',
                     borderRadius: '4px',
-                    background: movie.category === 'hh3d' ? 'rgba(245, 158, 11, 0.15)' : 'rgba(99, 102, 241, 0.15)',
-                    color: movie.category === 'hh3d' ? '#f59e0b' : '#818cf8',
+                    background: movie.category === 'hh3d' ? 'var(--primary-subtle, rgba(6, 128, 255, 0.15))' : 'rgba(99, 102, 241, 0.15)',
+                    color: movie.category === 'hh3d' ? 'var(--primary, #0680FF)' : '#818cf8',
                   }}>
                     {movie.category === 'hh3d' ? 'HH3D' : 'Anime'}
                   </span>
@@ -267,15 +263,15 @@ export const WeeklySchedule: React.FC = () => {
                       gap: '5px',
                       padding: '5px 12px',
                       borderRadius: '6px',
-                      background: '#f59e0b',
-                      color: '#000000',
+                      background: 'var(--primary, #0680FF)',
+                      color: '#ffffff',
                       fontSize: '11.5px',
                       fontWeight: 800,
                       textDecoration: 'none',
-                      boxShadow: '0 2px 8px rgba(245, 158, 11, 0.3)',
+                      boxShadow: '0 2px 8px var(--primary-glow, rgba(6, 128, 255, 0.3))',
                     }}
                   >
-                    <Play size={11} fill="#000000" color="#000000" />
+                    <Play size={11} fill="#ffffff" color="#ffffff" />
                     <span>Xem Tập {movie.currentEpisode || 1}</span>
                   </Link>
 

@@ -82,11 +82,7 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie, displayMode = 'defa
         </button>
 
         {/* Detail Overlay Link */}
-        <Link href={`/movie/${movie.slug}`} className="movie-card-overlay" title={`Xem chi tiết: ${movie.title}`}>
-          <div className="movie-card-overlay-btn">
-            <Info size={22} color="#ffffff" />
-          </div>
-        </Link>
+        <Link href={`/movie/${movie.slug}`} className="movie-card-overlay" title={`Xem chi tiết: ${movie.title}`} />
 
         {/* Gradient + Tên phim đè lên ảnh phía dưới */}
         <div className="movie-card-title-gradient">
@@ -118,7 +114,7 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie, displayMode = 'defa
             </span>
           ) : (
             <span className="badge-info-pill">
-              <Star size={11} color="currentColor" />
+              <Star size={11} fill="var(--star-yellow, #f59e0b)" color="var(--star-yellow, #f59e0b)" />
               {movie.rating}
             </span>
           )}

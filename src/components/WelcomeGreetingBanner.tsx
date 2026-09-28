@@ -31,7 +31,7 @@ export const WelcomeGreetingBanner: React.FC = () => {
             lineHeight: 1.3,
           }}>
             Chào{' '}
-            <span style={{ color: '#f59e0b', fontWeight: 900 }}>
+            <span style={{ color: 'var(--primary, #0680FF)', fontWeight: 900 }}>
               {getDisplayName(userProfile.username, userProfile.nickname)}
             </span>
             !
@@ -56,7 +56,7 @@ export const WelcomeGreetingBanner: React.FC = () => {
             lineHeight: 1.3,
           }}>
             Chào Mừng Bạn Đến Với{' '}
-            <span style={{ color: '#f59e0b', fontWeight: 900 }}>Filmove</span>!
+            <span style={{ color: 'var(--primary, #0680FF)', fontWeight: 900 }}>Filmove</span>!
           </p>
           <p style={{
             fontSize: '12.5px',

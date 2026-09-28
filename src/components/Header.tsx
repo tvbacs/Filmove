@@ -154,7 +154,7 @@ export const Header: React.FC = () => {
           width: '100%',
           zIndex: isMobileMenuOpen ? 999999 : 1000,
           backgroundColor: '#090a0d',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+          borderBottom: 'none',
           boxShadow: '0 4px 20px rgba(0, 0, 0, 0.4)',
           backdropFilter: 'blur(16px)',
           WebkitBackdropFilter: 'blur(16px)',
@@ -173,9 +173,10 @@ export const Header: React.FC = () => {
             {/* Logo */}
             <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '9px', flexShrink: 0 }}>
               <img
-                src="/logofm.png"
+                src="/logo.png"
                 alt="FILMOVE"
-                style={{ height: '36px', width: 'auto', maxHeight: '36px', objectFit: 'contain', display: 'block' }}
+                className="header-brand-logo"
+                style={{ width: 'auto', objectFit: 'contain', display: 'block' }}
               />
             </Link>
 
@@ -190,16 +191,16 @@ export const Header: React.FC = () => {
                   height: '36px',
                   lineHeight: 1,
                   fontSize: '13.5px',
-                  fontWeight: pathname === '/' ? 800 : 600,
-                  color: pathname === '/' ? '#f59e0b' : '#cbd5e1',
+                  fontWeight: pathname === '/' ? 800 : 500,
+                  color: pathname === '/' ? '#ffffff' : '#94a3b8',
                   textDecoration: 'none',
                   transition: 'color 0.2s ease',
                 }}
                 onMouseEnter={(e) => {
-                  if (pathname !== '/') e.currentTarget.style.color = '#f59e0b';
+                  e.currentTarget.style.color = '#ffffff';
                 }}
                 onMouseLeave={(e) => {
-                  if (pathname !== '/') e.currentTarget.style.color = '#cbd5e1';
+                  e.currentTarget.style.color = pathname === '/' ? '#ffffff' : '#94a3b8';
                 }}
               >
                 Trang chủ
@@ -214,16 +215,16 @@ export const Header: React.FC = () => {
                   height: '36px',
                   lineHeight: 1,
                   fontSize: '13.5px',
-                  fontWeight: (pathname === '/filter' || pathname.startsWith('/genre')) ? 800 : 600,
-                  color: (pathname === '/filter' || pathname.startsWith('/genre')) ? '#f59e0b' : '#cbd5e1',
+                  fontWeight: (pathname === '/filter' || pathname.startsWith('/genre')) ? 800 : 500,
+                  color: (pathname === '/filter' || pathname.startsWith('/genre')) ? '#ffffff' : '#94a3b8',
                   textDecoration: 'none',
                   transition: 'color 0.2s ease',
                 }}
                 onMouseEnter={(e) => {
-                  if (pathname !== '/filter' && !pathname.startsWith('/genre')) e.currentTarget.style.color = '#f59e0b';
+                  e.currentTarget.style.color = '#ffffff';
                 }}
                 onMouseLeave={(e) => {
-                  if (pathname !== '/filter' && !pathname.startsWith('/genre')) e.currentTarget.style.color = '#cbd5e1';
+                  e.currentTarget.style.color = (pathname === '/filter' || pathname.startsWith('/genre')) ? '#ffffff' : '#94a3b8';
                 }}
               >
                 Lọc phim
@@ -238,14 +239,14 @@ export const Header: React.FC = () => {
                   height: '36px',
                   lineHeight: 1,
                   fontSize: '13.5px',
-                  fontWeight: pathname === '/schedule' ? 800 : 600,
-                  color: pathname === '/schedule' ? '#f59e0b' : '#cbd5e1',
+                  fontWeight: pathname === '/schedule' ? 800 : 500,
+                  color: pathname === '/schedule' ? '#ffffff' : '#94a3b8',
                   textDecoration: 'none',
                   transition: 'color 0.2s',
                 }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = '#f59e0b')}
+                onMouseEnter={(e) => (e.currentTarget.style.color = '#ffffff')}
                 onMouseLeave={(e) => {
-                  if (pathname !== '/schedule') e.currentTarget.style.color = '#cbd5e1';
+                  e.currentTarget.style.color = pathname === '/schedule' ? '#ffffff' : '#94a3b8';
                 }}
               >
                 Lịch chiếu
@@ -269,18 +270,18 @@ export const Header: React.FC = () => {
                   style={{
                     padding: '2px 4px',
                     fontSize: '13.5px',
-                    fontWeight: activeCategory === 'anime' ? 800 : 600,
-                    color: activeCategory === 'anime' ? '#f59e0b' : '#cbd5e1',
+                    fontWeight: activeCategory === 'anime' ? 800 : 500,
+                    color: activeCategory === 'anime' ? '#ffffff' : '#94a3b8',
                     background: 'transparent',
                     border: 'none',
                     cursor: 'pointer',
                     transition: 'color 0.15s ease',
                   }}
                   onMouseEnter={(e) => {
-                    if (activeCategory !== 'anime') e.currentTarget.style.color = '#f59e0b';
+                    e.currentTarget.style.color = '#ffffff';
                   }}
                   onMouseLeave={(e) => {
-                    if (activeCategory !== 'anime') e.currentTarget.style.color = '#cbd5e1';
+                    e.currentTarget.style.color = activeCategory === 'anime' ? '#ffffff' : '#94a3b8';
                   }}
                 >
                   Anime
@@ -294,18 +295,18 @@ export const Header: React.FC = () => {
                   style={{
                     padding: '2px 4px',
                     fontSize: '13.5px',
-                    fontWeight: activeCategory === 'hh3d' ? 800 : 600,
-                    color: activeCategory === 'hh3d' ? '#f59e0b' : '#cbd5e1',
+                    fontWeight: activeCategory === 'hh3d' ? 800 : 500,
+                    color: activeCategory === 'hh3d' ? '#ffffff' : '#94a3b8',
                     background: 'transparent',
                     border: 'none',
                     cursor: 'pointer',
                     transition: 'color 0.15s ease',
                   }}
                   onMouseEnter={(e) => {
-                    if (activeCategory !== 'hh3d') e.currentTarget.style.color = '#f59e0b';
+                    e.currentTarget.style.color = '#ffffff';
                   }}
                   onMouseLeave={(e) => {
-                    if (activeCategory !== 'hh3d') e.currentTarget.style.color = '#cbd5e1';
+                    e.currentTarget.style.color = activeCategory === 'hh3d' ? '#ffffff' : '#94a3b8';
                   }}
                 >
                   HH3D
@@ -331,17 +332,17 @@ export const Header: React.FC = () => {
                   alignItems: 'center',
                   gap: '8px',
                   background: isSearchOpen ? '#14151a' : '#0e0f13',
-                  border: isSearchOpen ? '1px solid #f59e0b' : '1px solid rgba(255, 255, 255, 0.06)',
+                  border: isSearchOpen ? '1px solid #0680FF' : '1px solid rgba(255, 255, 255, 0.06)',
                   borderRadius: '20px',
                   padding: '0 14px',
                   height: '36px',
                   width: '100%',
                   boxSizing: 'border-box',
                   transition: 'all 0.2s ease',
-                  boxShadow: isSearchOpen ? '0 0 14px rgba(245, 158, 11, 0.2)' : 'none',
+                  boxShadow: isSearchOpen ? '0 0 14px rgba(6, 128, 255, 0.2)' : 'none',
                 }}
               >
-                <Search size={14} color={isSearchOpen ? '#f59e0b' : '#cbd5e1'} style={{ flexShrink: 0 }} />
+                <Search size={14} color={isSearchOpen ? '#0680FF' : '#94a3b8'} style={{ flexShrink: 0 }} />
                 <input
                   ref={searchInputRef}
                   type="text"
@@ -380,8 +381,8 @@ export const Header: React.FC = () => {
                     style={{
                       width: '13px',
                       height: '13px',
-                      border: '2px solid rgba(245, 158, 11, 0.3)',
-                      borderTopColor: '#f59e0b',
+                      border: '2px solid rgba(6, 128, 255, 0.3)',
+                      borderTopColor: 'var(--primary, #0680FF)',
                       borderRadius: '50%',
                       animation: 'spin 0.8s linear infinite',
                       flexShrink: 0,
@@ -423,7 +424,7 @@ export const Header: React.FC = () => {
                     background: 'rgba(18, 20, 24, 0.98)',
                     border: 'none',
                     borderRadius: '12px',
-                    boxShadow: '0 18px 45px rgba(0, 0, 0, 0.95), 0 0 25px rgba(245, 158, 11, 0.12)',
+                    boxShadow: '0 18px 45px rgba(0, 0, 0, 0.95), 0 0 25px rgba(6, 128, 255, 0.12)',
                     backdropFilter: 'blur(20px)',
                     WebkitBackdropFilter: 'blur(20px)',
                     zIndex: 999999,
@@ -445,12 +446,12 @@ export const Header: React.FC = () => {
                           gap: '6px',
                           fontSize: '11.5px',
                           fontWeight: 700,
-                          color: '#f59e0b',
+                          color: 'var(--primary, #0680FF)',
                           marginBottom: '8px',
                           padding: '0 4px',
                         }}
                       >
-                        <Flame size={13} color="#f59e0b" />
+                        <Flame size={13} color="var(--primary, #0680FF)" />
                         <span>Từ khóa tìm kiếm hot:</span>
                       </div>
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px' }}>
@@ -473,8 +474,8 @@ export const Header: React.FC = () => {
                               transition: 'all 0.15s ease',
                             }}
                             onMouseEnter={(e) => {
-                              e.currentTarget.style.background = 'rgba(245, 158, 11, 0.2)';
-                              e.currentTarget.style.color = '#f59e0b';
+                              e.currentTarget.style.background = 'var(--primary-subtle, rgba(6, 128, 255, 0.15))';
+                              e.currentTarget.style.color = 'var(--primary, #0680FF)';
                             }}
                             onMouseLeave={(e) => {
                               e.currentTarget.style.background = 'rgba(255, 255, 255, 0.06)';
@@ -573,12 +574,12 @@ export const Header: React.FC = () => {
                   padding: '0 10px',
                   borderRadius: '6px',
                   background: activeCategory === 'anime'
-                    ? 'rgba(56, 189, 248, 0.16)'
+                    ? 'rgba(6, 128, 255, 0.16)'
                     : activeCategory === 'hh3d'
-                      ? 'rgba(245, 158, 11, 0.16)'
+                      ? 'rgba(6, 128, 255, 0.16)'
                       : 'rgba(255, 255, 255, 0.08)',
                   border: 'none',
-                  color: activeCategory === 'anime' ? '#38bdf8' : activeCategory === 'hh3d' ? '#f59e0b' : '#ffffff',
+                  color: (activeCategory === 'anime' || activeCategory === 'hh3d') ? '#0680FF' : '#ffffff',
                   fontSize: '12.5px',
                   fontWeight: 800,
                   cursor: 'pointer',
@@ -622,15 +623,15 @@ export const Header: React.FC = () => {
                       borderRadius: '6px',
                       fontSize: '12.5px',
                       fontWeight: activeCategory === 'anime' ? 800 : 600,
-                      color: activeCategory === 'anime' ? '#38bdf8' : '#cbd5e1',
-                      background: activeCategory === 'anime' ? 'rgba(56, 189, 248, 0.14)' : 'transparent',
+                      color: activeCategory === 'anime' ? '#0680FF' : '#cbd5e1',
+                      background: activeCategory === 'anime' ? 'rgba(6, 128, 255, 0.14)' : 'transparent',
                       border: 'none',
                       cursor: 'pointer',
                       textAlign: 'left',
                     }}
                   >
                     <span>Anime Nhật Bản</span>
-                    {activeCategory === 'anime' && <Check size={14} color="#38bdf8" />}
+                    {activeCategory === 'anime' && <Check size={14} color="#0680FF" />}
                   </button>
 
                   <button
@@ -646,15 +647,15 @@ export const Header: React.FC = () => {
                       borderRadius: '6px',
                       fontSize: '12.5px',
                       fontWeight: activeCategory === 'hh3d' ? 800 : 600,
-                      color: activeCategory === 'hh3d' ? '#f59e0b' : '#cbd5e1',
-                      background: activeCategory === 'hh3d' ? 'rgba(245, 158, 11, 0.14)' : 'transparent',
+                      color: activeCategory === 'hh3d' ? '#0680FF' : '#cbd5e1',
+                      background: activeCategory === 'hh3d' ? 'rgba(6, 128, 255, 0.14)' : 'transparent',
                       border: 'none',
                       cursor: 'pointer',
                       textAlign: 'left',
                     }}
                   >
                     <span>Hoạt Hình 3D</span>
-                    {activeCategory === 'hh3d' && <Check size={14} color="#f59e0b" />}
+                    {activeCategory === 'hh3d' && <Check size={14} color="#0680FF" />}
                   </button>
 
                   <button
@@ -731,7 +732,7 @@ export const Header: React.FC = () => {
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.background = 'rgba(255, 255, 255, 0.16)';
-                e.currentTarget.style.color = '#f59e0b';
+                e.currentTarget.style.color = 'var(--primary, #0680FF)';
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
@@ -746,8 +747,8 @@ export const Header: React.FC = () => {
                     position: 'absolute',
                     top: '-3px',
                     right: '-3px',
-                    background: '#f59e0b',
-                    color: '#000',
+                    background: 'var(--primary, #0680FF)',
+                    color: '#ffffff',
                     fontSize: '9.5px',
                     fontWeight: 900,
                     padding: '1px 5px',
@@ -784,7 +785,7 @@ export const Header: React.FC = () => {
               onMouseEnter={(e) => {
                 if (!isCheckedIn) {
                   e.currentTarget.style.background = 'rgba(255, 255, 255, 0.16)';
-                  e.currentTarget.style.color = '#f59e0b';
+                  e.currentTarget.style.color = 'var(--primary, #0680FF)';
                 }
               }}
               onMouseLeave={(e) => {
@@ -805,13 +806,13 @@ export const Header: React.FC = () => {
                     width: '6px',
                     height: '6px',
                     borderRadius: '50%',
-                    background: '#f59e0b',
+                    background: 'var(--primary, #0680FF)',
                   }}
                 />
               )}
             </button>
 
-            {/* Nút Admin trên Desktop Header (Khi là Admin) */}
+            {/* Nút Admin trên Desktop Header (Khi là Admin) - Icon duy nhất, phong cách tối giản */}
             {isMounted && isAdmin && (
               <Link
                 href="/admin"
@@ -819,34 +820,29 @@ export const Header: React.FC = () => {
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '6px',
+                  justifyContent: 'center',
+                  width: '36px',
                   height: '34px',
-                  padding: '0 12px',
                   borderRadius: '6px',
-                  background: pathname === '/admin' ? 'rgba(239, 68, 68, 0.25)' : 'rgba(239, 68, 68, 0.14)',
-                  border: pathname === '/admin' ? '1px solid #ef4444' : '1px solid rgba(239, 68, 68, 0.35)',
-                  color: '#f87171',
-                  fontSize: '12.5px',
-                  fontWeight: 800,
+                  background: pathname === '/admin' ? 'var(--primary-subtle, rgba(6, 128, 255, 0.15))' : 'rgba(255, 255, 255, 0.08)',
+                  border: 'none',
+                  color: pathname === '/admin' ? 'var(--primary, #0680FF)' : '#e2e8f0',
                   textDecoration: 'none',
                   transition: 'all 0.2s ease',
-                  boxShadow: pathname === '/admin' ? '0 0 12px rgba(239, 68, 68, 0.3)' : 'none',
                   flexShrink: 0,
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.background = 'rgba(239, 68, 68, 0.25)';
-                  e.currentTarget.style.borderColor = '#ef4444';
-                  e.currentTarget.style.color = '#ffffff';
+                  e.currentTarget.style.background = 'rgba(255, 255, 255, 0.16)';
+                  e.currentTarget.style.color = 'var(--primary, #0680FF)';
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.background = pathname === '/admin' ? 'rgba(239, 68, 68, 0.25)' : 'rgba(239, 68, 68, 0.14)';
-                  e.currentTarget.style.borderColor = pathname === '/admin' ? '#ef4444' : 'rgba(239, 68, 68, 0.35)';
-                  e.currentTarget.style.color = '#f87171';
+                  e.currentTarget.style.background = pathname === '/admin' ? 'var(--primary-subtle, rgba(6, 128, 255, 0.15))' : 'rgba(255, 255, 255, 0.08)';
+                  e.currentTarget.style.color = pathname === '/admin' ? 'var(--primary, #0680FF)' : '#e2e8f0';
                 }}
-                title="Trang quản trị (Admin Dashboard)"
+                title="Bảng Quản Trị (Admin Dashboard)"
+                aria-label="Bảng Quản Trị"
               >
-                <Shield size={14} color="#ef4444" />
-                <span>Quản Trị</span>
+                <Shield size={16} />
               </Link>
             )}
 
@@ -855,27 +851,33 @@ export const Header: React.FC = () => {
               {isMounted && (!isLoggedIn || !userProfile.username) ? (
                 <button
                   onClick={() => setIsAuthModalOpen(true)}
+                  title="Đăng Nhập"
+                  aria-label="Đăng Nhập"
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    gap: '6px',
-                    height: '34px',
-                    minHeight: '34px',
-                    padding: '0 14px',
+                    width: '36px',
+                    height: '36px',
                     borderRadius: '6px',
-                    background: 'linear-gradient(135deg, #f59e0b, #d97706)',
-                    color: '#000',
-                    fontSize: '13px',
-                    fontWeight: 800,
+                    background: '#0680FF',
+                    color: '#ffffff',
                     cursor: 'pointer',
                     border: 'none',
-                    transition: 'all 0.2s',
+                    transition: 'all 0.2s ease',
                     boxSizing: 'border-box',
+                    flexShrink: 0,
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.background = '#006ce6';
+                    e.currentTarget.style.transform = 'scale(1.05)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.background = '#0680FF';
+                    e.currentTarget.style.transform = 'scale(1)';
                   }}
                 >
-                  <LogIn size={15} />
-                  <span>Đăng Nhập</span>
+                  <LogIn size={17} color="#ffffff" />
                 </button>
               ) : isMounted && isLoggedIn && userProfile.username ? (
                 <div ref={accountRef} style={{ position: 'relative' }}>
@@ -958,7 +960,7 @@ export const Header: React.FC = () => {
                           <div style={{ fontSize: '13px', fontWeight: 800, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                             {userProfile.nickname || userProfile.username}
                           </div>
-                          <div style={{ fontSize: '11px', color: '#f59e0b', fontWeight: 700 }}>
+                          <div style={{ fontSize: '11px', color: 'var(--primary, #0680FF)', fontWeight: 700 }}>
                             {rankInfo.currentTier.name} • {userProfile.cultivationExp.toLocaleString()} EXP
                           </div>
                         </div>
@@ -975,24 +977,25 @@ export const Header: React.FC = () => {
                               gap: '8px',
                               padding: '8px 10px',
                               borderRadius: '6px',
-                              background: 'rgba(239, 68, 68, 0.14)',
-                              border: '1px solid rgba(239, 68, 68, 0.3)',
-                              color: '#f87171',
+                              background: 'rgba(255, 255, 255, 0.06)',
+                              border: '1px solid rgba(255, 255, 255, 0.08)',
+                              color: '#f8fafc',
                               fontSize: '12.5px',
                               fontWeight: 700,
                               textDecoration: 'none',
                               marginBottom: '2px',
+                              transition: 'all 0.15s ease',
                             }}
                             onMouseEnter={(e) => {
-                              e.currentTarget.style.background = 'rgba(239, 68, 68, 0.25)';
-                              e.currentTarget.style.color = '#fff';
+                              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.12)';
+                              e.currentTarget.style.color = 'var(--primary, #0680FF)';
                             }}
                             onMouseLeave={(e) => {
-                              e.currentTarget.style.background = 'rgba(239, 68, 68, 0.14)';
-                              e.currentTarget.style.color = '#f87171';
+                              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.06)';
+                              e.currentTarget.style.color = '#f8fafc';
                             }}
                           >
-                            <Shield size={14} color="#ef4444" />
+                            <Shield size={14} color="var(--primary, #0680FF)" />
                             <span>Bảng Quản Trị (Admin)</span>
                           </Link>
                         )}
@@ -1018,7 +1021,7 @@ export const Header: React.FC = () => {
                           }}
                           onMouseEnter={(e) => {
                             e.currentTarget.style.background = 'rgba(255,255,255,0.06)';
-                            e.currentTarget.style.color = '#f59e0b';
+                            e.currentTarget.style.color = 'var(--primary, #0680FF)';
                           }}
                           onMouseLeave={(e) => {
                             e.currentTarget.style.background = 'transparent';
@@ -1046,7 +1049,7 @@ export const Header: React.FC = () => {
                           }}
                           onMouseEnter={(e) => {
                             e.currentTarget.style.background = 'rgba(255,255,255,0.06)';
-                            e.currentTarget.style.color = '#f59e0b';
+                            e.currentTarget.style.color = 'var(--primary, #0680FF)';
                           }}
                           onMouseLeave={(e) => {
                             e.currentTarget.style.background = 'transparent';
@@ -1074,7 +1077,7 @@ export const Header: React.FC = () => {
                           }}
                           onMouseEnter={(e) => {
                             e.currentTarget.style.background = 'rgba(255,255,255,0.06)';
-                            e.currentTarget.style.color = '#f59e0b';
+                            e.currentTarget.style.color = 'var(--primary, #0680FF)';
                           }}
                           onMouseLeave={(e) => {
                             e.currentTarget.style.background = 'transparent';
@@ -1184,7 +1187,7 @@ export const Header: React.FC = () => {
               borderBottom: '1px solid rgba(255,255,255,0.07)',
             }}>
               <Link href="/" onClick={() => setIsMobileMenuOpen(false)} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <img src="/logofm.png" alt="FILMOVE" style={{ height: '28px', width: 'auto' }} />
+                <img src="/logo.png" alt="FILMOVE" style={{ height: '28px', width: 'auto' }} />
               </Link>
               <button
                 onClick={() => setIsMobileMenuOpen(false)}
@@ -1231,14 +1234,14 @@ export const Header: React.FC = () => {
                       width: '18px',
                       height: '18px',
                       borderRadius: '50%',
-                      background: '#f59e0b',
+                      background: 'var(--primary, #0680FF)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       boxShadow: '0 0 8px rgba(0,0,0,0.8)',
                       zIndex: 10,
                     }}>
-                      <Camera size={10} color="#000" />
+                      <Camera size={10} color="#ffffff" />
                     </div>
                   </div>
 
@@ -1264,7 +1267,7 @@ export const Header: React.FC = () => {
                             flex: 1,
                             minWidth: 0,
                             background: '#1e1e1e',
-                            border: '1px solid #f59e0b',
+                            border: '1px solid var(--primary, #0680FF)',
                             borderRadius: '4px',
                             padding: '3px 8px',
                             color: '#ffffff',
@@ -1276,7 +1279,7 @@ export const Header: React.FC = () => {
                         <button
                           type="submit"
                           style={{
-                            background: '#f59e0b',
+                            background: 'var(--primary, #0680FF)',
                             border: 'none',
                             borderRadius: '4px',
                             width: '24px',
@@ -1285,7 +1288,7 @@ export const Header: React.FC = () => {
                             alignItems: 'center',
                             justifyContent: 'center',
                             cursor: 'pointer',
-                            color: '#000',
+                            color: '#ffffff',
                           }}
                         >
                           <Check size={13} />
@@ -1328,7 +1331,7 @@ export const Header: React.FC = () => {
                             alignItems: 'center',
                             justifyContent: 'center',
                             cursor: 'pointer',
-                            color: '#f59e0b',
+                            color: 'var(--primary, #0680FF)',
                           }}
                           title="Đổi tên"
                         >
@@ -1341,8 +1344,8 @@ export const Header: React.FC = () => {
                       <span style={{
                         fontSize: '11px',
                         fontWeight: 700,
-                        color: '#f59e0b',
-                        background: 'rgba(245, 158, 11, 0.12)',
+                        color: 'var(--primary, #0680FF)',
+                        background: 'var(--primary-subtle, rgba(6, 128, 255, 0.12))',
                         padding: '1px 7px',
                         borderRadius: '4px',
                       }}>
@@ -1376,7 +1379,7 @@ export const Header: React.FC = () => {
                         transition: 'background 0.2s',
                       }}
                     >
-                      <Square size={13} color="#f59e0b" />
+                      <Square size={13} color="var(--primary, #0680FF)" />
                       <span>Đổi Khung</span>
                     </button>
 
@@ -1422,7 +1425,7 @@ export const Header: React.FC = () => {
                       transition: 'all 0.2s',
                     }}
                   >
-                    <Swords size={14} color="#f59e0b" />
+                    <Swords size={14} color="var(--primary, #0680FF)" />
                     <span>Đổi Hệ Thống Tu Luyện</span>
                   </button>
                 </div>
@@ -1435,9 +1438,9 @@ export const Header: React.FC = () => {
                     width: '100%',
                     padding: '12px',
                     borderRadius: '10px',
-                    background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+                    background: '#0680FF',
                     border: 'none',
-                    color: '#000',
+                    color: '#ffffff',
                     fontSize: '14px',
                     fontWeight: 800,
                     cursor: 'pointer',
@@ -1445,7 +1448,7 @@ export const Header: React.FC = () => {
                     alignItems: 'center',
                     justifyContent: 'center',
                     gap: '8px',
-                    boxShadow: '0 0 20px rgba(245,158,11,0.35)',
+                    boxShadow: '0 0 20px rgba(6, 128, 255, 0.35)',
                   }}
                 >
                   <LogIn size={16} /> Đăng Nhập / Đăng Ký
@@ -1475,8 +1478,8 @@ export const Header: React.FC = () => {
                     fontWeight: 800,
                     borderRadius: '6px',
                     border: 'none',
-                    background: activeCategory === 'anime' ? '#38bdf8' : 'transparent',
-                    color: activeCategory === 'anime' ? '#000000' : '#94a3b8',
+                    background: activeCategory === 'anime' ? '#0680FF' : 'transparent',
+                    color: activeCategory === 'anime' ? '#ffffff' : '#94a3b8',
                     cursor: 'pointer',
                     transition: 'all 0.15s ease',
                   }}
@@ -1494,8 +1497,8 @@ export const Header: React.FC = () => {
                     fontWeight: 800,
                     borderRadius: '6px',
                     border: 'none',
-                    background: activeCategory === 'hh3d' ? '#f59e0b' : 'transparent',
-                    color: activeCategory === 'hh3d' ? '#000000' : '#94a3b8',
+                    background: activeCategory === 'hh3d' ? '#0680FF' : 'transparent',
+                    color: activeCategory === 'hh3d' ? '#ffffff' : '#94a3b8',
                     cursor: 'pointer',
                     transition: 'all 0.15s ease',
                   }}
@@ -1513,7 +1516,7 @@ export const Header: React.FC = () => {
                     fontWeight: 800,
                     borderRadius: '6px',
                     border: 'none',
-                    background: activeCategory === 'all' ? 'rgba(255, 255, 255, 0.2)' : 'transparent',
+                    background: activeCategory === 'all' ? '#0680FF' : 'transparent',
                     color: activeCategory === 'all' ? '#ffffff' : '#94a3b8',
                     cursor: 'pointer',
                     transition: 'all 0.15s ease',
@@ -1545,7 +1548,7 @@ export const Header: React.FC = () => {
                   transition: 'background 0.2s',
                 }}
               >
-                <SlidersHorizontal size={15} color="#f59e0b" />
+                <SlidersHorizontal size={15} color="var(--primary, #0680FF)" />
                 <span>Mở Bộ Lọc Phim Đa Năng</span>
               </Link>
             </div>
@@ -1562,17 +1565,17 @@ export const Header: React.FC = () => {
                     justifyContent: 'space-between',
                     padding: '10px 14px',
                     borderRadius: '8px',
-                    background: 'linear-gradient(90deg, rgba(239, 68, 68, 0.22), rgba(245, 158, 11, 0.15))',
-                    border: '1px solid rgba(239, 68, 68, 0.4)',
-                    color: '#f87171',
+                    background: 'rgba(255, 255, 255, 0.05)',
+                    border: '1px solid rgba(255, 255, 255, 0.08)',
+                    color: '#f8fafc',
                     fontSize: '13px',
                     fontWeight: 800,
                     textDecoration: 'none',
-                    boxShadow: '0 0 16px rgba(239, 68, 68, 0.2)',
+                    transition: 'all 0.15s ease',
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <Shield size={16} color="#ef4444" />
+                    <Shield size={16} color="var(--primary, #0680FF)" />
                     <span>Bảng Quản Trị Website</span>
                   </div>
                   <span style={{
@@ -1580,7 +1583,7 @@ export const Header: React.FC = () => {
                     fontWeight: 900,
                     padding: '2px 7px',
                     borderRadius: '4px',
-                    background: '#ef4444',
+                    background: 'var(--primary, #0680FF)',
                     color: '#fff',
                     letterSpacing: '0.5px',
                   }}>
@@ -1605,14 +1608,14 @@ export const Header: React.FC = () => {
             {/* Mobile Nav Links với Icon Sinh Động */}
             <nav style={{ padding: '4px 12px', display: 'flex', flexDirection: 'column', gap: '2px', flex: 1 }}>
               {[
-                { href: '/', label: 'Trang Chủ', icon: <Flame size={17} color="#f59e0b" /> },
-                { href: '/filter', label: 'Bộ Lọc Phim', icon: <SlidersHorizontal size={17} color="#f59e0b" /> },
-                { href: '/schedule', label: 'Lịch Chiếu Tuần', icon: <Calendar size={17} color="#f59e0b" /> },
-                { href: '/watchlist', label: `Thư Viện Phim (${isLoggedIn ? watchlist.length : 0})`, icon: <Bookmark size={17} color="#f59e0b" /> },
-                { href: '/history', label: 'Lịch Sử Xem', icon: <History size={17} color="#f59e0b" /> },
-                { href: '/cultivation', label: 'Bảng Xếp Hạng Tu Tiên', icon: <Swords size={17} color="#f59e0b" /> },
+                { href: '/', label: 'Trang Chủ', icon: <Flame size={17} color="#94a3b8" /> },
+                { href: '/filter', label: 'Bộ Lọc Phim', icon: <SlidersHorizontal size={17} color="#94a3b8" /> },
+                { href: '/schedule', label: 'Lịch Chiếu Tuần', icon: <Calendar size={17} color="#94a3b8" /> },
+                { href: '/watchlist', label: `Thư Viện Phim (${isLoggedIn ? watchlist.length : 0})`, icon: <Bookmark size={17} color="#94a3b8" /> },
+                { href: '/history', label: 'Lịch Sử Xem', icon: <History size={17} color="#94a3b8" /> },
+                { href: '/cultivation', label: 'Bảng Xếp Hạng Tu Tiên', icon: <Swords size={17} color="#94a3b8" /> },
                 ...(isAdmin
-                  ? [{ href: '/admin', label: 'Bảng Quản Trị (Admin)', icon: <Shield size={17} color="#ef4444" /> }]
+                  ? [{ href: '/admin', label: 'Bảng Quản Trị (Admin)', icon: <Shield size={17} color="var(--primary, #0680FF)" /> }]
                   : [{ href: '/admin', label: 'Quản Trị Viên (Admin)', icon: <Shield size={17} color="#94a3b8" /> }]
                 ),
               ].map(({ href, label, icon }) => (

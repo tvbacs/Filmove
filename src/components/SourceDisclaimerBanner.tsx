@@ -69,19 +69,23 @@ export const SourceDisclaimerBanner: React.FC = () => {
           type='button'
           onClick={handleDismiss}
           style={{
-            padding: '7px 16px',
-            background: 'linear-gradient(135deg, #f59e0b, #d97706)',
-            color: '#000000',
-            border: 'none',
+            padding: '7px 18px',
+            background: 'rgba(255, 255, 255, 0.1)',
+            border: '1px solid rgba(255, 255, 255, 0.18)',
+            color: '#ffffff',
             borderRadius: '8px',
             fontSize: '12.5px',
             fontWeight: 800,
             cursor: 'pointer',
             whiteSpace: 'nowrap',
-            transition: 'transform 0.15s, filter 0.15s',
+            transition: 'all 0.15s ease',
           }}
-          onMouseEnter={(e) => { e.currentTarget.style.filter = 'brightness(1.1)'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.filter = 'brightness(1)'; }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.background = 'rgba(255, 255, 255, 0.18)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)';
+          }}
         >
           Đã hiểu
         </button>

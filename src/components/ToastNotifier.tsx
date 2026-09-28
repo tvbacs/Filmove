@@ -25,7 +25,7 @@ export const ToastNotifier: React.FC = () => {
 
   if (!currentText) return null;
 
-  const ICON_COLOR = '#f59e0b';
+  const ICON_COLOR = '#ffffff';
   const lower = currentText.toLowerCase();
   const isAuthPrompt = !isLoggedIn && (lower.includes('đăng nhập') || lower.includes('điểm danh'));
 
@@ -102,7 +102,7 @@ export const ToastNotifier: React.FC = () => {
         <span
           style={{
             fontSize: '11px',
-            color: '#f59e0b',
+            color: '#ffffff',
             textDecoration: 'underline',
             marginLeft: '4px',
             flexShrink: 0,

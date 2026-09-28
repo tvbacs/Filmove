@@ -1061,7 +1061,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             gap: '8px',
             boxShadow: '0 4px 20px rgba(0,0,0,0.6)',
           }}>
-            <Sun size={15} color="#f59e0b" />
+            <Sun size={15} color="var(--primary, #0680FF)" />
             <span>Nhấp vào vùng tối hoặc phím L để Bật Đèn</span>
           </div>
         </div>
@@ -1183,24 +1183,24 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 width: '72px',
                 height: '72px',
                 borderRadius: '50%',
-                background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+                background: 'var(--primary, #0680FF)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                boxShadow: '0 6px 20px rgba(0, 0, 0, 0.6), 0 0 12px rgba(245, 158, 11, 0.3)',
+                boxShadow: '0 6px 20px rgba(0, 0, 0, 0.6), 0 0 12px var(--primary-glow, rgba(6, 128, 255, 0.3))',
                 transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
                 transform: 'scale(1)',
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.transform = 'scale(1.08)';
-                e.currentTarget.style.boxShadow = '0 8px 24px rgba(0, 0, 0, 0.75), 0 0 16px rgba(245, 158, 11, 0.45)';
+                e.currentTarget.style.boxShadow = '0 8px 24px rgba(0, 0, 0, 0.75), 0 0 16px var(--primary-glow, rgba(6, 128, 255, 0.45))';
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.transform = 'scale(1)';
-                e.currentTarget.style.boxShadow = '0 6px 20px rgba(0, 0, 0, 0.6), 0 0 12px rgba(245, 158, 11, 0.3)';
+                e.currentTarget.style.boxShadow = '0 6px 20px rgba(0, 0, 0, 0.6), 0 0 12px var(--primary-glow, rgba(6, 128, 255, 0.3))';
               }}
             >
-              <Play size={32} fill="#000000" color="#000000" style={{ transform: 'translateX(2.5px)' }} />
+              <Play size={32} fill="#ffffff" color="#ffffff" style={{ transform: 'translateX(2.5px)' }} />
             </div>
 
             {/* Title & Prompt */}
@@ -1298,10 +1298,10 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 height: '56px',
                 borderRadius: '50%',
                 border: '3.5px solid transparent',
-                borderTopColor: '#f59e0b',
-                borderRightColor: '#f59e0b',
+                borderTopColor: '#ffffff',
+                borderRightColor: 'rgba(255, 255, 255, 0.65)',
                 animation: 'spin 0.75s linear infinite',
-                filter: 'drop-shadow(0 0 14px rgba(245, 158, 11, 0.9))',
+                filter: 'drop-shadow(0 0 10px rgba(255, 255, 255, 0.3))',
               }}
             />
           </div>
@@ -1315,8 +1315,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
               bottom: '85px',
               left: '20px',
               background: 'rgba(15, 15, 18, 0.96)',
-              border: 'none',
-              boxShadow: '0 8px 30px rgba(0,0,0,0.9), 0 0 15px rgba(245,158,11,0.15)',
+              border: '1px solid rgba(255, 255, 255, 0.1)',
+              boxShadow: '0 8px 30px rgba(0,0,0,0.9)',
               borderRadius: '10px',
               padding: '10px 14px',
               zIndex: 35,
@@ -1336,15 +1336,15 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   width: '24px',
                   height: '24px',
                   borderRadius: '6px',
-                  background: 'rgba(245, 158, 11, 0.18)',
+                  background: 'rgba(255, 255, 255, 0.08)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}>
-                  <History size={13} color="#f59e0b" />
+                  <History size={13} color="var(--primary, #0680FF)" />
                 </div>
                 <div style={{ fontSize: '12px', color: '#ffffff', fontWeight: 600 }}>
-                  Đã xem đến <span style={{ color: '#f59e0b', fontWeight: 800 }}>{resumePrompt.formattedTime}</span>
+                  Đã xem đến <span style={{ color: '#ffffff', fontWeight: 800 }}>{resumePrompt.formattedTime}</span>
                 </div>
               </div>
 
@@ -1384,8 +1384,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 }}
                 style={{
                   flex: 1,
-                  background: 'linear-gradient(135deg, #f59e0b, #d97706)',
-                  color: '#000',
+                  background: 'var(--primary, #0680FF)',
+                  color: '#ffffff',
                   border: 'none',
                   padding: '5px 10px',
                   borderRadius: '6px',
@@ -1396,10 +1396,10 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: '4px',
-                  boxShadow: '0 2px 8px rgba(245, 158, 11, 0.35)',
+                  boxShadow: '0 2px 8px var(--primary-glow, rgba(6, 128, 255, 0.35))',
                 }}
               >
-                <Play size={11} fill="#000" color="#000" />
+                <Play size={11} fill="#ffffff" color="#ffffff" />
                 <span>Xem Tiếp</span>
               </button>
 
@@ -1447,7 +1447,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
               bottom: isMobile ? '70px' : '85px',
               right: '20px',
               background: 'rgba(15, 15, 18, 0.94)',
-              border: '1px solid rgba(245, 158, 11, 0.5)',
+              border: '1px solid rgba(255, 255, 255, 0.2)',
               color: '#ffffff',
               padding: '7px 14px',
               borderRadius: '8px',
@@ -1458,15 +1458,15 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
               gap: '6px',
               cursor: 'pointer',
               zIndex: 35,
-              boxShadow: '0 8px 24px rgba(0, 0, 0, 0.85), 0 0 14px rgba(245, 158, 11, 0.25)',
+              boxShadow: '0 8px 24px rgba(0, 0, 0, 0.85)',
               backdropFilter: 'blur(14px)',
               animation: 'fadeIn 0.25s ease-out',
               transition: 'all 0.15s ease',
               pointerEvents: 'auto',
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.background = 'linear-gradient(135deg, #f59e0b, #d97706)';
-              e.currentTarget.style.color = '#000000';
+              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.2)';
+              e.currentTarget.style.color = '#ffffff';
               e.currentTarget.style.transform = 'scale(1.04)';
             }}
             onMouseLeave={(e) => {
@@ -1808,7 +1808,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                     style={{
                       background: 'none',
                       border: 'none',
-                      color: isSettingsMenuOpen ? '#f59e0b' : '#ffffff',
+                      color: isSettingsMenuOpen ? 'var(--primary, #0680FF)' : '#ffffff',
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
@@ -1820,7 +1820,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                     onMouseLeave={(e) => (e.currentTarget.style.transform = 'rotate(0deg) scale(1)')}
                     title="Cài đặt phát video"
                   >
-                    <Settings size={22} color={isSettingsMenuOpen ? '#f59e0b' : '#ffffff'} />
+                    <Settings size={22} color={isSettingsMenuOpen ? 'var(--primary, #0680FF)' : '#ffffff'} />
                   </button>
 
                   {/* Popup Menu Cài Đặt (Tối ưu không bị tràn/che trên Mobile) */}
@@ -1864,8 +1864,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                                 borderRadius: '4px',
                                 fontSize: '11px',
                                 fontWeight: 800,
-                                background: playbackSpeed === s ? '#f59e0b' : 'rgba(255, 255, 255, 0.08)',
-                                color: playbackSpeed === s ? '#000000' : '#ffffff',
+                                background: playbackSpeed === s ? 'var(--primary, #0680FF)' : 'rgba(255, 255, 255, 0.08)',
+                                color: '#ffffff',
                                 border: 'none',
                                 cursor: 'pointer',
                                 transition: 'all 0.15s',
@@ -1899,10 +1899,10 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                         }}
                       >
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          {isLightsOff ? <Sun size={14} color="#f59e0b" /> : <Moon size={14} color="#f59e0b" />}
+                          {isLightsOff ? <Sun size={14} color="var(--primary, #0680FF)" /> : <Moon size={14} color="#ffffff" />}
                           <span>Rạp tối (Tắt đèn)</span>
                         </div>
-                        <span style={{ fontSize: '10px', color: isLightsOff ? '#f59e0b' : '#94a3b8' }}>
+                        <span style={{ fontSize: '10px', color: isLightsOff ? 'var(--primary, #0680FF)' : '#94a3b8' }}>
                           {isLightsOff ? 'Bật' : 'Tắt'}
                         </span>
                       </button>
@@ -1939,7 +1939,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                     style={{
                       background: 'none',
                       border: 'none',
-                      color: theaterActive ? '#f59e0b' : '#ffffff',
+                      color: theaterActive ? 'var(--primary, #0680FF)' : '#ffffff',
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
@@ -1951,7 +1951,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                     onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
                     title={theaterActive ? 'Thu nhỏ khung xem (T)' : 'Phóng to full width (T)'}
                   >
-                    <RectangleHorizontal size={22} color={theaterActive ? '#f59e0b' : '#ffffff'} />
+                    <RectangleHorizontal size={22} color={theaterActive ? 'var(--primary, #0680FF)' : '#ffffff'} />
                   </button>
                 )}
 
@@ -1989,7 +1989,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           justifyContent: 'flex-end',
           alignItems: 'center',
           gap: '8px',
-          marginTop: '12px',
+          marginTop: '8px',
           width: '100%',
         }}
       >
@@ -2007,9 +2007,9 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
-              padding: '7px 14px',
-              borderRadius: '8px',
-              fontSize: '13px',
+              padding: '4px 12px',
+              borderRadius: '6px',
+              fontSize: '12.5px',
               fontWeight: 700,
               color: '#f8fafc',
               background: 'rgba(255, 255, 255, 0.08)',
@@ -2020,8 +2020,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
               boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.background = 'rgba(245, 158, 11, 0.2)';
-              e.currentTarget.style.color = '#f59e0b';
+              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.16)';
+              e.currentTarget.style.color = '#ffffff';
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
@@ -2029,7 +2029,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             }}
             title={`Chuyển về Tập ${prevEpisode.episodeNumber}`}
           >
-            <ChevronLeft size={16} />
+            <ChevronLeft size={15} />
             <span>Tập trước</span>
           </Link>
         ) : (
@@ -2039,9 +2039,9 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
-              padding: '7px 14px',
-              borderRadius: '8px',
-              fontSize: '13px',
+              padding: '4px 12px',
+              borderRadius: '6px',
+              fontSize: '12.5px',
               fontWeight: 700,
               color: '#64748b',
               background: 'rgba(255, 255, 255, 0.03)',
@@ -2051,7 +2051,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             }}
             title="Đang ở tập đầu tiên"
           >
-            <ChevronLeft size={16} />
+            <ChevronLeft size={15} />
             <span>Tập trước</span>
           </button>
         )}
@@ -2070,9 +2070,9 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
-              padding: '7px 14px',
-              borderRadius: '8px',
-              fontSize: '13px',
+              padding: '4px 12px',
+              borderRadius: '6px',
+              fontSize: '12.5px',
               fontWeight: 700,
               color: '#f8fafc',
               background: 'rgba(255, 255, 255, 0.08)',
@@ -2083,8 +2083,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
               boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.background = 'rgba(245, 158, 11, 0.2)';
-              e.currentTarget.style.color = '#f59e0b';
+              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.16)';
+              e.currentTarget.style.color = '#ffffff';
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
@@ -2093,7 +2093,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             title={`Chuyển tới Tập ${nextEpisode.episodeNumber}`}
           >
             <span>Tập sau</span>
-            <ChevronRight size={16} />
+            <ChevronRight size={15} />
           </Link>
         ) : (
           <button
@@ -2102,9 +2102,9 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
-              padding: '7px 14px',
-              borderRadius: '8px',
-              fontSize: '13px',
+              padding: '4px 12px',
+              borderRadius: '6px',
+              fontSize: '12.5px',
               fontWeight: 700,
               color: '#64748b',
               background: 'rgba(255, 255, 255, 0.03)',
@@ -2115,7 +2115,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             title="Đang ở tập mới nhất"
           >
             <span>Tập sau</span>
-            <ChevronRight size={16} />
+            <ChevronRight size={15} />
           </button>
         )}
       </div>
@@ -2153,10 +2153,10 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                     fontSize: '13px',
                     fontWeight: 800,
                     letterSpacing: '0.4px',
-                    background: isSelected ? 'linear-gradient(135deg, #f59e0b, #d97706)' : '#1a222d',
-                    color: isSelected ? '#000000' : '#cbd5e1',
-                    border: 'none',
-                    boxShadow: isSelected ? '0 0 14px rgba(245, 158, 11, 0.45)' : 'none',
+                    background: isSelected ? 'rgba(255, 255, 255, 0.08)' : '#1a222d',
+                    color: isSelected ? 'var(--primary, #0680FF)' : '#cbd5e1',
+                    border: isSelected ? '1px solid var(--primary, #0680FF)' : '1px solid rgba(255, 255, 255, 0.06)',
+                    boxShadow: 'none',
                     cursor: 'pointer',
                     transition: 'all 0.15s ease',
                     display: 'inline-flex',

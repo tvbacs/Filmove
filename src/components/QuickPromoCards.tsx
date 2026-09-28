@@ -12,7 +12,7 @@ const TikTokIcon = ({ size = 16 }: { size?: number }) => (
 
 // Banner Bleach Anime Huyết Chiến Ngàn Năm
 const BLEACH_BANNER = 'https://phimimg.com/uploads/movies/20260805/su-menh-than-chet-huyet-chien-ngan-nam-xung-khac-thumb.webp';
-const TIKTOK_URL = 'https://www.tiktok.com/@iswordandyou';
+const TIKTOK_URL = 'https://www.tiktok.com/@vuamoinhapdao?_r=1&_t=ZS-9A644sA8ObU';
 
 export const QuickPromoCards: React.FC = () => {
   const [currentBanner, setCurrentBanner] = useState<string>(BLEACH_BANNER);
@@ -459,7 +459,7 @@ export const QuickPromoCards: React.FC = () => {
               }}
             >
               <img
-                src="/tiktok_qr.png"
+                src="/tiktok_qr.jpg"
                 alt="TikTok QR"
                 style={{ width: '100%', height: 'auto', display: 'block' }}
               />

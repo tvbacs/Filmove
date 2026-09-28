@@ -4,9 +4,9 @@ import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { useUser } from '@/context/UserContext';
 import { HomeHeroSection } from '@/components/HomeHeroSection';
 import { QuickPromoCards } from '@/components/QuickPromoCards';
+import { LatestUpdatesSection } from '@/components/LatestUpdatesSection';
 import { TrendingRankedRow } from '@/components/TrendingRankedRow';
 import { ContinueWatchingRow } from '@/components/ContinueWatchingRow';
-import { WeeklyScheduleSection } from '@/components/WeeklyScheduleSection';
 import { HotDiscussionSidebar } from '@/components/HotDiscussionSidebar';
 import { MovieCard, SkeletonMovieCard } from '@/components/MovieCard';
 import { UpcomingMoviesSection } from '@/components/UpcomingMoviesSection';
@@ -40,7 +40,7 @@ export default function HomePage() {
   const [isFeaturedLoading, setIsFeaturedLoading] = useState(true);
   const [isHotTodayLoading, setIsHotTodayLoading] = useState(true);
 
-  const [renderedCount, setRenderedCount] = useState(15);
+  const [renderedCount, setRenderedCount] = useState(20);
   const loadMoreSentinelRef = useRef<HTMLDivElement>(null);
   const popularSectionRef = useRef<HTMLDivElement>(null);
   // Tập hợp slug đã hiển thị — lọc trùng lặp across pages (không reset khi đổi trang)
@@ -133,12 +133,12 @@ export default function HomePage() {
     };
   }, [activeCategory]);
 
-  // 3. Fetch Tab Movies (Khám phá) — mỗi trang 15 phim, dedupe chỉ trong trang hiện tại
+  // 3. Fetch Tab Movies (Khám phá) — mỗi trang 20 phim, dedupe chỉ trong trang hiện tại
   useEffect(() => {
     let isSubscribed = true;
     setIsLoading(true);
 
-    fetch(`/api/movies?category=${activeCategory}&page=${currentPage}&limit=15&sort=${activeTab}`)
+    fetch(`/api/movies?category=${activeCategory}&page=${currentPage}&limit=20&sort=${activeTab}`)
       .then((res) => res.json())
       .then((json) => {
         if (isSubscribed && json.success && Array.isArray(json.movies)) {
@@ -188,7 +188,7 @@ export default function HomePage() {
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
-    setRenderedCount(12);
+    setRenderedCount(20);
     if (popularSectionRef.current) {
       popularSectionRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -221,24 +221,24 @@ export default function HomePage() {
           isLoading={isHotTodayLoading && hotTodayMovies.length === 0}
         />
 
-        {/* ================= 2. 2 THẺ QUICK PROMO (ROW MÙA HÈ VỚI CỘNG ĐỒNG) ================= */}
+        {/* ================= 2. KHỐI MỚI CẬP NHẬT & LỊCH CHIẾU (THANH CHẮN NGANG) ================= */}
+        <LatestUpdatesSection />
+
+        {/* ================= 3. 2 THẺ QUICK PROMO (ROW MÙA HÈ VỚI CỘNG ĐỒNG) ================= */}
         <QuickPromoCards />
 
         {/* ================= BỐ CỤC CHÍNH 2 CỘT ================= */}
         <div className="home-main-split-layout">
-          {/* CỘT TRÁI: Top Anime/HH3D + Tiếp Tục Xem + Lịch Chiếu + Khám Phá Phim */}
+          {/* CỘT TRÁI: Top Anime/HH3D + Tiếp Tục Xem + Khám Phá Phim */}
           <div className="home-main-left-col">
-            {/* 3. Top Anime / HH3D (10 Card) */}
+            {/* Top Anime / HH3D (10 Card) */}
             <TrendingRankedRow
               movies={featuredTopMovies}
               isLoading={isFeaturedLoading && featuredTopMovies.length === 0}
             />
 
-            {/* 4. Tiếp Tục Xem */}
+            {/* Tiếp Tục Xem */}
             <ContinueWatchingRow />
-
-            {/* 5. Lịch Chiếu Phim 7 Ngày */}
-            <WeeklyScheduleSection />
 
             {/* Khám Phá Theo Tab */}
             <section
@@ -261,7 +261,7 @@ export default function HomePage() {
               >
                 {/* Tiêu đề bên trái */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <LayoutGrid size={18} color="#f59e0b" />
+                  <LayoutGrid size={18} color="var(--primary, #0680FF)" />
                   <h2
                     style={{
                       fontSize: '16px',
@@ -276,7 +276,7 @@ export default function HomePage() {
                   </h2>
                 </div>
 
-                {/* Các nút Tab bên phải (Làm vuông góc) */}
+                {/* Các nút Tab bên phải (Không viền, chữ xanh, bg giữ nguyên) */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                   {HOME_TABS.map((tab) => {
                     const isActive = activeTab === tab.id;
@@ -295,19 +295,25 @@ export default function HomePage() {
                           padding: '6px 14px',
                           borderRadius: '4px',
                           fontSize: '13px',
-                          fontWeight: 700,
+                          fontWeight: isActive ? 800 : 600,
                           cursor: 'pointer',
                           transition: 'all 0.2s ease',
-                          border: isActive ? 'none' : '1px solid rgba(255,255,255,0.08)',
-                          background: isActive ? '#f59e0b' : 'transparent',
-                          color: isActive ? '#000' : '#94a3b8',
-                          boxShadow: isActive ? '0 2px 8px rgba(245, 158, 11, 0.35)' : 'none',
+                          border: 'none',
+                          background: 'rgba(255, 255, 255, 0.06)',
+                          color: isActive ? 'var(--primary, #0680FF)' : '#94a3b8',
+                          boxShadow: 'none',
                         }}
                         onMouseEnter={(e) => {
-                          if (!isActive) e.currentTarget.style.color = '#ffffff';
+                          if (!isActive) {
+                            e.currentTarget.style.color = '#ffffff';
+                            e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)';
+                          }
                         }}
                         onMouseLeave={(e) => {
-                          if (!isActive) e.currentTarget.style.color = '#94a3b8';
+                          if (!isActive) {
+                            e.currentTarget.style.color = '#94a3b8';
+                            e.currentTarget.style.background = 'rgba(255, 255, 255, 0.06)';
+                          }
                         }}
                       >
                         {tab.id === 'movie' 
@@ -322,7 +328,7 @@ export default function HomePage() {
               {/* Movie Grid */}
               <div className="movie-grid-auto" style={{ display: 'grid' }}>
                 {isLoading ? (
-                  Array.from({ length: 15 }).map((_, idx) => (
+                  Array.from({ length: 20 }).map((_, idx) => (
                     <SkeletonMovieCard key={`skeleton-load-${idx}`} />
                   ))
                 ) : popularMovies.length > 0 ? (
@@ -339,7 +345,7 @@ export default function HomePage() {
                   </>
                 ) : (
                   getMoviesByCategory(activeCategory)
-                    .slice(0, 15)
+                    .slice(0, 20)
                     .map((movie) => (
                       <MovieCard key={movie.id} movie={movie} displayMode={activeTab} />
                     ))
@@ -376,7 +382,7 @@ export default function HomePage() {
                       transition: 'all 0.15s ease',
                     }}
                     onMouseEnter={(e) => {
-                      if (currentPage !== 1) e.currentTarget.style.color = '#f59e0b';
+                      if (currentPage !== 1) e.currentTarget.style.color = 'var(--primary, #0680FF)';
                     }}
                     onMouseLeave={(e) => {
                       if (currentPage !== 1) e.currentTarget.style.color = '#cbd5e1';
@@ -409,15 +415,15 @@ export default function HomePage() {
                           fontSize: '13px',
                           fontWeight: isActive ? 800 : 600,
                           background: isActive
-                            ? '#f59e0b'
+                            ? 'var(--primary, #0680FF)'
                             : 'rgba(255, 255, 255, 0.06)',
                           border: 'none',
-                          color: isActive ? '#000000' : '#cbd5e1',
+                          color: isActive ? '#ffffff' : '#cbd5e1',
                           cursor: 'pointer',
                           transition: 'all 0.15s ease',
                         }}
                         onMouseEnter={(e) => {
-                          if (!isActive) e.currentTarget.style.color = '#f59e0b';
+                          if (!isActive) e.currentTarget.style.color = 'var(--primary, #0680FF)';
                         }}
                         onMouseLeave={(e) => {
                           if (!isActive) e.currentTarget.style.color = '#cbd5e1';
@@ -449,7 +455,7 @@ export default function HomePage() {
                       transition: 'all 0.15s ease',
                     }}
                     onMouseEnter={(e) => {
-                      if (currentPage !== totalPages) e.currentTarget.style.color = '#f59e0b';
+                      if (currentPage !== totalPages) e.currentTarget.style.color = 'var(--primary, #0680FF)';
                     }}
                     onMouseLeave={(e) => {
                       if (currentPage !== totalPages) e.currentTarget.style.color = '#cbd5e1';

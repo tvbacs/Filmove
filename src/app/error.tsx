@@ -24,7 +24,7 @@ export default function ErrorPage({
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '50px 20px',
+        padding: '110px 20px 60px',
         textAlign: 'center',
         position: 'relative',
         overflow: 'hidden',
@@ -132,17 +132,25 @@ export default function ErrorPage({
               gap: '8px',
               padding: '11px 24px',
               borderRadius: '8px',
-              background: 'linear-gradient(135deg, #f59e0b, #d97706)',
-              color: '#000000',
+              background: 'var(--primary, #0680FF)',
+              color: '#ffffff',
               fontSize: '13.5px',
               fontWeight: 800,
               border: 'none',
               cursor: 'pointer',
-              boxShadow: '0 0 20px rgba(245, 158, 11, 0.4)',
-              transition: 'transform 0.2s',
+              boxShadow: '0 4px 16px rgba(6, 128, 255, 0.35)',
+              transition: 'all 0.2s ease',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.transform = 'translateY(-2px)';
+              e.currentTarget.style.boxShadow = '0 6px 20px rgba(6, 128, 255, 0.5)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.transform = 'translateY(0)';
+              e.currentTarget.style.boxShadow = '0 4px 16px rgba(6, 128, 255, 0.35)';
             }}
           >
-            <RotateCcw size={16} />
+            <RotateCcw size={16} color="#ffffff" />
             <span>Thử Tải Lại</span>
           </button>
 
@@ -161,10 +169,20 @@ export default function ErrorPage({
               border: 'none',
               textDecoration: 'none',
               boxShadow: '0 2px 10px rgba(0, 0, 0, 0.3)',
-              transition: 'background 0.2s, color 0.2s',
+              transition: 'all 0.2s ease',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.14)';
+              e.currentTarget.style.color = '#ffffff';
+              e.currentTarget.style.transform = 'translateY(-2px)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
+              e.currentTarget.style.color = '#cbd5e1';
+              e.currentTarget.style.transform = 'translateY(0)';
             }}
           >
-            <Home size={15} />
+            <Home size={15} color="#ffffff" />
             <span>Về Trang Chủ</span>
           </Link>
         </div>

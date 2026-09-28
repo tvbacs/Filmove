@@ -515,7 +515,7 @@ export async function fetchRealMoviesList(
   limit: number = 15,
   sortBy: 'popular' | 'latest' | 'top_rated' | 'views' | 'completed' | 'movie' = 'popular'
 ): Promise<{ movies: Movie[]; totalPages: number; totalItems: number }> {
-  const cacheKey = `movies_list_v7:${category}:${page}:${limit}:${sortBy}`;
+  const cacheKey = `movies_list_v8:${category}:${page}:${limit}:${sortBy}`;
 
   return cacheOrFetch(cacheKey, async () => {
     try {
@@ -525,7 +525,7 @@ export async function fetchRealMoviesList(
 
       let sortField = '_id';
       if (sortBy === 'views') sortField = '_id';
-      else if (sortBy === 'latest') sortField = 'year';
+      else if (sortBy === 'latest') sortField = 'modified.time';
       else if (sortBy === 'popular') sortField = 'modified.time';
 
       const sortQuery = `&sort_field=${sortField}&sort_type=desc`;
@@ -634,6 +634,9 @@ export async function fetchRealMoviesList(
         }
       } else if (sortBy === 'latest') {
         mappedMovies.sort((a, b) => {
+          const timeA = a.updatedAt ? new Date(a.updatedAt).getTime() : 0;
+          const timeB = b.updatedAt ? new Date(b.updatedAt).getTime() : 0;
+          if (timeB !== timeA) return timeB - timeA;
           const yearDiff = (b.releaseYear || 0) - (a.releaseYear || 0);
           if (yearDiff !== 0) return yearDiff;
           return (b.views || 0) - (a.views || 0);
