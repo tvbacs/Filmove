@@ -6,7 +6,8 @@ import { useRouter } from 'next/navigation';
 import { useUser } from '@/context/UserContext';
 import { UserActivityLog, UserProfile } from '@/types/cultivation';
 import { 
-  getActivityLogs, 
+  getActivityLogs,
+  getActivityLogsFromSupabase,
   clearActivityLogs, 
   getAllRegisteredUsers, 
   updateUserExpInDirectory, 
@@ -63,13 +64,16 @@ export default function AdminPage() {
   const refreshData = async () => {
     setIsLoading(true);
     try {
-      const currentLogs = getActivityLogs();
+      // Đọc từ Supabase trước (cross-device), fallback về localStorage
+      const currentLogs = await getActivityLogsFromSupabase();
       setLogs(currentLogs);
 
       const userList = await getAllRegisteredUsers();
       setUsers(userList);
     } catch (err) {
       console.error('Lỗi khi tải dữ liệu Admin:', err);
+      // Fallback hoàn toàn về local
+      setLogs(getActivityLogs());
     } finally {
       setIsLoading(false);
     }
@@ -428,10 +432,10 @@ export default function AdminPage() {
         gap: '16px',
         marginBottom: '24px',
         background: 'linear-gradient(135deg, rgba(21, 23, 30, 0.9), rgba(15, 16, 20, 0.95))',
-        border: '1px solid rgba(239, 68, 68, 0.3)',
+        border: '1px solid rgba(255, 255, 255, 0.07)',
         borderRadius: '16px',
         padding: '20px 24px',
-        boxShadow: '0 10px 30px rgba(0, 0, 0, 0.5), 0 0 25px rgba(239, 68, 68, 0.08)',
+        boxShadow: '0 10px 30px rgba(0, 0, 0, 0.5)',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
           <div style={{
@@ -678,7 +682,7 @@ export default function AdminPage() {
           }}
         >
           <Activity size={16} />
-          <span>Nhật Ký Hoạt Động ("Ai đã xem / login")</span>
+          <span>Nhật Ký Hoạt Động</span>
           <span style={{
             fontSize: '11px',
             padding: '2px 6px',

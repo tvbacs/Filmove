@@ -20,7 +20,7 @@ export function isUserAdmin(profile?: UserProfile | null): boolean {
 }
 
 /**
- * Ghi nhận hành động người dùng vào nhật ký (Xem phim, Login, Điểm danh,...)
+ * Ghi nhận hành động người dùng — lưu localStorage VÀ sync lên Supabase
  */
 export function logActivity(
   entry: Omit<UserActivityLog, 'id' | 'timestamp' | 'device'> & { device?: string }
@@ -37,11 +37,11 @@ export function logActivity(
       ...entry,
     };
 
-    // Đọc danh sách cũ
+    // Đọc danh sách cũ từ localStorage
     const raw = localStorage.getItem('filmove_activity_logs');
     const list: UserActivityLog[] = raw ? JSON.parse(raw) : [];
 
-    // Tránh spam liên tục sự kiện xem phim cùng 1 tập trong vòng 20 giây
+    // Tránh spam WATCH_MOVIE cùng tập trong vòng 20 giây
     if (newLog.type === 'WATCH_MOVIE' && list.length > 0) {
       const last = list[0];
       if (
@@ -55,7 +55,7 @@ export function logActivity(
       }
     }
 
-    // Tránh spam duplicate sự kiện LOGIN liên tiếp của cùng 1 user trong vòng 15 phút
+    // Tránh spam LOGIN liên tiếp cùng user trong vòng 15 phút
     if (newLog.type === 'LOGIN' && list.length > 0) {
       const recentLogin = list.find(
         (l) =>
@@ -68,12 +68,28 @@ export function logActivity(
       }
     }
 
-    // Đưa lên đầu và giữ tối đa 300 logs gần nhất
+    // Tránh spam PAGE_VIEW trong vòng 5 phút
+    if (newLog.type === 'PAGE_VIEW' && list.length > 0) {
+      const recentPageView = list.find(
+        (l) =>
+          l.type === 'PAGE_VIEW' &&
+          l.username === newLog.username &&
+          Date.now() - l.timestamp < 5 * 60 * 1000
+      );
+      if (recentPageView) {
+        return recentPageView;
+      }
+    }
+
+    // Lưu vào localStorage (cache local)
     const updated = [newLog, ...list].slice(0, 300);
     localStorage.setItem('filmove_activity_logs', JSON.stringify(updated));
 
     // Phát custom event để Admin Dashboard nhận realtime nếu đang mở
     window.dispatchEvent(new CustomEvent('filmove_new_activity', { detail: newLog }));
+
+    // Sync lên Supabase (async, không block UI)
+    _pushLogToSupabase(newLog).catch(() => {});
 
     return newLog;
   } catch (err) {
@@ -83,7 +99,63 @@ export function logActivity(
 }
 
 /**
- * Lấy danh sách nhật ký hoạt động (tự động khử trùng lặp các dòng log giống nhau liên tiếp)
+ * Ghi 1 log lên bảng activity_logs của Supabase
+ */
+async function _pushLogToSupabase(log: UserActivityLog): Promise<void> {
+  if (!supabase) return;
+  try {
+    await supabase.from('activity_logs').insert({
+      id: log.id,
+      type: log.type,
+      username: log.username || 'guest',
+      email: log.email || null,
+      avatar: log.userAvatar || null,
+      movie_slug: log.movieSlug || null,
+      movie_title: log.movieTitle || null,
+      episode_number: log.episodeNumber || null,
+      details: log.details || null,
+      device: log.device || 'Desktop',
+      logged_at: new Date(log.timestamp).toISOString(),
+    });
+  } catch {
+    // Silently fail — localStorage vẫn giữ bản local
+  }
+}
+
+/**
+ * Lấy nhật ký hoạt động từ Supabase (admin) — tối đa 300 log gần nhất
+ */
+export async function getActivityLogsFromSupabase(): Promise<UserActivityLog[]> {
+  if (!supabase) return getActivityLogs(); // fallback local
+  try {
+    const { data, error } = await supabase
+      .from('activity_logs')
+      .select('*')
+      .order('logged_at', { ascending: false })
+      .limit(300);
+
+    if (error || !Array.isArray(data)) return getActivityLogs();
+
+    return data.map((row: any) => ({
+      id: row.id,
+      type: row.type as UserActivityLog['type'],
+      username: row.username || 'guest',
+      email: row.email || undefined,
+      userAvatar: row.avatar || undefined,
+      movieSlug: row.movie_slug || undefined,
+      movieTitle: row.movie_title || undefined,
+      episodeNumber: row.episode_number || undefined,
+      details: row.details || undefined,
+      device: row.device || 'Desktop',
+      timestamp: new Date(row.logged_at).getTime(),
+    }));
+  } catch {
+    return getActivityLogs();
+  }
+}
+
+/**
+ * Lấy danh sách nhật ký hoạt động từ localStorage (cache local, tự khử duplicate)
  */
 export function getActivityLogs(): UserActivityLog[] {
   if (typeof window === 'undefined') return [];
@@ -111,7 +183,6 @@ export function getActivityLogs(): UserActivityLog[] {
       deduped.push(current);
     }
 
-    // Cập nhật lại storage nếu đã dọn dẹp các log rác bị duplicate
     if (deduped.length !== list.length) {
       try {
         localStorage.setItem('filmove_activity_logs', JSON.stringify(deduped));
@@ -125,13 +196,19 @@ export function getActivityLogs(): UserActivityLog[] {
 }
 
 /**
- * Xóa sạch nhật ký hoạt động
+ * Xóa sạch nhật ký hoạt động (localStorage + Supabase)
  */
 export function clearActivityLogs(): boolean {
   if (typeof window === 'undefined') return false;
   try {
     localStorage.removeItem('filmove_activity_logs');
     window.dispatchEvent(new CustomEvent('filmove_new_activity', { detail: null }));
+
+    // Xóa trên Supabase (async)
+    if (supabase) {
+      supabase.from('activity_logs').delete().neq('id', '').then(() => {});
+    }
+
     return true;
   } catch {
     return false;
@@ -165,7 +242,7 @@ export function registerUserInDirectory(profile: UserProfile): void {
 }
 
 /**
- * Lấy danh sách tất cả người dùng (kết hợp cả Supabase + Local Directory)
+ * Lấy danh sách tất cả người dùng (kết hợp Supabase profiles + Local Directory)
  */
 export async function getAllRegisteredUsers(): Promise<UserProfile[]> {
   const usersMap = new Map<string, UserProfile>();
@@ -212,7 +289,7 @@ export async function getAllRegisteredUsers(): Promise<UserProfile[]> {
   // 2. Nếu có Supabase, tải từ bảng profiles
   if (supabase) {
     try {
-      const { data, error } = await supabase.from('profiles').select('*').limit(200);
+      const { data, error } = await supabase.from('profiles').select('*').limit(500);
       if (!error && Array.isArray(data)) {
         data.forEach((row: any) => {
           const uname = (row.username || row.nickname || 'user').toLowerCase();
@@ -242,7 +319,7 @@ export async function getAllRegisteredUsers(): Promise<UserProfile[]> {
     }
   }
 
-  // Đảm bảo luôn có tài khoản bactrv.52@gmail.com trong danh sách
+  // Đảm bảo luôn có tài khoản admin trong danh sách
   if (!usersMap.has('bactrv.52')) {
     usersMap.set('bactrv.52', {
       username: 'bactrv.52',
@@ -261,7 +338,6 @@ export async function getAllRegisteredUsers(): Promise<UserProfile[]> {
   }
 
   return Array.from(usersMap.values()).sort((a, b) => {
-    // Admin lên đầu, tiếp theo là theo EXP
     if (isUserAdmin(a)) return -1;
     if (isUserAdmin(b)) return 1;
     return (b.cultivationExp || 0) - (a.cultivationExp || 0);
