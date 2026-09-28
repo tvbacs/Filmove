@@ -49,12 +49,28 @@ export default function HomePage() {
   // Hiển thị toast nhắc đăng nhập điểm danh khi mới vào web (1 lần mỗi phiên)
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    if (isLoggedIn) return; // Nếu đã đăng nhập thì không bao giờ hiển thị
+
+    // Kiểm tra nhanh session trong localStorage
+    try {
+      const hasSession = Object.keys(localStorage).some(k => k.startsWith('sb-') && k.endsWith('-auth-token')) ||
+                         Boolean(localStorage.getItem('filmove_current_account'));
+      if (hasSession) return;
+    } catch {}
+
     const hasSeenLoginToast = sessionStorage.getItem('filmove_login_checkin_toast_shown');
-    if (!hasSeenLoginToast && !isLoggedIn) {
+    if (!hasSeenLoginToast) {
       const timer = setTimeout(() => {
+        // Kiểm tra lại trước khi hiện: nếu user đã login thì hủy bỏ ngay
+        try {
+          const hasSession = Object.keys(localStorage).some(k => k.startsWith('sb-') && k.endsWith('-auth-token')) ||
+                             Boolean(localStorage.getItem('filmove_current_account'));
+          if (hasSession) return;
+        } catch {}
+
         sessionStorage.setItem('filmove_login_checkin_toast_shown', '1');
         showToast('Đăng nhập để điểm danh nhận EXP!');
-      }, 1500);
+      }, 3000);
       return () => clearTimeout(timer);
     }
   }, [isLoggedIn, showToast]);

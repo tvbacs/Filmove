@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useUser } from '@/context/UserContext';
 import { Movie } from '@/types/movie';
-import { Search, X, Star, Play, Flame, Filter, SlidersHorizontal, ArrowRight } from 'lucide-react';
+import { Search, X, Star, Flame, Filter, ArrowRight, History } from 'lucide-react';
 
 export const SearchModal: React.FC = () => {
   const { isSearchModalOpen, setIsSearchModalOpen } = useUser();
@@ -13,6 +13,7 @@ export const SearchModal: React.FC = () => {
   const [results, setResults] = useState<Movie[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [searchHistory, setSearchHistory] = useState<string[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
 
@@ -26,6 +27,54 @@ export const SearchModal: React.FC = () => {
     'Frieren',
     'Jujutsu Kaisen',
   ];
+
+  // Đọc lịch sử tìm kiếm từ localStorage
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('filmove_search_history');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          setSearchHistory(parsed);
+        }
+      }
+    } catch {}
+  }, [isSearchModalOpen]);
+
+  // Thêm từ khóa vào lịch sử
+  const addToHistory = (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    setSearchHistory((prev) => {
+      const filtered = prev.filter((item) => item.toLowerCase() !== trimmed.toLowerCase());
+      const updated = [trimmed, ...filtered].slice(0, 10);
+      try {
+        localStorage.setItem('filmove_search_history', JSON.stringify(updated));
+      } catch {}
+      return updated;
+    });
+  };
+
+  // Xóa 1 từ khóa khỏi lịch sử
+  const removeFromHistory = (e: React.MouseEvent, itemToRemove: string) => {
+    e.stopPropagation();
+    setSearchHistory((prev) => {
+      const updated = prev.filter((item) => item !== itemToRemove);
+      try {
+        localStorage.setItem('filmove_search_history', JSON.stringify(updated));
+      } catch {}
+      return updated;
+    });
+  };
+
+  // Xóa toàn bộ lịch sử tìm kiếm
+  const clearAllHistory = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setSearchHistory([]);
+    try {
+      localStorage.removeItem('filmove_search_history');
+    } catch {}
+  };
 
   useEffect(() => {
     const handleResize = () => {
@@ -81,15 +130,15 @@ export const SearchModal: React.FC = () => {
 
   return (
     <>
-      {/* 1. Backdrop Overlay nhẹ (Click outside để đóng) */}
+      {/* 1. Backdrop Overlay (Click outside để đóng) */}
       <div
         onClick={() => setIsSearchModalOpen(false)}
         style={{
           position: 'fixed',
           inset: 0,
-          backgroundColor: 'rgba(0, 0, 0, 0.65)',
-          backdropFilter: 'blur(6px)',
-          WebkitBackdropFilter: 'blur(6px)',
+          backgroundColor: 'rgba(0, 0, 0, 0.72)',
+          backdropFilter: 'blur(8px)',
+          WebkitBackdropFilter: 'blur(8px)',
           zIndex: 9999998,
           transition: 'opacity 0.2s ease',
         }}
@@ -109,7 +158,7 @@ export const SearchModal: React.FC = () => {
             margin: '0 auto',
             zIndex: 9999999,
             background: '#151518',
-            border: 'none',
+            border: '1px solid rgba(255, 255, 255, 0.08)',
             borderRadius: '16px',
             boxShadow: '0 20px 50px rgba(0, 0, 0, 0.95), 0 0 20px rgba(0, 0, 0, 0.6)',
             display: 'flex',
@@ -125,7 +174,7 @@ export const SearchModal: React.FC = () => {
             alignItems: 'center',
             gap: '8px',
             padding: '12px 14px',
-            borderBottom: 'none',
+            borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
             boxSizing: 'border-box',
           }}>
             {/* Nút Bộ Lọc (Icon Phễu) */}
@@ -138,9 +187,9 @@ export const SearchModal: React.FC = () => {
                 width: '38px',
                 height: '38px',
                 borderRadius: '8px',
-                background: 'rgba(255, 255, 255, 0.1)',
+                background: 'rgba(255, 255, 255, 0.08)',
                 border: 'none',
-                color: '#f59e0b',
+                color: '#ffffff',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -153,7 +202,7 @@ export const SearchModal: React.FC = () => {
               <Filter size={18} />
             </button>
 
-            {/* Ô Nhập Tìm Kiếm (Khung Trắng Tinh / Sáng màu như ảnh mẫu) */}
+            {/* Ô Nhập Tìm Kiếm */}
             <div style={{
               flex: 1,
               display: 'flex',
@@ -170,6 +219,11 @@ export const SearchModal: React.FC = () => {
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && query.trim()) {
+                    addToHistory(query);
+                  }
+                }}
                 placeholder="Tìm kiếm phim..."
                 style={{
                   flex: 1,
@@ -178,7 +232,7 @@ export const SearchModal: React.FC = () => {
                   outline: 'none',
                   color: '#0f172a',
                   fontSize: '13px',
-                  fontWeight: 500,
+                  fontWeight: 600,
                   width: '100%',
                 }}
               />
@@ -233,44 +287,129 @@ export const SearchModal: React.FC = () => {
           <div style={{
             maxHeight: 'min(70vh, 440px)',
             overflowY: 'auto',
-            padding: '12px',
+            padding: '12px 14px',
             boxSizing: 'border-box',
             WebkitOverflowScrolling: 'touch',
           }}>
             {!query ? (
               <div>
-                <div style={{
-                  fontSize: '11px',
-                  fontWeight: 800,
-                  color: '#f59e0b',
-                  textTransform: 'uppercase',
-                  marginBottom: '8px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '5px',
-                  letterSpacing: '0.4px',
-                }}>
-                  <Flame size={13} /> Tìm kiếm thịnh hành
-                </div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                  {hotKeywords.map((kw) => (
-                    <button
-                      key={kw}
-                      onClick={() => setQuery(kw)}
-                      style={{
-                        padding: '6px 12px',
-                        borderRadius: '999px',
-                        background: 'rgba(255, 255, 255, 0.08)',
-                        border: 'none',
-                        color: '#cbd5e1',
-                        fontSize: '12px',
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                      }}
-                    >
-                      {kw}
-                    </button>
-                  ))}
+                {/* 1. Lịch sử tìm kiếm trên Mobile */}
+                {searchHistory.length > 0 && (
+                  <div style={{ marginBottom: '16px' }}>
+                    <div style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      fontSize: '11px',
+                      fontWeight: 800,
+                      color: '#94a3b8',
+                      textTransform: 'uppercase',
+                      marginBottom: '8px',
+                      letterSpacing: '0.4px',
+                    }}>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                        <History size={13} color="#ffffff" /> Lịch sử tìm kiếm
+                      </span>
+                      <button
+                        onClick={clearAllHistory}
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          color: '#64748b',
+                          fontSize: '11px',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                          padding: '2px 4px',
+                          borderRadius: '4px',
+                        }}
+                      >
+                        Xóa tất cả
+                      </button>
+                    </div>
+
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                      {searchHistory.map((item) => (
+                        <div
+                          key={item}
+                          onClick={() => {
+                            setQuery(item);
+                            addToHistory(item);
+                          }}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '6px',
+                            padding: '5px 10px',
+                            borderRadius: '999px',
+                            background: 'rgba(255, 255, 255, 0.08)',
+                            border: '1px solid rgba(255, 255, 255, 0.08)',
+                            color: '#e2e8f0',
+                            fontSize: '12px',
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <History size={11} color="#94a3b8" />
+                          <span>{item}</span>
+                          <button
+                            onClick={(e) => removeFromHistory(e, item)}
+                            style={{
+                              background: 'none',
+                              border: 'none',
+                              color: '#94a3b8',
+                              cursor: 'pointer',
+                              padding: 0,
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                            }}
+                          >
+                            <X size={12} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* 2. Tìm kiếm thịnh hành trên Mobile */}
+                <div>
+                  <div style={{
+                    fontSize: '11px',
+                    fontWeight: 800,
+                    color: '#94a3b8',
+                    textTransform: 'uppercase',
+                    marginBottom: '8px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    letterSpacing: '0.4px',
+                  }}>
+                    <Flame size={13} color="#f87171" /> Tìm kiếm thịnh hành
+                  </div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                    {hotKeywords.map((kw) => (
+                      <button
+                        key={kw}
+                        onClick={() => {
+                          setQuery(kw);
+                          addToHistory(kw);
+                        }}
+                        style={{
+                          padding: '6px 12px',
+                          borderRadius: '999px',
+                          background: 'rgba(255, 255, 255, 0.06)',
+                          border: '1px solid rgba(255, 255, 255, 0.06)',
+                          color: '#cbd5e1',
+                          fontSize: '12px',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {kw}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
             ) : (
@@ -314,7 +453,10 @@ export const SearchModal: React.FC = () => {
                     <Link
                       key={movie.id}
                       href={`/movie/${movie.slug}`}
-                      onClick={() => setIsSearchModalOpen(false)}
+                      onClick={() => {
+                        addToHistory(query || movie.title);
+                        setIsSearchModalOpen(false);
+                      }}
                       style={{
                         display: 'flex',
                         alignItems: 'center',
@@ -349,8 +491,8 @@ export const SearchModal: React.FC = () => {
                           {movie.title}
                         </h4>
                       </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '3px', color: '#f59e0b', fontSize: '12px', fontWeight: 800, flexShrink: 0 }}>
-                        <Star size={12} fill="#f59e0b" />
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '3px', color: 'var(--star-yellow, #f59e0b)', fontSize: '12px', fontWeight: 800, flexShrink: 0 }}>
+                        <Star size={12} fill="var(--star-yellow, #f59e0b)" color="var(--star-yellow, #f59e0b)" />
                         <span>{movie.rating ? Number(movie.rating).toFixed(1) : '9.0'}</span>
                       </div>
                     </Link>
@@ -361,7 +503,7 @@ export const SearchModal: React.FC = () => {
           </div>
         </div>
       ) : (
-        /* 3. KHỐI TÌM KIẾM TRÊN PC (SPOTLIGHT COMMAND BAR CĂN GIỮA ĐỈNH TRANG, KHÔNG BORDER, MAX-HEIGHT 520PX) */
+        /* 3. KHỐI TÌM KIẾM TRÊN PC (SPOTLIGHT COMMAND BAR CĂN GIỮA ĐỈNH TRANG) */
         <div
           onClick={(e) => e.stopPropagation()}
           style={{
@@ -373,7 +515,7 @@ export const SearchModal: React.FC = () => {
             maxWidth: 'calc(100vw - 32px)',
             zIndex: 9999999,
             background: '#141418',
-            border: 'none',
+            border: '1px solid rgba(255, 255, 255, 0.08)',
             borderRadius: '16px',
             boxShadow: '0 24px 60px rgba(0, 0, 0, 0.98), 0 8px 30px rgba(0, 0, 0, 0.8)',
             overflow: 'hidden',
@@ -391,16 +533,21 @@ export const SearchModal: React.FC = () => {
             alignItems: 'center',
             gap: '10px',
             padding: '14px 18px',
-            borderBottom: 'none',
+            borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
             background: '#1a1a20',
             flexShrink: 0,
           }}>
-            <Search size={18} color="#f59e0b" />
+            <Search size={18} color="#ffffff" />
             <input
               ref={inputRef}
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && query.trim()) {
+                  addToHistory(query);
+                }
+              }}
               placeholder="Tìm kiếm phim, anime, hoạt hình 3D..."
               style={{
                 flex: 1,
@@ -408,7 +555,7 @@ export const SearchModal: React.FC = () => {
                 border: 'none',
                 outline: 'none',
                 color: '#fff',
-                fontSize: '14.5px',
+                fontSize: '14px',
                 fontWeight: 600,
               }}
             />
@@ -457,50 +604,153 @@ export const SearchModal: React.FC = () => {
             </button>
           </div>
 
-          {/* Hot Keywords Bar (Khi chưa nhập gì) */}
+          {/* Lịch Sử Tìm Kiếm & Từ Khóa Thịnh Hành (Khi chưa nhập gì) */}
           {!query && (
-            <div style={{ padding: '16px 18px', overflowY: 'auto', maxHeight: '280px' }}>
-              <div style={{
-                fontSize: '11.5px',
-                fontWeight: 800,
-                color: '#f59e0b',
-                textTransform: 'uppercase',
-                marginBottom: '10px',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '5px',
-                letterSpacing: '0.4px',
-              }}>
-                <Flame size={14} /> Tìm kiếm thịnh hành
-              </div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                {hotKeywords.map((kw) => (
-                  <button
-                    key={kw}
-                    onClick={() => setQuery(kw)}
-                    style={{
-                      padding: '6px 14px',
-                      borderRadius: '999px',
-                      background: 'rgba(255, 255, 255, 0.08)',
-                      border: 'none',
-                      color: '#cbd5e1',
-                      fontSize: '12px',
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                      transition: 'all 0.2s',
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.color = '#f59e0b';
-                      e.currentTarget.style.background = 'rgba(245, 158, 11, 0.15)';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.color = '#cbd5e1';
-                      e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
-                    }}
-                  >
-                    {kw}
-                  </button>
-                ))}
+            <div style={{ padding: '16px 18px', overflowY: 'auto', maxHeight: '340px' }}>
+              {/* 1. Lịch sử tìm kiếm trên PC */}
+              {searchHistory.length > 0 && (
+                <div style={{ marginBottom: '18px' }}>
+                  <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    fontSize: '11px',
+                    fontWeight: 800,
+                    color: '#94a3b8',
+                    textTransform: 'uppercase',
+                    marginBottom: '8px',
+                    letterSpacing: '0.4px',
+                  }}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                      <History size={13} color="#ffffff" /> Lịch sử tìm kiếm
+                    </span>
+                    <button
+                      onClick={clearAllHistory}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        color: '#64748b',
+                        fontSize: '11px',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        padding: '2px 4px',
+                        borderRadius: '4px',
+                        transition: 'color 0.15s ease',
+                      }}
+                      onMouseEnter={(e) => (e.currentTarget.style.color = '#f87171')}
+                      onMouseLeave={(e) => (e.currentTarget.style.color = '#64748b')}
+                    >
+                      Xóa tất cả
+                    </button>
+                  </div>
+
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                    {searchHistory.map((item) => (
+                      <div
+                        key={item}
+                        onClick={() => {
+                          setQuery(item);
+                          addToHistory(item);
+                        }}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          padding: '6px 12px',
+                          borderRadius: '999px',
+                          background: 'rgba(255, 255, 255, 0.08)',
+                          border: '1px solid rgba(255, 255, 255, 0.08)',
+                          color: '#e2e8f0',
+                          fontSize: '12px',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                          transition: 'all 0.15s ease',
+                          userSelect: 'none',
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.14)';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
+                        }}
+                      >
+                        <History size={11} color="#94a3b8" />
+                        <span>{item}</span>
+                        <button
+                          onClick={(e) => removeFromHistory(e, item)}
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            color: '#94a3b8',
+                            cursor: 'pointer',
+                            padding: 0,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            marginLeft: '2px',
+                            borderRadius: '50%',
+                            width: '14px',
+                            height: '14px',
+                          }}
+                          onMouseEnter={(e) => (e.currentTarget.style.color = '#ffffff')}
+                          onMouseLeave={(e) => (e.currentTarget.style.color = '#94a3b8')}
+                          title="Xóa từ khóa này"
+                        >
+                          <X size={11} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* 2. Tìm kiếm thịnh hành trên PC */}
+              <div>
+                <div style={{
+                  fontSize: '11px',
+                  fontWeight: 800,
+                  color: '#94a3b8',
+                  textTransform: 'uppercase',
+                  marginBottom: '10px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  letterSpacing: '0.4px',
+                }}>
+                  <Flame size={13} color="#f87171" /> Tìm kiếm thịnh hành
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                  {hotKeywords.map((kw) => (
+                    <button
+                      key={kw}
+                      onClick={() => {
+                        setQuery(kw);
+                        addToHistory(kw);
+                      }}
+                      style={{
+                        padding: '6px 14px',
+                        borderRadius: '999px',
+                        background: 'rgba(255, 255, 255, 0.06)',
+                        border: '1px solid rgba(255, 255, 255, 0.06)',
+                        color: '#cbd5e1',
+                        fontSize: '12px',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        transition: 'all 0.2s',
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.color = '#ffffff';
+                        e.currentTarget.style.background = 'rgba(255, 255, 255, 0.12)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.color = '#cbd5e1';
+                        e.currentTarget.style.background = 'rgba(255, 255, 255, 0.06)';
+                      }}
+                    >
+                      {kw}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               {/* Quick Link to Filter */}
@@ -514,9 +764,12 @@ export const SearchModal: React.FC = () => {
                     justifyContent: 'space-between',
                     fontSize: '12.5px',
                     fontWeight: 700,
-                    color: '#38bdf8',
+                    color: '#94a3b8',
                     textDecoration: 'none',
+                    transition: 'color 0.15s ease',
                   }}
+                  onMouseEnter={(e) => (e.currentTarget.style.color = '#ffffff')}
+                  onMouseLeave={(e) => (e.currentTarget.style.color = '#94a3b8')}
                 >
                   <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <Filter size={13} /> Mở bộ lọc nâng cao (3.500+ Phim)
@@ -586,7 +839,10 @@ export const SearchModal: React.FC = () => {
                   <Link
                     key={movie.id}
                     href={`/movie/${movie.slug}`}
-                    onClick={() => setIsSearchModalOpen(false)}
+                    onClick={() => {
+                      addToHistory(query || movie.title);
+                      setIsSearchModalOpen(false);
+                    }}
                     style={{
                       display: 'flex',
                       alignItems: 'center',
@@ -667,12 +923,12 @@ export const SearchModal: React.FC = () => {
                       display: 'flex',
                       alignItems: 'center',
                       gap: '3px',
-                      color: '#f59e0b',
+                      color: 'var(--star-yellow, #f59e0b)',
                       fontSize: '12.5px',
                       fontWeight: 800,
                       flexShrink: 0,
                     }}>
-                      <Star size={13} fill="#f59e0b" color="#f59e0b" />
+                      <Star size={13} fill="var(--star-yellow, #f59e0b)" color="var(--star-yellow, #f59e0b)" />
                       <span>{movie.rating ? Number(movie.rating).toFixed(1) : '9.0'}</span>
                     </div>
                   </Link>

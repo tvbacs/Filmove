@@ -1628,7 +1628,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                     letterSpacing: '0.2px',
                   }}
                 >
-                  <span style={{ color: '#ff7a00', fontWeight: 800 }}>{formatTime(hoverTimelineTime)}</span>
+                  <span style={{ color: '#ffffff', fontWeight: 800 }}>{formatTime(hoverTimelineTime)}</span>
                   <span style={{ color: 'rgba(255, 255, 255, 0.35)' }}>/</span>
                   <span style={{ color: 'rgba(255, 255, 255, 0.85)' }}>{formatTime(duration)}</span>
                 </div>
@@ -1650,8 +1650,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   borderRadius: '3px',
                   appearance: 'none',
                   WebkitAppearance: 'none',
-                  background: `linear-gradient(to right, #ff5722 0%, #ff7a00 ${(currentTime / (duration || 1)) * 100}%, rgba(255, 255, 255, 0.22) ${(currentTime / (duration || 1)) * 100}%, rgba(255, 255, 255, 0.22) 100%)`,
-                  accentColor: '#ff5722',
+                  background: `linear-gradient(to right, #ffffff 0%, #ffffff ${(currentTime / (duration || 1)) * 100}%, rgba(255, 255, 255, 0.22) ${(currentTime / (duration || 1)) * 100}%, rgba(255, 255, 255, 0.22) 100%)`,
+                  accentColor: '#ffffff',
                   outline: 'none',
                   cursor: 'pointer',
                 }}
@@ -1707,7 +1707,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   }}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.transform = 'scale(1.2)';
-                    e.currentTarget.style.color = '#ff7a00';
+                    e.currentTarget.style.color = '#ffffff';
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.transform = 'scale(1)';
@@ -1744,7 +1744,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   }}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.transform = 'scale(1.2)';
-                    e.currentTarget.style.color = '#ff7a00';
+                    e.currentTarget.style.color = '#ffffff';
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.transform = 'scale(1)';

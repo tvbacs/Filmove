@@ -25,13 +25,18 @@ export const ToastNotifier: React.FC = () => {
 
   if (!currentText) return null;
 
+  // Nếu đã đăng nhập thì không bao giờ hiển thị toast nhắc đăng nhập
+  if (isLoggedIn && (currentText.toLowerCase().includes('đăng nhập') || currentText.toLowerCase().includes('điểm danh'))) {
+    return null;
+  }
+
   const ICON_COLOR = '#ffffff';
   const lower = currentText.toLowerCase();
   const isAuthPrompt = !isLoggedIn && (lower.includes('đăng nhập') || lower.includes('điểm danh'));
 
   const renderIcon = () => {
     if (isAuthPrompt) {
-      return <LogIn size={15} color={ICON_COLOR} style={{ flexShrink: 0 }} />;
+      return <LogIn size={15} color="var(--primary, #0680FF)" style={{ flexShrink: 0 }} />;
     }
     if (lower.includes('chuyển') || lower.includes('phát lại') || lower.includes('tiếp') || lower.includes('phút') || lower.includes('giây') || lower.includes('bỏ qua')) {
       return <RotateCw size={15} color={ICON_COLOR} style={{ flexShrink: 0 }} />;
@@ -102,11 +107,11 @@ export const ToastNotifier: React.FC = () => {
         <span
           style={{
             fontSize: '11px',
-            color: '#ffffff',
+            color: 'var(--primary, #0680FF)',
             textDecoration: 'underline',
             marginLeft: '4px',
             flexShrink: 0,
-            fontWeight: 700,
+            fontWeight: 800,
           }}
         >
           Đăng nhập ngay

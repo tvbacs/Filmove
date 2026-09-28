@@ -573,13 +573,9 @@ export const Header: React.FC = () => {
                   height: '36px',
                   padding: '0 10px',
                   borderRadius: '6px',
-                  background: activeCategory === 'anime'
-                    ? 'rgba(6, 128, 255, 0.16)'
-                    : activeCategory === 'hh3d'
-                      ? 'rgba(6, 128, 255, 0.16)'
-                      : 'rgba(255, 255, 255, 0.08)',
+                  background: 'rgba(255, 255, 255, 0.08)',
                   border: 'none',
-                  color: (activeCategory === 'anime' || activeCategory === 'hh3d') ? '#0680FF' : '#ffffff',
+                  color: 'var(--primary, #0680FF)',
                   fontSize: '12.5px',
                   fontWeight: 800,
                   cursor: 'pointer',
@@ -588,7 +584,7 @@ export const Header: React.FC = () => {
                 title="Chọn thể loại: Anime / Hoạt Hình 3D"
               >
                 <span>{activeCategory === 'anime' ? 'Anime' : activeCategory === 'hh3d' ? 'HH3D' : 'Tất Cả'}</span>
-                <ChevronDown size={13} style={{ transform: isMobileCategoryOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
+                <ChevronDown size={13} color="var(--primary, #0680FF)" style={{ transform: isMobileCategoryOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
               </button>
 
               {isMobileCategoryOpen && (
@@ -606,7 +602,7 @@ export const Header: React.FC = () => {
                     display: 'flex',
                     flexDirection: 'column',
                     gap: '4px',
-                    border: '1px solid rgba(255, 255, 255, 0.08)',
+                    border: 'none',
                     backdropFilter: 'blur(16px)',
                   }}
                 >
@@ -623,15 +619,15 @@ export const Header: React.FC = () => {
                       borderRadius: '6px',
                       fontSize: '12.5px',
                       fontWeight: activeCategory === 'anime' ? 800 : 600,
-                      color: activeCategory === 'anime' ? '#0680FF' : '#cbd5e1',
-                      background: activeCategory === 'anime' ? 'rgba(6, 128, 255, 0.14)' : 'transparent',
+                      color: activeCategory === 'anime' ? 'var(--primary, #0680FF)' : '#cbd5e1',
+                      background: activeCategory === 'anime' ? 'rgba(255, 255, 255, 0.08)' : 'transparent',
                       border: 'none',
                       cursor: 'pointer',
                       textAlign: 'left',
                     }}
                   >
                     <span>Anime Nhật Bản</span>
-                    {activeCategory === 'anime' && <Check size={14} color="#0680FF" />}
+                    {activeCategory === 'anime' && <Check size={14} color="var(--primary, #0680FF)" />}
                   </button>
 
                   <button
@@ -647,15 +643,15 @@ export const Header: React.FC = () => {
                       borderRadius: '6px',
                       fontSize: '12.5px',
                       fontWeight: activeCategory === 'hh3d' ? 800 : 600,
-                      color: activeCategory === 'hh3d' ? '#0680FF' : '#cbd5e1',
-                      background: activeCategory === 'hh3d' ? 'rgba(6, 128, 255, 0.14)' : 'transparent',
+                      color: activeCategory === 'hh3d' ? 'var(--primary, #0680FF)' : '#cbd5e1',
+                      background: activeCategory === 'hh3d' ? 'rgba(255, 255, 255, 0.08)' : 'transparent',
                       border: 'none',
                       cursor: 'pointer',
                       textAlign: 'left',
                     }}
                   >
                     <span>Hoạt Hình 3D</span>
-                    {activeCategory === 'hh3d' && <Check size={14} color="#0680FF" />}
+                    {activeCategory === 'hh3d' && <Check size={14} color="var(--primary, #0680FF)" />}
                   </button>
 
                   <button
@@ -671,15 +667,15 @@ export const Header: React.FC = () => {
                       borderRadius: '6px',
                       fontSize: '12.5px',
                       fontWeight: activeCategory === 'all' ? 800 : 600,
-                      color: activeCategory === 'all' ? '#ffffff' : '#94a3b8',
-                      background: activeCategory === 'all' ? 'rgba(255, 255, 255, 0.12)' : 'transparent',
+                      color: activeCategory === 'all' ? 'var(--primary, #0680FF)' : '#cbd5e1',
+                      background: activeCategory === 'all' ? 'rgba(255, 255, 255, 0.08)' : 'transparent',
                       border: 'none',
                       cursor: 'pointer',
                       textAlign: 'left',
                     }}
                   >
                     <span>Tất Cả Phim</span>
-                    {activeCategory === 'all' && <Check size={14} color="#ffffff" />}
+                    {activeCategory === 'all' && <Check size={14} color="var(--primary, #0680FF)" />}
                   </button>
                 </div>
               )}
@@ -1465,7 +1461,7 @@ export const Header: React.FC = () => {
                 borderRadius: '8px',
                 padding: '3px',
                 gap: '3px',
-                border: '1px solid rgba(255, 255, 255, 0.06)',
+                border: 'none',
               }}>
                 <button
                   onClick={() => {
@@ -1478,8 +1474,8 @@ export const Header: React.FC = () => {
                     fontWeight: 800,
                     borderRadius: '6px',
                     border: 'none',
-                    background: activeCategory === 'anime' ? '#0680FF' : 'transparent',
-                    color: activeCategory === 'anime' ? '#ffffff' : '#94a3b8',
+                    background: activeCategory === 'anime' ? 'rgba(255, 255, 255, 0.12)' : 'transparent',
+                    color: activeCategory === 'anime' ? 'var(--primary, #0680FF)' : '#94a3b8',
                     cursor: 'pointer',
                     transition: 'all 0.15s ease',
                   }}
@@ -1497,8 +1493,8 @@ export const Header: React.FC = () => {
                     fontWeight: 800,
                     borderRadius: '6px',
                     border: 'none',
-                    background: activeCategory === 'hh3d' ? '#0680FF' : 'transparent',
-                    color: activeCategory === 'hh3d' ? '#ffffff' : '#94a3b8',
+                    background: activeCategory === 'hh3d' ? 'rgba(255, 255, 255, 0.12)' : 'transparent',
+                    color: activeCategory === 'hh3d' ? 'var(--primary, #0680FF)' : '#94a3b8',
                     cursor: 'pointer',
                     transition: 'all 0.15s ease',
                   }}
@@ -1516,8 +1512,8 @@ export const Header: React.FC = () => {
                     fontWeight: 800,
                     borderRadius: '6px',
                     border: 'none',
-                    background: activeCategory === 'all' ? '#0680FF' : 'transparent',
-                    color: activeCategory === 'all' ? '#ffffff' : '#94a3b8',
+                    background: activeCategory === 'all' ? 'rgba(255, 255, 255, 0.12)' : 'transparent',
+                    color: activeCategory === 'all' ? 'var(--primary, #0680FF)' : '#94a3b8',
                     cursor: 'pointer',
                     transition: 'all 0.15s ease',
                   }}
