@@ -124,14 +124,12 @@ export default function HomePage() {
     };
   }, [activeCategory]);
 
-  // 2. Đang Hot Hôm Nay (Hero Spotlight) — 4 anime ghim mới nhất + các anime mới nhất hiện tại
+  // 2. Top Phim Đang Hot (Hero Spotlight) — Đánh giá cao + Lượt xem nhiều + Mới nhất
   useEffect(() => {
     let isSubscribed = true;
     setIsHotTodayLoading(true);
 
-    const heroCategory = activeCategory === 'hh3d' ? 'hh3d' : 'anime';
-
-    fetch(`/api/movies?hero=true&category=${heroCategory}&limit=16`)
+    fetch(`/api/movies?hero=true&category=${activeCategory}&limit=16`)
       .then((res) => res.json())
       .then((json) => {
         if (!isSubscribed) return;

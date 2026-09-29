@@ -4,7 +4,7 @@ import React, { useRef } from 'react';
 import Link from 'next/link';
 import { Movie } from '@/types/movie';
 import { useUser } from '@/context/UserContext';
-import { normalizeMovieTitle, cleanHtml } from '@/services/movieApi';
+import { normalizeMovieTitle, cleanHtml, calculateHeroHotScore } from '@/services/movieApi';
 import {
   Play,
   Bookmark,
@@ -29,26 +29,44 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
   const { activeCategory, watchlist, toggleWatchlist, requireAuth } = useUser();
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  // Sắp xếp và lấy danh sách phim hot hiện tại từ API động (12 phim)
+  // Sắp xếp và lấy danh sách phim hot hàng đầu theo: Đánh giá >= 8.0 + Lượt xem nhiều + Năm 2025-2026 (12 phim)
   const rankedPool = (() => {
     const seen = new Set<string>();
     const pool: Movie[] = [];
-    const isAnimePriority = activeCategory === 'all' || activeCategory === 'anime';
 
     for (const m of [...movies, ...topHotMovies]) {
       const key = String(m.id || m.slug);
       if (seen.has(key)) continue;
-      if (isAnimePriority && m.category === 'hh3d') continue;
+      if (activeCategory === 'hh3d' && m.category !== 'hh3d') continue;
+      if (activeCategory === 'anime' && m.category !== 'anime') continue;
+
+      const rating = typeof m.rating === 'number' && !isNaN(m.rating) ? m.rating : 8.5;
+      const year = typeof m.releaseYear === 'number' && !isNaN(m.releaseYear) ? m.releaseYear : 2026;
+
+      // Đánh giá phải từ 8.0 trở lên
+      if (rating < 8.0) continue;
+      // Năm phát hành từ 2025 trở lên (2025 - 2026)
+      if (year < 2025) continue;
+
       seen.add(key);
       pool.push(m);
     }
-    return pool.sort((a, b) => {
-      const timeA = a.updatedAt ? new Date(a.updatedAt).getTime() : 0;
-      const timeB = b.updatedAt ? new Date(b.updatedAt).getTime() : 0;
-      const scoreA = (!isNaN(timeA) && timeA > 0 ? timeA / 1000 : 0) + (a.views || 0) * 0.001 + (a.rating || 9) * 100;
-      const scoreB = (!isNaN(timeB) && timeB > 0 ? timeB / 1000 : 0) + (b.views || 0) * 0.001 + (b.rating || 9) * 100;
-      return scoreB - scoreA;
-    });
+
+    // Fallback nếu thiếu phim: nới lỏng năm nhưng bắt buộc rating >= 8.0
+    if (pool.length < 6) {
+      for (const m of [...movies, ...topHotMovies]) {
+        const key = String(m.id || m.slug);
+        if (seen.has(key)) continue;
+        if (activeCategory === 'hh3d' && m.category !== 'hh3d') continue;
+        if (activeCategory === 'anime' && m.category !== 'anime') continue;
+        const rating = typeof m.rating === 'number' && !isNaN(m.rating) ? m.rating : 8.5;
+        if (rating < 8.0) continue;
+        seen.add(key);
+        pool.push(m);
+      }
+    }
+
+    return pool.sort((a, b) => calculateHeroHotScore(b) - calculateHeroHotScore(a));
   })();
 
   const displayList = rankedPool.slice(0, 12);

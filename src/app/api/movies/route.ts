@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { fetchRealMoviesList } from '@/services/movieApi';
+import { fetchRealMoviesList, TOP_POPULAR_ANIME_SLUGS, TOP_POPULAR_HH3D_SLUGS, calculateHeroHotScore } from '@/services/movieApi';
 import { Movie } from '@/types/movie';
-import { getMovieBySlug } from '@/data/movies';
+import { getMovieBySlug, getMoviesByCategory } from '@/data/movies';
 
 const API_BASE_URL = 'https://phimapi.com';
 const IMAGE_CDN_URL = 'https://phimimg.com';
@@ -186,15 +186,84 @@ export async function GET(request: NextRequest) {
   const sort = (searchParams.get('sort') || 'popular') as 'popular' | 'latest' | 'top_rated' | 'views' | 'completed' | 'movie';
 
   try {
-    // ── HERO SPOTLIGHT MODE: Top Phim Đang Hot (Hero Section) - DYNAMIC DATA ──
+    // ── HERO SPOTLIGHT MODE: Top Phim Đang Hot (Hero Section) ──
+    // Đánh giá cao + Lượt xem nhiều + Mới nhất
     if (isHero) {
-      const heroCategory = category === 'all' ? 'anime' : category;
-      const data = await fetchRealMoviesList(heroCategory, 1, Math.max(limit, 24), 'popular');
-      const sorted = (data.movies || []).sort((a, b) => {
-        const scoreA = (a.views || 0) + (a.rating || 9) * 1000 + (a.releaseYear || 2024) * 100;
-        const scoreB = (b.views || 0) + (b.rating || 9) * 1000 + (b.releaseYear || 2024) * 100;
-        return scoreB - scoreA;
+      let heroSlugs: string[] = [];
+
+      if (category === 'hh3d') {
+        heroSlugs = [...TOP_POPULAR_HH3D_SLUGS];
+      } else if (category === 'anime') {
+        heroSlugs = [...TOP_POPULAR_ANIME_SLUGS];
+      } else {
+        // all: Kết hợp đan xen siêu phẩm cả HH3D và Anime
+        const maxLen = Math.max(TOP_POPULAR_ANIME_SLUGS.length, TOP_POPULAR_HH3D_SLUGS.length);
+        for (let i = 0; i < maxLen; i++) {
+          if (i < TOP_POPULAR_ANIME_SLUGS.length) heroSlugs.push(TOP_POPULAR_ANIME_SLUGS[i]);
+          if (i < TOP_POPULAR_HH3D_SLUGS.length) heroSlugs.push(TOP_POPULAR_HH3D_SLUGS[i]);
+        }
+      }
+
+      // 1. Fetch song song chi tiết các siêu phẩm hàng đầu & dynamic list
+      const [curatedDetails, dynamicData] = await Promise.all([
+        Promise.allSettled(heroSlugs.slice(0, 30).map((slug) => fetchMovieDetail(slug))),
+        fetchRealMoviesList(category, 1, 24, 'popular').catch(() => ({ movies: [] })),
+      ]);
+
+      const moviesMap = new Map<string, Movie>();
+
+      // 2. Nạp phim từ local dataset làm nền tảng
+      const localCandidates = getMoviesByCategory(category);
+      localCandidates.forEach((m) => {
+        if (m.slug) moviesMap.set(m.slug, m);
       });
+
+      // 3. Nạp chi tiết curated đã fetch
+      curatedDetails.forEach((r) => {
+        if (r.status === 'fulfilled' && r.value) {
+          moviesMap.set(r.value.slug, r.value);
+        }
+      });
+
+      // 4. Merge với danh sách dynamic từ API (cập nhật views, tập mới nhất)
+      if (dynamicData?.movies && Array.isArray(dynamicData.movies)) {
+        dynamicData.movies.forEach((m) => {
+          if (m.slug) {
+            const existing = moviesMap.get(m.slug);
+            if (existing) {
+              moviesMap.set(m.slug, {
+                ...existing,
+                currentEpisode: m.currentEpisode || existing.currentEpisode,
+                updatedAt: m.updatedAt || existing.updatedAt,
+                views: Math.max(m.views || 0, existing.views || 0),
+              });
+            } else {
+              moviesMap.set(m.slug, m);
+            }
+          }
+        });
+      }
+
+      const allCandidates = Array.from(moviesMap.values());
+
+      // Lọc theo category nếu có
+      const filtered = category === 'all'
+        ? allCandidates
+        : allCandidates.filter((m) => m.category === category);
+
+      // Lọc nghiêm ngặt: Đánh giá >= 8.0 và Năm phát hành 2025-2026
+      const strictFiltered = filtered.filter((m) => {
+        const rating = typeof m.rating === 'number' && !isNaN(m.rating) ? m.rating : 8.5;
+        const year = typeof m.releaseYear === 'number' && !isNaN(m.releaseYear) ? m.releaseYear : 2026;
+        return rating >= 8.0 && year >= 2025;
+      });
+
+      const finalCandidates = strictFiltered.length >= 6
+        ? strictFiltered
+        : filtered.filter((m) => (typeof m.rating === 'number' && !isNaN(m.rating) ? m.rating : 8.5) >= 8.0);
+
+      // Sắp xếp chuẩn theo Điểm Hot: Đánh giá cao (>=8.0) + Lượt xem nhiều + Mới nhất (2025-2026)
+      const sorted = finalCandidates.sort((a, b) => calculateHeroHotScore(b) - calculateHeroHotScore(a));
 
       return NextResponse.json({
         success: true,

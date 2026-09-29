@@ -33,6 +33,53 @@ export function normalizeMovieTitle(slug?: string, rawTitle?: string): string {
   return rawTitle;
 }
 
+/**
+ * Tính điểm Hot tổng hợp cho Hero & Spotlight: Đánh giá cao (Rating >= 8.0) + Lượt xem nhiều (Views) + Mới nhất (Năm 2025-2026)
+ */
+export function calculateHeroHotScore(movie: Movie): number {
+  const rating = typeof movie.rating === 'number' && !isNaN(movie.rating) ? movie.rating : 8.5;
+  const views = typeof movie.views === 'number' && !isNaN(movie.views) ? movie.views : 500000;
+  const year = typeof movie.releaseYear === 'number' && !isNaN(movie.releaseYear) ? movie.releaseYear : 2026;
+
+  // Loại bỏ các phim đánh giá dưới 8.0
+  if (rating < 8.0) {
+    return -99999999;
+  }
+
+  // 1. RATING là yếu tố CHỦ ĐẠO — lũy thừa bậc 3 để khuếch đại khoảng cách mạnh
+  //    8.1 → 0.531 × 20M = 10.6M  |  9.3 → 0.804 × 20M = 16.1M  |  9.9 → 0.970 × 20M = 19.4M
+  const ratingScore = Math.pow(rating / 10, 3) * 20000000;
+
+  // 2. VIEWS — log-scale + cap 2M, chỉ là tiebreaker, không lấn rating
+  //    1M views → log10(1M)=6 × 280K = 1.68M  |  15M views → bị cap ở 2M
+  const viewsScore = Math.min(Math.log10(Math.max(views, 1)) * 280000, 2000000);
+
+  // 3. NĂM phát hành — bonus nhỏ ưu tiên 2025-2026
+  let yearBonus = 0;
+  if (year >= 2026) {
+    yearBonus = 600000;
+  } else if (year >= 2025) {
+    yearBonus = 300000;
+  }
+
+  // 4. Cập nhật tập mới trong vòng 30 ngày — tiebreaker nhỏ
+  let updateBonus = 0;
+  if (movie.updatedAt) {
+    const time = new Date(movie.updatedAt).getTime();
+    if (!isNaN(time) && time > 0) {
+      const daysAgo = Math.max(0, (Date.now() - time) / (1000 * 60 * 60 * 24));
+      if (daysAgo <= 30) {
+        updateBonus = Math.max(0, (1 - daysAgo / 30) * 200000);
+      }
+    }
+  }
+
+  // 5. Thưởng phim Hot/Spotlight — tiebreaker nhỏ
+  const hotBonus = (movie.isHot ? 150000 : 0) + (movie.isSpotlight ? 150000 : 0);
+
+  return ratingScore + viewsScore + yearBonus + updateBonus + hotBonus;
+}
+
 export interface ApiMovieItem {
   _id: string;
   name: string;
@@ -645,6 +692,8 @@ export async function fetchRealMoviesList(
         mappedMovies.sort((a, b) => (b.rating || 0) - (a.rating || 0));
       } else if (sortBy === 'views') {
         mappedMovies.sort((a, b) => (b.views || 0) - (a.views || 0));
+      } else if (sortBy === 'popular') {
+        mappedMovies.sort((a, b) => calculateHeroHotScore(b) - calculateHeroHotScore(a));
       }
 
       const seenSlugs = new Set<string>();
