@@ -60,9 +60,16 @@ export const ContinueWatchingRow: React.FC = () => {
 
       {/* Fixed Cards Row */}
       <div
+        className="continue-watching-scroll-row"
         style={{
           display: 'flex',
           gap: '16px',
+          overflowX: 'auto',
+          scrollSnapType: 'x mandatory',
+          WebkitOverflowScrolling: 'touch',
+          paddingBottom: '4px',
+          msOverflowStyle: 'none',
+          scrollbarWidth: 'none',
         }}
       >
         {displayItems.map((item) => {
