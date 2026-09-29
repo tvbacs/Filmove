@@ -99,7 +99,7 @@ export default async function MovieDetailPage({
           zIndex: 1,
         }} />
 
-        <div className="container movie-detail-hero-container" style={{ position: 'relative', zIndex: 2, width: '100%', maxWidth: '1200px', margin: '0 auto', paddingTop: '108px', paddingBottom: '28px' }}>
+        <div className="container movie-detail-hero-container" style={{ position: 'relative', zIndex: 2, width: '100%', maxWidth: '1200px', margin: '0 auto', paddingTop: '100px', paddingBottom: '28px' }}>
           <div className="movie-detail-hero-row" style={{
             display: 'flex',
             width: '100%',
