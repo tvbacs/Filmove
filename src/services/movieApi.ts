@@ -215,47 +215,28 @@ function detectCategory(
 }
 
 export const TOP_POPULAR_ANIME_SLUGS = [
-  'thanh-guom-diet-quy-phan-4-lang-tho-ren',             // Thanh Gươm Diệt Quỷ (Kimetsu no Yaiba)
-  'thang-cap-mot-minh-phan-2',                           // Solo Leveling (Tôi Thăng Cấp Một Mình)
-  'chu-thuat-hoi-chien-phan-2',                          // Chú Thuật Hồi Chiến (Jujutsu Kaisen)
-  'dai-chien-nguoi-khong-lo-phan-1',                     // Đại Chiến Titan / Attack on Titan (Phần 1 - Anime)
-  'kamen-rider-gavv',                                   // Kamen Rider Gavv
-  'hiep-si-mat-na-dau-truong-tham-vong',                 // Kamen Rider Geats
-  'shin-kamen-rider',                                   // Shin Kamen Rider
-  'kamen-rider-black-sun',                              // Kamen Rider Black Sun
-  'hiep-si-mat-na-saber',                               // Kamen Rider Saber
-  'ta-muon-tro-thanh-chua-te-bong-toi-phan-2',           // Chúa Tể Bóng Tối (The Eminence in Shadow)
-  'the-gioi-phep-thuat-hac-tam',                         // Black Clover (Thế Giới Phép Thuật)
-  'bleach-huyet-chien-ngan-nam-kiep-nan',                // Bleach: Huyết Chiến Ngàn Năm
-  'duoc-su-tu-su-phan-2',                                // Dược Sư Tự Sự (The Apothecary Diaries)
-  'tho-san-ti-hon',                                      // Thợ Săn Tí Hon (Hunter x Hunter)
-  'frieren-phap-su-tien-tang-phan-1',                    // Pháp Sư Tiễn Táng Frieren
-  'dan-da-dan-phan-1',                                   // Dan Da Dan
-  'dam-phat-chet-luon-phan-1',                           // One Punch Man (Đấm Phát Chết Luôn)
-  'dao-hai-tac',                                         // One Piece (Đảo Hải Tặc)
-  'tho-san-quy-2022',                                    // Chainsaw Man (Thợ Săn Quỷ)
-  'gia-dinh-diep-vien-phan-1',                           // Spy x Family
-  'tien-dao-so-1-phan-1',                                // Blue Lock (Tiền Đạo Số 1)
-  'dragon-ball-daima',                                   // Dragon Ball Daima
-  'bay-vien-ngoc-rong-z-kai-chuong-cuoi',                // Bảy Viên Ngọc Rồng
-  'naruto',                                              // Naruto
-  'cuon-so-tu-than',                                     // Death Note (Cuốn Sổ Tử Thần)
-  'tham-tu-lung-danh-conan',                             // Thám Tử Lừng Danh Conan
-  'quai-vat-so-8-phan-1',                                // Kaiju No. 8
-  'luc-do-toi-da-chuyen-sinh-thanh-slime-phan-4',        // Slime Chuyển Sinh
-  'hoi-phap-su-nhiem-vu-100-nam',                        // Hội Pháp Sư (Fairy Tail)
-  'that-nghiep-chuyen-sinh-phan-2',                      // Thất Nghiệp Chuyển Sinh (Mushoku Tensei)
-  'mashle-ma-thuat-va-co-bap-phan-2',                    // Mashle
-  'hoc-vien-anh-hung-vigilantes-phan-2',                 // Học Viện Anh Hùng (My Hero Academia)
-  'dia-nguc-cuc-lac-phan-2',                             // Địa Ngục Cực Lạc (Jigokuraku)
-  'vua-bong-chuyen-haikyuu-phan-4-2',                    // Haikyuu (Vua Bóng Chuyền)
-  'dua-con-cua-than-tuong-phan-3',                       // Oshi no Ko (Đứa Con Của Thần Tượng)
-  'thien-su-nha-ben-phan-2',                             // Thiên Sứ Nhà Bên
-  'ba-vuong-hoc-duong-phan-2',                           // Wind Breaker
-  'ragna-crimson',                                       // Ragna Crimson
-  'overlord-thanh-quoc',                                 // Overlord
-  'tho-san-game-rac-phan-2',                             // Shangri-La Frontier
-  'hoc-vien-ma-vuong-phan-2',                            // Học Viện Ma Vương
+  // ═══ 2026 — ƯU TIÊN HÀNG ĐẦU ═══
+  'that-nghiep-chuyen-sinh-phan-3',                      // Thất Nghiệp Chuyển Sinh S3 (Mushoku Tensei S3) — 2026
+  'cau-va-to-la-hai-thai-cuc-doi-lap-seihantai-na-kimi-to-boku-phan-2', // Cậu Và Tớ Là 2 Thái Cực Đối Lập S2 — 2026
+  'tinh-yeu-vo-hinh-noi-man-dem-trong-vat',              // Tình Yêu Vô Hình Nơi Màn Đêm Trong Vắt — 2026
+  'nhat-tram-thuong-khung',                              // Nhất Trảm Thương Khung — 2026
+  'hanaori-san-wa-tensei-shitemo-kenka-ga-shitai',       // Hanaori-san — 2026
+  'van-co-chi-ton-ly-van-tieu-truyen',                   // Vạn Cổ Chí Tôn: Lý Vân Tiêu Truyện — 2026
+  'bao-mau-bi-mat-cua-tieu-thu',                         // Bảo Mẫu Bí Mật Của Tiểu Thư — 2026
+  'dao-hai-tac',                                         // One Piece (Đảo Hải Tặc) — ongoing 2026
+  'tham-tu-lung-danh-conan',                             // Thám Tử Lừng Danh Conan — ongoing 2026
+  'bleach-huyet-chien-ngan-nam-kiep-nan',                // Bleach: Huyết Chiến Ngàn Năm — 2026
+  'the-gioi-phep-thuat-hac-tam',                         // Black Clover (Thế Giới Phép Thuật) — 2026
+  'kamen-rider-gavv',                                    // Kamen Rider Gavv — 2026
+  // ═══ 2025 — DỰ PHÒNG KHI THIẾU ═══
+  'dan-da-dan-phan-2',                                   // Dan Da Dan S2 — 2025
+  'thang-cap-mot-minh-phan-2',                           // Solo Leveling — 2025
+  'thanh-guom-diet-quy-phan-4-lang-tho-ren',             // Thanh Gươm Diệt Quỷ — 2025
+  'chu-thuat-hoi-chien-phan-2',                          // Chú Thuật Hồi Chiến — 2025
+  'frieren-phap-su-tien-tang-phan-1',                    // Pháp Sư Tiễn Táng Frieren — 2025
+  'duoc-su-tu-su-phan-2',                                // Dược Sư Tự Sự — 2025
+  'dan-da-dan-phan-1',                                   // Dan Da Dan S1 — 2025
+  'ta-muon-tro-thanh-chua-te-bong-toi-phan-2',           // Chúa Tể Bóng Tối — 2025
 ];
 
 export const TOP_POPULAR_HH3D_SLUGS = [

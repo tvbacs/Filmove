@@ -29,8 +29,9 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
   const { activeCategory, watchlist, toggleWatchlist, requireAuth } = useUser();
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  // Sắp xếp và lấy danh sách phim hot hàng đầu theo: Đánh giá >= 8.0 + Lượt xem nhiều + Năm 2025-2026 (12 phim)
+  // Sắp xếp và lấy danh sách phim hot hàng đầu theo: Đánh giá >= 8.0 + Lượt xem nhiều + Năm hiện tại (12 phim)
   const rankedPool = (() => {
+    const currentYear = new Date().getFullYear();
     const seen = new Set<string>();
     const pool: Movie[] = [];
 
@@ -41,18 +42,16 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
       if (activeCategory === 'anime' && m.category !== 'anime') continue;
 
       const rating = typeof m.rating === 'number' && !isNaN(m.rating) ? m.rating : 8.5;
-      const year = typeof m.releaseYear === 'number' && !isNaN(m.releaseYear) ? m.releaseYear : 2026;
+      const year = typeof m.releaseYear === 'number' && !isNaN(m.releaseYear) ? m.releaseYear : currentYear;
 
-      // Đánh giá phải từ 8.0 trở lên
       if (rating < 8.0) continue;
-      // Năm phát hành từ 2025 trở lên (2025 - 2026)
-      if (year < 2025) continue;
+      if (year < currentYear) continue;
 
       seen.add(key);
       pool.push(m);
     }
 
-    // Fallback nếu thiếu phim: nới lỏng năm nhưng bắt buộc rating >= 8.0
+    // Fallback: nới ra năm trước nếu không đủ 6 phim
     if (pool.length < 6) {
       for (const m of [...movies, ...topHotMovies]) {
         const key = String(m.id || m.slug);
@@ -60,7 +59,8 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
         if (activeCategory === 'hh3d' && m.category !== 'hh3d') continue;
         if (activeCategory === 'anime' && m.category !== 'anime') continue;
         const rating = typeof m.rating === 'number' && !isNaN(m.rating) ? m.rating : 8.5;
-        if (rating < 8.0) continue;
+        const year = typeof m.releaseYear === 'number' && !isNaN(m.releaseYear) ? m.releaseYear : currentYear;
+        if (rating < 8.0 || year < currentYear - 1) continue;
         seen.add(key);
         pool.push(m);
       }
