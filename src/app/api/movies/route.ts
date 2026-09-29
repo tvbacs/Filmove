@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { fetchRealMoviesList, TOP_POPULAR_ANIME_SLUGS, TOP_POPULAR_HH3D_SLUGS, calculateHeroHotScore } from '@/services/movieApi';
 import { Movie } from '@/types/movie';
-import { getMovieBySlug, getMoviesByCategory } from '@/data/movies';
+import { getMovieBySlug, getMoviesByCategory, getAllMovies } from '@/data/movies';
 
 const API_BASE_URL = 'https://phimapi.com';
 const IMAGE_CDN_URL = 'https://phimimg.com';
@@ -186,17 +186,17 @@ export async function GET(request: NextRequest) {
   const sort = (searchParams.get('sort') || 'popular') as 'popular' | 'latest' | 'top_rated' | 'views' | 'completed' | 'movie';
 
   try {
-    // ── HERO SPOTLIGHT MODE: Top Phim Đang Hot (Hero Section) ──
-    // Chỉ lấy từ danh sách curated + local dataset — không fetch random từ API
+    // ── HERO SPOTLIGHT MODE: Top Phim Đang Hot (Hero Section 2026) ──
+    // Bắt buộc 15 phim năm 2026 THẬT SỰ từ API (không lấy phim cũ 2020-2023 từ local dataset)
     if (isHero) {
       let heroSlugs: string[] = [];
 
       if (category === 'hh3d') {
-        heroSlugs = [...TOP_POPULAR_HH3D_SLUGS];
+        heroSlugs = [...TOP_POPULAR_HH3D_SLUGS]; // 15 phim HH3D 2026 thật
       } else if (category === 'anime') {
-        heroSlugs = [...TOP_POPULAR_ANIME_SLUGS];
+        heroSlugs = [...TOP_POPULAR_ANIME_SLUGS]; // 15 phim Anime 2026 thật
       } else {
-        // all: Đan xen Anime + HH3D
+        // all: Đan xen Anime 2026 + HH3D 2026
         const maxLen = Math.max(TOP_POPULAR_ANIME_SLUGS.length, TOP_POPULAR_HH3D_SLUGS.length);
         for (let i = 0; i < maxLen; i++) {
           if (i < TOP_POPULAR_ANIME_SLUGS.length) heroSlugs.push(TOP_POPULAR_ANIME_SLUGS[i]);
@@ -204,56 +204,44 @@ export async function GET(request: NextRequest) {
         }
       }
 
-      // Fetch song song chi tiết curated slugs (chỉ 20 slug đầu để nhanh)
+      // Fetch song song chi tiết các phim 2026 thật từ API
       const curatedResults = await Promise.allSettled(
-        heroSlugs.slice(0, 20).map((slug) => fetchMovieDetail(slug))
+        heroSlugs.slice(0, 30).map((slug) => fetchMovieDetail(slug))
       );
 
       const moviesMap = new Map<string, Movie>();
 
-      // Nạp local dataset làm nền
-      const localCandidates = getMoviesByCategory(category === 'all' ? 'all' : category);
-      localCandidates.forEach((m) => {
-        if (m.slug) moviesMap.set(m.slug, m);
-      });
-
-      // Ghi đè bằng chi tiết thật từ API (ảnh + views + tập mới nhất chính xác)
       curatedResults.forEach((r) => {
         if (r.status === 'fulfilled' && r.value) {
           moviesMap.set(r.value.slug, r.value);
         }
       });
 
-      // Lọc theo category
-      const allCandidates = Array.from(moviesMap.values()).filter((m) =>
-        category === 'all' ? true : m.category === category
-      );
+      let allCandidates = Array.from(moviesMap.values());
 
-      // Chỉ lấy phim năm hiện tại, rating >= 8.0
-      const currentYear = new Date().getFullYear();
-      const currentYearMovies = allCandidates.filter((m) => {
-        const rating = typeof m.rating === 'number' && !isNaN(m.rating) ? m.rating : 8.5;
-        const year = typeof m.releaseYear === 'number' && !isNaN(m.releaseYear) ? m.releaseYear : currentYear;
-        return rating >= 8.0 && year >= currentYear;
+      // Lọc theo category nếu có
+      if (category !== 'all') {
+        allCandidates = allCandidates.filter((m: Movie) => m.category === category);
+      }
+
+      // Sắp xếp giữ đúng thứ tự đề cử chuẩn 2026
+      const slugIndexMap = new Map<string, number>();
+      heroSlugs.forEach((slug, idx) => slugIndexMap.set(slug, idx));
+
+      const sorted = allCandidates.sort((a, b) => {
+        const idxA = slugIndexMap.has(a.slug) ? slugIndexMap.get(a.slug)! : 999;
+        const idxB = slugIndexMap.has(b.slug) ? slugIndexMap.get(b.slug)! : 999;
+        return idxA - idxB;
       });
 
-      // Fallback: nếu không đủ 6 phim năm nay, lấy thêm năm trước
-      const finalCandidates = currentYearMovies.length >= 6
-        ? currentYearMovies
-        : allCandidates.filter((m) => {
-            const rating = typeof m.rating === 'number' && !isNaN(m.rating) ? m.rating : 8.5;
-            const year = typeof m.releaseYear === 'number' && !isNaN(m.releaseYear) ? m.releaseYear : currentYear;
-            return rating >= 8.0 && year >= currentYear - 1;
-          });
-
-      // Sắp xếp theo Điểm Hot: Rating là chủ đạo, views log-scale là tiebreaker
-      const sorted = finalCandidates.sort((a, b) => calculateHeroHotScore(b) - calculateHeroHotScore(a));
+      // Lấy đúng 15 phim chuẩn 2026
+      const finalHeroMovies = sorted.slice(0, 15);
 
       return NextResponse.json({
         success: true,
-        movies: sorted.slice(0, limit),
+        movies: finalHeroMovies,
         totalPages: 1,
-        totalItems: sorted.length,
+        totalItems: finalHeroMovies.length,
       });
     }
 

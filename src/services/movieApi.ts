@@ -34,50 +34,44 @@ export function normalizeMovieTitle(slug?: string, rawTitle?: string): string {
 }
 
 /**
- * Tính điểm Hot tổng hợp cho Hero & Spotlight: Đánh giá cao (Rating >= 8.0) + Lượt xem nhiều (Views) + Mới nhất (Năm 2025-2026)
+ * Tính điểm Hot tổng hợp cho Hero & Spotlight: Nhiều lượt xem (Views) + Năm hiện tại (2026)
  */
 export function calculateHeroHotScore(movie: Movie): number {
-  const rating = typeof movie.rating === 'number' && !isNaN(movie.rating) ? movie.rating : 8.5;
+  const currentYear = new Date().getFullYear();
   const views = typeof movie.views === 'number' && !isNaN(movie.views) ? movie.views : 500000;
-  const year = typeof movie.releaseYear === 'number' && !isNaN(movie.releaseYear) ? movie.releaseYear : 2026;
+  const year = typeof movie.releaseYear === 'number' && !isNaN(movie.releaseYear) ? movie.releaseYear : currentYear;
+  const rating = typeof movie.rating === 'number' && !isNaN(movie.rating) && movie.rating > 0 ? movie.rating : 8.0;
 
-  // Loại bỏ các phim đánh giá dưới 8.0
-  if (rating < 8.0) {
-    return -99999999;
-  }
+  // 1. LƯỢT XEM (Views) — Yếu tố quan trọng hàng đầu
+  const viewsScore = views;
 
-  // 1. RATING là yếu tố CHỦ ĐẠO — lũy thừa bậc 3 để khuếch đại khoảng cách mạnh
-  //    8.1 → 0.531 × 20M = 10.6M  |  9.3 → 0.804 × 20M = 16.1M  |  9.9 → 0.970 × 20M = 19.4M
-  const ratingScore = Math.pow(rating / 10, 3) * 20000000;
-
-  // 2. VIEWS — log-scale + cap 2M, chỉ là tiebreaker, không lấn rating
-  //    1M views → log10(1M)=6 × 280K = 1.68M  |  15M views → bị cap ở 2M
-  const viewsScore = Math.min(Math.log10(Math.max(views, 1)) * 280000, 2000000);
-
-  // 3. NĂM phát hành — bonus nhỏ ưu tiên 2025-2026
+  // 2. NĂM PHÁT HÀNH — Ưu tiên phim năm hiện tại (2026) lên đầu
   let yearBonus = 0;
-  if (year >= 2026) {
-    yearBonus = 600000;
-  } else if (year >= 2025) {
-    yearBonus = 300000;
+  if (year >= currentYear) {
+    yearBonus = 30000000; // Phim 2026 đứng hàng đầu
+  } else if (year >= currentYear - 1) {
+    yearBonus = 10000000; // Phim 2025 đứng kế tiếp
   }
 
-  // 4. Cập nhật tập mới trong vòng 30 ngày — tiebreaker nhỏ
+  // 3. Đánh giá phụ trợ
+  const ratingBonus = (rating / 10) * 1000000;
+
+  // 4. Cập nhật tập mới trong 30 ngày
   let updateBonus = 0;
   if (movie.updatedAt) {
     const time = new Date(movie.updatedAt).getTime();
     if (!isNaN(time) && time > 0) {
       const daysAgo = Math.max(0, (Date.now() - time) / (1000 * 60 * 60 * 24));
       if (daysAgo <= 30) {
-        updateBonus = Math.max(0, (1 - daysAgo / 30) * 200000);
+        updateBonus = Math.max(0, (1 - daysAgo / 30) * 500000);
       }
     }
   }
 
-  // 5. Thưởng phim Hot/Spotlight — tiebreaker nhỏ
-  const hotBonus = (movie.isHot ? 150000 : 0) + (movie.isSpotlight ? 150000 : 0);
+  // 5. Thưởng cờ Hot / Spotlight
+  const hotBonus = (movie.isHot ? 200000 : 0) + (movie.isSpotlight ? 200000 : 0);
 
-  return ratingScore + viewsScore + yearBonus + updateBonus + hotBonus;
+  return viewsScore + yearBonus + ratingBonus + updateBonus + hotBonus;
 }
 
 export interface ApiMovieItem {
@@ -215,52 +209,41 @@ function detectCategory(
 }
 
 export const TOP_POPULAR_ANIME_SLUGS = [
-  // ═══ 2026 — ƯU TIÊN HÀNG ĐẦU ═══
-  'that-nghiep-chuyen-sinh-phan-3',                      // Thất Nghiệp Chuyển Sinh S3 (Mushoku Tensei S3) — 2026
-  'cau-va-to-la-hai-thai-cuc-doi-lap-seihantai-na-kimi-to-boku-phan-2', // Cậu Và Tớ Là 2 Thái Cực Đối Lập S2 — 2026
-  'tinh-yeu-vo-hinh-noi-man-dem-trong-vat',              // Tình Yêu Vô Hình Nơi Màn Đêm Trong Vắt — 2026
-  'nhat-tram-thuong-khung',                              // Nhất Trảm Thương Khung — 2026
-  'hanaori-san-wa-tensei-shitemo-kenka-ga-shitai',       // Hanaori-san — 2026
-  'van-co-chi-ton-ly-van-tieu-truyen',                   // Vạn Cổ Chí Tôn: Lý Vân Tiêu Truyện — 2026
-  'bao-mau-bi-mat-cua-tieu-thu',                         // Bảo Mẫu Bí Mật Của Tiểu Thư — 2026
-  'dao-hai-tac',                                         // One Piece (Đảo Hải Tặc) — ongoing 2026
-  'tham-tu-lung-danh-conan',                             // Thám Tử Lừng Danh Conan — ongoing 2026
-  'bleach-huyet-chien-ngan-nam-kiep-nan',                // Bleach: Huyết Chiến Ngàn Năm — 2026
-  'the-gioi-phep-thuat-hac-tam',                         // Black Clover (Thế Giới Phép Thuật) — 2026
-  'kamen-rider-gavv',                                    // Kamen Rider Gavv — 2026
-  // ═══ 2025 — DỰ PHÒNG KHI THIẾU ═══
-  'dan-da-dan-phan-2',                                   // Dan Da Dan S2 — 2025
-  'thang-cap-mot-minh-phan-2',                           // Solo Leveling — 2025
-  'thanh-guom-diet-quy-phan-4-lang-tho-ren',             // Thanh Gươm Diệt Quỷ — 2025
-  'chu-thuat-hoi-chien-phan-2',                          // Chú Thuật Hồi Chiến — 2025
-  'frieren-phap-su-tien-tang-phan-1',                    // Pháp Sư Tiễn Táng Frieren — 2025
-  'duoc-su-tu-su-phan-2',                                // Dược Sư Tự Sự — 2025
-  'dan-da-dan-phan-1',                                   // Dan Da Dan S1 — 2025
-  'ta-muon-tro-thanh-chua-te-bong-toi-phan-2',           // Chúa Tể Bóng Tối — 2025
+  'that-nghiep-chuyen-sinh-phan-3',                                                               // #1 Thất Nghiệp Chuyển Sinh (Phần 3) — 2026
+  'cau-va-to-la-hai-thai-cuc-doi-lap-seihantai-na-kimi-to-boku-phan-2',                          // #2 Cậu Và Tớ Là Hai Thái Cực Đối Lập (Phần 2) — 2026
+  'tinh-yeu-vo-hinh-noi-man-dem-trong-vat',                                                       // #3 Tình Yêu Vô Hình Nơi Màn Đêm Trong Vắt — 2026
+  'vao-ma-gioi-roi-day-irumakun-phan-4',                                                         // #4 Vào Ma Giới Rồi Đấy! Iruma-kun (Phần 4) — 2026
+  'luc-do-toi-da-chuyen-sinh-thanh-slime-phan-4',                                                 // #5 Lúc Đó Tôi Đã Chuyển Sinh Thành Slime (Phần 4) — 2026
+  'rezero-bat-dau-lai-o-the-gioi-khac-phan-4',                                                   // #6 Re:Zero Bắt Đầu Lại Ở Thế Giới Khác (Phần 4) — 2026
+  'tanya-chien-ky-phan-2',                                                                        // #7 Tanya Chiến Ký (Phần 2) — 2026
+  'cuoc-phieu-luu-ki-la-cua-jojo-phan-6',                                                         // #8 Cuộc Phiêu Lưu Kì Lạ Của JoJo (Phần 6) — 2026
+  'chuyen-sinh-thanh-quy-toc-toi-su-dung-ky-nang-giam-dinh-de-tien-than-trong-the-gioi-phan-3',  // #9 Chuyển Sinh Thành Quý Tộc (Phần 3) — 2026
+  'hell-mode-game-thu-xuat-chung-tung-hoanh-chon-di-gioi-hon-nguyen-phan-2',                     // #10 Hell Mode: Game Thủ Xuất Chúng (Phần 2) — 2026
+  'tham-tu-lung-danh-conan-vu-an-tien-gia-ultra-30',                                              // #11 Conan: Vụ Án Tiền Giả Ultra 30 — 2026
+  'hanaori-san-wa-tensei-shitemo-kenka-ga-shitai',                                                // #12 Hanaori-san wa Tensei shitemo Kenka ga Shitai — 2026
+  'bao-mau-bi-mat-cua-tieu-thu',                                                                  // #13 Bảo Mẫu Bí Mật Của Tiểu Thư — 2026
+  'mac-ket-trong-game-hen-ho-the-gioi-game-otome-that-khac-nghiet-voi-nhan-vat-quan-chung-phan-2', // #14 Mắc Kẹt Trong Game Hẹn Hò (Phần 2) — 2026
+  'trum-cuoi-hoang-da-gia-lam-trum-cuoi-hoang-da-xuat-hien-phan-2',                               // #15 Trùm Cuối Hoang Dã (Phần 2) — 2026
 ];
 
 export const TOP_POPULAR_HH3D_SLUGS = [
-  'tien-nghich',                         // #1 Tiên Nghịch
-  'the-gioi-hoan-my',                   // #2 Thế Giới Hoàn Mỹ
-  'pham-nhan-tu-tien',                  // #3 Phàm Nhân Tu Tiên
-  'dau-pha-thuong-khung-phan-5',        // #4 Đấu Phá Thương Khung
-  'muc-than-ky',                        // #5 Mục Thần Ký
-  'than-an-vuong-toa',                  // #6 Thần Ấn Vương Tọa
-  'thon-phe-tinh-khong',                // #7 Thôn Phệ Tinh Không
-  'kiem-lai-phan-1',                    // #8 Kiếm Lai
-  'nhat-niem-vinh-hang',                // #9 Nhất Niệm Vĩnh Hằng
-  'dau-la-dai-luc-2-tuyet-the-duong-mon', // #10 Đấu La Đại Lục 2
-  'gia-thien',                          // #11 Già Thiên
-  'thuong-nguyen-do',                   // #12 Thương Nguyên Đồ
-  'nghich-thien-ta-than',               // #13 Nghịch Thiên Tà Thần
-  'dai-chua-te-3d',                     // #14 Đại Chúa Tể 3D
-  'van-gioi-doc-ton',                   // #15 Vạn Giới Độc Tôn
-  'vu-dong-can-khon',                   // #16 Vũ Động Càn Khôn
-  'tram-than-pham-tran-than-vuc-phan-2', // #17 Trảm Thần
-  'tu-xuyen-phan-2',                    // #18 Tử Xuyên
-  'tinh-than-bien-phan-7',              // #19 Tinh Thần Biến
-  'toan-chuc-phap-su-phan-7',           // #20 Toàn Chức Pháp Sư
-  'tu-la-vo-than-phan-2',               // #21 Tu La Võ Thần
+  'the-gioi-hoan-my-movie-cuu-kiep-phan-thien',   // #1 Thế Giới Hoàn Mỹ Movie: Cửu Kiếp Phán Thiên — 2026
+  'van-co-chi-ton-ly-van-tieu-truyen',             // #2 Vạn Cổ Chí Tôn: Lý Vân Tiêu Truyện — 2026
+  'nhat-tram-thuong-khung',                        // #3 Nhất Trảm Thương Khung — 2026
+  'thai-co-than-ton',                              // #4 Thái Cổ Thần Tôn — 2026
+  'linh-canh-hanh-gia',                            // #5 Linh Cảnh Hành Giả — 2026
+  'linh-canh-hanh-gia-ngoai-truyen',               // #6 Linh Cảnh Hành Giả: Ngoại Truyện — 2026
+  'huyen-huyen-ta-thien-menh-trum-phan-dien',      // #7 Huyền Huyễn: Ta! Thiên Mệnh Trùm Phản Diện — 2026
+  'van-co-than-de',                                // #8 Vạn Cổ Thần Đế — 2026
+  'thanh-da-tieu-ha',                              // #9 Thanh Dạ Tiêu Hà — 2026
+  'gioi-mon-chi-ha',                               // #10 Giới Môn Chi Hạ — 2026
+  'than-tai-dau-chiem-long',                       // #11 Thần Tài Đấu Chiêm Long — 2026
+  'dai-thien-tieu-tran',                           // #12 Đại Thiên Tiêu Trần — 2026
+  'chon-ngay-phi-thang',                           // #13 Chọn Ngày Phi Thăng — 2026
+  'thieu-chu-gioi-chay-tron-phan-2',               // #14 Thiếu Chủ Giới Chạy Trốn (Phần 2) — 2026
+  'son-hai-kinh-thiet-lap-lai-trat-tu',             // #15 Sơn Hải Kinh: Thiết Lập Lại Trật Tự — 2026
+  'hoc-vien-cao-vo-dong-dai',                       // #16 Học Viện Cao Võ Đồng Đại — 2026
+  'xanh-tham-phan-3',                               // #17 Xanh Thẳm (Phần 3) — 2026
 ];
 
 export const TOP_POPULAR_ANIME_MOVIE_SLUGS = [

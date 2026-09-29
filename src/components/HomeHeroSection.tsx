@@ -29,9 +29,8 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
   const { activeCategory, watchlist, toggleWatchlist, requireAuth } = useUser();
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  // Sắp xếp và lấy danh sách phim hot hàng đầu theo: Đánh giá >= 8.0 + Lượt xem nhiều + Năm hiện tại (12 phim)
+  // Sắp xếp và lấy danh sách phim hot hàng đầu: Bắt buộc 15 phim (Năm 2026 + Nhiều lượt xem nhất)
   const rankedPool = (() => {
-    const currentYear = new Date().getFullYear();
     const seen = new Set<string>();
     const pool: Movie[] = [];
 
@@ -41,35 +40,14 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
       if (activeCategory === 'hh3d' && m.category !== 'hh3d') continue;
       if (activeCategory === 'anime' && m.category !== 'anime') continue;
 
-      const rating = typeof m.rating === 'number' && !isNaN(m.rating) ? m.rating : 8.5;
-      const year = typeof m.releaseYear === 'number' && !isNaN(m.releaseYear) ? m.releaseYear : currentYear;
-
-      if (rating < 8.0) continue;
-      if (year < currentYear) continue;
-
       seen.add(key);
       pool.push(m);
-    }
-
-    // Fallback: nới ra năm trước nếu không đủ 6 phim
-    if (pool.length < 6) {
-      for (const m of [...movies, ...topHotMovies]) {
-        const key = String(m.id || m.slug);
-        if (seen.has(key)) continue;
-        if (activeCategory === 'hh3d' && m.category !== 'hh3d') continue;
-        if (activeCategory === 'anime' && m.category !== 'anime') continue;
-        const rating = typeof m.rating === 'number' && !isNaN(m.rating) ? m.rating : 8.5;
-        const year = typeof m.releaseYear === 'number' && !isNaN(m.releaseYear) ? m.releaseYear : currentYear;
-        if (rating < 8.0 || year < currentYear - 1) continue;
-        seen.add(key);
-        pool.push(m);
-      }
     }
 
     return pool.sort((a, b) => calculateHeroHotScore(b) - calculateHeroHotScore(a));
   })();
 
-  const displayList = rankedPool.slice(0, 12);
+  const displayList = rankedPool.slice(0, 15);
 
   const handleScroll = (direction: 'left' | 'right') => {
     if (scrollRef.current) {
@@ -220,9 +198,9 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
             msOverflowStyle: 'none',
           }}
         >
-          {isLoading && displayList.length === 0 ? (
+          {isLoading || displayList.length === 0 ? (
             // ================= SKELETON LOADING STATE =================
-            Array.from({ length: 7 }).map((_, idx) => (
+            Array.from({ length: 8 }).map((_, idx) => (
               <div
                 key={idx}
                 style={{

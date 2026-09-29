@@ -124,12 +124,13 @@ export default function HomePage() {
     };
   }, [activeCategory]);
 
-  // 2. Top Phim Đang Hot (Hero Spotlight) — Đánh giá cao + Lượt xem nhiều + Mới nhất
+  // 2. Top Phim Đang Hot (Hero Spotlight) — Nhiều lượt xem + Năm 2026 (Bắt buộc 15 phim)
   useEffect(() => {
     let isSubscribed = true;
     setIsHotTodayLoading(true);
+    setHotTodayMovies([]); // Reset ngay để Skeleton hiện lập tức khi đổi tab
 
-    fetch(`/api/movies?hero=true&category=${activeCategory}&limit=16`)
+    fetch(`/api/movies?hero=true&category=${activeCategory}&limit=15`)
       .then((res) => res.json())
       .then((json) => {
         if (!isSubscribed) return;
@@ -232,7 +233,7 @@ export default function HomePage() {
         <HomeHeroSection
           movies={hotTodayMovies}
           topHotMovies={hotTodayMovies}
-          isLoading={isHotTodayLoading && hotTodayMovies.length === 0}
+          isLoading={isHotTodayLoading}
         />
 
         {/* ================= 2. KHỐI MỚI CẬP NHẬT & LỊCH CHIẾU (THANH CHẮN NGANG) ================= */}
