@@ -227,33 +227,33 @@ export default function HomePage() {
   }, [totalPages, currentPage]);
 
   return (
-    <div className="home-page-container" suppressHydrationWarning style={{ paddingTop: '84px', paddingBottom: '32px' }}>
-      <div className="container" suppressHydrationWarning>
-        {/* ================= 1. MASTER SPOTLIGHT HUB (TOP PHIM ĐANG HOT) ================= */}
-        <HomeHeroSection
-          movies={hotTodayMovies}
-          topHotMovies={hotTodayMovies}
-          isLoading={isHotTodayLoading}
-        />
+    <div className="home-page-container" suppressHydrationWarning style={{ paddingTop: '0px', paddingBottom: '32px' }}>
+      {/* ================= 1. MASTER SPOTLIGHT HUB (FULL SCREEN CINEMATIC HERO BANNER) ================= */}
+      <HomeHeroSection
+        movies={hotTodayMovies}
+        topHotMovies={hotTodayMovies}
+        isLoading={isHotTodayLoading}
+      />
 
-        {/* ================= 2. KHỐI MỚI CẬP NHẬT & LỊCH CHIẾU (THANH CHẮN NGANG) ================= */}
+      <div className="container" suppressHydrationWarning style={{ marginTop: '0px' }}>
+        {/* ================= 2. TIẾP TỤC XEM ================= */}
+        <ContinueWatchingRow />
+
+        {/* ================= 3. KHỐI MỚI CẬP NHẬT & LỊCH CHIẾU (THANH CHẮN NGANG) ================= */}
         <LatestUpdatesSection />
 
-        {/* ================= 3. 2 THẺ QUICK PROMO (ROW MÙA HÈ VỚI CỘNG ĐỒNG) ================= */}
+        {/* ================= 4. 2 THẺ QUICK PROMO (ROW MÙA HÈ VỚI CỘNG ĐỒNG) ================= */}
         <QuickPromoCards />
 
         {/* ================= BỐ CỤC CHÍNH 2 CỘT ================= */}
         <div className="home-main-split-layout">
-          {/* CỘT TRÁI: Top Anime/HH3D + Tiếp Tục Xem + Khám Phá Phim */}
+          {/* CỘT TRÁI: Top Anime/HH3D + Khám Phá Phim */}
           <div className="home-main-left-col">
             {/* Top Anime / HH3D (10 Card) */}
             <TrendingRankedRow
               movies={featuredTopMovies}
               isLoading={isFeaturedLoading && featuredTopMovies.length === 0}
             />
-
-            {/* Tiếp Tục Xem */}
-            <ContinueWatchingRow />
 
             {/* Khám Phá Theo Tab */}
             <section

@@ -150,7 +150,7 @@ export const SearchModal: React.FC = () => {
           onClick={(e) => e.stopPropagation()}
           style={{
             position: 'fixed',
-            top: '68px',
+            top: '40px',
             left: '12px',
             right: '12px',
             width: 'calc(100% - 24px)',

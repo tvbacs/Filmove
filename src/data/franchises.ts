@@ -207,7 +207,7 @@ export const FRANCHISE_GROUPS: FranchiseGroup[] = [
   {
     id: 'franchise-aot',
     name: 'Đại Chiến Titan',
-    keywords: ['attack-on-titan', 'attack on titan', 'dai-chien-titan', 'dai-chien-nguoi-khong-lo', 'eren', 'shingeki no kyojin'],
+    keywords: ['titan', 'attack-on-titan', 'attack on titan', 'dai-chien-titan', 'dai chien titan', 'dai-chien-nguoi-khong-lo', 'dai chien nguoi khong lo', 'nguoi khong lo', 'người khổng lồ', 'eren', 'shingeki no kyojin', 'shingeki'],
     parts: [
       { id: 'aot-s1', name: 'Phần 1', slug: 'dai-chien-nguoi-khong-lo-phan-1', releaseYear: 2013 },
       { id: 'aot-s2', name: 'Phần 2', slug: 'dai-chien-nguoi-khong-lo-phan-2', releaseYear: 2017 },
@@ -216,6 +216,11 @@ export const FRANCHISE_GROUPS: FranchiseGroup[] = [
       { id: 'aot-s5', name: 'Phần 5', slug: 'dai-chien-nguoi-khong-lo-phan-5', releaseYear: 2022 },
       { id: 'aot-s6', name: 'Phần 6', slug: 'dai-chien-nguoi-khong-lo-phan-6', releaseYear: 2022 },
       { id: 'aot-final', name: 'Hồi Kết', slug: 'dai-chien-nguoi-khong-lo-lan-tan-cong-cuoi-cung-dai-chien-titan', releaseYear: 2024 },
+      { id: 'aot-movie-crimson', name: 'Cung Tên Đỏ Thẫm', slug: 'dai-chien-titan-cung-ten-do-tham', releaseYear: 2014 },
+      { id: 'aot-oad', name: 'OAD', slug: 'dai-chien-titan-oad', releaseYear: 2014 },
+      { id: 'aot-guest', name: 'Vị Khách Bất Ngờ', slug: 'dai-chien-titan-vi-khach-bat-ngo', releaseYear: 2014 },
+      { id: 'aot-live-1', name: 'Live Action 1', slug: 'dai-chien-titan-phan-1', releaseYear: 2015 },
+      { id: 'aot-live-2', name: 'Live Action 2', slug: 'dai-chien-titan-phan-2', releaseYear: 2015 },
     ],
   },
 

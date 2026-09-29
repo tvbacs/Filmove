@@ -136,6 +136,7 @@ export const LatestUpdatesSection: React.FC<LatestUpdatesSectionProps> = ({ limi
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
                 className={`updates-schedule-tab-btn ${isActive ? 'active' : ''}`}
+                suppressHydrationWarning
               >
                 <span>{tab.label}</span>
                 {isToday && (

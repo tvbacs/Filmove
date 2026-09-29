@@ -1,26 +1,21 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { useUser } from '@/context/UserContext';
-import { Play, Clock, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Play, Clock, ChevronRight } from 'lucide-react';
 import { normalizeMovieTitle } from '@/services/movieApi';
 
 export const ContinueWatchingRow: React.FC = () => {
-  const { watchHistory, isLoggedIn } = useUser();
-  const scrollRef = useRef<HTMLDivElement>(null);
-
-  const scroll = (direction: 'left' | 'right') => {
-    if (scrollRef.current) {
-      const scrollAmount = direction === 'left' ? -360 : 360;
-      scrollRef.current.scrollBy({ left: scrollAmount, behavior: 'smooth' });
-    }
-  };
+  const { watchHistory } = useUser();
 
   // Nếu người dùng chưa có lịch sử xem
   if (!watchHistory || watchHistory.length === 0) {
     return null;
   }
+
+  // Hiển thị tối đa 5 phim gần nhất
+  const displayItems = watchHistory.slice(0, 5);
 
   return (
     <section className="continue-watching-section" style={{ marginBottom: '38px', position: 'relative' }}>
@@ -45,57 +40,32 @@ export const ContinueWatchingRow: React.FC = () => {
           </h2>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <Link
-            href="/history"
-            style={{
-              fontSize: '12px',
-              color: 'var(--text-muted)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '2px',
-              textDecoration: 'none',
-              transition: 'color 0.2s',
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = '#ffffff')}
-            onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--text-muted)')}
-          >
-            Lịch sử <ChevronRight size={14} />
-          </Link>
-
-          <div style={{ display: 'flex', gap: '6px' }}>
-            <button
-              onClick={() => scroll('left')}
-              className="carousel-arrow-btn"
-              aria-label="Scroll left"
-            >
-              <ChevronLeft size={16} />
-            </button>
-            <button
-              onClick={() => scroll('right')}
-              className="carousel-arrow-btn"
-              aria-label="Scroll right"
-            >
-              <ChevronRight size={16} />
-            </button>
-          </div>
-        </div>
+        <Link
+          href="/history"
+          style={{
+            fontSize: '12px',
+            color: 'var(--text-muted)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '2px',
+            textDecoration: 'none',
+            transition: 'color 0.2s',
+          }}
+          onMouseEnter={(e) => (e.currentTarget.style.color = '#ffffff')}
+          onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--text-muted)')}
+        >
+          Lịch sử <ChevronRight size={14} />
+        </Link>
       </div>
 
-      {/* Horizontal Scroll Track */}
+      {/* Fixed Cards Row */}
       <div
-        ref={scrollRef}
-        className="horizontal-scroll-track"
         style={{
           display: 'flex',
           gap: '16px',
-          overflowX: 'auto',
-          paddingBottom: '8px',
-          scrollbarWidth: 'none',
-          msOverflowStyle: 'none',
         }}
       >
-        {watchHistory.map((item) => {
+        {displayItems.map((item) => {
           const progressPercent = Math.min(
             100,
             Math.max(5, Math.round((item.currentTimeSeconds / (item.durationSeconds || 1400)) * 100))

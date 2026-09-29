@@ -265,9 +265,6 @@ input, textarea, select {
   .header-subnav-tier {
     display: none !important;
   }
-  .home-page-container {
-    padding-top: 48px !important;
-  }
 }
 
 /* Watch Layout Responsive Grid (Desktop: Player + Comments bên trái, Episodes bên phải; Mobile: Player -> Episodes -> Comments) */
@@ -627,7 +624,11 @@ input, textarea, select {
   #hero-section,
   .home-master-hero-hub {
     display: block !important;
-    margin-bottom: 20px !important;
+    margin-bottom: 0px !important;
+  }
+
+  .hero-featured-preview-box {
+    display: none !important;
   }
 
   .season-promo-desc {
@@ -635,7 +636,7 @@ input, textarea, select {
   }
 
   .home-page-container {
-    padding-top: 86px !important;
+    padding-top: 0px !important;
     padding-bottom: 24px !important;
   }
 
@@ -1684,18 +1685,18 @@ input, textarea, select {
 
   /* Movie Detail Hero: Hiển thị card poster căn giữa, thu nhỏ kích thước trên mobile */
   .movie-detail-hero-section {
-    min-height: auto !important;
-    padding-top: 0px !important;
-    padding-bottom: 16px !important;
+    background-position: top !important;
     background-size: cover !important;
-    background-position: center top !important;
+    min-height: auto !important;
+    padding-top: 0 !important;
+    padding-bottom: 1px !important;
   }
   .movie-detail-hero-container {
-    padding-top: 32px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-top: 36px !important;
     padding-left: 16px !important;
     padding-right: 16px !important;
-    max-width: 100% !important;
-    width: 100% !important;
   }
   .movie-detail-hero-row {
     flex-direction: column !important;
@@ -2480,17 +2481,16 @@ input, textarea, select {
   display: flex;
   flex-direction: column;
   background: #14151a;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: none;
   border-radius: 8px;
   overflow: hidden;
   text-decoration: none;
-  transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.25s ease, border-color 0.2s ease;
+  transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.25s ease;
 }
 
 .latest-update-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
-  border-color: rgba(255, 255, 255, 0.18);
 }
 
 .latest-update-poster {
@@ -2693,6 +2693,60 @@ input, textarea, select {
     -webkit-line-clamp: 1 !important;
     display: -webkit-box !important;
   }
+
+  /* Ẩn script/mô tả phim trên mobile, padding thoáng */
+  .home-master-hero-hub {
+    min-height: 66vh !important;
+  }
+  .hero-synopsis-desc {
+    display: none !important;
+  }
+  .hero-inner-container {
+    padding: 100px 16px 8px !important;
+    gap: 8px !important;
+  }
+  /* Header luôn đen mờ trên Mobile */
+  .app-header-bar {
+    background-color: rgba(9, 10, 13, 0.96) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6) !important;
+  }
 }
+
+/* Hero Carousel Cards Smooth Hover Effect - Cực kỳ nhẹ nhàng & tinh tế */
+.hero-carousel-card {
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease !important;
+}
+.hero-carousel-card:hover {
+  transform: translateY(-2px) scale(1.015) !important;
+  z-index: 5;
+}
+.hero-carousel-card.is-active {
+  transform: scale(1.06) !important;
+  z-index: 6;
+}
+.hero-carousel-card.is-active:hover {
+  transform: translateY(-2px) scale(1.075) !important;
+  z-index: 7;
+}
+@media (max-width: 768px) {
+  .hero-carousel-card.is-active {
+    transform: scale(1.04) !important;
+  }
+  .hero-carousel-card.is-active:hover {
+    transform: translateY(-2px) scale(1.05) !important;
+  }
+}
+.hero-carousel-card:hover .hero-carousel-poster {
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.75) !important;
+}
+.hero-carousel-card:hover img {
+  filter: brightness(1.04) !important;
+}
+
+
+
+
 
 

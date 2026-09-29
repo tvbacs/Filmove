@@ -93,13 +93,13 @@ export default async function MovieDetailPage({
           position: 'absolute',
           inset: 0,
           background: `
-            linear-gradient(to right, rgba(5, 5, 5, 0.92) 0%, rgba(5, 5, 5, 0.6) 50%, rgba(5, 5, 5, 0.15) 100%),
-            linear-gradient(to top, rgba(5, 5, 5, 0.98) 0%, rgba(5, 5, 5, 0.4) 45%, transparent 100%)
+            linear-gradient(to right, rgba(5, 5, 5, 0.97) 0%, rgba(5, 5, 5, 0.78) 50%, rgba(5, 5, 5, 0.35) 100%),
+            linear-gradient(to top, rgba(5, 5, 5, 1) 0%, rgba(5, 5, 5, 0.65) 45%, rgba(5, 5, 5, 0.2) 100%)
           `,
           zIndex: 1,
         }} />
 
-        <div className="container movie-detail-hero-container" style={{ position: 'relative', zIndex: 2, width: '100%', maxWidth: '1200px', margin: '0 auto', paddingTop: '72px', paddingBottom: '24px' }}>
+        <div className="container movie-detail-hero-container" style={{ position: 'relative', zIndex: 2, width: '100%', maxWidth: '1200px', margin: '0 auto', paddingTop: '108px', paddingBottom: '28px' }}>
           <div className="movie-detail-hero-row" style={{
             display: 'flex',
             width: '100%',

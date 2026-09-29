@@ -55,6 +55,7 @@ export const Header: React.FC = () => {
   } = useUser();
 
   const [isMounted, setIsMounted] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const [isGenreOpen, setIsGenreOpen] = useState(false);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -86,6 +87,12 @@ export const Header: React.FC = () => {
 
   useEffect(() => {
     setIsMounted(true);
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 20);
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   const rankInfo = getUserRankInfo(userProfile.cultivationExp, userProfile.selectedSystemId);
@@ -145,6 +152,7 @@ export const Header: React.FC = () => {
   return (
     <>
       <header
+        className="app-header-bar"
         suppressHydrationWarning
         style={{
           position: 'fixed',
@@ -153,11 +161,14 @@ export const Header: React.FC = () => {
           right: 0,
           width: '100%',
           zIndex: isMobileMenuOpen ? 999999 : 1000,
-          backgroundColor: '#090a0d',
+          backgroundColor: isScrolled ? 'rgba(9, 10, 13, 0.95)' : 'transparent',
+          backgroundImage: 'none',
+          border: 'none',
           borderBottom: 'none',
-          boxShadow: '0 4px 20px rgba(0, 0, 0, 0.4)',
-          backdropFilter: 'blur(16px)',
-          WebkitBackdropFilter: 'blur(16px)',
+          boxShadow: isScrolled ? '0 10px 30px rgba(0, 0, 0, 0.7)' : 'none',
+          backdropFilter: isScrolled ? 'blur(16px)' : 'none',
+          WebkitBackdropFilter: isScrolled ? 'blur(16px)' : 'none',
+          transition: 'background 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, backdrop-filter 0.35s ease',
         }}
       >
         {/* ================= SINGLE TIER HEADER BAR ================= */}
@@ -173,7 +184,7 @@ export const Header: React.FC = () => {
             {/* Logo */}
             <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '9px', flexShrink: 0 }}>
               <img
-                src="/logo.png"
+                src="/logonobg.png"
                 alt="FILMOVE"
                 className="header-brand-logo"
                 style={{ width: 'auto', objectFit: 'contain', display: 'block' }}
@@ -331,15 +342,17 @@ export const Header: React.FC = () => {
                   display: 'flex',
                   alignItems: 'center',
                   gap: '8px',
-                  background: isSearchOpen ? '#14151a' : '#0e0f13',
-                  border: isSearchOpen ? '1px solid #0680FF' : '1px solid rgba(255, 255, 255, 0.06)',
+                  background: isSearchOpen ? 'rgba(15, 17, 24, 0.95)' : 'rgba(255, 255, 255, 0.1)',
+                  border: isSearchOpen ? '1px solid rgba(255, 255, 255, 0.3)' : '1px solid rgba(255, 255, 255, 0.12)',
+                  backdropFilter: 'blur(12px)',
+                  WebkitBackdropFilter: 'blur(12px)',
                   borderRadius: '20px',
                   padding: '0 14px',
                   height: '36px',
                   width: '100%',
                   boxSizing: 'border-box',
-                  transition: 'all 0.2s ease',
-                  boxShadow: isSearchOpen ? '0 0 14px rgba(6, 128, 255, 0.2)' : 'none',
+                  transition: 'all 0.25s ease',
+                  boxShadow: isSearchOpen ? '0 8px 24px rgba(0, 0, 0, 0.6)' : 'none',
                 }}
               >
                 <Search size={14} color={isSearchOpen ? '#0680FF' : '#94a3b8'} style={{ flexShrink: 0 }} />
@@ -1183,7 +1196,7 @@ export const Header: React.FC = () => {
               borderBottom: '1px solid rgba(255,255,255,0.07)',
             }}>
               <Link href="/" onClick={() => setIsMobileMenuOpen(false)} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <img src="/logo.png" alt="FILMOVE" style={{ height: '28px', width: 'auto' }} />
+                <img src="/logonobg.png" alt="FILMOVE" style={{ height: '28px', width: 'auto' }} />
               </Link>
               <button
                 onClick={() => setIsMobileMenuOpen(false)}
@@ -1680,7 +1693,7 @@ export const Header: React.FC = () => {
       , document.body)}
 
       {pathname !== '/' && (
-        <div style={{ height: '60px', width: '100%', flexShrink: 0 }} aria-hidden="true" />
+        <div style={{ height: '68px', width: '100%', flexShrink: 0 }} aria-hidden="true" />
       )}
     </>
   );

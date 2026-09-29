@@ -19,18 +19,32 @@ export const TITLE_OVERRIDES: Record<string, string> = {
   'dai-chien-nguoi-khong-lo-phan-5': 'Đại Chiến Titan (Phần 5)',
   'dai-chien-nguoi-khong-lo-phan-6': 'Đại Chiến Titan (Phần 6)',
   'dai-chien-nguoi-khong-lo-lan-tan-cong-cuoi-cung-dai-chien-titan': 'Đại Chiến Titan: Hồi Kết',
+  'dai-chien-titan-phan-1': 'Đại Chiến Titan (Live Action 1)',
+  'dai-chien-titan-phan-2': 'Đại Chiến Titan (Live Action 2)',
+  'dai-chien-titan-cung-ten-do-tham': 'Đại Chiến Titan: Cung Tên Đỏ Thẫm',
+  'dai-chien-titan-vi-khach-bat-ngo': 'Đại Chiến Titan: Vị Khách Bất Ngờ',
+  'dai-chien-titan-oad': 'Đại Chiến Titan OAD',
 };
 
 export function normalizeMovieTitle(slug?: string, rawTitle?: string): string {
   if (slug && TITLE_OVERRIDES[slug]) return TITLE_OVERRIDES[slug];
   if (!rawTitle) return '';
-  const lower = rawTitle.toLowerCase();
+  let title = rawTitle;
+  const lower = title.toLowerCase();
   if (lower.includes('chọn ngày phi thăng') || lower.includes('chon ngay phi thang')) {
-    return rawTitle
+    title = title
       .replace(/chọn ngày phi thăng/gi, 'Trạch Nhật Phi Thăng')
       .replace(/chon ngay phi thang/gi, 'Trạch Nhật Phi Thăng');
   }
-  return rawTitle;
+  if (lower.includes('đại chiến người khổng lồ: lần tấn công cuối cùng') || lower.includes('dai chien nguoi khong lo: lan tan cong cuoi cung')) {
+    return 'Đại Chiến Titan: Hồi Kết';
+  }
+  if (lower.includes('đại chiến người khổng lồ') || lower.includes('dai chien nguoi khong lo')) {
+    title = title
+      .replace(/đại chiến người khổng lồ/gi, 'Đại Chiến Titan')
+      .replace(/dai chien nguoi khong lo/gi, 'Đại Chiến Titan');
+  }
+  return title;
 }
 
 /**
@@ -1027,10 +1041,70 @@ export async function searchRealMovies(keyword: string): Promise<Movie[]> {
           : [];
         const isAnimationType = typeStr === 'hoathinh' || typeStr === 'hoat-hinh';
         const hasAnimationGenre = catNames.some((c: string) =>
-          c.includes('hoạt hình') || c.includes('anime') || c.includes('donghua')
+          c.includes('hoạt hình') || c.includes('hoat-hinh') || c.includes('anime') || c.includes('donghua')
         );
         const nameLower = `${item.name || ''} ${item.origin_name || ''} ${item.slug || ''}`.toLowerCase();
-        const hasDonghuaKeywords =
+        
+        const hasFranchiseOrAnimeKeywords =
+          nameLower.includes('titan') ||
+          nameLower.includes('attack on titan') ||
+          nameLower.includes('người khổng lồ') ||
+          nameLower.includes('nguoi khong lo') ||
+          nameLower.includes('shingeki') ||
+          nameLower.includes('eren') ||
+          nameLower.includes('naruto') ||
+          nameLower.includes('boruto') ||
+          nameLower.includes('one piece') ||
+          nameLower.includes('đảo hải tặc') ||
+          nameLower.includes('vua hải tặc') ||
+          nameLower.includes('dragon ball') ||
+          nameLower.includes('bảy viên ngọc rồng') ||
+          nameLower.includes('doraemon') ||
+          nameLower.includes('conan') ||
+          nameLower.includes('thám tử lừng danh') ||
+          nameLower.includes('bleach') ||
+          nameLower.includes('gintama') ||
+          nameLower.includes('fairy tail') ||
+          nameLower.includes('hunter x hunter') ||
+          nameLower.includes('black clover') ||
+          nameLower.includes('jujutsu') ||
+          nameLower.includes('chú thuật') ||
+          nameLower.includes('kimetsu') ||
+          nameLower.includes('thanh gươm diệt quỷ') ||
+          nameLower.includes('demon slayer') ||
+          nameLower.includes('boku no hero') ||
+          nameLower.includes('my hero academia') ||
+          nameLower.includes('death note') ||
+          nameLower.includes('sword art online') ||
+          nameLower.includes('sao') ||
+          nameLower.includes('tokyo ghoul') ||
+          nameLower.includes('chainsaw man') ||
+          nameLower.includes('spy x family') ||
+          nameLower.includes('frieren') ||
+          nameLower.includes('blue lock') ||
+          nameLower.includes('solo leveling') ||
+          nameLower.includes('thăng cấp') ||
+          nameLower.includes('mushoku') ||
+          nameLower.includes('thất nghiệp') ||
+          nameLower.includes('slime') ||
+          nameLower.includes('overlord') ||
+          nameLower.includes('rezero') ||
+          nameLower.includes('dr. stone') ||
+          nameLower.includes('tiến sĩ đá') ||
+          nameLower.includes('dandadan') ||
+          nameLower.includes('kaiju') ||
+          nameLower.includes('wind breaker') ||
+          nameLower.includes('oshi no ko') ||
+          nameLower.includes('ghibli') ||
+          nameLower.includes('totoro') ||
+          nameLower.includes('spirited away') ||
+          nameLower.includes('suzume') ||
+          nameLower.includes('your name') ||
+          nameLower.includes('pokemon') ||
+          nameLower.includes('digimon') ||
+          nameLower.includes('yugioh') ||
+          nameLower.includes('inuyasha') ||
+          nameLower.includes('haikyuu') ||
           nameLower.includes('tu tiên') ||
           nameLower.includes('đấu phá') ||
           nameLower.includes('tiên nghịch') ||
@@ -1038,9 +1112,14 @@ export async function searchRealMovies(keyword: string): Promise<Movie[]> {
           nameLower.includes('vạn giới') ||
           nameLower.includes('thần ấn') ||
           nameLower.includes('mục thần') ||
-          nameLower.includes('nhất niệm');
-
-        const hasTokusatsuKeywords =
+          nameLower.includes('nhất niệm') ||
+          nameLower.includes('trạch nhật') ||
+          nameLower.includes('phàm nhân') ||
+          nameLower.includes('đấu la') ||
+          nameLower.includes('thôn phệ') ||
+          nameLower.includes('già thiên') ||
+          nameLower.includes('kiếm lai') ||
+          nameLower.includes('vũ động') ||
           nameLower.includes('kamen rider') ||
           nameLower.includes('kamen') ||
           nameLower.includes('hiệp sĩ mặt nạ') ||
@@ -1051,7 +1130,7 @@ export async function searchRealMovies(keyword: string): Promise<Movie[]> {
           nameLower.includes('sentai') ||
           nameLower.includes('tokusatsu');
 
-        return isAnimationType || hasAnimationGenre || hasDonghuaKeywords || hasTokusatsuKeywords;
+        return isAnimationType || hasAnimationGenre || hasFranchiseOrAnimeKeywords;
       });
 
       return items.map((item) => {
