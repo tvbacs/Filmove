@@ -12,6 +12,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Trophy,
+  Star,
 } from 'lucide-react';
 
 interface HomeHeroSectionProps {
@@ -339,6 +340,9 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
 
             <span
               style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
                 background: 'rgba(245, 158, 11, 0.15)',
                 color: '#f59e0b',
                 fontSize: '11px',
@@ -347,7 +351,8 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                 borderRadius: '4px',
               }}
             >
-              ⭐ {currentMovie.rating ? currentMovie.rating.toFixed(1) : '9.6'}
+              <Star size={12} fill="#f59e0b" color="#f59e0b" />
+              <span>{currentMovie.rating ? currentMovie.rating.toFixed(1) : '9.6'}</span>
             </span>
           </div>
 

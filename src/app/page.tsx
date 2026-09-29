@@ -235,7 +235,7 @@ export default function HomePage() {
         isLoading={isHotTodayLoading}
       />
 
-      <div className="container" suppressHydrationWarning style={{ marginTop: '0px' }}>
+      <div className="container home-main-container" suppressHydrationWarning style={{ marginTop: '0px' }}>
         {/* ================= 2. TIẾP TỤC XEM ================= */}
         <ContinueWatchingRow />
 

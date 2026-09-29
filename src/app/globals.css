@@ -2705,6 +2705,9 @@ input, textarea, select {
     padding: 100px 16px 8px !important;
     gap: 8px !important;
   }
+  .home-main-container {
+    margin-top: 10px !important;
+  }
   /* Header luôn đen mờ trên Mobile */
   .app-header-bar {
     background-color: rgba(9, 10, 13, 0.96) !important;
