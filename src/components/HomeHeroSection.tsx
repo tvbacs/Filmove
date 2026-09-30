@@ -337,23 +337,6 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
             >
               {currentEpText}
             </span>
-
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '4px',
-                background: 'rgba(245, 158, 11, 0.15)',
-                color: '#f59e0b',
-                fontSize: '11px',
-                fontWeight: 800,
-                padding: '2px 7px',
-                borderRadius: '4px',
-              }}
-            >
-              <Star size={12} fill="#f59e0b" color="#f59e0b" />
-              <span>{currentMovie.rating ? currentMovie.rating.toFixed(1) : '9.6'}</span>
-            </span>
           </div>
 
           {/* Rank Line */}
@@ -571,6 +554,30 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                         }}
                       >
                         TOP {rank}
+                      </div>
+
+                      {/* Rating Badge (Top Right) */}
+                      <div
+                        style={{
+                          position: 'absolute',
+                          top: '4px',
+                          right: '4px',
+                          padding: '1px 5px',
+                          borderRadius: '3px',
+                          fontSize: '9.5px',
+                          fontWeight: 800,
+                          background: 'rgba(0, 0, 0, 0.72)',
+                          backdropFilter: 'blur(4px)',
+                          WebkitBackdropFilter: 'blur(4px)',
+                          color: '#f59e0b',
+                          lineHeight: 1.2,
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '2.5px',
+                        }}
+                      >
+                        <Star size={9.5} fill="#f59e0b" color="#f59e0b" />
+                        <span>{movie.rating ? movie.rating.toFixed(1) : '9.6'}</span>
                       </div>
 
                       {/* Episode / Status */}
