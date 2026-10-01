@@ -94,7 +94,8 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
   }, [activeCategory, baseCount]);
 
   // Reset về khối giữa khi transition kết thúc nếu trượt ra ngoài
-  const handleTransitionEnd = () => {
+  const handleTransitionEnd = (e: React.TransitionEvent<HTMLDivElement>) => {
+    if (e.target !== e.currentTarget || e.propertyName !== 'transform') return;
     if (baseCount === 0) return;
     if (virtualIndex < baseCount || virtualIndex >= baseCount * 2) {
       setEnableTransition(false);
@@ -141,6 +142,30 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
     ? cleanHtml(currentMovie.overview || currentMovie.description || '')
     : '';
 
+  const [isHovered, setIsHovered] = useState<boolean>(false);
+  const [isPageVisible, setIsPageVisible] = useState<boolean>(true);
+
+  // Theo dõi trạng thái tab hiển thị để không auto scroll ngầm khi user chuyển tab
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      setIsPageVisible(document.visibilityState === 'visible');
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+  }, []);
+
+  // Tự động chuyển phim 5s một lần (tạm dừng khi rê chuột vào dải card hoặc chuyển tab)
+  useEffect(() => {
+    if (baseCount <= 1 || isHovered || !isPageVisible) return;
+
+    const timer = setTimeout(() => {
+      setEnableTransition(true);
+      setVirtualIndex((prev) => prev + 1);
+    }, 5000);
+
+    return () => clearTimeout(timer);
+  }, [baseCount, isHovered, isPageVisible, virtualIndex]);
+
   if (isLoading || displayList.length === 0) {
     return (
       <section
@@ -152,19 +177,44 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
           width: '100%',
           position: 'relative',
           background: '#121316',
-          minHeight: '72vh',
-          padding: '88px 0 16px',
+          height: isMobile ? '520px' : 'clamp(620px, 70vh, 680px)',
+          minHeight: isMobile ? '520px' : '620px',
+          maxHeight: isMobile ? '540px' : '720px',
+          padding: '0',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'flex-end',
+          overflow: 'hidden',
         }}
       >
-        <div className="container" style={{ width: '100%', padding: '0 24px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          <div style={{ maxWidth: '650px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <div className="hero-skeleton-box" style={{ width: '70%', height: '32px', borderRadius: '6px' }} />
-            <div className="hero-skeleton-box" style={{ width: '260px', height: '18px', borderRadius: '4px' }} />
-            <div className="hero-skeleton-box" style={{ width: '85%', height: '16px', borderRadius: '4px' }} />
-            <div className="hero-skeleton-box" style={{ width: '120px', height: '36px', borderRadius: '20px', marginTop: '2px' }} />
+        <div
+          className="container hero-inner-container"
+          style={{
+            width: '100%',
+            height: '100%',
+            padding: isMobile ? '86px 16px 14px' : '112px 24px 20px',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'flex-end',
+            gap: isMobile ? '8px' : '14px',
+            boxSizing: 'border-box',
+          }}
+        >
+          <div
+            style={{
+              maxWidth: '720px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: isMobile ? '6px' : '10px',
+              justifyContent: 'flex-end',
+              minHeight: isMobile ? '130px' : '210px',
+            }}
+          >
+            <div className="hero-skeleton-box" style={{ width: '70%', height: isMobile ? '28px' : '36px', borderRadius: '6px' }} />
+            <div className="hero-skeleton-box" style={{ width: '220px', height: '18px', borderRadius: '4px' }} />
+            <div className="hero-skeleton-box" style={{ width: '160px', height: '16px', borderRadius: '4px' }} />
+            <div className="hero-synopsis-desc hero-skeleton-box" style={{ width: '85%', height: '36px', borderRadius: '4px' }} />
+            <div className="hero-skeleton-box" style={{ width: '120px', height: '38px', borderRadius: '24px', marginTop: '2px' }} />
           </div>
 
           <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', overflow: 'hidden', marginTop: '8px' }}>
@@ -172,7 +222,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
               <div
                 key={idx}
                 style={{
-                  width: '164px',
+                  width: `${cardWidth}px`,
                   flexShrink: 0,
                   display: 'flex',
                   flexDirection: 'column',
@@ -215,7 +265,9 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
         width: '100%',
         position: 'relative',
         background: '#121316',
-        minHeight: '66vh',
+        height: isMobile ? '520px' : 'clamp(620px, 70vh, 680px)',
+        minHeight: isMobile ? '520px' : '620px',
+        maxHeight: isMobile ? '540px' : '720px',
         overflow: 'hidden',
       }}
     >
@@ -255,7 +307,8 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
         style={{
           position: 'relative',
           zIndex: 2,
-          padding: isMobile ? '86px 16px 8px' : '112px 24px 20px',
+          height: '100%',
+          padding: isMobile ? '86px 16px 14px' : '112px 24px 20px',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'flex-end',
@@ -269,7 +322,9 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
             maxWidth: '720px',
             display: 'flex',
             flexDirection: 'column',
-            gap: '10px',
+            gap: isMobile ? '6px' : '10px',
+            justifyContent: 'flex-end',
+            minHeight: isMobile ? '130px' : '210px',
           }}
         >
           {/* Movie Big Title */}
@@ -279,15 +334,20 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
           >
             <h1
               style={{
-                fontSize: 'clamp(24px, 3.2vw, 38px)',
+                fontSize: isMobile ? '22px' : 'clamp(24px, 3.2vw, 36px)',
                 fontWeight: 900,
                 color: '#ffffff',
-                lineHeight: 1.2,
+                lineHeight: 1.25,
                 letterSpacing: '-0.3px',
                 margin: 0,
                 textShadow: '0 2px 14px rgba(0, 0, 0, 0.9)',
                 transition: 'color 0.2s ease',
                 cursor: 'pointer',
+                display: '-webkit-box',
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: 'vertical',
+                overflow: 'hidden',
+                minHeight: isMobile ? '28px' : '52px',
               }}
               title={`Xem chi tiết phim: ${currentMovie.title}`}
               onMouseEnter={(e) => { e.currentTarget.style.color = '#38bdf8'; }}
@@ -298,7 +358,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
           </Link>
 
           {/* Minimal Tags Row */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', minHeight: '22px' }}>
             <span
               style={{
                 background: 'rgba(255, 255, 255, 0.12)',
@@ -340,35 +400,35 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
           </div>
 
           {/* Rank Line */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#f59e0b', fontWeight: 700, margin: '2px 0' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#f59e0b', fontWeight: 700, margin: '2px 0', minHeight: '18px' }}>
             <Trophy size={14} />
             <span>BXH Phim Hot 2026 • TOP {currentRank}</span>
           </div>
 
           {/* Movie Description / Synopsis (script phim tóm tắt - ẩn trên mobile) */}
-          {cleanCurrentDesc && (
-            <p
-              className="hero-synopsis-desc"
-              style={{
-                fontSize: '13.5px',
-                lineHeight: 1.55,
-                color: 'rgba(255, 255, 255, 0.82)',
-                margin: '2px 0 4px 0',
-                maxWidth: '620px',
-                display: '-webkit-box',
-                WebkitLineClamp: 2,
-                WebkitBoxOrient: 'vertical',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                textShadow: '0 1px 8px rgba(0, 0, 0, 0.8)',
-              }}
-            >
-              {cleanCurrentDesc}
-            </p>
-          )}
+          <p
+            className="hero-synopsis-desc"
+            style={{
+              fontSize: '13.5px',
+              lineHeight: 1.55,
+              color: 'rgba(255, 255, 255, 0.82)',
+              margin: '2px 0 4px 0',
+              maxWidth: '620px',
+              display: '-webkit-box',
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: 'vertical',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              textShadow: '0 1px 8px rgba(0, 0, 0, 0.8)',
+              minHeight: '42px',
+              visibility: cleanCurrentDesc ? 'visible' : 'hidden',
+            }}
+          >
+            {cleanCurrentDesc || ' '}
+          </p>
 
           {/* Action Buttons: Single Clean Play Button + Icon-only Bookmark */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '4px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '4px', minHeight: '38px' }}>
             <Link
               href={`/watch/${currentMovie.slug}/1`}
               style={{
@@ -445,7 +505,15 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
         </div>
 
         {/* ================= 3. BOTTOM CAROUSEL ROW (YOUKU STYLE - SMOOTH INFINITE CENTER) ================= */}
-        <div style={{ position: 'relative', width: '100%', marginTop: '2px' }}>
+        <div
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+          onTouchStart={() => setIsHovered(true)}
+          onTouchEnd={() => {
+            setTimeout(() => setIsHovered(false), 2000);
+          }}
+          style={{ position: 'relative', width: '100%', marginTop: '2px' }}
+        >
           {/* Viewport with fade mask on edges */}
           <div
             style={{

@@ -77,12 +77,12 @@ export default async function MovieDetailPage({
         className="movie-detail-hero-section"
         style={{
           position: 'relative',
-          minHeight: '520px',
+          minHeight: 'auto',
           width: '100%',
           display: 'flex',
           alignItems: 'flex-start',
           paddingTop: '0px',
-          paddingBottom: '48px',
+          paddingBottom: '0px',
           backgroundImage: `url(${movie.backdropUrl})`,
           backgroundSize: 'cover',
           backgroundPosition: 'center top',
@@ -99,7 +99,7 @@ export default async function MovieDetailPage({
           zIndex: 1,
         }} />
 
-        <div className="container movie-detail-hero-container" style={{ position: 'relative', zIndex: 2, width: '100%', maxWidth: '1200px', margin: '0 auto', paddingTop: '100px', paddingBottom: '28px' }}>
+        <div className="container movie-detail-hero-container" style={{ position: 'relative', zIndex: 2, width: '100%', maxWidth: '1200px', margin: '0 auto', paddingTop: '50px', paddingBottom: '22px' }}>
           <div className="movie-detail-hero-row" style={{
             display: 'flex',
             width: '100%',
@@ -366,7 +366,7 @@ export default async function MovieDetailPage({
       </section>
 
       {/* Main Content Layout */}
-      <div className="container" style={{ marginTop: '36px' }}>
+      <div className="container" style={{ marginTop: '28px' }}>
         <div style={{
           display: 'grid',
           gridTemplateColumns: 'minmax(0, 1fr) 320px',

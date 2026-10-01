@@ -1693,7 +1693,7 @@ export const Header: React.FC = () => {
       , document.body)}
 
       {pathname !== '/' && (
-        <div style={{ height: '68px', width: '100%', flexShrink: 0 }} aria-hidden="true" />
+        <div className="header-spacer" aria-hidden="true" />
       )}
     </>
   );

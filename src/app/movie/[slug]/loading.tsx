@@ -8,16 +8,16 @@ export default function MovieDetailLoading() {
         className="movie-detail-hero-section"
         style={{
           position: 'relative',
-          minHeight: '440px',
+          minHeight: 'auto',
           width: '100%',
           display: 'flex',
           alignItems: 'flex-start',
-          paddingTop: '96px',
-          paddingBottom: '40px',
+          paddingTop: '0px',
+          paddingBottom: '0px',
           background: 'linear-gradient(to bottom, #121216 0%, #08080a 100%)',
         }}
       >
-        <div className="container movie-detail-hero-container" style={{ position: 'relative', zIndex: 2, width: '100%' }}>
+        <div className="container movie-detail-hero-container" style={{ position: 'relative', zIndex: 2, width: '100%', paddingTop: '50px', paddingBottom: '22px' }}>
           <div
             className="movie-detail-hero-row"
             style={{
@@ -95,7 +95,7 @@ export default function MovieDetailLoading() {
       </section>
 
       {/* 2. Main Content Skeleton Layout */}
-      <div className="container" style={{ marginTop: '36px' }}>
+      <div className="container" style={{ marginTop: '28px' }}>
         <div
           style={{
             display: 'grid',

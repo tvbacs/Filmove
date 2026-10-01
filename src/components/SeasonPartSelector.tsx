@@ -23,7 +23,7 @@ export const SeasonPartSelector: React.FC<SeasonPartSelectorProps> = ({
     <div style={{
       width: '100%',
       marginTop: '8px',
-      marginBottom: '16px',
+      marginBottom: '0px',
       display: 'flex',
       flexWrap: 'wrap',
       gap: '8px',
