@@ -21,7 +21,7 @@ interface HomeHeroSectionProps {
   isLoading?: boolean;
 }
 
-const DESKTOP_CARD_WIDTH = 160;
+const DESKTOP_CARD_WIDTH = 152;
 const DESKTOP_CARD_GAP = 12;
 
 const MOBILE_CARD_WIDTH = 136;
@@ -177,13 +177,12 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
           width: '100%',
           position: 'relative',
           background: '#121316',
-          height: isMobile ? '520px' : 'clamp(620px, 70vh, 680px)',
-          minHeight: isMobile ? '520px' : '620px',
+          height: isMobile ? '520px' : 'clamp(640px, 72vh, 700px)',
+          minHeight: isMobile ? '520px' : '640px',
           maxHeight: isMobile ? '540px' : '720px',
           padding: '0',
           display: 'flex',
           flexDirection: 'column',
-          justifyContent: 'flex-end',
           overflow: 'hidden',
         }}
       >
@@ -192,11 +191,10 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
           style={{
             width: '100%',
             height: '100%',
-            padding: isMobile ? '86px 16px 14px' : '112px 24px 20px',
+            padding: isMobile ? '76px 16px 14px' : '100px 24px 16px',
             display: 'flex',
             flexDirection: 'column',
-            justifyContent: 'flex-end',
-            gap: isMobile ? '8px' : '14px',
+            justifyContent: 'space-between',
             boxSizing: 'border-box',
           }}
         >
@@ -205,19 +203,17 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
               maxWidth: '720px',
               display: 'flex',
               flexDirection: 'column',
-              gap: isMobile ? '6px' : '10px',
-              justifyContent: 'flex-end',
-              minHeight: isMobile ? '130px' : '210px',
+              gap: isMobile ? '6px' : '8px',
             }}
           >
-            <div className="hero-skeleton-box" style={{ width: '70%', height: isMobile ? '28px' : '36px', borderRadius: '6px' }} />
+            <div className="hero-skeleton-box" style={{ width: '70%', height: isMobile ? '26px' : '34px', borderRadius: '6px' }} />
             <div className="hero-skeleton-box" style={{ width: '220px', height: '18px', borderRadius: '4px' }} />
             <div className="hero-skeleton-box" style={{ width: '160px', height: '16px', borderRadius: '4px' }} />
             <div className="hero-synopsis-desc hero-skeleton-box" style={{ width: '85%', height: '36px', borderRadius: '4px' }} />
             <div className="hero-skeleton-box" style={{ width: '120px', height: '38px', borderRadius: '24px', marginTop: '2px' }} />
           </div>
 
-          <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', overflow: 'hidden', marginTop: '8px' }}>
+          <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', overflow: 'hidden', marginTop: 'auto' }}>
             {Array.from({ length: 7 }).map((_, idx) => (
               <div
                 key={idx}
@@ -265,8 +261,8 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
         width: '100%',
         position: 'relative',
         background: '#121316',
-        height: isMobile ? '520px' : 'clamp(620px, 70vh, 680px)',
-        minHeight: isMobile ? '520px' : '620px',
+        height: isMobile ? '520px' : 'clamp(640px, 72vh, 700px)',
+        minHeight: isMobile ? '520px' : '640px',
         maxHeight: isMobile ? '540px' : '720px',
         overflow: 'hidden',
       }}
@@ -308,11 +304,10 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
           position: 'relative',
           zIndex: 2,
           height: '100%',
-          padding: isMobile ? '86px 16px 14px' : '112px 24px 20px',
+          padding: isMobile ? '76px 16px 14px' : '100px 24px 16px',
           display: 'flex',
           flexDirection: 'column',
-          justifyContent: 'flex-end',
-          gap: isMobile ? '8px' : '14px',
+          justifyContent: 'space-between',
           boxSizing: 'border-box',
         }}
       >
@@ -322,9 +317,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
             maxWidth: '720px',
             display: 'flex',
             flexDirection: 'column',
-            gap: isMobile ? '6px' : '10px',
-            justifyContent: 'flex-end',
-            minHeight: isMobile ? '130px' : '210px',
+            gap: isMobile ? '6px' : '8px',
           }}
         >
           {/* Movie Big Title */}
@@ -334,7 +327,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
           >
             <h1
               style={{
-                fontSize: isMobile ? '22px' : 'clamp(24px, 3.2vw, 36px)',
+                fontSize: isMobile ? '20px' : 'clamp(22px, 2.6vw, 32px)',
                 fontWeight: 900,
                 color: '#ffffff',
                 lineHeight: 1.25,
@@ -347,7 +340,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                 WebkitLineClamp: 2,
                 WebkitBoxOrient: 'vertical',
                 overflow: 'hidden',
-                minHeight: isMobile ? '28px' : '52px',
+                minHeight: isMobile ? '26px' : '40px',
               }}
               title={`Xem chi tiết phim: ${currentMovie.title}`}
               onMouseEnter={(e) => { e.currentTarget.style.color = '#38bdf8'; }}
@@ -512,7 +505,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
           onTouchEnd={() => {
             setTimeout(() => setIsHovered(false), 2000);
           }}
-          style={{ position: 'relative', width: '100%', marginTop: '2px' }}
+          style={{ position: 'relative', width: '100%', marginTop: 'auto' }}
         >
           {/* Viewport with fade mask on edges */}
           <div
