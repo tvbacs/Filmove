@@ -540,7 +540,7 @@ export async function fetchRealMoviesList(
   limit: number = 15,
   sortBy: 'popular' | 'latest' | 'top_rated' | 'views' | 'completed' | 'movie' = 'popular'
 ): Promise<{ movies: Movie[]; totalPages: number; totalItems: number }> {
-  const cacheKey = `movies_list_v8:${category}:${page}:${limit}:${sortBy}`;
+  const cacheKey = `movies_list_v9:${category}:${page}:${limit}:${sortBy}`;
 
   return cacheOrFetch(cacheKey, async () => {
     try {
@@ -659,6 +659,12 @@ export async function fetchRealMoviesList(
         }
       } else if (sortBy === 'latest') {
         mappedMovies.sort((a, b) => {
+          // Ưu tiên phim đang chiếu (ongoing) lên trước phim đã hoàn tất (completed)
+          // Tránh trường hợp phần cũ bị kéo lên đầu danh sách khi metadata bị cập nhật theo phần mới
+          const aIsOngoing = a.status === 'ongoing' ? 0 : 1;
+          const bIsOngoing = b.status === 'ongoing' ? 0 : 1;
+          if (aIsOngoing !== bIsOngoing) return aIsOngoing - bIsOngoing;
+
           const timeA = a.updatedAt ? new Date(a.updatedAt).getTime() : 0;
           const timeB = b.updatedAt ? new Date(b.updatedAt).getTime() : 0;
           if (timeB !== timeA) return timeB - timeA;
