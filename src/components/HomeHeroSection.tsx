@@ -191,10 +191,11 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
           style={{
             width: '100%',
             height: '100%',
-            padding: isMobile ? '76px 16px 14px' : '100px 24px 16px',
+            padding: isMobile ? '64px 16px 14px' : '80px 24px 16px',
             display: 'flex',
             flexDirection: 'column',
-            justifyContent: 'space-between',
+            justifyContent: 'flex-end',
+            gap: isMobile ? '8px' : '14px',
             boxSizing: 'border-box',
           }}
         >
@@ -206,14 +207,17 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
               gap: isMobile ? '6px' : '8px',
             }}
           >
-            <div className="hero-skeleton-box" style={{ width: '70%', height: isMobile ? '26px' : '34px', borderRadius: '6px' }} />
+            <div className="hero-skeleton-box" style={{ width: '70%', height: isMobile ? '50px' : '68px', borderRadius: '6px' }} />
             <div className="hero-skeleton-box" style={{ width: '220px', height: '18px', borderRadius: '4px' }} />
             <div className="hero-skeleton-box" style={{ width: '160px', height: '16px', borderRadius: '4px' }} />
             <div className="hero-synopsis-desc hero-skeleton-box" style={{ width: '85%', height: '36px', borderRadius: '4px' }} />
-            <div className="hero-skeleton-box" style={{ width: '120px', height: '38px', borderRadius: '24px', marginTop: '2px' }} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '2px' }}>
+              <div className="hero-skeleton-box" style={{ width: '120px', height: '38px', borderRadius: '24px' }} />
+              <div className="hero-skeleton-box" style={{ width: '38px', height: '38px', borderRadius: '50%' }} />
+            </div>
           </div>
 
-          <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', overflow: 'hidden', marginTop: 'auto' }}>
+          <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', overflow: 'hidden' }}>
             {Array.from({ length: 7 }).map((_, idx) => (
               <div
                 key={idx}
@@ -300,14 +304,16 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
       {/* ================= 2. HERO INNER CONTAINER ================= */}
       <div
         className="container hero-inner-container"
+        suppressHydrationWarning
         style={{
           position: 'relative',
           zIndex: 2,
           height: '100%',
-          padding: isMobile ? '76px 16px 14px' : '100px 24px 16px',
+          padding: isMobile ? '64px 16px 14px' : '80px 24px 16px',
           display: 'flex',
           flexDirection: 'column',
-          justifyContent: 'space-between',
+          justifyContent: 'flex-end',
+          gap: isMobile ? '8px' : '14px',
           boxSizing: 'border-box',
         }}
       >
@@ -340,7 +346,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                 WebkitLineClamp: 2,
                 WebkitBoxOrient: 'vertical',
                 overflow: 'hidden',
-                minHeight: isMobile ? '26px' : '40px',
+                minHeight: isMobile ? '50px' : '68px',
               }}
               title={`Xem chi tiết phim: ${currentMovie.title}`}
               onMouseEnter={(e) => { e.currentTarget.style.color = '#38bdf8'; }}
@@ -420,7 +426,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
             {cleanCurrentDesc || ' '}
           </p>
 
-          {/* Action Buttons: Single Clean Play Button + Icon-only Bookmark */}
+          {/* Action Buttons: Nằm cùng cụm nội dung, vị trí cố định không nhảy trên cả PC & Mobile */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '4px', minHeight: '38px' }}>
             <Link
               href={`/watch/${currentMovie.slug}/1`}
@@ -430,19 +436,22 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                 gap: '8px',
                 background: '#ffffff',
                 color: '#000000',
-                fontSize: '13.5px',
+                fontSize: isMobile ? '13.5px' : '14px',
                 fontWeight: 800,
-                padding: '9px 24px',
+                padding: isMobile ? '9px 24px' : '10px 28px',
                 borderRadius: '24px',
                 textDecoration: 'none',
                 border: '1px solid rgba(255, 255, 255, 0.9)',
+                boxShadow: '0 4px 16px rgba(0, 0, 0, 0.4)',
                 transition: 'all 0.2s ease',
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.color = '#0680FF';
+                e.currentTarget.style.transform = 'scale(1.03)';
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.color = '#000000';
+                e.currentTarget.style.transform = 'scale(1)';
               }}
             >
               <Play size={15} fill="currentColor" />
@@ -456,6 +465,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
               return (
                 <button
                   type="button"
+                  suppressHydrationWarning
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
@@ -505,7 +515,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
           onTouchEnd={() => {
             setTimeout(() => setIsHovered(false), 2000);
           }}
-          style={{ position: 'relative', width: '100%', marginTop: 'auto' }}
+          style={{ position: 'relative', width: '100%', marginTop: '0' }}
         >
           {/* Viewport with fade mask on edges */}
           <div

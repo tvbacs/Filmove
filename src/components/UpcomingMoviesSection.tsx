@@ -298,6 +298,7 @@ export const UpcomingMoviesSection: React.FC = () => {
                 >
                   {/* Nút Nhắc Tôi */}
                   <button
+                    suppressHydrationWarning
                     onClick={(e) => {
                       e.stopPropagation();
                       handleToggleReminder(movie);
@@ -361,6 +362,7 @@ export const UpcomingMoviesSection: React.FC = () => {
       {hasMoreItems && (
         <div style={{ display: 'flex', justifyContent: 'center', marginTop: '14px' }}>
           <button
+            suppressHydrationWarning
             onClick={() => setIsExpanded(!isExpanded)}
             style={{
               width: '100%',

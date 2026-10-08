@@ -298,6 +298,7 @@ export default function HomePage() {
                     return (
                       <button
                         key={tab.id}
+                        suppressHydrationWarning
                         onClick={() => {
                           if (activeTab !== tab.id) {
                             setActiveTab(tab.id);
