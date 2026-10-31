@@ -549,33 +549,6 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
   }
 
   if (isLoading || displayList.length === 0) {
-      return (
-        <section
-          id="hh3d-hero-section"
-          className="container"
-          suppressHydrationWarning
-          style={{
-            paddingTop: isMobile ? '74px' : '88px',
-            paddingBottom: '16px',
-            width: '100%',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
-            <div className="hero-skeleton-box" style={{ width: '200px', height: '30px', borderRadius: '6px' }} />
-          </div>
-          <div style={{ display: 'flex', gap: `${HH3D_CARD_GAP}px`, overflow: 'hidden' }}>
-            {Array.from({ length: 8 }).map((_, idx) => (
-              <div key={idx} style={{ width: hh3dCardWidth, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <div className="hero-skeleton-box" style={{ width: '100%', aspectRatio: '2 / 2.9', borderRadius: '10px' }} />
-                <div className="hero-skeleton-box" style={{ width: '80%', height: '16px', borderRadius: '4px' }} />
-              </div>
-            ))}
-          </div>
-      </section>
-    );
-  }
-
-  if (isLoading || displayList.length === 0) {
     return (
       <section
         id="hero-section"
