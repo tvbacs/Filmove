@@ -229,10 +229,11 @@ export const FRANCHISE_GROUPS: FranchiseGroup[] = [
   {
     id: 'franchise-tn',
     name: 'Tiên Nghịch',
-    keywords: ['tien-nghich', 'tien nghich', 'vuong lam', 'renegade immortal', 'than lam chi chien'],
+    keywords: ['tien-nghich', 'tien nghich', 'vuong lam', 'renegade immortal', 'than lam chi chien', 'thi tien chi chien', 'tien-nghich-movie-thi-tien-chi-chien'],
     parts: [
-      { id: 'tn-s1', name: 'Niên Phiên (Tập 1-150+)', slug: 'tien-nghich', releaseYear: 2023 },
-      { id: 'tn-movie1', name: 'Movie: Thần Lâm Chi Chiến', slug: 'tien-nghich-than-lam-chi-chien', releaseYear: 2024 },
+      { id: 'tn-s1', name: 'Niên Phiên (Tập 1-160+)', slug: 'tien-nghich', releaseYear: 2023 },
+      { id: 'tn-movie1', name: 'Movie 1: Thần Lâm Chi Chiến', slug: 'tien-nghich-than-lam-chi-chien', releaseYear: 2024 },
+      { id: 'tn-movie2', name: 'Movie 2: Thí Tiên Chi Chiến', slug: 'tien-nghich-movie-thi-tien-chi-chien', releaseYear: 2026 },
     ],
   },
 
