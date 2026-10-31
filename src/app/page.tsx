@@ -130,7 +130,7 @@ export default function HomePage() {
     setIsHotTodayLoading(true);
     setHotTodayMovies([]); // Reset ngay để Skeleton hiện lập tức khi đổi tab
 
-    fetch(`/api/movies?hero=true&category=${activeCategory}&limit=15`)
+    fetch(`/api/movies?hero=true&category=${activeCategory}&limit=12`)
       .then((res) => res.json())
       .then((json) => {
         if (!isSubscribed) return;
@@ -250,10 +250,12 @@ export default function HomePage() {
           {/* CỘT TRÁI: Top Anime/HH3D + Khám Phá Phim */}
           <div className="home-main-left-col">
             {/* Top Anime / HH3D (10 Card) */}
-            <TrendingRankedRow
-              movies={featuredTopMovies}
-              isLoading={isFeaturedLoading && featuredTopMovies.length === 0}
-            />
+            {activeCategory !== 'hh3d' && (
+              <TrendingRankedRow
+                movies={featuredTopMovies}
+                isLoading={isFeaturedLoading && featuredTopMovies.length === 0}
+              />
+            )}
 
             {/* Khám Phá Theo Tab */}
             <section

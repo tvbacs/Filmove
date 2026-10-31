@@ -36,7 +36,7 @@ function formatUpdateDate(dateStr?: string, fallbackYear?: number): string {
   return `${fallbackYear || 2026}`;
 }
 
-export const LatestUpdatesSection: React.FC<LatestUpdatesSectionProps> = ({ limit = 10 }) => {
+export const LatestUpdatesSection: React.FC<LatestUpdatesSectionProps> = ({ limit = 12 }) => {
   const { activeCategory } = useUser();
   const [activeTab, setActiveTab] = useState<string>('latest');
   const [todayIndex, setTodayIndex] = useState<number | null>(null);
@@ -200,20 +200,21 @@ export const LatestUpdatesSection: React.FC<LatestUpdatesSectionProps> = ({ limi
               <div
                 key={idx}
                 style={{
-                  background: '#14151a',
-                  borderRadius: '8px',
-                  overflow: 'hidden',
-                  border: '1px solid rgba(255, 255, 255, 0.06)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '6px',
+                  background: 'transparent',
+                  border: 'none',
                 }}
               >
                 <div
                   className="skeleton-shimmer"
-                  style={{ width: '100%', aspectRatio: '1 / 1' }}
+                  style={{ width: '100%', aspectRatio: '3 / 4', borderRadius: '8px' }}
                 />
-                <div style={{ padding: '8px 10px', background: '#16171d' }}>
+                <div style={{ padding: '4px 2px' }}>
                   <div
                     className="skeleton-shimmer"
-                    style={{ width: '55%', height: '10px', borderRadius: '3px', marginBottom: '6px' }}
+                    style={{ width: '50%', height: '10px', borderRadius: '3px', marginBottom: '6px' }}
                   />
                   <div
                     className="skeleton-shimmer"

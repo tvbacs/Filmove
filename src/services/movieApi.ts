@@ -1,4 +1,4 @@
-import { Movie, Episode, EpisodeSource } from '@/types/movie';
+﻿import { Movie, Episode, EpisodeSource } from '@/types/movie';
 import { MOVIES_DATABASE, getMovieBySlug, getMoviesByCategory } from '@/data/movies';
 import { getSeasonsForMovie } from '@/data/franchises';
 import { cacheOrFetch } from '@/lib/redis';
@@ -227,8 +227,8 @@ export const TOP_POPULAR_ANIME_SLUGS = [
   'cau-va-to-la-hai-thai-cuc-doi-lap-seihantai-na-kimi-to-boku-phan-2',                          // #2 Cậu Và Tớ Là Hai Thái Cực Đối Lập (Phần 2) — 2026
   'tinh-yeu-vo-hinh-noi-man-dem-trong-vat',                                                       // #3 Tình Yêu Vô Hình Nơi Màn Đêm Trong Vắt — 2026
   'vao-ma-gioi-roi-day-irumakun-phan-4',                                                         // #4 Vào Ma Giới Rồi Đấy! Iruma-kun (Phần 4) — 2026
-  'luc-do-toi-da-chuyen-sinh-thanh-slime-phan-4',                                                 // #5 Lúc Đó Tôi Đã Chuyển Sinh Thành Slime (Phần 4) — 2026
-  'rezero-bat-dau-lai-o-the-gioi-khac-phan-4',                                                   // #6 Re:Zero Bắt Đầu Lại Ở Thế Giới Khác (Phần 4) — 2026
+  'rezero-bat-dau-lai-o-the-gioi-khac-phan-4',                                                   // #5 Re:Zero Bắt Đầu Lại Ở Thế Giới Khác (Phần 4) — 2026
+  'luc-do-toi-da-chuyen-sinh-thanh-slime-phan-4',                                                 // #6 Lúc Đó Tôi Đã Chuyển Sinh Thành Slime (Phần 4) — 2026
   'tanya-chien-ky-phan-2',                                                                        // #7 Tanya Chiến Ký (Phần 2) — 2026
   'cuoc-phieu-luu-ki-la-cua-jojo-phan-6',                                                         // #8 Cuộc Phiêu Lưu Kì Lạ Của JoJo (Phần 6) — 2026
   'chuyen-sinh-thanh-quy-toc-toi-su-dung-ky-nang-giam-dinh-de-tien-than-trong-the-gioi-phan-3',  // #9 Chuyển Sinh Thành Quý Tộc (Phần 3) — 2026
@@ -241,25 +241,22 @@ export const TOP_POPULAR_ANIME_SLUGS = [
 ];
 
 export const TOP_POPULAR_HH3D_SLUGS = [
-  'the-gioi-hoan-my-movie-cuu-kiep-phan-thien',   // #1 Thế Giới Hoàn Mỹ Movie: Cửu Kiếp Phán Thiên — 2026
-  'van-co-chi-ton-ly-van-tieu-truyen',             // #2 Vạn Cổ Chí Tôn: Lý Vân Tiêu Truyện — 2026
-  'nhat-tram-thuong-khung',                        // #3 Nhất Trảm Thương Khung — 2026
-  'thai-co-than-ton',                              // #4 Thái Cổ Thần Tôn — 2026
-  'linh-canh-hanh-gia',                            // #5 Linh Cảnh Hành Giả — 2026
-  'linh-canh-hanh-gia-ngoai-truyen',               // #6 Linh Cảnh Hành Giả: Ngoại Truyện — 2026
-  'huyen-huyen-ta-thien-menh-trum-phan-dien',      // #7 Huyền Huyễn: Ta! Thiên Mệnh Trùm Phản Diện — 2026
-  'van-co-than-de',                                // #8 Vạn Cổ Thần Đế — 2026
-  'thanh-da-tieu-ha',                              // #9 Thanh Dạ Tiêu Hà — 2026
-  'gioi-mon-chi-ha',                               // #10 Giới Môn Chi Hạ — 2026
-  'than-tai-dau-chiem-long',                       // #11 Thần Tài Đấu Chiêm Long — 2026
-  'dai-thien-tieu-tran',                           // #12 Đại Thiên Tiêu Trần — 2026
-  'chon-ngay-phi-thang',                           // #13 Chọn Ngày Phi Thăng — 2026
-  'thieu-chu-gioi-chay-tron-phan-2',               // #14 Thiếu Chủ Giới Chạy Trốn (Phần 2) — 2026
-  'son-hai-kinh-thiet-lap-lai-trat-tu',             // #15 Sơn Hải Kinh: Thiết Lập Lại Trật Tự — 2026
-  'hoc-vien-cao-vo-dong-dai',                       // #16 Học Viện Cao Võ Đồng Đại — 2026
-  'xanh-tham-phan-3',                               // #17 Xanh Thẳm (Phần 3) — 2026
+  'tien-nghich',                            // #1 Tiên Nghịch (4K UHD)
+  'dau-pha-thuong-khung-phan-5',            // #2 Đấu Phá Thương Khung: Niên Phiên (FHD)
+  'pham-nhan-tu-tien',                      // #3 Phàm Nhân Tu Tiên (4K UHD)
+  'the-gioi-hoan-my',                       // #4 Thế Giới Hoàn Mỹ (FHD)
+  'thon-phe-tinh-khong',                    // #5 Thôn Phệ Tinh Không (FHD)
+  'gia-thien',                              // #6 Già Thiên (FHD)
+  'kiem-lai-phan-2',                        // #7 Kiếm Lai (FHD)
+  'dai-chua-te-3d',                         // #8 Đại Chúa Tể 3D (FHD)
+  'thuong-nguyen-do',                       // #9 Thương Nguyên Đồ (4K UHD)
+  'tram-than-pham-tran-than-vuc-phan-2',    // #10 Trảm Thần (4K UHD)
+  'dau-la-dai-luc-2-tuyet-the-duong-mon',   // #11 Đấu La Đại Lục 2 (FHD)
+  'nhat-niem-vinh-hang',                    // #12 Nhất Niệm Vĩnh Hằng (FHD)
+  'nghich-thien-ta-than',                   // #13 Nghịch Thiên Tà Thần (4K UHD)
+  'van-gioi-doc-ton',                       // #14 Vạn Giới Độc Tôn (FHD)
+  'quang-am-chi-ngoai',                     // #15 Quang Âm Chi Ngoại
 ];
-
 export const TOP_POPULAR_ANIME_MOVIE_SLUGS = [
   'thanh-guom-diet-quy-chuyen-tau-vo-tan',                           // Thanh Gươm Diệt Quỷ: Chuyến Tàu Vô Tận
   'ten-cau-la-gi',                                                  // Tên Cậu Là Gì? (Your Name)

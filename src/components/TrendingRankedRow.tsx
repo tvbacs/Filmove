@@ -19,10 +19,13 @@ export const TrendingRankedRow: React.FC<TrendingRankedRowProps> = ({
   const { activeCategory } = useUser();
   const scrollRef = useRef<HTMLDivElement>(null);
 
+  // Ẩn hoàn toàn khối Top ở phía dưới khi ở tab HH3D (vì HH3D đã đưa danh sách TOP lên Hero Banner)
+  if (activeCategory === 'hh3d') {
+    return null;
+  }
+
   const sectionTitle =
-    activeCategory === 'hh3d'
-      ? 'Top HH3D'
-      : activeCategory === 'anime'
+    activeCategory === 'anime'
       ? 'Top Anime'
       : 'Top Phim';
 
@@ -60,31 +63,51 @@ export const TrendingRankedRow: React.FC<TrendingRankedRowProps> = ({
           </h2>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div style={{ display: 'flex', gap: '6px' }}>
-            <button
-              suppressHydrationWarning
-              onClick={() => scroll('left')}
-              className="carousel-arrow-btn"
-              aria-label="Scroll left"
-            >
-              <ChevronLeft size={16} />
-            </button>
-            <button
-              suppressHydrationWarning
-              onClick={() => scroll('right')}
-              className="carousel-arrow-btn"
-              aria-label="Scroll right"
-            >
-              <ChevronRight size={16} />
-            </button>
-          </div>
-        </div>
+        
       </div>
 
-      {/* Horizontal Carousel Track */}
-      <div
-        ref={scrollRef}
+      {/* Carousel Track with Centered Side Buttons */}
+      <div style={{ position: 'relative', width: '100%' }}>
+        {/* Nút Trái */}
+        <button
+          suppressHydrationWarning
+          onClick={() => scroll('left')}
+          aria-label="Scroll left"
+          style={{
+            position: 'absolute',
+            left: '-16px',
+            top: 'calc(50% - 20px)',
+            transform: 'translateY(-50%)',
+            zIndex: 10,
+            width: '40px',
+            height: '40px',
+            borderRadius: '50%',
+            background: 'rgba(18, 19, 22, 0.88)',
+            border: '1px solid rgba(255, 255, 255, 0.2)',
+            backdropFilter: 'blur(8px)',
+            color: '#ffffff',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+            boxShadow: '0 4px 14px rgba(0, 0, 0, 0.6)',
+            transition: 'all 0.2s ease',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.background = 'var(--primary, #0680FF)';
+            e.currentTarget.style.transform = 'translateY(-50%) scale(1.1)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.background = 'rgba(18, 19, 22, 0.88)';
+            e.currentTarget.style.transform = 'translateY(-50%) scale(1)';
+          }}
+        >
+          <ChevronLeft size={20} />
+        </button>
+
+        {/* Horizontal Carousel Track */}
+        <div
+          ref={scrollRef}
         className="horizontal-scroll-track"
         style={{
           display: 'flex',
@@ -233,6 +256,44 @@ export const TrendingRankedRow: React.FC<TrendingRankedRowProps> = ({
             );
           })
         )}
+        </div>
+
+        {/* Nút Phải */}
+        <button
+          suppressHydrationWarning
+          onClick={() => scroll('right')}
+          aria-label="Scroll right"
+          style={{
+            position: 'absolute',
+            right: '-16px',
+            top: 'calc(50% - 20px)',
+            transform: 'translateY(-50%)',
+            zIndex: 10,
+            width: '40px',
+            height: '40px',
+            borderRadius: '50%',
+            background: 'rgba(18, 19, 22, 0.88)',
+            border: '1px solid rgba(255, 255, 255, 0.2)',
+            backdropFilter: 'blur(8px)',
+            color: '#ffffff',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+            boxShadow: '0 4px 14px rgba(0, 0, 0, 0.6)',
+            transition: 'all 0.2s ease',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.background = 'var(--primary, #0680FF)';
+            e.currentTarget.style.transform = 'translateY(-50%) scale(1.1)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.background = 'rgba(18, 19, 22, 0.88)';
+            e.currentTarget.style.transform = 'translateY(-50%) scale(1)';
+          }}
+        >
+          <ChevronRight size={20} />
+        </button>
       </div>
     </section>
   );

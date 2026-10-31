@@ -1,5 +1,6 @@
 'use client';
 
+import { createPortal } from 'react-dom';
 import React, { useState, useEffect } from 'react';
 import { useUser } from '@/context/UserContext';
 import { getUpcomingMovies } from '@/data/upcomingMovies';
@@ -13,7 +14,8 @@ import {
   X, 
   Users, 
   ChevronDown, 
-  ChevronUp 
+  ChevronUp,
+  ExternalLink 
 } from 'lucide-react';
 
 export const UpcomingMoviesSection: React.FC = () => {
@@ -22,6 +24,21 @@ export const UpcomingMoviesSection: React.FC = () => {
   const [reminderCounts, setReminderCounts] = useState<Record<string, number>>({});
   const [activeTrailerMovie, setActiveTrailerMovie] = useState<UpcomingMovie | null>(null);
   const [isExpanded, setIsExpanded] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveTrailerMovie(null);
+    };
+    if (activeTrailerMovie) {
+      window.addEventListener('keydown', handleKeyDown);
+    }
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [activeTrailerMovie]);
 
   // Load danh sách phim đã đặt nhắc từ localStorage
   useEffect(() => {
@@ -396,21 +413,27 @@ export const UpcomingMoviesSection: React.FC = () => {
         </div>
       )}
 
-      {/* ================= MODAL XEM TRAILER ================= */}
-      {activeTrailerMovie && (
+      {/* ================= MODAL XEM TRAILER (PORTAL TO BODY - KHÔNG BỊ CHE BỞI HEADER) ================= */}
+      {isMounted && activeTrailerMovie && createPortal(
         <div
           onClick={() => setActiveTrailerMovie(null)}
           style={{
             position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(0, 0, 0, 0.88)',
-            backdropFilter: 'blur(10px)',
-            WebkitBackdropFilter: 'blur(10px)',
-            zIndex: 9999999,
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            width: '100vw',
+            height: '100vh',
+            backgroundColor: 'rgba(0, 0, 0, 0.92)',
+            backdropFilter: 'blur(14px)',
+            WebkitBackdropFilter: 'blur(14px)',
+            zIndex: 999999999,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            padding: '20px',
+            padding: '80px 20px 20px',
+            boxSizing: 'border-box',
             animation: 'fadeIn 0.2s ease-out',
           }}
         >
@@ -418,24 +441,24 @@ export const UpcomingMoviesSection: React.FC = () => {
             onClick={(e) => e.stopPropagation()}
             style={{
               background: '#141418',
-              border: 'none',
+              border: '1px solid rgba(255, 255, 255, 0.12)',
               borderRadius: '16px',
               width: '100%',
               maxWidth: '860px',
               overflow: 'hidden',
-              boxShadow: '0 25px 60px rgba(0, 0, 0, 0.95)',
+              boxShadow: '0 25px 60px rgba(0, 0, 0, 0.98)',
               display: 'flex',
               flexDirection: 'column',
-              maxHeight: '90vh',
+              maxHeight: 'calc(100vh - 100px)',
             }}
           >
-            {/* Modal Header */}
+            {/* Modal Header: Nổi bật, nút X to và màu đỏ khi hover */}
             <div style={{
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               padding: '14px 20px',
-              borderBottom: 'none',
+              borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
               background: '#1a1a22',
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -447,20 +470,24 @@ export const UpcomingMoviesSection: React.FC = () => {
 
               <button
                 onClick={() => setActiveTrailerMovie(null)}
+                aria-label="Đóng trailer"
                 style={{
-                  background: 'rgba(255, 255, 255, 0.08)',
+                  background: 'rgba(255, 255, 255, 0.12)',
                   border: 'none',
                   borderRadius: '50%',
-                  width: '30px',
-                  height: '30px',
-                  color: '#94a3b8',
+                  width: '32px',
+                  height: '32px',
+                  color: '#ffffff',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   cursor: 'pointer',
+                  transition: 'background 0.2s ease',
                 }}
+                onMouseEnter={(e) => { e.currentTarget.style.background = '#ef4444'; }}
+                onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(255, 255, 255, 0.12)'; }}
               >
-                <X size={16} />
+                <X size={18} />
               </button>
             </div>
 
@@ -468,10 +495,11 @@ export const UpcomingMoviesSection: React.FC = () => {
             <div style={{ width: '100%', aspectRatio: '16 / 9', background: '#000' }}>
               {activeTrailerMovie.youtubeTrailerId ? (
                 <iframe
-                  src={`https://www.youtube.com/embed/${activeTrailerMovie.youtubeTrailerId}?autoplay=1&rel=0&modestbranding=1`}
+                  src={`https://www.youtube-nocookie.com/embed/${activeTrailerMovie.youtubeTrailerId}?autoplay=1&rel=0`}
                   title={activeTrailerMovie.title}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                   allowFullScreen
+                  referrerPolicy="strict-origin-when-cross-origin"
                   style={{ width: '100%', height: '100%', border: 'none', display: 'block' }}
                 />
               ) : activeTrailerMovie.trailerVideoUrl ? (
@@ -494,46 +522,76 @@ export const UpcomingMoviesSection: React.FC = () => {
             {/* Modal Info & Actions Footer */}
             <div style={{ padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
               <div>
-                <div style={{ fontSize: '12.5px', color: '#cbd5e1' }}>
+                <div style={{ fontSize: '13px', color: '#cbd5e1' }}>
                   Dự kiến phát hành: <strong style={{ color: '#f59e0b' }}>{activeTrailerMovie.expectedRelease}</strong>
                 </div>
-                <div style={{ fontSize: '11.5px', color: '#64748b', marginTop: '2px' }}>
+                <div style={{ fontSize: '12px', color: '#64748b', marginTop: '2px' }}>
                   Studio: {activeTrailerMovie.studio}
                 </div>
               </div>
 
-              <button
-                onClick={() => handleToggleReminder(activeTrailerMovie)}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  padding: '8px 16px',
-                  borderRadius: '8px',
-                  background: remindedList.includes(activeTrailerMovie.id) ? 'rgba(245, 158, 11, 0.2)' : '#f59e0b',
-                  border: 'none',
-                  color: remindedList.includes(activeTrailerMovie.id) ? '#f59e0b' : '#000000',
-                  fontSize: '12.5px',
-                  fontWeight: 800,
-                  cursor: 'pointer',
-                  transition: 'all 0.2s ease',
-                }}
-              >
-                {remindedList.includes(activeTrailerMovie.id) ? (
-                  <>
-                    <Check size={14} color="#f59e0b" />
-                    <span>Đã đặt nhắc</span>
-                  </>
-                ) : (
-                  <>
-                    <Bell size={14} />
-                    <span>Đặt lịch nhắc</span>
-                  </>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                {activeTrailerMovie.youtubeTrailerId && (
+                  <a
+                    href={`https://www.youtube.com/watch?v=${activeTrailerMovie.youtubeTrailerId}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      padding: '8px 14px',
+                      borderRadius: '8px',
+                      background: 'rgba(255, 255, 255, 0.08)',
+                      border: '1px solid rgba(255, 255, 255, 0.15)',
+                      color: '#ffffff',
+                      fontSize: '12.5px',
+                      fontWeight: 600,
+                      textDecoration: 'none',
+                      transition: 'all 0.2s ease',
+                    }}
+                    onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255, 255, 255, 0.16)'; }}
+                    onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'; }}
+                  >
+                    <ExternalLink size={14} />
+                    <span>Xem trên YouTube</span>
+                  </a>
                 )}
-              </button>
+
+                <button
+                  onClick={() => handleToggleReminder(activeTrailerMovie)}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '8px 16px',
+                    borderRadius: '8px',
+                    background: remindedList.includes(activeTrailerMovie.id) ? 'rgba(245, 158, 11, 0.2)' : '#f59e0b',
+                    border: 'none',
+                    color: remindedList.includes(activeTrailerMovie.id) ? '#f59e0b' : '#000000',
+                    fontSize: '12.5px',
+                    fontWeight: 800,
+                    cursor: 'pointer',
+                    transition: 'all 0.2s ease',
+                  }}
+                >
+                  {remindedList.includes(activeTrailerMovie.id) ? (
+                    <>
+                      <Check size={14} color="#f59e0b" />
+                      <span>Đã đặt nhắc</span>
+                    </>
+                  ) : (
+                    <>
+                      <Bell size={14} />
+                      <span>Đặt lịch nhắc</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </section>
   );

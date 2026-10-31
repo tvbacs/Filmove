@@ -4,8 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { Movie } from '@/types/movie';
 import { useUser } from '@/context/UserContext';
-import { Star, Bookmark, Info, Eye, Calendar } from 'lucide-react';
-import { formatViewsShort } from '@/utils/format';
+import { Bookmark } from 'lucide-react';
 import { normalizeMovieTitle } from '@/services/movieApi';
 
 interface MovieCardProps {
@@ -13,21 +12,7 @@ interface MovieCardProps {
   displayMode?: 'popular' | 'latest' | 'top_rated' | 'views' | 'completed' | 'movie' | 'default';
 }
 
-function formatUpdateDate(dateStr?: string, fallbackYear?: number): string {
-  if (!dateStr) return `${fallbackYear || 2026}`;
-  try {
-    const d = new Date(dateStr);
-    if (!isNaN(d.getTime())) {
-      const day = String(d.getDate()).padStart(2, '0');
-      const month = String(d.getMonth() + 1).padStart(2, '0');
-      const year = d.getFullYear();
-      return `${day}/${month}/${year}`;
-    }
-  } catch {}
-  return `${fallbackYear || 2026}`;
-}
-
-export const MovieCard: React.FC<MovieCardProps> = ({ movie, displayMode = 'default' }) => {
+export const MovieCard: React.FC<MovieCardProps> = ({ movie }) => {
   const { watchlist, toggleWatchlist, watchHistory } = useUser();
   const isBookmarked = watchlist.includes(movie.id) || (movie.slug ? watchlist.includes(movie.slug) : false);
 
@@ -45,10 +30,6 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie, displayMode = 'defa
     return 'Đang chiếu';
   }, [movie.status, movie.currentEpisode, movie.totalEpisodes]);
 
-  const updateDateText = React.useMemo(() => {
-    return formatUpdateDate(movie.updatedAt, movie.releaseYear);
-  }, [movie.updatedAt, movie.releaseYear]);
-
   return (
     <div className="movie-card">
       {/* Poster Container */}
@@ -61,14 +42,26 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie, displayMode = 'defa
           className="movie-poster-img"
         />
 
-        {/* Top Badges */}
-        <div className="movie-card-top-badges">
-          <span className={movie.category === 'hh3d' ? 'badge-hh3d' : 'badge-anime'}>
-            {movie.category === 'hh3d' ? 'HH3D' : 'ANIME'}
+        {/* Top Left: Số tập (đưa lên trên, bỏ tag HH3D/ANIME) */}
+        <div style={{ position: 'absolute', top: '8px', left: '8px', zIndex: 5 }}>
+          <span className="badge-episode-pill" style={{
+            background: 'rgba(0, 0, 0, 0.75)',
+            backdropFilter: 'blur(4px)',
+            WebkitBackdropFilter: 'blur(4px)',
+            color: '#f8fafc',
+            fontSize: '11px',
+            fontWeight: 700,
+            padding: '2px 7px',
+            borderRadius: '4px',
+            display: 'inline-block',
+            lineHeight: 1.3,
+            boxShadow: '0 2px 6px rgba(0,0,0,0.4)',
+          }}>
+            {episodeBadgeText}
           </span>
         </div>
 
-        {/* Bookmark Button */}
+        {/* Top Right: Nút Lưu Bookmark (giữ lại theo yêu cầu) */}
         <button
           onClick={(e) => {
             e.preventDefault();
@@ -77,6 +70,12 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie, displayMode = 'defa
           }}
           className={`movie-card-bookmark ${isBookmarked ? 'bookmarked' : ''}`}
           title={isBookmarked ? 'Xóa khỏi thư viện' : 'Lưu vào thư viện'}
+          style={{
+            position: 'absolute',
+            top: '8px',
+            right: '8px',
+            zIndex: 6,
+          }}
         >
           <Bookmark size={15} fill={isBookmarked ? 'currentColor' : 'none'} />
         </button>
@@ -84,7 +83,7 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie, displayMode = 'defa
         {/* Detail Overlay Link */}
         <Link href={`/movie/${movie.slug}`} className="movie-card-overlay" title={`Xem chi tiết: ${movie.title}`} />
 
-        {/* Gradient + Tên phim đè lên ảnh phía dưới */}
+        {/* Gradient + Tên phim đè lên ảnh phía dưới (sạch sẽ, xóa sao và tag thừa) */}
         <div className="movie-card-title-gradient">
           <div className="movie-card-title">
             {normalizeMovieTitle(movie.slug, movie.title)}
@@ -92,32 +91,6 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie, displayMode = 'defa
           <div className="movie-card-subtitle">
             {movie.originalTitle}
           </div>
-        </div>
-
-        {/* Bottom Badges inside poster */}
-        <div className="movie-card-bottom-badges">
-          {/* Nhãn Tập bên trái - màu vàng */}
-          <span className="badge-episode-pill">
-            {episodeBadgeText}
-          </span>
-
-          {/* Nhãn bên phải - trắng */}
-          {displayMode === 'latest' ? (
-            <span className="badge-info-pill">
-              <Calendar size={11} color="currentColor" />
-              {movie.releaseYear || 2024}
-            </span>
-          ) : displayMode === 'views' ? (
-            <span className="badge-info-pill">
-              <Eye size={11} color="currentColor" />
-              {formatViewsShort(movie.views)}
-            </span>
-          ) : (
-            <span className="badge-info-pill">
-              <Star size={11} fill="var(--star-yellow, #f59e0b)" color="var(--star-yellow, #f59e0b)" />
-              {movie.rating}
-            </span>
-          )}
         </div>
 
         {/* Watch Progress bar if watched */}
@@ -142,8 +115,10 @@ export const SkeletonMovieCard: React.FC = () => {
     <div className="movie-card" style={{ pointerEvents: 'none', background: 'transparent' }}>
       <div className="movie-card-poster" style={{ borderRadius: 'var(--radius-card)', position: 'relative', overflow: 'hidden' }}>
         <div className="skeleton-shimmer" style={{ width: '100%', height: '100%' }} />
-        {/* Top badge skeleton */}
+        {/* Top Left episode skeleton */}
         <div style={{ position: 'absolute', top: '8px', left: '8px', width: '46px', height: '18px', borderRadius: '4px', background: 'rgba(0,0,0,0.45)' }} />
+        {/* Top Right bookmark skeleton */}
+        <div style={{ position: 'absolute', top: '8px', right: '8px', width: '32px', height: '32px', borderRadius: '50%', background: 'rgba(0,0,0,0.45)' }} />
         {/* Bottom title gradient skeleton */}
         <div style={{ position: 'absolute', bottom: '10px', left: '10px', right: '10px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
           <div style={{ width: '80%', height: '14px', borderRadius: '4px', background: 'rgba(255,255,255,0.15)' }} />

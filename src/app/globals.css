@@ -492,7 +492,7 @@ input, textarea, select {
   bottom: 0;
   left: 0;
   right: 0;
-  padding: 40px var(--sp-2) 40px var(--sp-2);
+  padding: 40px 10px 10px 10px;
   background: linear-gradient(to top, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.3) 55%, transparent 100%);
   z-index: 3;
   pointer-events: none;
@@ -2487,32 +2487,35 @@ input, textarea, select {
 
 .updates-schedule-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 14px;
 }
 
 .latest-update-card {
   display: flex;
   flex-direction: column;
-  background: #14151a;
+  background: transparent;
   border: none;
   border-radius: 8px;
-  overflow: hidden;
+  overflow: visible;
   text-decoration: none;
-  transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.25s ease;
+  transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1);
 }
 
 .latest-update-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
+  box-shadow: none;
 }
 
 .latest-update-poster {
   position: relative;
   width: 100%;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 3 / 4;
   overflow: hidden;
-  background: #101114;
+  border-radius: 8px;
+  background: #181920;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  transition: box-shadow 0.25s ease;
 }
 
 .latest-update-img {
@@ -2531,10 +2534,14 @@ input, textarea, select {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #16171d;
-  border-left: 3px solid var(--primary, #0680FF);
-  padding: 8px 10px;
-  min-height: 48px;
+  background: transparent;
+  border-left: none;
+  padding: 8px 2px 2px 2px;
+  min-height: auto;
+}
+
+.latest-update-card:hover .latest-update-title {
+  color: var(--primary, #0680FF);
 }
 
 .latest-update-date {

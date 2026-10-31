@@ -21,6 +21,8 @@ const FEATURED_HH3D_SLUGS = [
   'dau-la-dai-luc-2-tuyet-the-duong-mon', // #8 Đấu La Đại Lục 2
   'thon-phe-tinh-khong',                 // #9 Thôn Phệ Tinh Không
   'quang-am-chi-ngoai',                  // #10 Quang Âm Chi Ngoại
+  'kiem-lai-phan-2',                     // #11 Kiếm Lai
+  'tram-than-pham-tran-than-vuc-phan-2', // #12 Trảm Thần
 ];
 
 const FEATURED_ANIME_SLUGS = [
@@ -54,6 +56,7 @@ function formatImg(url: string): string {
   return `${IMAGE_CDN_URL}${clean}`;
 }
 
+
 async function fetchMovieDetail(slug: string): Promise<Movie | null> {
   const localMovie = getMovieBySlug(slug);
   try {
@@ -70,8 +73,8 @@ async function fetchMovieDetail(slug: string): Promise<Movie | null> {
           slug: 'quang-am-chi-ngoai',
           category: 'hh3d',
           genres: ['Tu Tiên', 'Huyền Huyễn', 'Hành Động'],
-          posterUrl: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=600&auto=format&fit=crop&q=80',
-          backdropUrl: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=1600&auto=format&fit=crop&q=80',
+          posterUrl: 'https://phimimg.com/upload/vod/20251229-1/d7f24b91fd95fb7cf353e1369e2318b7.jpg',
+          backdropUrl: 'https://phimimg.com/upload/vod/20251229-1/fce1ee8b2fe5ee1e48e670ddf1417ee8.jpg',
           rating: 9.8,
           ratingCount: 16500,
           releaseYear: 2024,
@@ -105,7 +108,6 @@ async function fetchMovieDetail(slug: string): Promise<Movie | null> {
       : [];
 
     const countryText = countries.join(' ').toLowerCase();
-    const catText = categories.join(' ').toLowerCase();
     const nameText = `${m.name} ${m.origin_name || ''}`.toLowerCase();
 
     const isJapanese =
@@ -142,8 +144,8 @@ async function fetchMovieDetail(slug: string): Promise<Movie | null> {
       slug: m.slug || slug,
       category: isChinese ? 'hh3d' : 'anime',
       genres: categories.length > 0 ? categories : ['Hành Động', 'Hoạt Hình'],
-      posterUrl: formatImg(m.poster_url || m.thumb_url),
-      backdropUrl: formatImg(m.thumb_url || m.poster_url),
+      posterUrl: formatImg(m.poster_url || m.thumb_url) || (localMovie ? localMovie.posterUrl : ''),
+      backdropUrl: formatImg(m.thumb_url || m.poster_url) || (localMovie ? localMovie.backdropUrl : ''),
       rating: m.tmdb?.vote_average ? Number(m.tmdb.vote_average.toFixed(1)) : 9.6,
       ratingCount: m.tmdb?.vote_count || 1500,
       releaseYear: m.year || 2024,
@@ -186,15 +188,40 @@ export async function GET(request: NextRequest) {
   const sort = (searchParams.get('sort') || 'popular') as 'popular' | 'latest' | 'top_rated' | 'views' | 'completed' | 'movie';
 
   try {
-    // ── HERO SPOTLIGHT MODE: Top Phim Đang Hot (Hero Section 2026) ──
-    // Bắt buộc 15 phim năm 2026 THẬT SỰ từ API (không lấy phim cũ 2020-2023 từ local dataset)
+    // ── HERO SPOTLIGHT MODE: Top Phim Đang Hot (Hero Section) ──
     if (isHero) {
+      if (category === 'hh3d') {
+        // HH3D: Đưa danh sách TOP HH3D lên Hero theo đúng thứ tự đề cử (Tiên Nghịch, Mục Thần Ký, Phàm Nhân...)
+        const results = await Promise.allSettled(
+          FEATURED_HH3D_SLUGS.map((slug) => fetchMovieDetail(slug))
+        );
+        const moviesMap = new Map<string, Movie>();
+        results.forEach((r) => {
+          if (r.status === 'fulfilled' && r.value) {
+            moviesMap.set(r.value.slug, r.value);
+          }
+        });
+
+        const orderedList: Movie[] = [];
+        for (const slug of FEATURED_HH3D_SLUGS) {
+          const found = moviesMap.get(slug);
+          if (found) orderedList.push(found);
+        }
+
+        const finalHeroMovies = orderedList.slice(0, 12);
+        return NextResponse.json({
+          success: true,
+          movies: finalHeroMovies,
+          totalPages: 1,
+          totalItems: finalHeroMovies.length,
+        });
+      }
+
+      // Anime (và all): Khôi phục danh sách phim Anime chuẩn Git (TOP_POPULAR_ANIME_SLUGS)
       let heroSlugs: string[] = [];
 
-      if (category === 'hh3d') {
-        heroSlugs = [...TOP_POPULAR_HH3D_SLUGS]; // 15 phim HH3D 2026 thật
-      } else if (category === 'anime') {
-        heroSlugs = [...TOP_POPULAR_ANIME_SLUGS]; // 15 phim Anime 2026 thật
+      if (category === 'anime') {
+        heroSlugs = [...TOP_POPULAR_ANIME_SLUGS]; // 15 phim Anime 2026 chuẩn Git
       } else {
         // all: Đan xen Anime 2026 + HH3D 2026
         const maxLen = Math.max(TOP_POPULAR_ANIME_SLUGS.length, TOP_POPULAR_HH3D_SLUGS.length);
@@ -224,7 +251,7 @@ export async function GET(request: NextRequest) {
         allCandidates = allCandidates.filter((m: Movie) => m.category === category);
       }
 
-      // Sắp xếp giữ đúng thứ tự đề cử chuẩn 2026
+      // Sắp xếp giữ đúng thứ tự đề cử chuẩn 2026 từ git
       const slugIndexMap = new Map<string, number>();
       heroSlugs.forEach((slug, idx) => slugIndexMap.set(slug, idx));
 
@@ -235,7 +262,7 @@ export async function GET(request: NextRequest) {
       });
 
       // Lấy đúng 15 phim chuẩn 2026
-      const finalHeroMovies = sorted.slice(0, 15);
+      const finalHeroMovies = sorted.slice(0, 12);
 
       return NextResponse.json({
         success: true,
