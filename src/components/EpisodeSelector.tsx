@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Episode, isSingleMovie } from '@/types/movie';
 import { useUser } from '@/context/UserContext';
-import { ListFilter } from 'lucide-react';
+import { ListFilter, ArrowUpDown } from 'lucide-react';
 
 interface EpisodeSelectorProps {
   movieSlug: string;
@@ -78,22 +78,29 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
     showToast(`Đã chuyển sang: ${mode === 'thuyet-minh' ? 'Bản Thuyết Minh / Lồng Tiếng' : 'Bản Phụ Đề Vietsub'}`);
   };
 
+    // Mặc định: Đảo ngược tập mới nhất lên đầu tiên theo yêu cầu
+  const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc');
+
+  const orderedEpisodes = React.useMemo(() => {
+    return sortOrder === 'desc' ? [...episodes].reverse() : episodes;
+  }, [episodes, sortOrder]);
+
   const CHUNK_SIZE = 50;
-  const totalChunks = Math.ceil(episodes.length / CHUNK_SIZE);
+  const totalChunks = Math.ceil(orderedEpisodes.length / CHUNK_SIZE);
   
   // Calculate default chunk index based on current episode index in array
-  const currentIdx = episodes.findIndex((e) => e.episodeNumber === currentEpisodeNumber);
+  const currentIdx = orderedEpisodes.findIndex((e) => e.episodeNumber === currentEpisodeNumber);
   const initialChunk = currentIdx >= 0 ? Math.floor(currentIdx / CHUNK_SIZE) : 0;
   const [selectedChunk, setSelectedChunk] = useState<number>(initialChunk);
 
   useEffect(() => {
-    const idx = episodes.findIndex((e) => e.episodeNumber === currentEpisodeNumber);
+    const idx = orderedEpisodes.findIndex((e) => e.episodeNumber === currentEpisodeNumber);
     if (idx >= 0) {
       setSelectedChunk(Math.floor(idx / CHUNK_SIZE));
     }
-  }, [currentEpisodeNumber, episodes]);
+  }, [currentEpisodeNumber, orderedEpisodes]);
 
-  const displayedEpisodes = episodes.slice(
+  const displayedEpisodes = orderedEpisodes.slice(
     selectedChunk * CHUNK_SIZE,
     (selectedChunk + 1) * CHUNK_SIZE
   );
@@ -194,6 +201,32 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
                 : `Danh Sách Tập (${episodes.length} Tập)`}
             </h3>
           </div>
+
+          {!isSingleMovie({ slug: movieSlug, totalEpisodes: episodes.length, episodes }) && episodes.length > 1 && (
+            <button
+              onClick={() => setSortOrder(prev => prev === 'desc' ? 'asc' : 'desc')}
+              title={sortOrder === 'desc' ? 'Đang xếp: Mới nhất trước (Bấm để xem Cũ nhất trước)' : 'Đang xếp: Cũ nhất trước (Bấm để xem Mới nhất trước)'}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                padding: '3px 8px',
+                borderRadius: '5px',
+                fontSize: '11px',
+                fontWeight: 700,
+                background: 'rgba(255, 255, 255, 0.08)',
+                color: '#cbd5e1',
+                border: '1px solid rgba(255, 255, 255, 0.12)',
+                cursor: 'pointer',
+                transition: 'all 0.2s ease',
+              }}
+              onMouseEnter={(e) => { e.currentTarget.style.color = '#ffffff'; e.currentTarget.style.background = 'rgba(255, 255, 255, 0.16)'; }}
+              onMouseLeave={(e) => { e.currentTarget.style.color = '#cbd5e1'; e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)'; }}
+            >
+              <ArrowUpDown size={12} color="var(--primary, #0680FF)" />
+              <span>{sortOrder === 'desc' ? 'Mới nhất trước' : 'Cũ nhất trước'}</span>
+            </button>
+          )}
         </div>
 
         {/* Chunk selector buttons */}
