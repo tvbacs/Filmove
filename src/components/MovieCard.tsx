@@ -41,7 +41,7 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie }) => {
             style={{
               position: 'absolute',
               inset: 0,
-              zIndex: 1,
+              zIndex: 0,
             }}
           />
         )}
@@ -53,8 +53,8 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie }) => {
           onLoad={() => setImgLoaded(true)}
           className="movie-poster-img"
           style={{
-            opacity: imgLoaded ? 1 : 0,
-            transition: 'opacity 0.3s ease',
+            position: 'relative',
+            zIndex: 1,
           }}
         />
 

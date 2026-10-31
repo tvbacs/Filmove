@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Movie } from '@/types/movie';
 import { useUser } from '@/context/UserContext';
 import { normalizeMovieTitle, cleanHtml, calculateHeroHotScore } from '@/services/movieApi';
+import { getOptimizedImageUrl } from '@/lib/imageProxy';
 import {
   Play,
   Bookmark,
@@ -68,8 +69,7 @@ const HeroPosterImage: React.FC<HeroPosterImageProps> = ({ src, alt, isActive = 
             objectPosition: 'center 20%',
             display: 'block',
             filter: isActive ? 'brightness(1)' : 'brightness(0.72)',
-            transition: 'filter 0.3s ease, opacity 0.35s ease',
-            opacity: loaded ? 1 : 0,
+            transition: 'filter 0.3s ease',
             position: 'relative',
             zIndex: 1,
           }}
@@ -280,19 +280,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
   }, [baseCount, isHovered, isPageVisible, virtualIndex]);
 
   const bgImage = currentMovie?.backdropUrl || currentMovie?.posterUrl;
-  const [bgLoaded, setBgLoaded] = useState<boolean>(false);
-
-  useEffect(() => {
-    setBgLoaded(false);
-    if (!bgImage || typeof window === 'undefined') return;
-    const img = new window.Image();
-    img.src = bgImage;
-    if (img.complete) {
-      setBgLoaded(true);
-    } else {
-      img.onload = () => setBgLoaded(true);
-    }
-  }, [bgImage]);
+  const optimizedBgImage = useMemo(() => getOptimizedImageUrl(bgImage, 1200), [bgImage]);
 
   // ================= 🌟 GIAO DIỆN RIÊNG CHO HH3D: 1 ROW CARD DUY NHẤT (THEO YÊU CẦU) =================
   if (activeCategory === 'hh3d') {
@@ -470,7 +458,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                       }}
                     >
                       <HeroPosterImage
-                        src={posterSrc}
+                        src={getOptimizedImageUrl(posterSrc, 320)}
                         alt={movie.title}
                         isActive={idx < 4}
                       />
@@ -766,13 +754,12 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
         style={{
           position: 'absolute',
           inset: 0,
-          backgroundImage: `url(${bgImage})`,
+          backgroundImage: `url(${optimizedBgImage})`,
           backgroundSize: 'cover',
           backgroundPosition: 'center 20%',
           filter: 'brightness(0.92)',
           transform: 'scale(1.02)',
-          opacity: bgLoaded ? 1 : 0,
-          transition: 'opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s ease',
+          transition: 'all 0.6s cubic-bezier(0.16, 1, 0.3, 1)',
           zIndex: 1,
         }}
       />
@@ -1039,7 +1026,8 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                 // CHỈ TẢI ẢNH CHO CÁC CARD TRONG VÙNG NHÌN THẤY HOẶC ĐÃ TỪNG NHÌN THẤY
                 // Tự động thích ứng: Mobile tải 7 card, Laptop tải 11 card (bao trọn chiều ngang màn hình)
                 const shouldLoadImage = distance <= preloadDistance || loadedIndices.has(vIdx);
-                const cardImgSrc = shouldLoadImage ? (movie.posterUrl || movie.backdropUrl) : undefined;
+                const rawPoster = movie.posterUrl || movie.backdropUrl;
+                const cardImgSrc = shouldLoadImage ? getOptimizedImageUrl(rawPoster, 320) : undefined;
 
                 return (
                   <div

@@ -13,6 +13,11 @@ const nextConfig: NextConfig = {
         hostname: 'images.unsplash.com',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: '*.wp.com',
+        pathname: '/**',
+      },
     ],
   },
   // Cho phép load ảnh từ phimimg.com qua CSS backgroundImage (không bị chặn bởi Next Image)
