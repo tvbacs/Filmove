@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { fetchRealMoviesList, TOP_POPULAR_ANIME_SLUGS, TOP_POPULAR_HH3D_SLUGS, calculateHeroHotScore } from '@/services/movieApi';
 import { Movie } from '@/types/movie';
 import { getMovieBySlug, getMoviesByCategory, getAllMovies } from '@/data/movies';
+import { getOptimizedImageUrl } from '@/lib/imageProxy';
 
 const API_BASE_URL = 'https://phimapi.com';
 const IMAGE_CDN_URL = 'https://phimimg.com';
@@ -49,11 +50,12 @@ const HERO_PINNED_ANIME_SLUGS = [
   'bao-mau-bi-mat-cua-tieu-thu',                                       // #4 Bảo Mẫu Bí Mật Của Tiểu Thư
 ];
 
-function formatImg(url: string): string {
+function formatImg(url: string, width = 600): string {
   if (!url) return '';
-  if (url.startsWith('http://') || url.startsWith('https://')) return url;
-  const clean = url.startsWith('/') ? url : `/${url}`;
-  return `${IMAGE_CDN_URL}${clean}`;
+  const fullUrl = (url.startsWith('http://') || url.startsWith('https://'))
+    ? url
+    : `${IMAGE_CDN_URL}${url.startsWith('/') ? url : `/${url}`}`;
+  return getOptimizedImageUrl(fullUrl, width);
 }
 
 

@@ -3,7 +3,7 @@
  * Chuyển đổi và tối ưu hóa URL hình ảnh qua Proxy để tránh chặn mạng và nén WebP siêu nhẹ.
  */
 
-const CLOUDFLARE_IMAGE_WORKER_URL = process.env.NEXT_PUBLIC_IMAGE_PROXY_URL || '';
+const CLOUDFLARE_IMAGE_WORKER_URL = process.env.NEXT_PUBLIC_IMAGE_PROXY_URL || process.env.IMAGE_PROXY_URL || '';
 
 /**
  * Tối ưu hóa URL hình ảnh

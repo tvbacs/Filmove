@@ -14,6 +14,7 @@ interface MovieCardProps {
 
 export const MovieCard: React.FC<MovieCardProps> = ({ movie }) => {
   const { watchlist, toggleWatchlist, watchHistory } = useUser();
+  const [imgLoaded, setImgLoaded] = React.useState(false);
   const isBookmarked = watchlist.includes(movie.id) || (movie.slug ? watchlist.includes(movie.slug) : false);
 
   // Check if watched progress exists
@@ -34,12 +35,27 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie }) => {
     <div className="movie-card">
       {/* Poster Container */}
       <div className="movie-card-poster">
+        {!imgLoaded && (
+          <div
+            className="hero-skeleton-box"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              zIndex: 1,
+            }}
+          />
+        )}
         <img
           src={movie.posterUrl}
           alt={movie.title}
           loading="lazy"
           decoding="async"
+          onLoad={() => setImgLoaded(true)}
           className="movie-poster-img"
+          style={{
+            opacity: imgLoaded ? 1 : 0,
+            transition: 'opacity 0.3s ease',
+          }}
         />
 
         {/* Top Left: Số tập (đưa lên trên, bỏ tag HH3D/ANIME) */}

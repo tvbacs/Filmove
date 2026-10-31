@@ -23,6 +23,62 @@ interface HomeHeroSectionProps {
   isLoading?: boolean;
 }
 
+interface HeroPosterImageProps {
+  src?: string;
+  alt: string;
+  isActive?: boolean;
+}
+
+/**
+ * Component hiển thị poster phim với hiệu ứng Skeleton Shimmer tự động.
+ * Khi ảnh chưa load xong hoặc chưa được cấp src (ngoài tầm mắt), hiển thị shimmer thanh lịch.
+ * Khi ảnh load xong, fade-in mượt mà, không bao giờ để lộ khoảng đen chết.
+ */
+const HeroPosterImage: React.FC<HeroPosterImageProps> = ({ src, alt, isActive = false }) => {
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    setLoaded(false);
+  }, [src]);
+
+  return (
+    <>
+      {!loaded && (
+        <div
+          className="hero-skeleton-box"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            zIndex: 0,
+          }}
+        />
+      )}
+
+      {src && (
+        <img
+          src={src}
+          alt={alt}
+          loading={isActive ? 'eager' : 'lazy'}
+          decoding="async"
+          onLoad={() => setLoaded(true)}
+          style={{
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            objectPosition: 'center 20%',
+            display: 'block',
+            filter: isActive ? 'brightness(1)' : 'brightness(0.72)',
+            transition: 'filter 0.3s ease, opacity 0.35s ease',
+            opacity: loaded ? 1 : 0,
+            position: 'relative',
+            zIndex: 1,
+          }}
+        />
+      )}
+    </>
+  );
+};
+
 const DESKTOP_CARD_WIDTH = 152;
 const HH3D_DESKTOP_CARD_WIDTH = 192;
 const HH3D_MOBILE_CARD_WIDTH = 148;
@@ -101,25 +157,62 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
   const [virtualIndex, setVirtualIndex] = useState<number>(baseCount > 0 ? baseCount + 5 : 5);
   const [enableTransition, setEnableTransition] = useState<boolean>(true);
 
+  // Khoảng cách card cần tải trước: Mobile tải 3 card mỗi bên (tổng 7), Laptop màn rộng tải 5 card mỗi bên (tổng 11 card, bao phủ toàn bộ chiều ngang màn hình)
+  const preloadDistance = isMobile ? 3 : 5;
+
+  // Tập hợp các virtual index đã từng nằm trong tầm nhìn để kích hoạt tải ảnh
+  // Tối ưu giúp giảm tối đa lượng request ảnh đồng thời, triệt tiêu nghẽn mạng ban đầu
+  // Một khi đã tải thì lưu lại để khi người dùng trượt qua lại không bị chớp hay tải lại
+  const [loadedIndices, setLoadedIndices] = useState<Set<number>>(() => new Set());
+
+  // Cập nhật khi virtualIndex hoặc preloadDistance thay đổi
+  useEffect(() => {
+    if (baseCount === 0) return;
+    setLoadedIndices((prev) => {
+      const next = new Set(prev);
+      for (let offset = -preloadDistance; offset <= preloadDistance; offset++) {
+        next.add(virtualIndex + offset);
+      }
+      return next;
+    });
+  }, [virtualIndex, baseCount, preloadDistance]);
+
   // Cập nhật khi baseCount thay đổi hoặc category đổi
   useEffect(() => {
     if (baseCount > 0) {
       setEnableTransition(false);
-      setVirtualIndex(baseCount + 5);
+      const initialIdx = baseCount + 5;
+      setVirtualIndex(initialIdx);
+
+      // Khởi tạo mở khóa đúng các card trong tầm nhìn tương ứng theo thiết bị (Mobile: 7, Laptop: 11)
+      const initialSet = new Set<number>();
+      for (let offset = -preloadDistance; offset <= preloadDistance; offset++) {
+        initialSet.add(initialIdx + offset);
+      }
+      setLoadedIndices(initialSet);
+
       const timer = setTimeout(() => {
         setEnableTransition(true);
       }, 50);
       return () => clearTimeout(timer);
     }
-  }, [activeCategory, baseCount]);
+  }, [activeCategory, baseCount, preloadDistance]);
 
   // Reset về khối giữa khi transition kết thúc nếu trượt ra ngoài
   const handleTransitionEnd = (e: React.TransitionEvent<HTMLDivElement>) => {
     if (e.target !== e.currentTarget || e.propertyName !== 'transform') return;
     if (baseCount === 0) return;
     if (virtualIndex < baseCount || virtualIndex >= baseCount * 2) {
+      const resetIdx = (virtualIndex % baseCount) + baseCount;
       setEnableTransition(false);
-      setVirtualIndex(((virtualIndex % baseCount) + baseCount));
+      setVirtualIndex(resetIdx);
+      setLoadedIndices((prev) => {
+        const next = new Set(prev);
+        for (let offset = -preloadDistance; offset <= preloadDistance; offset++) {
+          next.add(resetIdx + offset);
+        }
+        return next;
+      });
       setTimeout(() => {
         setEnableTransition(true);
       }, 30);
@@ -361,19 +454,10 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                         boxShadow: '0 6px 18px rgba(0, 0, 0, 0.45)',
                       }}
                     >
-                      <img
+                      <HeroPosterImage
                         src={posterSrc}
                         alt={movie.title}
-                        loading="eager"
-                        decoding="async"
-                        style={{
-                          width: '100%',
-                          height: '100%',
-                          objectFit: 'cover',
-                          objectPosition: 'center 20%',
-                          display: 'block',
-                          transition: 'transform 0.3s ease',
-                        }}
+                        isActive={idx < 4}
                       />
 
                       {/* Episode */}
@@ -635,7 +719,20 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
     );
   }
 
-  const bgImage = currentMovie.backdropUrl || currentMovie.posterUrl;
+  const bgImage = currentMovie?.backdropUrl || currentMovie?.posterUrl;
+  const [bgLoaded, setBgLoaded] = useState<boolean>(false);
+
+  useEffect(() => {
+    setBgLoaded(false);
+    if (!bgImage || typeof window === 'undefined') return;
+    const img = new window.Image();
+    img.src = bgImage;
+    if (img.complete) {
+      setBgLoaded(true);
+    } else {
+      img.onload = () => setBgLoaded(true);
+    }
+  }, [bgImage]);
 
   return (
     <section
@@ -654,6 +751,16 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
       }}
     >
       {/* ================= 1. FULL-WIDTH CINEMATIC BACKGROUND BANNER ================= */}
+      {/* Nền Ambient Glow ánh xanh than nhẹ khi ảnh nền đang tải */}
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          background: 'radial-gradient(ellipse at 70% 30%, #1e222e 0%, #121316 70%)',
+          zIndex: 0,
+        }}
+      />
+
       <div
         key={currentMovie.slug}
         style={{
@@ -664,8 +771,9 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
           backgroundPosition: 'center 20%',
           filter: 'brightness(0.92)',
           transform: 'scale(1.02)',
-          transition: 'all 0.6s cubic-bezier(0.16, 1, 0.3, 1)',
-          zIndex: 0,
+          opacity: bgLoaded ? 1 : 0,
+          transition: 'opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s ease',
+          zIndex: 1,
         }}
       />
 
@@ -679,7 +787,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
             linear-gradient(to top, #121316 0%, #121316 6%, rgba(18, 19, 22, 0.9) 18%, rgba(18, 19, 22, 0.35) 32%, transparent 55%),
             linear-gradient(to bottom, rgba(18, 19, 22, 0.8) 0%, rgba(18, 19, 22, 0.3) 22%, transparent 50%)
           `,
-          zIndex: 1,
+          zIndex: 2,
         }}
       />
 
@@ -928,6 +1036,11 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                 const rank = origIdx + 1;
                 const normalizedTitle = normalizeMovieTitle(movie.slug, movie.title);
 
+                // CHỈ TẢI ẢNH CHO CÁC CARD TRONG VÙNG NHÌN THẤY HOẶC ĐÃ TỪNG NHÌN THẤY
+                // Tự động thích ứng: Mobile tải 7 card, Laptop tải 11 card (bao trọn chiều ngang màn hình)
+                const shouldLoadImage = distance <= preloadDistance || loadedIndices.has(vIdx);
+                const cardImgSrc = shouldLoadImage ? (movie.posterUrl || movie.backdropUrl) : undefined;
+
                 return (
                   <div
                     key={`${vIdx}-${movie.id || movie.slug}`}
@@ -962,19 +1075,10 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                         transition: 'border-color 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease, transform 0.25s ease',
                       }}
                     >
-                      <img
-                        src={movie.posterUrl || movie.backdropUrl}
+                      <HeroPosterImage
+                        src={cardImgSrc}
                         alt={movie.title}
-                        loading="lazy"
-                        style={{
-                          width: '100%',
-                          height: '100%',
-                          objectFit: 'cover',
-                          objectPosition: 'center 20%',
-                          display: 'block',
-                          filter: isActive ? 'brightness(1)' : 'brightness(0.72)',
-                          transition: 'filter 0.3s ease',
-                        }}
+                        isActive={isActive}
                       />
 
                       {/* Gradient Overlay */}
