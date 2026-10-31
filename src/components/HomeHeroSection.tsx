@@ -280,7 +280,25 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
   }, [baseCount, isHovered, isPageVisible, virtualIndex]);
 
   const bgImage = currentMovie?.backdropUrl || currentMovie?.posterUrl;
-  const optimizedBgImage = useMemo(() => getOptimizedImageUrl(bgImage, 1200), [bgImage]);
+  const optimizedBgImage = useMemo(() => getOptimizedImageUrl(bgImage, 1920, 95), [bgImage]);
+
+  // Preload ảnh banner nền hiện tại và phim tiếp theo để khi auto-slide hoặc click không bị khựng
+  useEffect(() => {
+    if (!displayList || displayList.length === 0) return;
+    const nextMovie = displayList[(activeIndex + 1) % displayList.length];
+    const nextBackdrop = nextMovie?.backdropUrl || nextMovie?.posterUrl;
+    const preloadUrls = [
+      optimizedBgImage,
+      nextBackdrop ? getOptimizedImageUrl(nextBackdrop, 1920, 95) : '',
+    ].filter(Boolean);
+
+    preloadUrls.forEach((url) => {
+      if (typeof window !== 'undefined' && url) {
+        const img = new Image();
+        img.src = url;
+      }
+    });
+  }, [optimizedBgImage, activeIndex, displayList]);
 
   // ================= 🌟 GIAO DIỆN RIÊNG CHO HH3D: 1 ROW CARD DUY NHẤT (THEO YÊU CẦU) =================
   if (activeCategory === 'hh3d') {

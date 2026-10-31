@@ -147,7 +147,7 @@ async function fetchMovieDetail(slug: string): Promise<Movie | null> {
       category: isChinese ? 'hh3d' : 'anime',
       genres: categories.length > 0 ? categories : ['Hành Động', 'Hoạt Hình'],
       posterUrl: formatImg(m.poster_url || m.thumb_url) || (localMovie ? localMovie.posterUrl : ''),
-      backdropUrl: formatImg(m.thumb_url || m.poster_url) || (localMovie ? localMovie.backdropUrl : ''),
+      backdropUrl: formatImg(m.thumb_url || m.poster_url, 1920) || (localMovie ? localMovie.backdropUrl : ''),
       rating: m.tmdb?.vote_average ? Number(m.tmdb.vote_average.toFixed(1)) : 9.6,
       ratingCount: m.tmdb?.vote_count || 1500,
       releaseYear: m.year || 2024,

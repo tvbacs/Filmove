@@ -162,13 +162,13 @@ export function cleanHtml(html: string): string {
     .trim();
 }
 
-function formatImageUrl(url: string): string {
+function formatImageUrl(url: string, width: number = 600): string {
   if (!url) return 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=600&auto=format&fit=crop&q=80';
   if (url.startsWith('http://') || url.startsWith('https://')) {
-    return getOptimizedImageUrl(url);
+    return getOptimizedImageUrl(url, width);
   }
   const cleanPath = url.startsWith('/') ? url : `/${url}`;
-  return getOptimizedImageUrl(`${IMAGE_CDN_URL}${cleanPath}`);
+  return getOptimizedImageUrl(`${IMAGE_CDN_URL}${cleanPath}`, width);
 }
 
 function detectCategory(
@@ -631,7 +631,7 @@ export async function fetchRealMoviesList(
             ? item.category.map((c: any) => c.name)
             : ['Hành Động', 'Hoạt Hình'],
           posterUrl: formatImageUrl(item.poster_url || item.thumb_url),
-          backdropUrl: formatImageUrl(item.thumb_url || item.poster_url),
+          backdropUrl: formatImageUrl(item.thumb_url || item.poster_url, 1920),
           rating: item.tmdb?.vote_average ? Number(item.tmdb.vote_average.toFixed(1)) : 8.5,
           ratingCount: item.tmdb?.vote_count || 0,
           releaseYear: item.year || 2024,
@@ -990,7 +990,7 @@ export async function fetchRealMovieDetail(slug: string): Promise<Movie | null> 
           ? movieData.category.map((c: any) => c.name || c)
           : ['Hành Động', 'Hoạt Hình 3D'],
         posterUrl: formatImageUrl(movieData.poster_url || movieData.thumb_url),
-        backdropUrl: formatImageUrl(movieData.thumb_url || movieData.poster_url),
+        backdropUrl: formatImageUrl(movieData.thumb_url || movieData.poster_url, 1920),
         rating: movieData.tmdb?.vote_average ? Number(movieData.tmdb.vote_average.toFixed(1)) : 0,
         ratingCount: movieData.tmdb?.vote_count || 0,
         releaseYear: movieData.year || 2024,
@@ -1166,7 +1166,7 @@ export async function searchRealMovies(keyword: string): Promise<Movie[]> {
             ? categories.map((c: any) => c.name)
             : ['Hoạt Hình'],
           posterUrl: formatImageUrl(item.poster_url || item.thumb_url),
-          backdropUrl: formatImageUrl(item.thumb_url || item.poster_url),
+          backdropUrl: formatImageUrl(item.thumb_url || item.poster_url, 1920),
           rating: item.tmdb?.vote_average ? Number(item.tmdb.vote_average.toFixed(1)) : 8.5,
           ratingCount: item.tmdb?.vote_count || 100,
           releaseYear: item.year || 2024,
