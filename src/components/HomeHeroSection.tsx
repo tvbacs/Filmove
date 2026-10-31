@@ -279,6 +279,21 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
     return () => clearTimeout(timer);
   }, [baseCount, isHovered, isPageVisible, virtualIndex]);
 
+  const bgImage = currentMovie?.backdropUrl || currentMovie?.posterUrl;
+  const [bgLoaded, setBgLoaded] = useState<boolean>(false);
+
+  useEffect(() => {
+    setBgLoaded(false);
+    if (!bgImage || typeof window === 'undefined') return;
+    const img = new window.Image();
+    img.src = bgImage;
+    if (img.complete) {
+      setBgLoaded(true);
+    } else {
+      img.onload = () => setBgLoaded(true);
+    }
+  }, [bgImage]);
+
   // ================= 🌟 GIAO DIỆN RIÊNG CHO HH3D: 1 ROW CARD DUY NHẤT (THEO YÊU CẦU) =================
   if (activeCategory === 'hh3d') {
     if (isLoading || displayList.length === 0) {
@@ -718,21 +733,6 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
       </section>
     );
   }
-
-  const bgImage = currentMovie?.backdropUrl || currentMovie?.posterUrl;
-  const [bgLoaded, setBgLoaded] = useState<boolean>(false);
-
-  useEffect(() => {
-    setBgLoaded(false);
-    if (!bgImage || typeof window === 'undefined') return;
-    const img = new window.Image();
-    img.src = bgImage;
-    if (img.complete) {
-      setBgLoaded(true);
-    } else {
-      img.onload = () => setBgLoaded(true);
-    }
-  }, [bgImage]);
 
   return (
     <section
