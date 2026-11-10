@@ -2,7 +2,7 @@ import React from 'react';
 
 export default function WatchPageLoading() {
   return (
-    <div className="container" style={{ paddingTop: '24px', paddingBottom: '60px' }}>
+    <div className="container watch-page-container">
       {/* 1. Breadcrumb Skeleton */}
       <div style={{ display: 'flex', gap: '8px', marginBottom: '16px', alignItems: 'center' }}>
         <div className="skeleton-shimmer" style={{ width: '70px', height: '14px', borderRadius: '4px' }} />

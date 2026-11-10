@@ -2772,8 +2772,14 @@ input, textarea, select {
   filter: brightness(1.04) !important;
 }
 
+/* Watch Page Container: Desktop giảm padding-top xuống 10px, Mobile giữ nguyên 24px */
+.container.watch-page-container {
+  padding-top: 10px;
+  padding-bottom: 60px;
+}
 
-
-
-
-
+@media (max-width: 768px) {
+  .container.watch-page-container {
+    padding-top: 24px;
+  }
+}

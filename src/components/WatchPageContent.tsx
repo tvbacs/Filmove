@@ -150,7 +150,7 @@ export const WatchPageContent: React.FC<WatchPageContentProps> = ({
   }, [currentEp, effectiveAudioMode]);
 
   return (
-    <div className="container" style={{ paddingTop: '24px', paddingBottom: '60px' }}>
+    <div className="container watch-page-container">
       {/* Breadcrumbs Navigation */}
       <nav aria-label="Breadcrumb" style={{
         display: 'flex',
