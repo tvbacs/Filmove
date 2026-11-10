@@ -78,11 +78,12 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
     showToast(`Đã chuyển sang: ${mode === 'thuyet-minh' ? 'Bản Thuyết Minh / Lồng Tiếng' : 'Bản Phụ Đề Vietsub'}`);
   };
 
-    // Mặc định: Đảo ngược tập mới nhất lên đầu tiên theo yêu cầu
+  // Mặc định: Đảo ngược tập mới nhất lên đầu tiên theo yêu cầu
   const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc');
 
   const orderedEpisodes = React.useMemo(() => {
-    return sortOrder === 'desc' ? [...episodes].reverse() : episodes;
+    const sortedAsc = [...episodes].sort((a, b) => a.episodeNumber - b.episodeNumber);
+    return sortOrder === 'desc' ? sortedAsc.reverse() : sortedAsc;
   }, [episodes, sortOrder]);
 
   const CHUNK_SIZE = 50;
@@ -97,8 +98,10 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
     const idx = orderedEpisodes.findIndex((e) => e.episodeNumber === currentEpisodeNumber);
     if (idx >= 0) {
       setSelectedChunk(Math.floor(idx / CHUNK_SIZE));
+    } else if (totalChunks > 0) {
+      setSelectedChunk((prev) => (prev < totalChunks ? prev : 0));
     }
-  }, [currentEpisodeNumber, orderedEpisodes]);
+  }, [currentEpisodeNumber, orderedEpisodes, totalChunks]);
 
   const displayedEpisodes = orderedEpisodes.slice(
     selectedChunk * CHUNK_SIZE,
@@ -233,8 +236,10 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
         {totalChunks > 1 && (
           <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
             {Array.from({ length: totalChunks }, (_, i) => {
-              const startEp = episodes[i * CHUNK_SIZE]?.episodeNumber ?? (i * CHUNK_SIZE + 1);
-              const endEp = episodes[Math.min((i + 1) * CHUNK_SIZE - 1, episodes.length - 1)]?.episodeNumber ?? episodes.length;
+              const startIdx = i * CHUNK_SIZE;
+              const endIdx = Math.min((i + 1) * CHUNK_SIZE - 1, orderedEpisodes.length - 1);
+              const startEp = orderedEpisodes[startIdx]?.episodeNumber ?? (startIdx + 1);
+              const endEp = orderedEpisodes[endIdx]?.episodeNumber ?? (endIdx + 1);
               const isSelected = selectedChunk === i;
 
               return (
@@ -253,7 +258,7 @@ export const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
                     transition: 'all 0.2s',
                   }}
                 >
-                  {startEp} - {endEp}
+                  {startEp === endEp ? startEp : `${startEp} - ${endEp}`}
                 </button>
               );
             })}
