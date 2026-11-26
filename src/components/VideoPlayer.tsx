@@ -427,13 +427,47 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     };
   }, []);
 
+  const availableSourcesRef = useRef(availableSources);
+  const showToastRef = useRef(showToast);
+  const isPlayingRef = useRef(isPlaying);
+  const lastDbSyncTimeRef = useRef<number>(0);
+
+  useEffect(() => {
+    availableSourcesRef.current = availableSources;
+    showToastRef.current = showToast;
+    isPlayingRef.current = isPlaying;
+  }, [availableSources, showToast, isPlaying]);
+
   useEffect(() => {
     if (availableSources && availableSources[0]) {
-      setSelectedSource(availableSources[0]);
+      setSelectedSource((prev) =>
+        prev?.streamUrl === availableSources[0].streamUrl ? prev : availableSources[0]
+      );
     }
   }, [episode?.id, episode?.episodeNumber, episode?.videoUrl, sources]);
 
-  // Initialize HLS stream on video element with buffering detection and recovery
+  // Watchdog chống kẹt spinner xoay mãi khi video thực tế đã sẵn sàng hoặc đang tạm dừng
+  useEffect(() => {
+    if (!isBuffering) return;
+    const interval = setInterval(() => {
+      const video = videoRef.current;
+      if (!video || video.paused || video.readyState >= 3) {
+        setIsBuffering(false);
+      }
+    }, 450);
+    const maxTimer = setTimeout(() => {
+      const video = videoRef.current;
+      if (!video || video.paused || video.readyState >= 2) {
+        setIsBuffering(false);
+      }
+    }, 4500);
+    return () => {
+      clearInterval(interval);
+      clearTimeout(maxTimer);
+    };
+  }, [isBuffering]);
+
+  // Initialize HLS stream on video element with VOD-optimized buffering and recovery
   const loadStream = useCallback((url: string, seekTime: number = 0, shouldAutoPlay: boolean = false) => {
     const video = videoRef.current;
     if (!video || !url) return;
@@ -481,16 +515,26 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     };
 
     if (Hls.isSupported() && (streamUrl.includes('.m3u8') || !video.canPlayType('application/vnd.apple.mpegurl'))) {
+      // Cấu hình tối ưu cho phim VOD (anime/HH3D): tắt lowLatencyMode để cho phép đệm trước mượt mà 45-90s, tránh xoay/giật
       const hls = new Hls({
         enableWorker: true,
-        lowLatencyMode: true,
-        manifestLoadingTimeOut: 12000,
-        manifestLoadingMaxRetry: 4,
-        levelLoadingTimeOut: 12000,
-        levelLoadingMaxRetry: 4,
-        fragLoadingTimeOut: 15000,
-        fragLoadingMaxRetry: 4,
+        lowLatencyMode: false,
+        startFragPrefetch: true,
+        maxBufferLength: 45,
+        maxMaxBufferLength: 90,
+        maxBufferSize: 80 * 1000 * 1000,
+        maxBufferHole: 0.5,
+        backBufferLength: 30,
+        manifestLoadingTimeOut: 10000,
+        manifestLoadingMaxRetry: 2,
+        levelLoadingTimeOut: 10000,
+        levelLoadingMaxRetry: 2,
+        fragLoadingTimeOut: 12000,
+        fragLoadingMaxRetry: 3,
       });
+
+      let networkRetryCount = 0;
+      let mediaRetryCount = 0;
 
       hls.loadSource(streamUrl);
       hls.attachMedia(video);
@@ -512,6 +556,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       });
 
       hls.on(Hls.Events.FRAG_LOADED, () => {
+        networkRetryCount = 0;
         clearTimeout(bufferSafetyTimer);
         setIsBuffering(false);
       });
@@ -525,17 +570,44 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         if (data.fatal) {
           switch (data.type) {
             case Hls.ErrorTypes.NETWORK_ERROR:
-              console.warn('HLS Network error, recovering...', data);
-              hls.startLoad();
+              if (networkRetryCount < 2) {
+                networkRetryCount += 1;
+                console.warn(`HLS Network error (retry ${networkRetryCount}/2)...`, data);
+                hls.startLoad();
+              } else {
+                console.error('HLS Network error exceeded retries:', data);
+                clearTimeout(bufferSafetyTimer);
+                setIsBuffering(false);
+                hls.destroy();
+                hlsRef.current = null;
+                const srcs = availableSourcesRef.current;
+                const currentIdx = srcs.findIndex((s) => s.streamUrl === url);
+                const nextSource =
+                  currentIdx >= 0 && currentIdx + 1 < srcs.length ? srcs[currentIdx + 1] : null;
+                if (nextSource && nextSource.streamUrl && nextSource.streamUrl !== url) {
+                  showToastRef.current(`Nguồn hiện tại tải chậm, tự động chuyển sang ${nextSource.serverName}...`);
+                  setSelectedSource(nextSource);
+                } else {
+                  showToastRef.current('Kết nối tới máy chủ video bị gián đoạn. Hãy thử đổi Server phát bên dưới.');
+                }
+              }
               break;
             case Hls.ErrorTypes.MEDIA_ERROR:
-              console.warn('HLS Media error, recovering...', data);
-              hls.recoverMediaError();
+              if (mediaRetryCount < 2) {
+                mediaRetryCount += 1;
+                console.warn(`HLS Media error (retry ${mediaRetryCount}/2)...`, data);
+                hls.recoverMediaError();
+              } else {
+                clearTimeout(bufferSafetyTimer);
+                setIsBuffering(false);
+              }
               break;
             default:
               console.error('Fatal HLS error, fallback to direct src:', data);
               clearTimeout(bufferSafetyTimer);
               setIsBuffering(false);
+              hls.destroy();
+              hlsRef.current = null;
               video.src = streamUrl;
               break;
           }
@@ -552,24 +624,29 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   }, []);
 
   useEffect(() => {
-    if (selectedSource?.streamUrl) {
-      if (prevSourceUrlRef.current && prevSourceUrlRef.current !== selectedSource.streamUrl) {
-        // Đổi server / đổi Thuyết Minh / Vietsub: giữ nguyên tiến độ đang xem dở
-        const currentTimePos = videoRef.current ? videoRef.current.currentTime : 0;
-        const wasPlaying = isPlaying;
-        loadStream(selectedSource.streamUrl, currentTimePos, wasPlaying);
-      } else {
-        loadStream(selectedSource.streamUrl, 0, autoPlay || hasStartedPlayback);
-      }
-      prevSourceUrlRef.current = selectedSource.streamUrl;
+    const targetUrl = selectedSource?.streamUrl;
+    if (!targetUrl) return;
+    if (prevSourceUrlRef.current === targetUrl) return;
+
+    if (prevSourceUrlRef.current) {
+      // Đổi server / đổi Thuyết Minh / Vietsub: giữ nguyên tiến độ đang xem dở
+      const currentTimePos = videoRef.current ? videoRef.current.currentTime : 0;
+      loadStream(targetUrl, currentTimePos, isPlayingRef.current);
+    } else {
+      loadStream(targetUrl, 0, autoPlay || hasStartedPlayback);
     }
+    prevSourceUrlRef.current = targetUrl;
+  }, [selectedSource?.streamUrl, loadStream, autoPlay, hasStartedPlayback]);
+
+  // Dọn dẹp HLS instance chỉ khi component thực sự unmount
+  useEffect(() => {
     return () => {
       if (hlsRef.current) {
         hlsRef.current.destroy();
         hlsRef.current = null;
       }
     };
-  }, [selectedSource, loadStream]);
+  }, []);
 
   // Keyboard Shortcuts
   useEffect(() => {
@@ -687,26 +764,31 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
     setCurrentTime(video.currentTime);
 
-    // Lưu lịch sử xem định kỳ mỗi 3-4 giây vào localStorage để reload tức thì không bao giờ mất
+    // Lưu localStorage mỗi 3s (tức thì, không re-render) & đồng bộ Context/Supabase mỗi 15s (tránh giật lag)
     const currentSec = Math.floor(video.currentTime);
     if (movieSlug && episode && currentSec > 0 && lastSavedSecondRef.current !== currentSec && currentSec % 3 === 0) {
       lastSavedSecondRef.current = currentSec;
       try {
         localStorage.setItem(`filmove_progress_${movieSlug}_${episode.episodeNumber}`, String(currentSec));
       } catch {}
-      saveWatchProgressRef.current({
-        movieId: movieSlug,
-        movieSlug,
-        movieTitle,
-        posterUrl,
-        episodeNumber: episode.episodeNumber,
-        hasNextEpisode: Boolean(hasNextEpisode || (nextEpisode !== undefined)),
-        nextEpisodeNumber: nextEpisode?.episodeNumber,
-        currentTimeSeconds: currentSec,
-        durationSeconds: Math.floor(video.duration || episode.durationSeconds || 0),
-        skipOutroSeconds: episode.skipOutroSeconds,
-        lastWatchedAt: new Date().toISOString(),
-      });
+
+      const nowMs = Date.now();
+      if (nowMs - lastDbSyncTimeRef.current >= 15000) {
+        lastDbSyncTimeRef.current = nowMs;
+        saveWatchProgressRef.current({
+          movieId: movieSlug,
+          movieSlug,
+          movieTitle,
+          posterUrl,
+          episodeNumber: episode.episodeNumber,
+          hasNextEpisode: Boolean(hasNextEpisode || (nextEpisode !== undefined)),
+          nextEpisodeNumber: nextEpisode?.episodeNumber,
+          currentTimeSeconds: currentSec,
+          durationSeconds: Math.floor(video.duration || episode.durationSeconds || 0),
+          skipOutroSeconds: episode.skipOutroSeconds,
+          lastWatchedAt: new Date().toISOString(),
+        });
+      }
     }
 
     // 1. Tích lũy thời gian xem thực tế
@@ -1104,14 +1186,25 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             setIsPlaying(true);
             setIsBuffering(false);
           }}
-          onPause={() => setIsPlaying(false)}
+          onPause={() => {
+            setIsPlaying(false);
+            setIsBuffering(false);
+          }}
           onTimeUpdate={handleTimeUpdate}
           onLoadedMetadata={handleLoadedMetadata}
-          onWaiting={() => setIsBuffering(true)}
+          onWaiting={() => {
+            if (videoRef.current && !videoRef.current.paused) {
+              setIsBuffering(true);
+            }
+          }}
           onCanPlay={() => setIsBuffering(false)}
-          onSeeking={() => setIsBuffering(true)}
+          onCanPlayThrough={() => setIsBuffering(false)}
+          onSeeking={() => {
+            if (videoRef.current && !videoRef.current.paused) {
+              setIsBuffering(true);
+            }
+          }}
           onSeeked={() => setIsBuffering(false)}
-          onLoadStart={() => setIsBuffering(true)}
           onLoadedData={() => setIsBuffering(false)}
           onEnded={() => {
             setIsPlaying(false);

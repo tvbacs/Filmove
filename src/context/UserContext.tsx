@@ -1409,9 +1409,10 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       details: `Đang xem tập ${item.episodeNumber} - ${item.movieTitle || item.movieSlug}`,
     });
 
+    const now = new Date().toISOString();
+    const updatedItem = { ...item, lastWatchedAt: now };
+
     setWatchHistory((prev) => {
-      const now = new Date().toISOString();
-      const updatedItem = { ...item, lastWatchedAt: now };
       // 1 phim chỉ giữ 1 card duy nhất (tập mới nhất vừa xem)
       const filtered = prev.filter((h) => h.movieSlug !== updatedItem.movieSlug);
       // TỐI ĐA 15 PHIM GẦN NHẤT, CÁC PHIM CŨ HƠN TỰ ĐỘNG BỊ XÓA
@@ -1420,18 +1421,18 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         localStorage.setItem('filmove_watch_history', JSON.stringify(updated));
         if (currentUserId) localStorage.setItem(userStorageKey(currentUserId, 'watch_history'), JSON.stringify(updated));
       } catch {}
-
-      if (currentUserId) {
-        saveWatchHistoryToDb(currentUserId, updatedItem);
-      } else if (supabase) {
-        supabase.auth.getUser().then(({ data }) => {
-          if (data?.user?.id) {
-            saveWatchHistoryToDb(data.user.id, updatedItem);
-          }
-        }).catch(console.warn);
-      }
       return updated;
     });
+
+    if (currentUserId) {
+      saveWatchHistoryToDb(currentUserId, updatedItem);
+    } else if (supabase) {
+      supabase.auth.getUser().then(({ data }) => {
+        if (data?.user?.id) {
+          saveWatchHistoryToDb(data.user.id, updatedItem);
+        }
+      }).catch(console.warn);
+    }
   }, [currentUserId, markEpisodeWatched, userProfile]);
 
   const triggerResumeToast = useCallback((item: WatchHistoryItem) => {

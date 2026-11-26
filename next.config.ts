@@ -35,7 +35,7 @@ const nextConfig: NextConfig = {
               "font-src 'self' https://fonts.gstatic.com",
               "img-src 'self' data: blob: https: http:",
               "media-src 'self' blob: data: https: http:",
-              "connect-src 'self' https: http: blob: data:",
+              "connect-src 'self' https: http: wss: ws: blob: data:",
               "frame-src 'self' https: http:",
             ].join('; '),
           },
