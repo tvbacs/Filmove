@@ -259,11 +259,9 @@ export const FRANCHISE_GROUPS: FranchiseGroup[] = [
     name: 'Vũ Động Càn Khôn',
     keywords: ['vu-dong-can-khon', 'vu dong can khon', 'lam dong', 'martial universe'],
     parts: [
-      { id: 'vdck-s1', name: 'Phần 1', slug: 'vu-dong-can-khon-phan-1', releaseYear: 2019 },
-      { id: 'vdck-s2', name: 'Phần 2', slug: 'vu-dong-can-khon-phan-2', releaseYear: 2020 },
-      { id: 'vdck-s3', name: 'Phần 3', slug: 'vu-dong-can-khon-phan-3', releaseYear: 2022 },
-      { id: 'vdck-s4', name: 'Phần 4', slug: 'vu-dong-can-khon-phan-4', releaseYear: 2023 },
-      { id: 'vdck-s5', name: 'Phần 5', slug: 'vu-dong-can-khon-phan-5', releaseYear: 2025 },
+      { id: 'vdck-s1', name: 'Phần 1', slug: 'vu-dong-can-khon', releaseYear: 2019 },
+      { id: 'vdck-movie', name: 'Niết Bàn Thần Thạch', slug: 'vu-dong-can-khon-niet-ban-than-thach', releaseYear: 2020 },
+      { id: 'vdck-s6', name: 'Phần 6', slug: 'vu-dong-can-khon-phan-6', releaseYear: 2025 },
     ],
   },
 

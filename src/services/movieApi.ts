@@ -708,6 +708,7 @@ export async function fetchRealMoviesList(
 }
 
 const SLUG_ALIASES: Record<string, string> = {
+  'vu-dong-can-khon-phan-1': 'vu-dong-can-khon',
   'dau-la-dai-luc-2': 'dau-la-dai-luc-2-tuyet-the-duong-mon',
   'solo-leveling': 'thang-cap-mot-minh-phan-2',
   'one-piece-egghead': 'dao-hai-tac',
