@@ -260,7 +260,6 @@ export const FRANCHISE_GROUPS: FranchiseGroup[] = [
     keywords: ['vu-dong-can-khon', 'vu dong can khon', 'lam dong', 'martial universe'],
     parts: [
       { id: 'vdck-s1', name: 'Phần 1', slug: 'vu-dong-can-khon', releaseYear: 2019 },
-      { id: 'vdck-movie', name: 'Niết Bàn Thần Thạch', slug: 'vu-dong-can-khon-niet-ban-than-thach', releaseYear: 2020 },
       { id: 'vdck-s6', name: 'Phần 6', slug: 'vu-dong-can-khon-phan-6', releaseYear: 2025 },
     ],
   },
